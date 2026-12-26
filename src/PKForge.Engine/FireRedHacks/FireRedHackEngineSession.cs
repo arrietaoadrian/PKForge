@@ -575,7 +575,7 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
     {
         if ((uint)box >= FireRedHackFormat.Boxes) return string.Empty;
         var name = FireRedHackFormat.ReadText(_storage.AsSpan(FireRedHackFormat.BoxNamesOffset + box * FireRedHackFormat.BoxNameLength, FireRedHackFormat.BoxNameLength));
-        return string.IsNullOrWhiteSpace(name) ? $"BOX{box + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? $"CAJA {box + 1}" : name;
     }
 
     // ── Species facts ──

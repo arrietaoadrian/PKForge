@@ -84,10 +84,10 @@ internal sealed class BoundlessBlack2Data
     private static Dictionary<TKey, T> Load<TKey, T>(string file) where TKey : notnull
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"boundlessblack2.{file}")
-                           ?? throw new InvalidOperationException($"Missing boundlessblack2.{file}.");
+                           ?? throw new InvalidOperationException($"Falta boundlessblack2.{file}.");
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         return JsonSerializer.Deserialize<Dictionary<TKey, T>>(stream, options)
-               ?? throw new InvalidOperationException($"boundlessblack2.{file} is empty.");
+               ?? throw new InvalidOperationException($"boundlessblack2.{file} está vacío.");
     }
 
     /// <summary>Hack id by national id; the lowest hack id wins where two share one.</summary>

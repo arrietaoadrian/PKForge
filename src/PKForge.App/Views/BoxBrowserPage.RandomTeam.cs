@@ -46,8 +46,8 @@ public sealed partial class BoxBrowserPage
                     var joined = 0;
                     while (joined < made.Count && s.ImportSlot(-1, joined, made[joined].Data, made[joined].Format)) joined++;
                     return joined == 0
-                        ? new GenerationOutcome(false, "La fiesta está llena. Primero mueve un Pokémon a una caja o rueda hacia las cajas.")
-                        : new GenerationOutcome(true, (joined < made.Count ? $"{joined} de {made.Count} se unió a la fiesta y luego se llenó." : $"Random team of {joined} now in the party.") + shortfall);
+                        ? new GenerationOutcome(false, "El equipo está lleno. Primero mueve un Pokémon a una caja o rueda hacia las cajas.")
+                        : new GenerationOutcome(true, (joined < made.Count ? $"{joined} de {made.Count} se unió al equipo y luego se llenó." : $"Equipo aleatorio de {joined} listo en tu equipo.") + shortfall);
                 }
                 // Checked again on the save itself: a roll never replaces a stored Pokémon.
                 if (empties.Any(room => !s.ReadEntity(room.Box, room.Slot).IsEmpty)) return new GenerationOutcome(false, "Las cajas cambiaron mientras se construía el equipo. Rueda de nuevo.");

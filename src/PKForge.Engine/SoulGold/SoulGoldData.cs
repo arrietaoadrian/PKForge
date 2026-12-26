@@ -56,10 +56,10 @@ internal sealed class SoulGoldData
     private static Dictionary<int, T> Load<T>(string file)
     {
         using var stream = Assembly.GetExecutingAssembly()
-            .GetManifestResourceStream($"soulgold.{file}") ?? throw new InvalidOperationException($"Missing soulgold.{file}.");
+            .GetManifestResourceStream($"soulgold.{file}") ?? throw new InvalidOperationException($"Falta soulgold.{file}.");
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         return JsonSerializer.Deserialize<Dictionary<int, T>>(stream, options)
-               ?? throw new InvalidOperationException($"soulgold.{file} is empty.");
+               ?? throw new InvalidOperationException($"soulgold.{file} está vacío.");
     }
 
     // ── Species ──

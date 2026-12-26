@@ -468,7 +468,7 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
         if ((uint)box >= ExceededFormat.BoxCount)
             return string.Empty;
         var name = StringConverter3.GetString(_storage.AsSpan(ExceededFormat.BoxNamesOffset + box * 9, 9), jp: false).Trim();
-        return name.Length > 0 ? name : $"BOX{box + 1}";
+        return name.Length > 0 ? name : $"CAJA {box + 1}";
     }
 
     // ── Metadata surfaces ──

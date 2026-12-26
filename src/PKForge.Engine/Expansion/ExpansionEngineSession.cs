@@ -533,9 +533,9 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
             return string.Empty;
         var offset = _profile.BoxNamesOffset + box * 9;
         if (offset + 9 > _storage.Length)
-            return $"BOX{box + 1}";
+            return $"CAJA {box + 1}";
         var name = StringConverter3.GetString(_storage.AsSpan(offset, 9), jp: false).Trim();
-        return name.Length > 0 ? name : $"BOX{box + 1}";
+        return name.Length > 0 ? name : $"CAJA {box + 1}";
     }
 
     // ── Metadata surfaces ──

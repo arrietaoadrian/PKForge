@@ -2280,7 +2280,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         {
             var exports = slots.Select(s => session.ExportSlot(s.Box, s.Slot)).Select(e => new PkFile(e.FileName, e.Data)).ToArray();
             var written = await Task.Run(() => PkFileExport.WriteAsync(files, folder.TreeId, exports));
-            _viewModel.Status = $"{written} .pk file{(written == 1 ? "" : "s")} from {label} saved to {folder.DisplayName}.";
+            _viewModel.Status = $"{written} archivo{(written == 1 ? "" : "s")} .pk de {label} guardado en {folder.DisplayName}.";
         }
         catch (Exception error)
         {
