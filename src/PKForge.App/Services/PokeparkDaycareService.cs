@@ -105,7 +105,7 @@ public sealed class PokeparkDaycareService(PokeparkService park, IBankService ba
         var hello = $"Blissey trae de vuelta a {mon.Name}. Se quedó {stayed}.";
         if (source is null) return ($"{hello} Su guardado no está abierto, por lo que el tiempo que pasó aquí sigue siendo un recuerdo del parque.", false);
         var rules = ParkDaycareService.RulesFor(source.Data, source.Format);
-        if (!rules.Grows) return ($"{hello} {(rules.Breeds ? "Its game has a Nursery, which doesn't train" : "Its game has no daycare")}, así que vuelve como estaba, sólo que más feliz.", false);
+        if (!rules.Grows) return ($"{hello} {(rules.Breeds ? "Su juego tiene una Guardería, que no entrena" : "Su juego no tiene guardería")}, así que vuelve como estaba, sólo que más feliz.", false);
         var preview = ParkDaycareService.Preview(source.Data, source.Format, exp);
         var grew = preview.LevelAfter > preview.LevelBefore ? $"del nivel {preview.LevelBefore} al {preview.LevelAfter}" : $"por {preview.ExpGained} EXP";
         if (preview.ExpGained == 0) return ($"{hello} Ya es lo más fuerte posible.", false);

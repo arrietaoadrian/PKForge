@@ -200,7 +200,7 @@ public sealed partial class ParkLife
             return false;
         }
         Found(game, host, $"¡Lo encontré! {host.Resident.Name} salta con un chillido" +
-            (game.Tries == 1 ? " and stares at you. How did you know?" : $". It took you {game.Tries} tries."), seeker: true);
+            (game.Tries == 1 ? " y te mira fijamente. ¿Cómo lo sabías?" : $". Te tomó {game.Tries} intentos."), seeker: true);
         return true;
     }
 
@@ -431,7 +431,7 @@ public sealed partial class ParkLife
         if (_actors.TryGetValue(game.HostId, out var host)) host.Care = host.Care.AddBond(4, Today);
         var line = winner is null ? "Nadie alcanzó la bandera. La carrera se convirtió a mitad de camino en un picnic."
             : names.Count == 1 ? $"¡{names[0]} gana la carrera! Los demás todavía están en camino."
-            : $"¡{names[0]} gana la carrera, por delante de {string.Join(", then ", names.Skip(1))}!";
+            : $"¡{names[0]} gana la carrera, por delante de {string.Join(", luego ", names.Skip(1))}!";
         if (winner is not null && winner.Resident.Id == game.HostId && names.Count > 1) line += " Your cheering paid off.";
         game.Result = line;
         game.Stage = ParkGameStage.Over;

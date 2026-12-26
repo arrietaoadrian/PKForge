@@ -537,7 +537,7 @@ internal sealed partial class SaveDial
         }
         if (battle.Speed is not { } speed) return;
         lines.Fact("Speed", $"{speed.Speed} en el nivel {battle.SpeedLevel}");
-        string List(IEnumerable<Domain.Strategy.SpeedBenchmark> list) => string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Scarf)" : "")} {b.Speed}"));
+        string List(IEnumerable<Domain.Strategy.SpeedBenchmark> list) => string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Pañuelo)" : "")} {b.Speed}"));
         if (speed.Outspeeds.Count > 0) lines.Say("Supera la velocidad " + List(speed.Outspeeds), soft);
         if (speed.Ties.Count > 0) lines.Say("Empates " + List(speed.Ties), soft);
         if (speed.OutspedBy.Count > 0) lines.Say("Superado por " + List(speed.OutspedBy), soft);
@@ -660,7 +660,7 @@ internal sealed partial class SaveDial
         {
             lines.Band("Trips");
             foreach (var trip in history.Trips.OrderByDescending(x => x.At).Take(8))
-                lines.Fact(trip.At.LocalDateTime.ToString("MMM d", CultureInfo.InvariantCulture), $"{trip.FromGame} a {trip.ToGame}{(trip.Restored ? ", got its data back" : "")}");
+                lines.Fact(trip.At.LocalDateTime.ToString("MMM d", CultureInfo.InvariantCulture), $"{trip.FromGame} a {trip.ToGame}{(trip.Restored ? ", recuperó sus datos" : "")}");
             if (history.Trips.Count > 8) lines.Say($"Y {history.Trips.Count - 8} antes", TouchArt.Soft);
             var kept = history.Departures.Select(x => x.Game).Distinct(StringComparer.Ordinal).ToList();
             if (kept.Count > 0) lines.Say($"Copias guardadas para {string.Join(", ", kept)}", TouchArt.Soft);

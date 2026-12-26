@@ -117,7 +117,7 @@ public static class CrossingWords
         if (barred == count) return count == 2 ? "Neither can go" : "None of them can go";
         List<string> parts = [];
         if (barred > 0) parts.Add($"Toma {count - barred} de {count}");
-        if (lose > 0) parts.Add(lose == count - barred && barred == 0 ? "All lose something" : $"{lose} {(lose == 1 ? "loses" : "lose")} algo");
+        if (lose > 0) parts.Add(lose == count - barred && barred == 0 ? "All lose something" : $"{lose} {(lose == 1 ? "pierde" : "pierde")} algo");
         if (illegal > 0) parts.Add(illegal == count - barred && barred == 0 ? "all illegal" : $"{illegal} ilegal");
         if (parts.Count == 0) return "Nothing lost";
         var said = string.Join(", ", parts);
@@ -132,7 +132,7 @@ public static class CrossingWords
         List<string> said = [];
         if (lines.Any(line => line is { Topic: CrossingTopic.Egg, Kind: CrossingKind.Changed })) said.Add("Hatches on the way");
         var lost = Crossing.InOrder(lines).Where(line => line.Kind == CrossingKind.Lost).ToList();
-        if (lost.Count > 0) said.Add($"{(copy ? "Without" : "Loses")} {(single && lost.Count > 1 ? $"{lost.Count} things" : Named(lost[0]))}");
+        if (lost.Count > 0) said.Add($"{(copy ? "Sin" : "Pierde")} {(single && lost.Count > 1 ? $"{lost.Count} things" : Named(lost[0]))}");
         if (lost.Count > 1) said.Add(lost.Count == 2 ? $"y {Named(lost[1])}" : $"y {lost.Count - 1} cosas más");
         var moves = lines.Where(line => line is { Topic: CrossingTopic.Move, Kind: CrossingKind.Changed }).ToList();
         if (moves.Count > 1 || (moves.Count == 1 && said.Count > 0))
@@ -155,7 +155,7 @@ public static class CrossingWords
     {
         var lost = Crossing.InOrder(lines).Where(line => line.Kind == CrossingKind.Lost).ToList();
         if (lost.Count == 0) return null;
-        return $"{(copy ? "The copy loses" : "Loses")} {Named(lost[0])}{(lost.Count == 1 ? "" : $" and {lost.Count - 1} more")}";
+        return $"{(copy ? "La copia pierde" : "Pierde")} {Named(lost[0])}{(lost.Count == 1 ? "" : $" and {lost.Count - 1} more")}";
     }
 
     private static string Named(CrossingLine line) => line.Before.Length == 0 ? "something" : line.Topic switch

@@ -130,7 +130,7 @@ internal sealed partial class DexWindow : DialWindow
             Do("Back to the Pokédex", "art_dex", () => { _gaps = false; Find(Chosen); }, "X", "Pokédex");
             return;
         }
-        if (_staged.Count > 0) Do($"Guardar {_staged.Count} {(_staged.Count == 1 ? "change" : "changes")}", "art_legal", SaveAsync, "+", "Save", off: false);
+        if (_staged.Count > 0) Do($"Guardar {_staged.Count} {(_staged.Count == 1 ? "cambio" : "cambios")}", "art_legal", SaveAsync, "+", "Save", off: false);
         if (Chosen is { } on)
         {
             if (_session is SaveEngineSession) Do("How to get it", "art_howtoget", () => EncounterGallery.ShowForSpeciesAsync(_host, _viewModel, _session, on, 0, () => { }), "X", "How to get it");

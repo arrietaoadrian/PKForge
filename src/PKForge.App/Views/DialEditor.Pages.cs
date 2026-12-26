@@ -230,7 +230,7 @@ internal sealed partial class DialEditor
         }
         Add(new("totals", EditKind.Totals, Left, Right, 284, Foot - 2)
         {
-            Label = $"{iv}s de {limits.Whole(TunePart.IVs, now)}|{(classic ? "Exp in all" : string.Create(CultureInfo.InvariantCulture, $"{(limits.Kind == TrainingKind.Grit ? ev : ev + "s")} of {limits.Whole(TunePart.Training, now):N0}"))}|Las seis estadísticas",
+            Label = $"{iv}s de {limits.Whole(TunePart.IVs, now)}|{(classic ? "Exp. en todo" : string.Create(CultureInfo.InvariantCulture, $"{(limits.Kind == TrainingKind.Grit ? ev : ev + "s")} of {limits.Whole(TunePart.Training, now):N0}"))}|Las seis estadísticas",
             Numbers = [limits.ValuesKnown ? now.IVs.Sum() : -1, limits.ValuesKnown ? now.Training.Sum() : -1, d.Stats?.Sum() ?? -1],
         });
 
@@ -980,7 +980,7 @@ internal sealed partial class DialEditor
             Add(new("cycles", EditKind.Egg, Left, 270, 43, Foot - 2) { Note = e.MakeEggRefusal is null ? $"{e.Species} podría\nestar ahí" : "Not an egg" });
             Add(new("words", EditKind.Words, 274, Right, 43, Foot - 2)
             {
-                Value = e.MakeEggRefusal ?? $"{e.Species} puede volver a su huevo. Pierde su nivel, sus movimientos y sus cintas, y mantiene su naturaleza y IVs{(e.Judged ? " where that is legal" : " and its colors")}.",
+                Value = e.MakeEggRefusal ?? $"{e.Species} puede volver a su huevo. Pierde su nivel, sus movimientos y sus cintas, y mantiene su naturaleza y IVs{(e.Judged ? " donde sea legal" : " y sus colores")}.",
             });
             Do("Turn into an egg", "art_egg", async () =>
             {

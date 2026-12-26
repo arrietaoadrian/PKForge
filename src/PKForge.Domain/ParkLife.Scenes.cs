@@ -305,7 +305,7 @@ public sealed partial class ParkLife
             if (member == lead)
                 steps.Add(new Journal(eevee is not null
                     ? $"{Names(cast)} hicieron un picnic juntos. {eevee.Resident.Name} corrió de uno a otro todo el tiempo y luego fue el que más comió."
-                    : $"{Names(cast)} {(count == 2 ? "sat side by side" : "sat in a circle")} and shared berries. Eevee's family always finds its way back together.",
+                    : $"{(count == 2 ? "Se sentaron uno al lado del otro" : "Se sentaron en círculo")} y compartieron bayas. La familia de Eevee siempre encuentra el camino de vuelta juntos.",
                     others[0].Resident.Id, ParkSocialEventKind.Bond));
             return [.. steps];
         });
@@ -368,7 +368,7 @@ public sealed partial class ParkLife
         [
             new Label(member == eevee ? "Off to watch the family show off" : "Off to show off for the family", "Excited"),
             new GoTo(places[member]), new Muster(troupe),
-            .. member == lead ? new Step[] { new Spotlight(eevee is not null ? $"The Eevee family is showing {eevee.Resident.Name} what it could become!" : "The Eevee family is showing off!", 2, 25_000) } : [],
+            .. member == lead ? new Step[] { new Spotlight(eevee is not null ? $"¡La familia de Eevee le está mostrando a {eevee.Resident.Name} en qué podría convertirse!" : "¡La familia de Eevee presume!", 2, 25_000) } : [],
             new Label(member == eevee ? "Watching the family show off" : "Showing off for the family", "Excited"),
             .. script.For(member)
         ]);
@@ -491,7 +491,7 @@ public sealed partial class ParkLife
         [
             new Label(InRing(member) ? $"A entrenar con {(member == lead ? rival : lead).Resident.Name}" : "Going to watch the sparring", "Excited"),
             new GoTo(places[member], 1.2f), new Muster(troupe),
-            .. member == lead ? new Step[] { new Spotlight($"¡{lead.Resident.Name} y {rival.Resident.Name} están entrenando{(crowd.Length > 0 ? " in front of a crowd" : "")}!", 2, 25_000) } : [],
+            .. member == lead ? new Step[] { new Spotlight($"¡{lead.Resident.Name} y {rival.Resident.Name} están entrenando{(crowd.Length > 0 ? " frente a una multitud" : "")}!", 2, 25_000) } : [],
             new Label(InRing(member) ? $"Entrenando con {(member == lead ? rival : lead).Resident.Name}" : "Cheering at the sparring", "Excited"),
             .. script.For(member)
         ]);

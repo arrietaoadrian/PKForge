@@ -22,7 +22,7 @@ internal static class SendFlow
     }
 
     /// <summary>The save in a sentence; a backup never passes for the live one.</summary>
-    public static string Label(SendPlace place) => $"{place.Name}{(place.Backup ? " (backup)" : "")}";
+    public static string Label(SendPlace place) => $"{place.Name}{(place.Backup ? " (copia de seguridad)" : "")}";
 
     /// <summary>The open save as a place of the wheel or as the one they leave: its name even when it is not on the shelf.</summary>
     public static string OpenName() => BoxBrowserPage.OpenGame() is { } game ? NameOf(game)

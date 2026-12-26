@@ -52,7 +52,7 @@ public static class PksmTransferFlow
         var documents = await picker.PickManyAsync();
         if (documents.Count == 0) return null;
 
-        var overlay = LoadingOverlay.Show(host, "Reading PKSM files…", $"{Words.Count(documents.Count, "file")}.");
+        var overlay = LoadingOverlay.Show(host, "Reading PKSM files…", $"{Words.Count(documents.Count, "archivo")}.");
         List<PksmImportPlan> plans;
         var notes = new List<string>();
         try
@@ -104,7 +104,7 @@ public static class PksmTransferFlow
                 : "";
             var skipped = plans.Sum(p => p.SkippedCount);
             return $"PKSM: {result.Imported} importado{where}"
-                   + (result.Duplicates > 0 ? $" · {Words.Count(result.Duplicates, "duplicate")} omitido" : "")
+                   + (result.Duplicates > 0 ? $" · {Words.Count(result.Duplicates, "duplicado")} omitido" : "")
                    + (skipped > 0 ? $" · {skipped} ilegible" : "") + ".";
         }
         catch (Exception error)
@@ -137,7 +137,7 @@ public static class PksmTransferFlow
     private static void AppendPlan(StringBuilder text, PksmImportPlan plan)
     {
         text.Append('\n').Append(plan.IsBank
-            ? $"{plan.Source}.bnk (v{(plan.SourceVersion == 0 ? "bank.bin" : plan.SourceVersion)}, {Words.Count(plan.UsedBoxes, "box", "boxes")} usado): {plan.ReadyCount} listo"
+            ? $"{plan.Source}.bnk (v{(plan.SourceVersion == 0 ? "bank.bin" : plan.SourceVersion)}, {Words.Count(plan.UsedBoxes, "caja", "cajas")} usado): {plan.ReadyCount} listo"
             : $"{plan.Source}: {plan.ReadyCount} listo");
         if (plan.CountsByGeneration.Count > 0)
             text.Append(" - ").Append(string.Join(", ", plan.CountsByGeneration.Select(c => $"{c.Label} ×{c.Count}")));
@@ -184,7 +184,7 @@ public static class PksmTransferFlow
 
         var message = new StringBuilder(result.Written == 0
             ? "None of these Pokémon fit a PKSM bank."
-            : $"{name}.bnk: {result.Written} Pokémon en {Words.Count(result.Boxes, "box", "boxes")} → {folder.DisplayName}.");
+            : $"{name}.bnk: {result.Written} Pokémon en {Words.Count(result.Boxes, "caja", "cajas")} → {folder.DisplayName}.");
         foreach (var group in result.Skipped.GroupBy(s => s.Reason).Take(4))
             message.Append($"\nOmitido {group.Count()}: {group.Key}");
         if (result.Written > 0)

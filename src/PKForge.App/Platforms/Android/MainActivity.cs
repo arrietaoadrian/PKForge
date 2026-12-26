@@ -227,7 +227,7 @@ public sealed class MainActivity : MauiAppCompatActivity
         // Reopened from Recents, Android hands back the intent that first started the task: that
         // tap was answered long ago.
         if ((intent.Flags & ActivityFlags.LaunchedFromHistory) != 0) return;
-        Services.AppLog.Info("widgets", $"Enlace {target} ({(intent.Data?.ToString() ?? "shortcut")})");
+        Services.AppLog.Info("widgets", $"Enlace {target} ({(intent.Data?.ToString() ?? "atajo")})");
         // A launcher widget click can arrive while the secondary Presentation still owns focus:
         // the main activity takes it back, so the tap never strands the player on the lower display.
         Window?.DecorView?.Post(() =>

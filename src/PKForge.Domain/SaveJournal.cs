@@ -157,7 +157,7 @@ public static class SaveJournal
             return;
         }
         facts.Add(new JournalFact(JournalFactKind.Badge, after.Earned > before.Earned
-            ? $"Obtuvo {after.Earned - before.Earned} {(after.Earned - before.Earned == 1 ? "badge" : "badges")} ({after.Earned} de {after.Total})"
+            ? $"Obtuvo {after.Earned - before.Earned} {(after.Earned - before.Earned == 1 ? "medalla" : "medallas")} ({after.Earned} de {after.Total})"
             : $"Insignias: {before.Earned} → {after.Earned} de {after.Total}"));
     }
 

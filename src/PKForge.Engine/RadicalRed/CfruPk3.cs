@@ -105,7 +105,7 @@ internal static class CfruPk3
         if (mon.Ball is <= 0 or > MaxBall)
         {
             ball = (int)Ball.Poke;
-            adjustments?.Add($"Su {(mon.Ball > 0 && mon.Ball < strings.balllist.Length ? strings.balllist[mon.Ball] : "ball")} se convierte en Poké Ball: la Generación 3 no la tiene.");
+            adjustments?.Add($"Su {(mon.Ball > 0 && mon.Ball < strings.balllist.Length ? strings.balllist[mon.Ball] : "Pokébola")} se convierte en Poké Ball: la Generación 3 no la tiene.");
         }
         return null;
     }
@@ -176,7 +176,7 @@ internal static class CfruPk3
             item = known ? itemFromNational(national) : 0;
             if (item <= 0)
             {
-                refusal = $"{name} tiene {(known ? strings.itemlist[national] : "an item")}, que {game} no tiene.";
+                refusal = $"{name} tiene {(known ? strings.itemlist[national] : "un objeto")}, que {game} no tiene.";
                 return null;
             }
         }
@@ -214,7 +214,7 @@ internal static class CfruPk3
         var ball = storeBall(pkm.Ball);
         if (ball < 0)
         {
-            refusal = $"El {(pkm.Ball < strings.balllist.Length ? strings.balllist[pkm.Ball] : "ball")} ​​de {name} no existe en {game}.";
+            refusal = $"El {(pkm.Ball < strings.balllist.Length ? strings.balllist[pkm.Ball] : "Pokébola")} ​​de {name} no existe en {game}.";
             return null;
         }
         return new Inbound(species, moves, item, ball, hiddenAbility, abilitySlot);

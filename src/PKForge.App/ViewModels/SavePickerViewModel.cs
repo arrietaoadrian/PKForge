@@ -387,19 +387,19 @@ public partial class SavePickerViewModel : ObservableObject
             AchievementService.Current?.ObserveShelf([.. Saves]);
             // Copies set aside are said every time, with where they went: nothing found is ever silently dropped.
             var copies = HiddenSaves.Count(save => save.IsCopy);
-            var aside = copies == 0 ? "" : $" {copies} copia de seguridad {(copies == 1 ? "copy is" : "copies are")} reservada en Guardados.";
+            var aside = copies == 0 ? "" : $" {copies} copia de seguridad {(copies == 1 ? "la copia es" : "las copias son")} reservada en Guardados.";
             // Said as a notice only when the number changed: at every launch it would be noise.
             if (copies != Preferences.Default.Get(CopiesNoticedKey, 0))
             {
                 Preferences.Default.Set(CopiesNoticedKey, copies);
-                if (copies > 0) NoticeRaised?.Invoke($"{copies} copia de seguridad {(copies == 1 ? "copy" : "copies")} reservada en Guardados.");
+                if (copies > 0) NoticeRaised?.Invoke($"{copies} copia de seguridad {(copies == 1 ? "copia" : "copias")} reservada en Guardados.");
             }
             PerfTrace.Log("scan.total", scanWatch);
             if (!_shelfReadyLogged) { _shelfReadyLogged = true; PerfTrace.SinceProcessStart("start.shelf-ready"); }
             Status = (Saves.Count == 0
-                ? (filesSeen == 0 ? "No games found." : $"No se encontraron juegos en {Words.Count(filesSeen, "file")}.") + (_rejectedCandidates.Count == 0 ? ""
-                    : $" {_rejectedCandidates.Count} se parecía a {(_rejectedCandidates.Count == 1 ? "a save" : "saves")} pero no se podía leer.")
-                : $"{Words.Count(Saves.Count, "save")} en el estante, de {Words.Count(filesSeen, "file")}.") + aside;
+                ? (filesSeen == 0 ? "No games found." : $"No se encontraron juegos en {Words.Count(filesSeen, "archivo")}.") + (_rejectedCandidates.Count == 0 ? ""
+                    : $" {_rejectedCandidates.Count} se parecía a {(_rejectedCandidates.Count == 1 ? "una partida" : "partidas")} pero no se podía leer.")
+                : $"{Words.Count(Saves.Count, "partida")} en el estante, de {Words.Count(filesSeen, "archivo")}.") + aside;
         }
         finally
         {
@@ -715,13 +715,13 @@ public partial class SavePickerViewModel : ObservableObject
             LinkReported?.Invoke($"{emulator} vinculado",
                 $"Encontré {found} Pokémon guardados{(found == 1 ? "" : "s")} en {folder.DisplayName}."
                 + (aside == 0 ? ""
-                    : $" {aside} copia de seguridad {(aside == 1 ? "copy is" : "copies are")} no está en Inicio"
+                    : $" {aside} copia de seguridad {(aside == 1 ? "la copia es" : "las copias son")} no está en Inicio"
                         + ": encuéntralos en Guardados."));
             return;
         }
         var rejected = _rejectedCandidates.Count(r => r.StartsWith($"{kind}:", StringComparison.Ordinal));
         LinkReported?.Invoke($"No se encontraron partidas guardadas en {folder.DisplayName}",
-            (rejected > 0 ? $"{Words.Count(rejected, "file")} se parecía a {(rejected == 1 ? "a save" : "saves")} pero no se podía leer. " : "")
+            (rejected > 0 ? $"{Words.Count(rejected, "archivo")} se parecía a {(rejected == 1 ? "una partida" : "partidas")} pero no se podía leer. " : "")
             + WhereToPoint(kind));
     }
 

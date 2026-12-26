@@ -140,7 +140,7 @@ public sealed partial class ParkLife
             default:
                 Add(visitor, new Label("Not sure about you", "Curious"), new Act(ParkPose.LookUp, 900, 0, ParkEmote.Question));
                 visitor.LeaveAt = Math.Max(visitor.LeaveAt, Now + 60_000);
-                return new(outcome, $"El {name} duda y retrocede un paso, pero no corre. {ParkCatch.Tries - attempt - 1} {(ParkCatch.Tries - attempt - 1 == 1 ? "try" : "tries")} queda.",
+                return new(outcome, $"El {name} duda y retrocede un paso, pero no corre. {ParkCatch.Tries - attempt - 1} {(ParkCatch.Tries - attempt - 1 == 1 ? "intento" : "intentos")} queda.",
                     target with { TriesLeft = ParkCatch.Tries - attempt - 1 });
         }
     }

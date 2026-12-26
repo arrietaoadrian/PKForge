@@ -278,7 +278,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
     private string? Note(ItemBankLine line)
     {
         if (line.Bank is { Reason: not null } row)
-            return ItemBankKeys.IsMachineKey(row.Entry.Key) ? $"Sólo en {Short(ItemBankShelf.LatestGame(row.Entry))}" : $"No en {Short(_targetTitle ?? "this game")}";
+            return ItemBankKeys.IsMachineKey(row.Entry.Key) ? $"Sólo en {Short(ItemBankShelf.LatestGame(row.Entry))}" : $"No en {Short(_targetTitle ?? "este juego")}";
         if (line.Bank is null && line.Bag is { Kept: not null } item)
             return item.Pouch == "KeyItems" ? "Key item" : "Stays here";
         return null;
@@ -354,7 +354,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         List<(string, string)> keys = [];
         if (_push != 0)
         {
-            if (refusal is null) keys.Add(("A", $"{(_push > 0 ? "Send" : "Take")} {Math.Abs(_push)}"));
+            if (refusal is null) keys.Add(("A", $"{(_push > 0 ? "Enviar" : "Tomar")} {Math.Abs(_push)}"));
             keys.Add(("LR", "10 at a time"));
             keys.Add(("Y", "All"));
             if (_push > 0) keys.Add(("X", "Throw away"));
@@ -760,7 +760,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         finally { _busy = false; }
         if (catalog.Count == 0)
         {
-            Report($"{family.Label}: PKForge can't read this family's items.");
+            Report($"{family.Label}: PKForge no puede leer los objetos de esta familia.");
             return false;
         }
         var keep = _makeTabs.ElementAtOrDefault(_makeTab);

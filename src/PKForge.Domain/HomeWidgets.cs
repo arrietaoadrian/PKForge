@@ -385,7 +385,7 @@ public static class EggWidget
                 EggStage.Slow => "It's not close yet.",
                 _ => "It will take a long time.",
             };
-            var cycles = $"{egg.Cycles} {(egg.Cycles == 1 ? "cycle" : "cycles")}";
+            var cycles = $"{egg.Cycles} {(egg.Cycles == 1 ? "ciclo" : "ciclos")}";
             var detail = stage == EggStage.Ready ? "Walk a little in your game." : $"{cycles} · {steps}";
             var more = snapshot.Eggs.Length > 1 ? $" ({snapshot.Eggs.Length} huevos)" : "";
             return new(stage, $"{egg.Species} huevo{more}", line, detail, Progress(egg), snapshot.SaveName);

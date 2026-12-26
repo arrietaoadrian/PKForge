@@ -85,7 +85,7 @@ public static class WalkerHomecomings
                 state = state with { Homecoming = pending };
                 save(state);
             }
-            lines.Add($"{string.Join(", ", finds)} {(finds.Count == 1 ? "is" : "are")} en tu banco de objetos.");
+            lines.Add($"{string.Join(", ", finds)} {(finds.Count == 1 ? "es" : "son")} en tu banco de objetos.");
         }
         return (state, lines);
     }

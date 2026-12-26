@@ -43,15 +43,15 @@ public static class EReaderEditor
             };
             if (berry.Present)
             {
-                options.Add(new(ExportBerry, IconPath: "export", Detail: $"{berry.Name} as a .bin file, to bring to another save."));
+                options.Add(new(ExportBerry, IconPath: "export", Detail: $"{berry.Name} como archivo .bin, para llevarlo a otra partida."));
                 if (berry.EnigmaBerriesInBag == 0)
                     options.Add(new(GiveBerry, IconPath: "item", Detail: $"Es el {berry.Name}."));
-                options.Add(new(ClearBerry, IconPath: "clear", Accent: UiTokens.GiftRed, Detail: "Enigma Berries become plain Enigma Berries again."));
+                options.Add(new(ClearBerry, IconPath: "clear", Accent: UiTokens.GiftRed, Detail: "Las Bayas Enigma vuelven a ser Bayas Enigma normales."));
             }
-            options.Add(new(ImportTrainer, IconPath: "trainer", Detail: "A Battle e-Reader card trainer file (188 bytes)."));
+            options.Add(new(ImportTrainer, IconPath: "trainer", Detail: "Archivo de entrenador de tarjeta e-Reader de Batalla (188 bytes)."));
             if (trainer.Present)
             {
-                options.Add(new(ExportTrainer, IconPath: "export", Detail: $"{trainer.Name} as a .bin file."));
+                options.Add(new(ExportTrainer, IconPath: "export", Detail: $"{trainer.Name} como archivo .bin."));
                 options.Add(new(ClearTrainer, IconPath: "clear", Accent: UiTokens.GiftRed));
             }
 
@@ -65,7 +65,7 @@ public static class EReaderEditor
                 case ExportTrainer: await ShareAsync(host, EReaderService.ExportTrainer(session), $"e-reader-trainer-{Slug(trainer.Name)}.bin"); break;
                 case GiveBerry: await WriteAsync(host, viewModel, EReaderService.GiveEnigmaBerry, SaveAction.EditInventory); break;
                 case ClearBerry:
-                    var held = berry.EnigmaBerriesInBag > 0 ? $"\nLas {berry.EnigmaBerriesInBag} Enigma Berr{(berry.EnigmaBerriesInBag == 1 ? "y" : "ies")} en la bolsa permanecen, como simples Enigma Berres." : "";
+                    var held = berry.EnigmaBerriesInBag > 0 ? $"\n{(berry.EnigmaBerriesInBag == 1 ? $"La {berry.EnigmaBerriesInBag} Baya Enigma de la bolsa permanece" : $"Las {berry.EnigmaBerriesInBag} Bayas Enigma de la bolsa permanecen")}, como Bayas Enigma normales." : "";
                     if (await PadMenu.ConfirmAsync(host, "Clear the e-Reader berry?", $"{berry.Name}.{held}\nLos puntos de restauración pueden deshacerlo.", "Clear"))
                         await WriteAsync(host, viewModel, s => Refreshed(s, EReaderService.ClearBerry(s)), SaveAction.InjectEvent);
                     break;
@@ -80,10 +80,10 @@ public static class EReaderEditor
     private static string Summary(EReaderInfo info)
     {
         var berry = info.Berry.Present
-            ? $"Baya: {info.Berry.Name}{(info.Berry.Valid ? "" : " (fails the game's check: ignored in game)")}. {info.Berry.Distribution}"
+            ? $"Baya: {info.Berry.Name}{(info.Berry.Valid ? "" : " (falla la comprobación del juego: se ignora en el juego)")}. {info.Berry.Distribution}"
             : "Berry: none. Enigma Berries stay plain.";
         var trainer = info.Trainer.Present
-            ? $"Entrenador: {info.Trainer.Name}{(info.Trainer.Valid ? "" : " (fails the game's check: the game erases it)")}."
+            ? $"Entrenador: {info.Trainer.Name}{(info.Trainer.Valid ? "" : " (falla la comprobación del juego: el juego lo borra)")}."
             : "Trainer: none.";
         return $"{berry}\n{trainer}";
     }

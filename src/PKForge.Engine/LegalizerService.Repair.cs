@@ -321,7 +321,7 @@ public sealed partial class LegalizerService
         ushort[] MovesOf(PKM pk) => [.. new[] { pk.Move1, pk.Move2, pk.Move3, pk.Move4 }.Where(move => move != 0)];
         var names = Names.movelist;
         var lost = MovesOf(before).Except(MovesOf(after)).Where(move => move < names.Length).Select(move => names[move]).ToList();
-        if (lost.Count > 0) said.Add($"{And(lost)} {(lost.Count == 1 ? "was" : "were")} reemplazado.");
+        if (lost.Count > 0) said.Add($"{And(lost)} {(lost.Count == 1 ? "era" : "eran")} reemplazado.");
 
         var other = new List<string>();
         if (before.Format >= 3 && before.Ability != after.Ability) other.Add("ability");

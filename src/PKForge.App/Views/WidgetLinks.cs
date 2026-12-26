@@ -65,7 +65,7 @@ public static class WidgetLinks
                 AppLog.Warn("widgets", $"Enlace {target} caído: la casa nunca se mostró");
                 return;
             }
-            AppLog.Info("widgets", $"Abriendo {target} desde {Top?.GetType().Name ?? "nothing"}");
+            AppLog.Info("widgets", $"Abriendo {target} desde {Top?.GetType().Name ?? "nada"}");
             await OpenAsync(target);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or ArgumentException or FormatException)

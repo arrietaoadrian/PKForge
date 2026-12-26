@@ -65,7 +65,7 @@ public sealed record LegalityFixPreview(
             : ProblemsAfter < ProblemsBefore
                 ? $"Soluciona {ProblemsBefore - ProblemsAfter} de {ProblemsBefore} problemas; el resto necesita otra solución."
                 : ProblemsAfter > ProblemsBefore
-                    ? $"Agrega {Words.Count(ProblemsAfter - ProblemsBefore, "new problem")}."
+                    ? $"Agrega {Words.Count(ProblemsAfter - ProblemsBefore, "problema nuevo")}."
                     : "Does not change the legality verdict.";
 }
 

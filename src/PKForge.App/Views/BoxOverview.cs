@@ -523,7 +523,7 @@ public abstract class BoxOverview : IPadPagingHandler
         _prompts = Held is null ? Prompts()
             : [("A", "Drop here", PadButton.A), ("X", _carry == Carry.Swap ? "Move instead" : "Swap instead", PadButton.X), ("B", "Cancel", PadButton.B)];
         var status = Status.Length > 0 ? Status
-            : Held is { } held ? $"{(_carry == Carry.Swap ? "Swapping" : "Moving")} {NameOf(held)}"
+            : Held is { } held ? $"{(_carry == Carry.Swap ? "Intercambiando" : "Moviendo")} {NameOf(held)}"
             : Summary;
         var scene = new BankOverviewScene(cards, runs, Title, CanCycleView && Held is null, Cursor, _scroll, Held,
             _carry == Carry.Swap, status, [.. _prompts.Select(p => (p.Key, p.Label))], BoxBackground.Style, _padlock, EmptyNote);

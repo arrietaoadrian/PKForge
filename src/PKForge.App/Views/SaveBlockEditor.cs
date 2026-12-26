@@ -36,7 +36,7 @@ public static class SaveBlockEditor
             if (!block.Editable)
             {
                 await EditorMenu.ShowAsync(host, $"Bloquear {block.Key:X8}",
-                    $"{block.Name ?? "Unnamed block"}\n{block.Type} · {block.Size} bytes\n\nEste bloque solo se puede leer: PKForge edita bloques de sí/no y de un solo número.", "Back");
+                    $"{block.Name ?? "Bloque sin nombre"}\n{block.Type} · {block.Size} bytes\n\nEste bloque solo se puede leer: PKForge edita bloques de sí/no y de un solo número.", "Back");
                 continue;
             }
 
@@ -51,7 +51,7 @@ public static class SaveBlockEditor
             {
                 var next = block.Value != "true";
                 var confirmed = await PadMenu.ConfirmAsync(host, $"Bloquear {block.Key:X8}",
-                    $"{block.Name ?? "Unnamed block"}\n¿Establecer {block.Value} → {(next ? "true" : "false")}?",
+                    $"{block.Name ?? "Bloque sin nombre"}\n¿Establecer {block.Value} → {(next ? "verdadero" : "falso")}?",
                     next ? "Set true" : "Set false");
                 if (!confirmed) continue;
                 write = s => SaveBlockEditorService.SetBool(s, block.Key, next);

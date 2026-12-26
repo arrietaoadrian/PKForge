@@ -425,7 +425,7 @@ public sealed partial class DexModesPage : DexScreen
             Leg = Choosing ? _picking ? 0 : 1 : -1,
             Notes = plan is null ? [] :
             [
-                $"{plan.Placed} entra en {(_layout.Count == 1 ? "1 box" : $"{_layout.Count} boxes")} desde el cuadro {plan.StartBox + 1:00}",
+                $"{plan.Placed} entra en {(_layout.Count == 1 ? "1 caja" : $"{_layout.Count} boxes")} desde el cuadro {plan.StartBox + 1:00}",
                 plan.Displaced == 0 ? "Nothing there has to move" : $"{plan.Displaced} allí pasa al cuadro {plan.StartBox + plan.Boxes + 1:00} en",
                 "Locked boxes are never touched",
             ],
@@ -440,7 +440,7 @@ public sealed partial class DexModesPage : DexScreen
         if (where.IsBank) return new DexHome(label, BankBoxDecor.Label(where.Box));
         var save = _saves.GetValueOrDefault(where.SourceId);
         var game = save is null ? "This game" : LivingDexAutopilot.CartridgeName(save.GameLabel);
-        return new DexHome(label, $"{game} {(where.Box < 0 ? "party" : $"box {where.Box + 1}")}", save is null ? null : AutopilotArt.Save(save, PictureReady), "game");
+        return new DexHome(label, $"{game} {(where.Box < 0 ? "equipo" : $"box {where.Box + 1}")}", save is null ? null : AutopilotArt.Save(save, PictureReady), "game");
     }
 
     private static string Called(NationalDexGame game) => game.IsBank ? "the Bank" : game.Label.Length > 0 ? LivingDexAutopilot.CartridgeName(game.Label) : "a game";

@@ -93,7 +93,7 @@ public static class FestivalPlazaEditor
         {
             var facilities = FestivalPlazaService.Get(session).Facilities;
             var picked = await PickerMenu.ShowAsync(host, "Facilities", [.. facilities.Select(f => new PickItem(f.Index,
-                $"{f.Index + 1} · {f.TypeLabel}", Detail: $"{f.ColorName}{(f.IsIntroduced ? " · introduced" : "")}"))]);
+                $"{f.Index + 1} · {f.TypeLabel}", Detail: $"{f.ColorName}{(f.IsIntroduced ? " · introducido" : "")}"))]);
             if (picked is null) return true;
             var facility = facilities[picked.Id];
             if (blocked)

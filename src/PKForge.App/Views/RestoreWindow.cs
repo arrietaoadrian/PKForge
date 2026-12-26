@@ -99,7 +99,7 @@ internal sealed partial class RestoreWindow : DialWindow
         var count = _points.Backups.Count;
         return scene with
         {
-            Title = "Restore points", Aside = count == 0 ? "" : $"{count} {(count == 1 ? "point" : "points")}",
+            Title = "Restore points", Aside = count == 0 ? "" : $"{count} {(count == 1 ? "punto" : "puntos")}",
             Emblem = "art_reset", Name = Chosen is { } at ? Kit.Tidy(RestorePoints.When(at.Info.CreatedUtc, DateTimeOffset.Now)) : "Restore", Note = note,
             Told = _status.Length > 0 ? _status : scene.Told, More = _status.Length > 0 ? "" : scene.More,
         };

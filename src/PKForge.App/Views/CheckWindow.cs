@@ -423,7 +423,7 @@ internal sealed partial class CheckWindow : SaveWindow
         var (box, slot) = (copy.On.Slot.Box, copy.On.Slot.Slot);
         if (box < 0 || copy.On.Slot.Also is not null) { await PadMenu.ShowAsync(_host, "It's in your party", "Release the copy in the boxes.", "OK"); return; }
         if (_locked(box, slot)) { await PadMenu.ShowAsync(_host, "It's locked", $"{copy.On.Name} está bloqueado contra la liberación.", "OK"); return; }
-        if (!await SureAsync($"¿Liberar {copy.On.Name}?", "Release", $"{copy.On.Where}. {(copy.All.Count == 2 ? "The other copy stays." : $"{copy.All.Count - 1} copies stay.")} Los puntos de restauración pueden deshacerlo.")) return;
+        if (!await SureAsync($"¿Liberar {copy.On.Name}?", "Release", $"{copy.On.Where}. {(copy.All.Count == 2 ? "La otra copia se queda." : $"{copy.All.Count - 1} copies stay.")} Los puntos de restauración pueden deshacerlo.")) return;
         if (!await ViewModel.BulkReleaseAsync([(box, slot)])) { Close(Changed); return; }
         (Changed, _status) = (true, $"{copy.On.Name} fue liberado.");
         await ReadAgainAsync();
@@ -438,7 +438,7 @@ internal sealed partial class CheckWindow : SaveWindow
 
     private async Task ShareAsync()
     {
-        var lines = new List<string> { $"{_sweep!.Count} Pokémon vistos en esta partida guardada.", "", _groups == 0 ? "No clones." : $"Clones, {_groups} {(_groups == 1 ? "group" : "groups")}" };
+        var lines = new List<string> { $"{_sweep!.Count} Pokémon vistos en esta partida guardada.", "", _groups == 0 ? "No clones." : $"Clones, {_groups} {(_groups == 1 ? "grupo" : "grupos")}" };
         foreach (var c in _clones!)
         {
             if (c.Number == 1) lines.Add($"{c.Group.KeyKind}, {c.All.Count} veces:");

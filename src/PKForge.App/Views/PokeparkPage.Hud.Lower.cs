@@ -120,7 +120,7 @@ public sealed partial class PokeparkPage
             (t.Frames, t.Wait, t.WaitMax, t.Draw, t.DrawMax) = (0, 0, 0, 0, 0);
             return line;
         }
-        PerfTrace.Park($"pantallas (promedio/máx. ms): {Of("top", _topTimes, seconds)} · {Of("lower", _lowTimes, seconds)}");
+        PerfTrace.Park($"pantallas (promedio/máx. ms): {Of("arriba", _topTimes, seconds)} · {Of("abajo", _lowTimes, seconds)}");
     }
 
     // ── The park around you ────────────────────────────────────────────────

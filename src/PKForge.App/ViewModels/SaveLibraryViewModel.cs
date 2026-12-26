@@ -104,7 +104,7 @@ public partial class SaveLibraryViewModel(
     {
         if (_all.Count == 0) return "Aún no hay guardados. Vincula una carpeta del emulador o abre un archivo de partida desde Inicio.";
         var offShelf = _all.Count(row => !row.Entry.OnShelf);
-        var total = $"{_all.Count} guardar {(_all.Count == 1 ? "file" : "files")}";
+        var total = $"{_all.Count} guardar {(_all.Count == 1 ? "archivo" : "archivos")}";
         return offShelf == 0 ? $"{total}, todo en Inicio." : $"{total}: {_all.Count - offShelf} en Inicio, {offShelf} oculto o reservado como copias.";
     }
 

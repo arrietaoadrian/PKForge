@@ -119,7 +119,7 @@ public static class SetApply
             if (key is "8" or "9")
                 steps.Add(new ApplyStep(ApplyKind.Mint, $"{target.NatureName(nature)} Mint: las estadísticas siguen a {target.NatureName(nature)}", Nature: nature));
             else
-                needsNew.Add($"Naturaleza {target.NatureName(nature)}: su naturaleza es fija en este juego (las mentas llegan en Sword and Shield).");
+                needsNew.Add($"Naturaleza {target.NatureName(nature)}: su naturaleza es fija en este juego (las mentas llegan en Espada y Escudo).");
         }
 
         // Ability: capsule between the regular slots, patch to (or, in Scarlet/Violet, from) the hidden one.
@@ -135,11 +135,11 @@ public static class SetApply
                 _ => key is "6" or "7" or "8" or "8b" or "9",
             };
             if (allowed)
-                steps.Add(new ApplyStep(ApplyKind.Ability, $"Habilidad: {target.AbilityName(ability)} ({(to == 2 || from == 2 ? "Ability Patch" : "Ability Capsule")})", Ability: ability));
+                steps.Add(new ApplyStep(ApplyKind.Ability, $"Habilidad: {target.AbilityName(ability)} ({(to == 2 || from == 2 ? "Parche Habilidad" : "Cápsula Habilidad")})", Ability: ability));
             else if (to < 0)
                 needsNew.Add($"Habilidad {target.AbilityName(ability)}: este Pokémon no puede tenerla.");
             else
-                needsNew.Add($"Habilidad {target.AbilityName(ability)}: este juego no puede cambiar su habilidad {(to == 2 || from == 2 ? "to or from the hidden one" : "")}".TrimEnd() + ".");
+                needsNew.Add($"Habilidad {target.AbilityName(ability)}: este juego no puede cambiar su habilidad {(to == 2 || from == 2 ? "a o desde la oculta" : "")}".TrimEnd() + ".");
         }
 
         // IVs: hyper training can only raise them to 31, and only from Sun and Moon on.

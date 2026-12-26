@@ -33,7 +33,7 @@ public static class BankTransfers
         refusal = null;
         if (rooms.Count < items.Count)
         {
-            refusal = $"allí {(rooms.Count == 1 ? "is 1 empty slot" : $"are {rooms.Count} empty slots")} para {items.Count} Pokémon.";
+            refusal = $"allí {(rooms.Count == 1 ? "es 1 ranura vacía" : $"are {rooms.Count} empty slots")} para {items.Count} Pokémon.";
             return rooms.Count;
         }
         for (var i = 0; i < items.Count; i++)
@@ -84,7 +84,7 @@ public static class BankTransfers
         var (subject, it, itself) = who is null ? ("they", "them", "where they were") : (who, "it", "where it was");
         return await Step(undoDestination) is { } kept
             ? new BatchTransferOutcome(false,
-                $"No se pierde nada: {(who is null ? $"{Count(count)} are" : $"{who} is")} ahora en ambos lugares. {(who is null ? "They" : "It")} llegó a {destination} pero no pudo salir de {itself}. " +
+                $"No se pierde nada: {(who is null ? $"{Count(count)} are" : $"{who} is")} ahora en ambos lugares. {(who is null ? "Ellos" : "Eso")} llegó a {destination} pero no pudo salir de {itself}. " +
                 $"{Sentence(stuck)} {Sentence($"{destination} couldn't give {it} back")} {Sentence(kept)}", Duplicated: true)
             : new BatchTransferOutcome(false, $"No se envió nada: {subject} no pudo abandonar {itself}, por lo que {destination} devolvió {it}. {Sentence(stuck)}");
     }

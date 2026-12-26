@@ -39,7 +39,7 @@ public static class AchievementNotice
         if (evaluation.FirstRun)
             return earned.Count == 0 ? [] : [Summary(Count(earned.Count, "achievement") + " ya ganado", $"{earned.Count} ya ganado")];
         if (evaluation.NewInCatalog > 0)
-            return [Summary($"{Count(evaluation.NewInCatalog, "new achievement")}, {evaluation.NewAlreadyEarned} ya ganado",
+            return [Summary($"{Count(evaluation.NewInCatalog, "nuevo logro")}, {evaluation.NewAlreadyEarned} ya ganado",
                 evaluation.NewAlreadyEarned > 0 ? $"{evaluation.NewInCatalog} nuevo, {evaluation.NewAlreadyEarned} ganado" : $"{evaluation.NewInCatalog} nuevo")];
         if (earned.Count > MaxSingles)
             return [Summary(Count(earned.Count, "achievement") + " unlocked", $"{earned.Count} desbloqueado")];

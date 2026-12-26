@@ -115,7 +115,7 @@ public sealed partial class CollectionDexPage : DexScreen
             var game = save is null ? "This game" : LivingDexAutopilot.CartridgeName(save.GameLabel);
             var boxes = new Dictionary<int, Place>();
             return slot => boxes.TryGetValue(slot.Box, out var place) ? place
-                : boxes[slot.Box] = new Place($"{game} {(slot.Box < 0 ? "party" : $"box {slot.Box + 1}")}", save);
+                : boxes[slot.Box] = new Place($"{game} {(slot.Box < 0 ? "equipo" : $"box {slot.Box + 1}")}", save);
         }
         if (open is not null)
         {

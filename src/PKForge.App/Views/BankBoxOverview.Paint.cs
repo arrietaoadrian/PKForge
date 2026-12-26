@@ -62,7 +62,7 @@ public sealed partial class BankBoxOverview
             new("fashion", "Wallpaper", () => RunAsync(() => _page.PickWallpaperAsync(box))),
             new("padlock", locked ? "Unlock" : "Lock", () =>
             {
-                Status = _page.ToggleBoxLock(box) ? $"{BankBoxDecor.Label(box)} {(locked ? "unlocked" : "locked")}." : _page.StatusText;
+                Status = _page.ToggleBoxLock(box) ? $"{BankBoxDecor.Label(box)} {(locked ? "desbloqueado" : "bloqueado")}." : _page.StatusText;
                 Reload();
                 Repaint();
                 return Task.CompletedTask;
@@ -253,7 +253,7 @@ public sealed partial class BankBoxOverview
             a.Text(number, E(26) + 14, 28, size: 24);
             var x = E(20) + 14 + ChipArt.Measure(number, 24) + 6;
             a.Text(ChipArt.Fit(BankBoxDecor.Names.Get(card.Box) ?? "Box", page.Width - x - (card.Locked ? 26 : 8)), x, 21);
-            a.Text($"{card.Count} / {Slots}{(card.LivingDex ? " · Living dex" : "")}", x - 4, 35, t.Soft);
+            a.Text($"{card.Count} / {Slots}{(card.LivingDex ? " · Pokédex viva" : "")}", x - 4, 35, t.Soft);
             if (card.Locked) a.Icon("padlock", page.Width - 22, 13, t.Soft);
             a.Hits.Add(new ChipHit("open", 0, E(0), right + 60, 0, PaneTop));
         }

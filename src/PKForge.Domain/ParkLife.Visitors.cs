@@ -210,14 +210,14 @@ public sealed partial class ParkLife
         if (Arrive(new ParkLifeResident($"{VisitorPrefix}{wild.Species}:{now}", wild.Name, wild.Species, wild.Types, wild.Personality, Shiny: shiny),
             now + _random.Next(180_000, 360_000), place, now) is not { } visitor) return;
         DogsBark(visitor);
-        Highlight(visitor, shiny ? $"¡Un {wild.Name} variocolor entró en {(_map.Regions.FirstOrDefault(r => r.Id == place)?.Name ?? "the park")}!"
+        Highlight(visitor, shiny ? $"¡Un {wild.Name} variocolor entró en {(_map.Regions.FirstOrDefault(r => r.Id == place)?.Name ?? "el parque")}!"
             : $"Un {wild.Name} salvaje entró", shiny ? 3 : 1, shiny ? 90_000 : 30_000, shiny ? "A Shiny Visitor" : null, secret: shiny);
         var where = _map.Regions.FirstOrDefault(r => r.Id == place)?.Name ?? "the park";
         visitor.Plan.Enqueue(new Label("Wandered in from outside", "Curious"));
         visitor.Plan.Enqueue(new Act(ParkPose.LookUp, 1500, 0, ParkEmote.Question));
         visitor.Plan.Enqueue(new Journal(shiny
-            ? $"Un {wild.Name} variocolor entró en {where}{(Phase == ParkDayPhase.Night ? " tonight" : "")}. Todos sus colores estaban mal y todos se quedaron mirando."
-            : $"Un {wild.Name} salvaje entró en {where}{(Phase == ParkDayPhase.Night ? " tonight" : "")}."));
+            ? $"Un {wild.Name} variocolor entró en {where}{(Phase == ParkDayPhase.Night ? " esta noche" : "")}. Todos sus colores estaban mal y todos se quedaron mirando."
+            : $"Un {wild.Name} salvaje entró en {where}{(Phase == ParkDayPhase.Night ? " esta noche" : "")}."));
     }
 
     private const int ShinyOdds = 100;

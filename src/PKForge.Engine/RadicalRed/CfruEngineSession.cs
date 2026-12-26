@@ -765,7 +765,7 @@ internal class CfruEngineSession : ISaveEngineSession
         var species = Game.SpeciesIdByName(speciesName);
         if (species <= 0)
             return new GenerationOutcome(false,
-                $"{(speciesName.Length == 0 ? "That Pokémon" : speciesName)} no está en {_profile.GameName}.");
+                $"{(speciesName.Length == 0 ? "Ese Pokémon" : speciesName)} no está en {_profile.GameName}.");
 
         var scratch = new byte[PcMonSize];
         var mon = new RadicalRedMon(scratch, 0, false, Game);
@@ -813,7 +813,7 @@ internal class CfruEngineSession : ISaveEngineSession
 
         var dropped = moveNames.Count(name => name.Length > 0 && Game.MoveIdByName(name) == 0);
         var note = dropped > 0
-            ? $" {Words.Count(dropped, "move")} excluido: el juego no tiene {(dropped == 1 ? "it" : "them")}."
+            ? $" {Words.Count(dropped, "movimiento")} excluido: el juego no tiene {(dropped == 1 ? "ello" : "ellos")}."
             : string.Empty;
         return new GenerationOutcome(true,
             $"Creado, pero {_profile.GameName} no tiene verificación de legalidad.{note}");

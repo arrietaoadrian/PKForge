@@ -227,7 +227,7 @@ internal sealed partial class MysteryGiftPage
     {
         var items = gift.Gift.Details?.Items ?? [];
         (_got, _gotWhere, _written) = (gift, where, false);
-        _gotText = $"¡Recibiste {(!IsItem(gift) ? NameOf(gift) : gift.Gift.Details?.Opens is { Length: > 0 } ? gift.Title : items.Count == 1 ? items[0].Name : Count(items.Count, "item"))}!";
+        _gotText = $"¡Recibiste {(!IsItem(gift) ? NameOf(gift) : gift.Gift.Details?.Opens is { Length: > 0 } ? gift.Title : items.Count == 1 ? items[0].Name : Count(items.Count, "objeto"))}!";
         if (MotionSetting.Any)
         {
             Seen = View.Reception;

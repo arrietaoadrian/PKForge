@@ -767,7 +767,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         if (PendingRectangle is not { } r || slot < 0) return;
         PendingRectangle = r with { To = slot };
         var span = VisibleSlots.Count(s => s.Species is not null && InPendingRectangle(s.Slot));
-        Status = $"SELECCIÓN MÚLTIPLE - {(r.Mark ? "MARKING" : "UNMARKING")} {span} · LIBERAR PARA APLICAR";
+        Status = $"SELECCIÓN MÚLTIPLE - {(r.Mark ? "MARCANDO" : "DESMARCANDO")} {span} · LIBERAR PARA APLICAR";
     }
 
     /// <summary>Applies the rectangle; false when it never grew past its anchor (a plain tap).</summary>

@@ -833,7 +833,7 @@ public sealed class MonSummaryView : ContentView
         if (s.NatureName is not null && s.Nature is { } nature)
             blocks.Add(Row("Nature", s.NatureName, NatureFacts.IsNeutral(nature) ? "No stat raised or lowered." : NatureFacts.EffectLabel(nature)));
         if (f?.StatNature is { } mint)
-            blocks.Add(Row("Mint", f.StatNatureName ?? $"#{mint}", $"Las estadísticas lo siguen: {(NatureFacts.IsNeutral(mint) ? "neutral" : NatureFacts.EffectLabel(mint))}"));
+            blocks.Add(Row("Mint", f.StatNatureName ?? $"#{mint}", $"Las estadísticas lo siguen: {(NatureFacts.IsNeutral(mint) ? "neutro" : NatureFacts.EffectLabel(mint))}"));
         if (f?.FormArgument is { } formArgument) blocks.Add(Row("Form", s.FormName.Length > 0 ? s.FormName : s.SpeciesName, formArgument));
         if (s.IsShiny && f?.Shiny is ShinyKind.Square or ShinyKind.Star)
             blocks.Add(Row("Shiny", f.Shiny == ShinyKind.Square ? "Square sparkles" : "Star sparkles"));
@@ -853,7 +853,7 @@ public sealed class MonSummaryView : ContentView
         if (s.Pokerus is { } rus)
             blocks.Add(rus.Status switch
             {
-                PokerusStatus.Infectious => Row("Pokérus", "Infected", $"Cepa {rus.Strain}, queda {Words.Count(rus.Days, "day")}"),
+                PokerusStatus.Infectious => Row("Pokérus", "Infected", $"Cepa {rus.Strain}, queda {Words.Count(rus.Days, "día")}"),
                 PokerusStatus.Cured => Row("Pokérus", "Cured", "EV gains stay doubled"),
                 _ => Row("Pokérus", "Never infected"),
             });
@@ -972,7 +972,7 @@ public sealed class MonSummaryView : ContentView
     private static Block MoveBlock(SummaryMove move, MoveVerdict? verdict) => (c, y, right) =>
     {
         var width = right - LabelX;
-        var verdictLines = verdict is null ? [] : SummaryInk.Wrap($"{(verdict.Valid ? "Legal" : verdict.LegalIfHatched ? "Possibly legal" : "Illegal")} · {verdict.Reason}", 28, width);
+        var verdictLines = verdict is null ? [] : SummaryInk.Wrap($"{(verdict.Valid ? "Legal" : verdict.LegalIfHatched ? "Posiblemente legal" : "Ilegal")} · {verdict.Reason}", 28, width);
         var effect = string.IsNullOrWhiteSpace(move.Effect) ? [] : SummaryInk.Wrap(move.Effect, 28, width);
         var height = 150 + 34 * (verdictLines.Count + effect.Count);
         if (c is null) return height;
@@ -1021,7 +1021,7 @@ public sealed class MonSummaryView : ContentView
         if (battle.Speed is { } speed)
         {
             string List(IEnumerable<SpeedBenchmark> list) =>
-                string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Scarf)" : "")} {b.Speed}"));
+                string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Pañuelo)" : "")} {b.Speed}"));
             var lines = new List<string>();
             if (speed.Outspeeds.Count > 0) lines.Add("Supera la velocidad " + List(speed.Outspeeds));
             if (speed.Ties.Count > 0) lines.Add("Empates " + List(speed.Ties));
@@ -1104,7 +1104,7 @@ public sealed class MonSummaryView : ContentView
             yield return Row(trip.At.LocalDateTime.ToString("yyyy-MM-dd"), $"{trip.FromGame} → {trip.ToGame}",
                 trip.Restored ? $"Recuperé sus datos {trip.ToGame}." : null,
                 null);
-        if (history.Trips.Count > 8) yield return Text($"Y {Words.Count(history.Trips.Count - 8, "earlier trip")}.", SubInk);
+        if (history.Trips.Count > 8) yield return Text($"Y {Words.Count(history.Trips.Count - 8, "viaje anterior")}.", SubInk);
         var kept = history.Departures.Select(d => d.Game).Distinct(StringComparer.Ordinal).ToList();
         if (kept.Count > 0)
             yield return Text($"Copias guardadas: {string.Join("\u00A0· ", kept)}. Cada uno regresa cuando regresa allí.", SubInk);
@@ -1146,7 +1146,7 @@ public sealed class MonSummaryView : ContentView
         {
             // Non-breaking before each dot, so a wrapped line never starts with one.
             blocks.Add(Text(string.Join("\u00A0· ", s.RibbonNames), Gold));
-            blocks.Add(Text($"{Words.Count(s.RibbonCount, "ribbon")}  ·  {Words.Count(s.MarkCount, "mark")}", SubInk));
+            blocks.Add(Text($"{Words.Count(s.RibbonCount, "cinta")}  ·  {Words.Count(s.MarkCount, "marca")}", SubInk));
         }
         else blocks.Add(Text("No ribbons or marks yet.", SubInk));
         if (history is { Trips.Count: > 0 }) blocks.AddRange(HistoryBlocks(history));

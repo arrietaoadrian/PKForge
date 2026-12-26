@@ -798,7 +798,7 @@ public sealed partial class PokeparkPage : ContentPage, IPadHandler, IPadStickHa
             if (hash != parts[1])
             {
                 await ParkDialogue.ShowAsync(_host, mon.Name,
-                    $"{mon.Name} vino de {(mon.Origin.Length > 0 ? mon.Origin : "another save")}. Abra ese archivo guardado para encontrarlo: {where}.", voice: MenuSounds.VoiceOf(mon.Species));
+                    $"{mon.Name} vino de {(mon.Origin.Length > 0 ? mon.Origin : "otra partida")}. Abra ese archivo guardado para encontrarlo: {where}.", voice: MenuSounds.VoiceOf(mon.Species));
                 return;
             }
             var boxes = services.GetRequiredService<BoxBrowserPage>();
@@ -974,7 +974,7 @@ public sealed partial class PokeparkPage : ContentPage, IPadHandler, IPadStickHa
         if (made is null)
         {
             _treasures.Add(keepsake);
-            return $"Ningún {caught.Name} legal encaja con {(era is { } wanted ? $"Generation {Numerals[wanted - 1]}" : "that game")}, por lo que no se agregó nada. Te deja un recuerdo antes de regresar a casa.";
+            return $"Ningún {caught.Name} legal encaja con {(era is { } wanted ? $"Generation {Numerals[wanted - 1]}" : "ese juego")}, por lo que no se agregó nada. Te deja un recuerdo antes de regresar a casa.";
         }
         var bank = services.GetRequiredService<IBankService>();
         var entry = bank.Add(made.Data, made.Info with { SourceName = "Poképark" });

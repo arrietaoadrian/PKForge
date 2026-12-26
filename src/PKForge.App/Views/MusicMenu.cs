@@ -93,7 +93,7 @@ public static class MusicMenu
         var documents = await picker.PickManyAsync();
         if (documents.Count == 0) return;
         var added = music.Add(documents);
-        status(added > 0 ? $"Se agregó {Words.Count(added, "track")} a la biblioteca de música." : "Those files are already in the library.");
+        status(added > 0 ? $"Se agregó {Words.Count(added, "pista")} a la biblioteca de música." : "Those files are already in the library.");
     }
 
     private static async Task ClearAsync(Grid host, IMusicPlayer music)

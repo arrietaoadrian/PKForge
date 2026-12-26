@@ -552,7 +552,7 @@ public sealed class LivingDexExecutor(
             var summary = cancelled
                 ? !rolledBack ? "Canceled before anything was written." : rollbackError is null ? "Canceled: every save was put back exactly as it was." : "Canceled."
                 // A save that was cut has been put back by now, or is the rollback's own problem.
-                : $"Detenido: {(error is SaveWriteInterruptedException ? "A save couldn't be written." : why)}"
+                : $"Detenido: {(error is SaveWriteInterruptedException ? "No se pudo escribir una partida." : why)}"
                     + (!rolledBack ? why.Contains("nothing was written", StringComparison.Ordinal) ? "" : " Nothing was written." : rollbackError is null ? " Every save was put back exactly as it was." : "");
             if (rollbackError is not null) summary += $" Problema de reversión: {rollbackError} utilice puntos de restauración para recuperarse.";
             progress?.Report(new LivingDexProgress(LivingDexPhase.Finished, total, total, summary));

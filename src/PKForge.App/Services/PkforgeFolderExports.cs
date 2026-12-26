@@ -22,7 +22,7 @@ public static class PkforgeFolderExports
         {
             var batch = await Task.Run(files);
             var written = await Task.Run(() => mirror.ExportAsync(batch, $"{DateTime.Now:yyyy-MM-dd HHmm} - {label}"));
-            return $"{written} .pk file{(written == 1 ? "" : "s")} from {label} saved to {here}.";
+            return $"{written} archivo{(written == 1 ? "" : "s")} .pk de {label} guardado en {here}.";
         }
         catch (Exception error)
         {

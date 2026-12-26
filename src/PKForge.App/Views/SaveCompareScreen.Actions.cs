@@ -212,7 +212,7 @@ internal sealed partial class SaveCompareScreen
         var drawn = BoxBrowserPage.Drawing(read.Save.ArtLabel ?? read.Save.GameLabel, read.Save.Generation);
         var answer = await SendScreen.AskAsync(Host, Sprites, new SendRequest(group, [place], 0)
         {
-            From = mine.Name, Where = $"{mine.Name}, {(mon.InTeam ? "Party" : read.OwnNameOf(mon.Slot.Box) ?? $"Box {mon.Slot.Box + 1}")}", Save = read.Save, Art = read.Save.ArtLabel,
+            From = mine.Name, Where = $"{mine.Name}, {(mon.InTeam ? "Equipo" : read.OwnNameOf(mon.Slot.Box) ?? $"Box {mon.Slot.Box + 1}")}", Save = read.Save, Art = read.Save.ArtLabel,
             Drawn = _ => drawn, Copy = true, OneScreen = SendFlow.OneScreen,
             Check = SendFlow.Checks(transfer, group),
             Judge = _ => read.AskAsync(session => summaries.Build(session, mon.Slot.Box, mon.Slot.Slot, true)),

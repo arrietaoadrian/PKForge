@@ -409,7 +409,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
     {
         var ratio = _tables.GenderRatio(mon.Species);
         if (ratio is 0 or 254 or 255 || gender is not (0 or 1))
-            throw new NotSupportedException($"{_tables.SpeciesName(mon.Species)} es siempre {(ratio == 255 ? "genderless" : ratio == 254 ? "female" : "male")}.");
+            throw new NotSupportedException($"{_tables.SpeciesName(mon.Species)} es siempre {(ratio == 255 ? "sin género" : ratio == 254 ? "hembra" : "macho")}.");
         mon.SetGender(gender, ratio);
     }
 
@@ -423,7 +423,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
         new($"Pokémon {GameName} no tiene {what}.");
 
     private static NotSupportedException ReadOnly(string what, string why) =>
-        new($"{what} cannot be changed in a Pokémon {GameName} save: {why}.");
+        new($"{what} no se puede cambiar en una partida de Pokémon {GameName}: {why}.");
 
     private static NotSupportedException NotYet(string what) =>
         HackRefusal.NotYet($"{what} no está disponible para Pokémon {GameName}.");

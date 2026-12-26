@@ -94,7 +94,7 @@ internal sealed partial class SettingsPage
     private void Style(bool pixel)
     {
         PixelLookSetting.On = pixel;
-        AppLog.Info("look", $"El jugador estableció el estilo en {(pixel ? "pixel" : "smooth")}");
+        AppLog.Info("look", $"El jugador estableció el estilo en {(pixel ? "píxel" : "suave")}");
         _home.Say("Menus change when PKForge starts again.");
         Board.Free();
     }

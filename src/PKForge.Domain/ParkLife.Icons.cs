@@ -115,7 +115,7 @@ public sealed partial class ParkLife
                 if (marked.Length > 0) Highlight(actor, $"¡{actor.Resident.Name} está dibujando caras dormidas!", 2, 20_000);
                 if (marked.Length > 0)
                     _moments.Add(new ParkMoment(ParkSocialEventKind.Conflict, actor.Resident.Id, marked[0].Resident.Id,
-                        $"{actor.Resident.Name} dibujó todo el {(marked.Length == 1 ? "face" : "faces")} de {Names(marked)} mientras dormían escuchando su canción. No tienen idea todavía."));
+                        $"{actor.Resident.Name} dibujó todo el {(marked.Length == 1 ? "cara" : "caras")} de {Names(marked)} mientras dormían escuchando su canción. No tienen idea todavía."));
                 return true;
         }
         return false;

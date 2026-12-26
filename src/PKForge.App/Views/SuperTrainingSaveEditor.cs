@@ -95,7 +95,7 @@ public static class SuperTrainingSaveEditor
         {
             var records = SuperTrainingService.Get(session).Records;
             var picked = await PickerMenu.ShowAsync(host, Records, [.. records.Select(r => new PickItem(r.Index,
-                $"{r.Index + 1:00} · {r.Stage}{(r.Unlocked ? "" : " · locked")}",
+                $"{r.Index + 1:00} · {r.Stage}{(r.Unlocked ? "" : " · bloqueado")}",
                 Detail: r.HasRecord ? $"{Time(r.Time1)} {r.Holder1} · {Time(r.Time2)} {r.Holder2}" : "No record"))]);
             if (picked is null) return true;
             var record = records[picked.Id];

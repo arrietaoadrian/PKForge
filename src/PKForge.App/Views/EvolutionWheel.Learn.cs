@@ -229,7 +229,7 @@ internal sealed partial class EvolutionWheel
     }
 
     private static string Said(EvolutionKnownMove move) =>
-        $"{TypeFacts.Name(move.Fact.Type)} {(move.Fact.Category == MoveCategory.Status ? "No damage" : move.Fact.Power > 1 ? $"Power {move.Fact.Power}" : "Power varies")} {move.MaxPP} PP";
+        $"{TypeFacts.Name(move.Fact.Type)} {(move.Fact.Category == MoveCategory.Status ? "Sin daño" : move.Fact.Power > 1 ? $"Power {move.Fact.Power}" : "Potencia variable")} {move.MaxPP} PP";
 
     /// <summary>The new move in the window: what it is, what it does, and which ones come after it.</summary>
     private void PaintOffer(ChipArt a, EvolutionMoveOffer offer, IReadOnlyList<EvolutionMoveOffer> next)

@@ -127,7 +127,7 @@ public static class RaidEditor
             if (await BlockedAsync(host, SevenStar)) continue;
             if (choice == ResetAll)
             {
-                if (!await WriteAsync(viewModel, slot, s => $"{Words.Count(RaidService.ResetAllSevenStar(s), "7-star raid")} restablecer.")) return false;
+                if (!await WriteAsync(viewModel, slot, s => $"{Words.Count(RaidService.ResetAllSevenStar(s), "incursión de 7 estrellas")} restablecer.")) return false;
                 continue;
             }
             var raid = raids.FirstOrDefault(r => SevenStarLabel(r) == choice);
@@ -156,5 +156,5 @@ public static class RaidEditor
 
     // The identifier is the first distribution date (yyyymmdd), so it reads as one.
     private static string SevenStarLabel(SevenStarRaid raid) =>
-        $"{raid.Identifier} · {(raid.Captured ? "caught" : raid.Defeated ? "defeated" : "not done")}";
+        $"{raid.Identifier} · {(raid.Captured ? "capturado" : raid.Defeated ? "derrotado" : "sin completar")}";
 }

@@ -90,7 +90,7 @@ internal sealed class RoamerEditor : SaveWindow
     private Task RerollAsync(RoamerInfo on, bool shiny) => WriteAsync(s =>
     {
         var after = RoamerService.Reroll(s, on.Index, shiny);
-        return $"{after.SpeciesName}: PID {after.Pid:X8}{(after.IsShiny ? ", shiny" : "")}.";
+        return $"{after.SpeciesName}: PID {after.Pid:X8}{(after.IsShiny ? ", variocolor" : "")}.";
     });
 
     private async Task StateAsync(RoamerInfo on)
@@ -104,6 +104,6 @@ internal sealed class RoamerEditor : SaveWindow
     {
         if (await StatsPopup.ShowSingleAsync(_host, "Times met", (int)(on.TimesEncountered ?? 0), 9999) is not { } times) return;
         var state = Math.Max(0, RoamerService.Gen6States.ToList().IndexOf(on.State));
-        await WriteAsync(s => $"{RoamerService.SetGen6State(s, state, (uint)times).Label}: cumplió con {Words.Count(times, "time")}.");
+        await WriteAsync(s => $"{RoamerService.SetGen6State(s, state, (uint)times).Label}: cumplió con {Words.Count(times, "tiempo")}.");
     }
 }

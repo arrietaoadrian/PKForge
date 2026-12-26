@@ -71,7 +71,7 @@ public static class RaidService
             {
                 var den = List8(swsh, area).GetRaid(index);
                 var detail = den.IsActive
-                    ? $"{den.Stars + 1}★ · {KindName(den.DenType)}{(den.WattsHarvested ? "" : " · watts ready")}"
+                    ? $"{den.Stars + 1}★ · {KindName(den.DenType)}{(den.WattsHarvested ? "" : " · vatios listos")}"
                     : "No beam";
                 return new RaidDen(area, index, den.IsActive, den.Seed, detail, IsWatchtower(area, index),
                     den.IsActive && !den.WattsHarvested);

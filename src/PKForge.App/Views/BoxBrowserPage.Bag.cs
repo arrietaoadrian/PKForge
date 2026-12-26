@@ -192,7 +192,7 @@ public sealed partial class BoxBrowserPage
             return scene with
             {
                 Title = _adding ? _fromBank ? "Item Bank" : "Add an item" : title,
-                Aside = _adding ? _fromBank ? title : $"{title}, {_catalog.Count} tipos" : Pouch.Items.Count == 0 ? "" : $"{Pouch.Items.Count} {(Pouch.Items.Count == 1 ? "kind" : "kinds")}, {total:N0} en total",
+                Aside = _adding ? _fromBank ? title : $"{title}, {_catalog.Count} tipos" : Pouch.Items.Count == 0 ? "" : $"{Pouch.Items.Count} {(Pouch.Items.Count == 1 ? "tipo" : "tipos")}, {total:N0} en total",
                 Item = name, Emblem = name is null ? _pages[_page].Icon : null, Name = name ?? title,
                 Note = NoteOf(looked), Facts = facts,
                 Told = _status.Length > 0 ? _status : scene.Told, More = _status.Length > 0 ? "" : scene.More.Length == 0 && looked?.FirstSeen is { } first ? $"visto por primera vez en {first}." : scene.More,
@@ -585,9 +585,9 @@ public sealed partial class BoxBrowserPage
             {
                 foreach (var change in changes)
                     s.SetItemCount(change.Pouch, change.Item, change.Count);
-                return new GenerationOutcome(true, $"El preajuste cambió {Words.Count(changes.Count, "item")}.");
+                return new GenerationOutcome(true, $"El preajuste cambió {Words.Count(changes.Count, "objeto")}.");
             }, _slotSeed, refreshSlot: false, action: SaveAction.EditInventory);
-            Report(ok ? $"Preajuste aplicado: {Words.Count(changes.Count, "item")}." : _viewModel.Status);
+            Report(ok ? $"Preajuste aplicado: {Words.Count(changes.Count, "objeto")}." : _viewModel.Status);
             Read();
         }
 
@@ -607,7 +607,7 @@ public sealed partial class BoxBrowserPage
             var name = existing?.Name ?? await TextPopup.ShowLineAsync(_host, "Preset name", "Name your bag preset (60 characters max)");
             if (string.IsNullOrWhiteSpace(name)) return;
             store.Save(new ItemPreset(existing?.Id ?? Guid.NewGuid().ToString("N"), name, Session.Generation, entries));
-            Report($"Preajuste guardado: {Words.Count(entries.Length, "item")}.");
+            Report($"Preajuste guardado: {Words.Count(entries.Length, "objeto")}.");
         }
 
         private async Task ShowPersonalPresetsAsync(PKForge.Infrastructure.ItemPresetStore store)
@@ -626,7 +626,7 @@ public sealed partial class BoxBrowserPage
                 if (index < 0) return;
                 var preset = presets[index];
                 var action = await PadMenu.ShowAsync(_host, preset.Name,
-                    $"{Words.Count(preset.Items.Count, "item")}, generación {preset.Generation}",
+                    $"{Words.Count(preset.Items.Count, "objeto")}, generación {preset.Generation}",
                     new PadOption("Apply preset", IconPath: "confirm"),
                     new PadOption("Update from current bag", IconPath: "refresh"),
                     new PadOption("Rename", IconPath: "rename"),
@@ -656,7 +656,7 @@ public sealed partial class BoxBrowserPage
                         continue;
                     }
                     if (!await PadMenu.ConfirmAsync(_host, "Apply item preset?",
-                        $"{Words.Count(changes.Count, "item")} establecido, {preset.Items.Count - changes.Count} no en este juego.", "Apply")) continue;
+                        $"{Words.Count(changes.Count, "objeto")} establecido, {preset.Items.Count - changes.Count} no en este juego.", "Apply")) continue;
                     var ok = await _viewModel.RunMutationAsync(s =>
                     {
                         var original = s.GetBag().SelectMany(pouch => pouch.Items.Select(item =>
@@ -678,9 +678,9 @@ public sealed partial class BoxBrowserPage
                                 s.SetItemCount(item.Pouch, item.ItemId, original.GetValueOrDefault((item.Pouch, item.ItemId)));
                             throw;
                         }
-                        return new GenerationOutcome(true, $"El preajuste cambió {Words.Count(changes.Count, "item")}.");
+                        return new GenerationOutcome(true, $"El preajuste cambió {Words.Count(changes.Count, "objeto")}.");
                     }, _slotSeed, refreshSlot: false, action: SaveAction.EditInventory);
-                    Report(ok ? $"Preajuste aplicado: {Words.Count(changes.Count, "item")}." : _viewModel.Status);
+                    Report(ok ? $"Preajuste aplicado: {Words.Count(changes.Count, "objeto")}." : _viewModel.Status);
                     Read();
                     return;
                 }

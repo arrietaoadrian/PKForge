@@ -93,7 +93,7 @@ public static class PksmEntityConversion
         var format = EntityBytes.FormatOf(pk);
         var reread = EntityBytes.Parse(bytes, format);
         if (reread is null || reread.GetType() != pk.GetType())
-            return new(null, null, $"PKForge leería esto {pk.GetType().Name} como {reread?.GetType().Name ?? "nothing"}");
+            return new(null, null, $"PKForge leería esto {pk.GetType().Name} como {reread?.GetType().Name ?? "nada"}");
 
         var info = new BankEntryInfo(pk.Species, pk.Form, pk.IsShiny,
             pk.IsNicknamed ? pk.Nickname : GameInfo.GetStrings("en").specieslist[pk.Species],

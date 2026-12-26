@@ -53,7 +53,7 @@ public sealed partial class BoxBrowserPage
         var drawn = Drawing(from?.ArtLabel ?? from?.GameLabel ?? name, _viewModel.Save?.Generation ?? 0);
         var answer = await SendFlow.AskAsync(_hostGrid, _sprites, new SendRequest(group, places, SendFlow.First(places, from, bank: false))
         {
-            From = name, Where = boxes.Count > 1 ? $"{name}, {boxes.Count} casillas" : $"{name}, {(boxes[0] < 0 ? "Party" : BoxTitle(session, boxes[0]))}",
+            From = name, Where = boxes.Count > 1 ? $"{name}, {boxes.Count} casillas" : $"{name}, {(boxes[0] < 0 ? "Equipo" : BoxTitle(session, boxes[0]))}",
             Save = from, Art = from?.ArtLabel ?? name, Drawn = _ => drawn, Copy = copy, MayCopy = HardcoreMode.Guard.Allows(SaveAction.Duplicate),
             WhyNotMove = copy ? WhyTheyStay(session, slots, marked) : null, OneScreen = SendFlow.OneScreen,
             Check = SendFlow.Checks(transfer, group),

@@ -396,7 +396,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
 
         var folder = await picker.PickFolderAsync();
         if (folder is null) return;
-        var overlay = LoadingOverlay.Show(_hostGrid, "Packing the archive…", $"Writing .pk files to {folder.DisplayName}.");
+        var overlay = LoadingOverlay.Show(_hostGrid, "Packing the archive…", $"Escribiendo archivos .pk en {folder.DisplayName}.");
         try
         {
             var exported = await Task.Run(() => BankArchive.ExportAsync(_bank, files, folder.TreeId, candidates));
@@ -442,7 +442,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         {
             var written = await Task.Run(() => PkFileExport.WriteAsync(files, folder.TreeId,
                 [.. entries.Select(e => BankEntryFiles.PkFileFor(e, _bank.GetData(e.Id)))]));
-            _boxViewModel.Status = $"{written} .pk file{(written == 1 ? "" : "s")} from {label} saved to {folder.DisplayName}.";
+            _boxViewModel.Status = $"{written} archivo{(written == 1 ? "" : "s")} .pk de {label} guardado en {folder.DisplayName}.";
         }
         catch (Exception error)
         {
@@ -547,7 +547,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         var folder = await picker.PickFolderAsync();
         if (folder is null) return;
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Import from folder?",
-            $"Every .pk file in {folder.DisplayName} joins the Bank. Exact copies are skipped.",
+            $"Cada archivo .pk en {folder.DisplayName} se une al Banco. Las copias exactas se omiten.",
             "Import");
         if (!confirmed) return;
 
@@ -559,7 +559,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                 files, folder.TreeId, (done, total) => overlay.Report(done, total), overlay.Cancellation.Token));
             _boxViewModel.Status = summary.Imported == 0 && summary.SkippedDuplicates == 0
                 ? "No recognizable Pokémon in that folder."
-                : $"{summary.Imported} importado · {Words.Count(summary.SkippedDuplicates, "duplicate")} omitido"
+                : $"{summary.Imported} importado · {Words.Count(summary.SkippedDuplicates, "duplicado")} omitido"
                   + (summary.Rejected > 0 ? $" · {summary.Rejected} ilegible" : "") + ".";
         }
         catch (OperationCanceledException)
@@ -1683,7 +1683,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             return true;
         }
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Rearrange now?",
-            $"{moving} de {scopeCount} Pokémon {(toNewBoxes ? moving == 1 ? "goes to" : "go to" : moving == 1 ? "changes place in" : "change place in")} {where}.",
+            $"{moving} de {scopeCount} Pokémon {(toNewBoxes ? moving == 1 ? "va a" : "van a" : moving == 1 ? "cambia de lugar en" : "cambian de lugar en")} {where}.",
             "Sort");
         if (!confirmed) return false;
 

@@ -24,7 +24,7 @@ internal static class PartnerOverlay
         var played = await PlayAsync(host, partner, sprites);
         if (HomeWidgets.HasAny(HomeWidgetKind.Partner)) return;
         if (await WidgetMenu.OfferOnceAsync(host, HomeWidgetKind.Partner, $"El widget de socio muestra {partner.Name} en su pantalla de inicio.")) return;
-        var how = $"Agregue el widget de socio desde Configuración, en {(TouchMode.On ? "Widgets" : "Home-screen widgets")}.";
+        var how = $"Agregue el widget de socio desde Configuración, en {(TouchMode.On ? "Widgets" : "Widgets de pantalla de inicio")}.";
         say(played ? how : $"{Line(partner)} {how}");
     }
 

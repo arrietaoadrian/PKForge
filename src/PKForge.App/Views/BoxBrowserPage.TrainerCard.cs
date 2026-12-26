@@ -121,7 +121,7 @@ public sealed partial class BoxBrowserPage
                 var badge = badges[i];
                 return (Cell("", EditKind.Tile) with { Badge = TrainerCardPaint.BadgeKey(badge.Region, badge.Name), On = badge.Obtained, Dark = !badge.Obtained, Value = badge.Name },
                     Stops(() => BadgesAsync([.. badges.Select((b, j) => j == i ? !b.Obtained : b.Obtained)]), badge.Name + (badge.Name.EndsWith("Badge", StringComparison.Ordinal) ? "" : " Badge"),
-                        regions ? $"{badge.Region}, {(badge.Obtained ? "earned." : "not yet.")}" : badge.Obtained ? "earned." : "not yet.", badge.Obtained ? "Take it" : "Give it"));
+                        regions ? $"{badge.Region}, {(badge.Obtained ? "ganada." : "aún no.")}" : badge.Obtained ? "earned." : "not yet.", badge.Obtained ? "Take it" : "Give it"));
             });
             Do("All the badges", "art_legal", () => BadgesAsync([.. badges.Select(_ => true)]), "X", "All", off: _readOnly || badges.All(b => b.Obtained));
             Do("No badge", "px_clear", () => BadgesAsync([.. badges.Select(_ => false)]), off: _readOnly || !badges.Any(b => b.Obtained));

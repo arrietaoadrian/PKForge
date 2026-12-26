@@ -208,7 +208,7 @@ public sealed class WalkerStepService : Service
             AppLog.Warn("walker", "El contador de pasos rechazó al oyente del servicio de pasos.");
             return false;
         }
-        AppLog.Info("walker", $"El servicio de pasos contiene el contador de pasos {(sensor.IsWakeUpSensor ? "wakeup" : "plain")}, agrupado hasta {WalkerBackground.ReportLatency.TotalMinutes:0} min.");
+        AppLog.Info("walker", $"El servicio de pasos contiene el contador de pasos {(sensor.IsWakeUpSensor ? "activación" : "normal")}, agrupado hasta {WalkerBackground.ReportLatency.TotalMinutes:0} min.");
         return true;
     }
 

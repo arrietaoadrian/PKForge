@@ -522,7 +522,7 @@ public sealed partial class EvolutionService : IEvolutionService
     }
 
     private static string NoRoom(List<ushort> left, Met? met) => left.Count == 0 || met is null ? string.Empty
-        : $" No había espacio para {string.Join(" and ", left.Select(MoveName))} al lado de {MoveName(met.Taught)}.";
+        : $" No había espacio para {string.Join(" y ", left.Select(MoveName))} al lado de {MoveName(met.Taught)}.";
 
     private static int FreeSlot(PKM pk)
     {

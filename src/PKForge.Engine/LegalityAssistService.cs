@@ -162,7 +162,7 @@ public sealed class LegalityAssistService : ILegalityAssistService
         preview.Candidate.Span.CopyTo(updated.Data);
         updated.RefreshChecksum();
         Place(engine.SaveFile, preview.Box, preview.Slot, updated);
-        return new GenerationOutcome(true, $"{preview.Title}: {Words.Count(preview.Changes.Count, "field")} actualizado.");
+        return new GenerationOutcome(true, $"{preview.Title}: {Words.Count(preview.Changes.Count, "campo")} actualizado.");
     }
 
     // ───────────────────────────── suggestions ─────────────────────────────

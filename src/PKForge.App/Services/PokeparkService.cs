@@ -54,7 +54,7 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
             result.Add(new ParkPokemon($"save:{documentId}:{slot.Box}:{slot.Slot}",
                 species, slot.Form, slot.IsShiny,
                 string.IsNullOrWhiteSpace(slot.Nickname) ? SpeciesName(species) : slot.Nickname,
-                $"{document.DisplayName} · {(slot.Box < 0 || slot.Also is not null ? "Party" : $"Box {slot.Box + 1}")} · Ranura {(slot.Also?.Slot ?? slot.Slot) + 1}",
+                $"{document.DisplayName} · {(slot.Box < 0 || slot.Also is not null ? "Equipo" : $"Box {slot.Box + 1}")} · Ranura {(slot.Also?.Slot ?? slot.Slot) + 1}",
                 GameName: gameName, TrainerName: trainer, Origin: document.DisplayName,
                 Soul: SoulOf(() => PKForge.Engine.ParkSourceReader.Soul(session, slot.Box, slot.Slot))));
         }
@@ -253,7 +253,7 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
                 ?? Encoding.UTF8.GetBytes(soul.Length > 0 ? soul : $"{detail.OriginalTrainer}:{detail.Nickname}:{string.Join('.', detail.IVs)}")));
             return new ParkPokemon($"save:{documentId}:{box}:{slot}:{fingerprint}", detail.Species,
                 detail.Form, detail.IsShiny, string.IsNullOrWhiteSpace(detail.Nickname) ? detail.SpeciesName : detail.Nickname,
-                $"{document.DisplayName} · {(box < 0 ? "Party" : $"Box {box + 1}")} · Ranura {slot + 1}",
+                $"{document.DisplayName} · {(box < 0 ? "Equipo" : $"Box {box + 1}")} · Ranura {slot + 1}",
                 GameName: $"Generación {session.Generation}", TrainerName: trainer, Origin: document.DisplayName,
                 Soul: soul);
         }, "This Pokémon could not be read.");

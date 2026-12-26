@@ -99,7 +99,7 @@ public static class CollectionCenter
         }
         var boxes = (files.Count + FileBankService.SlotsPerBox - 1) / FileBankService.SlotsPerBox;
         var confirmed = await PadMenu.ConfirmAsync(host, "Deposit in the Bank",
-            $"\"{boxName}\" contiene {files.Count} Pokémon. Llegarán en {(boxes == 1 ? "a fresh Bank box" : $"{boxes} fresh Bank boxes")}.",
+            $"\"{boxName}\" contiene {files.Count} Pokémon. Llegarán en {(boxes == 1 ? "una caja nueva del Banco" : $"{boxes} fresh Bank boxes")}.",
             "Deposit");
         if (!confirmed) return false;
 

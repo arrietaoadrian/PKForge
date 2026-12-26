@@ -219,7 +219,7 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
     {
         var refusal = box == -1 ? _partyRefusal : _storageRefusal;
         if (refusal is not null)
-            throw HackRefusal.Because($"PKForge no puede cambiar el {(box == -1 ? "party" : "boxes")} en este guardado de Origin HeartGold.", refusal);
+            throw HackRefusal.Because($"PKForge no puede cambiar el {(box == -1 ? "equipo" : "cajas")} en este guardado de Origin HeartGold.", refusal);
     }
 
     private static NotSupportedException ReadOnly(string what, string why = "not supported") =>

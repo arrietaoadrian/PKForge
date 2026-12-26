@@ -195,7 +195,7 @@ public static class EventFlagService
         flags.Set(index, value);
         backend.AfterWrite?.Invoke();
         flags.Labels.TryGetValue(index, out var label);
-        return new GenerationOutcome(true, $"{Said("Flag", flags.Id(index), label, flags.Numbered)} {(value ? "set" : "cleared")}");
+        return new GenerationOutcome(true, $"{Said("Indicador", flags.Id(index), label, flags.Numbered)} {(value ? "conjunto" : "despejado")}");
     }
 
     /// <summary>Stores a work var; values outside the var's storage range are refused, never wrapped.</summary>
@@ -211,7 +211,7 @@ public static class EventFlagService
         work.Set(index, value);
         backend.AfterWrite?.Invoke();
         work.Labels.TryGetValue(index, out var label);
-        return new GenerationOutcome(true, $"{Said("Value", work.Id?.Invoke(index) ?? Decimal(index), label, work.Id is null)} = {value}");
+        return new GenerationOutcome(true, $"{Said("Valor", work.Id?.Invoke(index) ?? Decimal(index), label, work.Id is null)} = {value}");
     }
 
     /// <summary>A number helps to find it again; an internal name says nothing its label doesn't.</summary>

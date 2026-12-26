@@ -42,7 +42,7 @@ public sealed partial class ParkLife
         var where = PassName(pass);
         Add(snorlax, new Label("Looking for a comfy spot", "Sleepy"), new GoTo(new(pass.X, pass.Y)),
             new Label($"Dormido profundamente en {where}", "Sleepy"), new Act(ParkPose.Lie, 1500, pass.Facing, ParkEmote.Ellipsis), new LieAcross(true), new Tally($"bridge:{snorlax.Resident.Id}"),
-            new Spotlight($"¡{snorlax.Resident.Name} se quedó dormido sobre {(pass.Y > 600 ? "the bridge" : "the shrine's stairs")}! Habla con él para tocar la Poké Flauta.", 3, 150_000, "The Sleeping Giant"),
+            new Spotlight($"¡{snorlax.Resident.Name} se quedó dormido sobre {(pass.Y > 600 ? "el puente" : "las escaleras del santuario")}! Habla con él para tocar la Poké Flauta.", 3, 150_000, "The Sleeping Giant"),
             new Act(ParkPose.Sleep, random.Next(150_000, 300_000), pass.Facing, ParkEmote.Sleep), new LieAcross(false),
             new Act(ParkPose.Wake, 1400), new Act(ParkPose.DeepBreath, 1800), new Label("Ambling off, still yawning", "Sleepy"));
         if (FreePoint(snorlax.Navigator, random, snorlax, land: true) is { } away) Add(snorlax, new GoTo(away, .7f));
@@ -81,7 +81,7 @@ public sealed partial class ParkLife
                     if (sleepers.Length >= 2)
                     {
                         _bellyTold[told.SnorlaxId] = Today;
-                        Highlight(bed, $"¡{Names(sleepers)} {(sleepers.Length == 1 ? "is" : "are")} dormido el {bed.Resident.Name}!", 2, 120_000);
+                        Highlight(bed, $"¡{Names(sleepers)} {(sleepers.Length == 1 ? "es" : "son")} dormido el {bed.Resident.Name}!", 2, 120_000);
                         _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, sleepers[0].Resident.Id, told.SnorlaxId,
                             $"{Names(sleepers)} se quedó dormido sobre {bed.Resident.Name} y sus alrededores. {bed.Resident.Name} no se dio cuenta."));
                     }
@@ -126,7 +126,7 @@ public sealed partial class ParkLife
         {
             blocker.QueueTold = true;
             _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, blocker.Resident.Id, "",
-                $"{them} se quedó dormido justo enfrente de {(blocker.Y > 600 ? "the bridge" : "the shrine's stairs")}. Detrás de él se formó una cola."));
+                $"{them} se quedó dormido justo enfrente de {(blocker.Y > 600 ? "el puente" : "las escaleras del santuario")}. Detrás de él se formó una cola."));
         }
         // The bold try to shift it. It does not shift.
         if (waited > PushAfter && blocker.PushedBy is null &&

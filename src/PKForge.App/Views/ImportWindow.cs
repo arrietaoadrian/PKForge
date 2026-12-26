@@ -195,7 +195,7 @@ internal sealed class ImportWindow : DialWindow
         {
             // What nobody could read has the line under the name to itself.
             a.A.Text(ChipArt.Fit(set.Verdict, from + room - end), end, y + 19, soft);
-            a.A.Text(ChipArt.Fit($"{(unread == 1 ? "Not read" : $"{unread} lines not read")}: {Line(set)}", room), under, y + 37, lit ? t.Ink : TouchArt.DangerInk);
+            a.A.Text(ChipArt.Fit($"{(unread == 1 ? "No leído" : $"{unread} lines not read")}: {Line(set)}", room), under, y + 37, lit ? t.Ink : TouchArt.DangerInk);
         }
         if (!can) return;
         a.Chip(x1 - 10, m, _on[i]);

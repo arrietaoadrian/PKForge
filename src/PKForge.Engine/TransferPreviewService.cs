@@ -162,7 +162,7 @@ public sealed class TransferPreviewService
         if (before.Gender != after.Gender)
             yield return $"Género: {GenderName(before.Gender)} → {GenderName(after.Gender)}.";
         if (before.IsShiny != after.IsShiny)
-            yield return $"Estado variocolor: {(before.IsShiny ? "shiny" : "not shiny")} → {(after.IsShiny ? "shiny" : "not shiny")}.";
+            yield return $"Estado variocolor: {(before.IsShiny ? "variocolor" : "no variocolor")} → {(after.IsShiny ? "variocolor" : "no variocolor")}.";
         if (before.Form != after.Form)
             yield return $"Formulario: {before.Form} → {after.Form}.";
 
@@ -202,7 +202,7 @@ public sealed class TransferPreviewService
         if (!string.Equals(before.Nickname, after.Nickname, StringComparison.Ordinal))
             yield return $"Apodo: '{before.Nickname}' → '{after.Nickname}'.";
         else if (before.IsNicknamed != after.IsNicknamed)
-            yield return $"Bandera de apodo: {(before.IsNicknamed ? "nicknamed" : "species name")} → {(after.IsNicknamed ? "nicknamed" : "species name")}.";
+            yield return $"Bandera de apodo: {(before.IsNicknamed ? "con apodo" : "nombre de especie")} → {(after.IsNicknamed ? "con apodo" : "nombre de especie")}.";
 
         if (!string.Equals(before.OriginalTrainerName, after.OriginalTrainerName, StringComparison.Ordinal))
             yield return $"Entrenador original: '{before.OriginalTrainerName}' → '{after.OriginalTrainerName}'.";

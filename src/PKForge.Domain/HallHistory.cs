@@ -93,7 +93,7 @@ public sealed class HallHistory
         if (info.Capabilities.StoresClearNumber)
         {
             var next = teams.Count == 0 ? 1 : teams.Max(t => t.ClearNumber ?? 0) + 1;
-            return (teams.Count == 0 ? "First clear" : $"Borrar {next}", "fechado hoy" + (full ? $"; {(teams.Count > 1 ? teams[1].Label.Replace("#", "", StringComparison.Ordinal) : "the oldest one")} hace espacio" : ""));
+            return (teams.Count == 0 ? "First clear" : $"Borrar {next}", "fechado hoy" + (full ? $"; {(teams.Count > 1 ? teams[1].Label.Replace("#", "", StringComparison.Ordinal) : "el más antiguo")} hace espacio" : ""));
         }
         return ($"Equipo {Math.Min(teams.Count + 1, info.Capabilities.TeamSlots)}", full ? "the oldest team makes room" : "");
     }

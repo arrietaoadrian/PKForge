@@ -167,7 +167,7 @@ internal sealed partial class BoundlessBlack2EngineSession
             mon.Ability = AbilityIn(_tables.Abilities(mon.Species, mon.Form), (int)(pid >> 16 & 1));
         var changes = new List<string>();
         if (mon.IsShiny != shiny) changes.Add(mon.IsShiny ? "Now shiny." : "No longer shiny.");
-        if (mon.Gender != gender) changes.Add($"Género ahora {(mon.Gender switch { 0 => "male", 1 => "female", _ => "genderless" })}.");
+        if (mon.Gender != gender) changes.Add($"Género ahora {(mon.Gender switch { 0 => "macho", 1 => "hembra", _ => "sin género" })}.");
         if (mon.Ability != ability) changes.Add($"Habilidad ahora {_tables.AbilityName(mon.Ability)}.");
         RefreshPartyTail(mon);
         Store(box, slot, mon);

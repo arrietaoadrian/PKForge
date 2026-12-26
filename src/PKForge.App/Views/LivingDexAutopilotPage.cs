@@ -397,7 +397,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
     private string MonName(LivingDexStep step)
     {
         var form = step.Form > 0 ? LivingDexCatalogBuilder.FormName(step.Species, step.Form) : "";
-        return $"{(step.Shiny ? "Shiny " : "")}{SpeciesName(step.Species)}{(form.Length > 0 ? $" ({form})" : "")}";
+        return $"{(step.Shiny ? "Variocolor " : "")}{SpeciesName(step.Species)}{(form.Length > 0 ? $" ({form})" : "")}";
     }
 
     private static SpriteLook LookOf(LivingDexStep step) => new(step.Species, step.Form, step.Shiny);
@@ -518,7 +518,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
     {
         [] => "nowhere",
         [var one] => The(one.Id),
-        _ => givers.Any(g => g.Id == LivingDexPlanner.BankId) ? $"el banco y {LivingDexPlanSummary.Count(givers.Count - 1, "game", "games")}" : $"{givers.Count} juegos",
+        _ => givers.Any(g => g.Id == LivingDexPlanner.BankId) ? $"el banco y {LivingDexPlanSummary.Count(givers.Count - 1, "juego", "juegos")}" : $"{givers.Count} juegos",
     };
 
     private static string Boxes(IEnumerable<int> boxes)

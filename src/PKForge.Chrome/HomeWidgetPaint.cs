@@ -217,7 +217,7 @@ public static class HomeWidgetPaint
                     Device(c, p, shell, lcd, lx, ly);
                     Panel(c, p, 0, h - strip, w, strip);
                     Rect(c, p, Ink, 0, h - 1, w, 1);
-                    words.Add(v.StepProblem ?? (v.Walking ? $"{Num(big)} {(bigToday ? "today" : "steps")}" : "No walk"), 3, h - 3.5f,
+                    words.Add(v.StepProblem ?? (v.Walking ? $"{Num(big)} {(bigToday ? "hoy" : "pasos")}" : "No walk"), 3, h - 3.5f,
                         v.StepProblem is null ? PanelText : Alert, w * 0.62f);
                     words.Add($"{Num(v.Watts)}W", w - 3, h - 3.5f, PanelText, w * 0.35f, right: true);
                     if (showBang) Bang(c, p, lx + WalkerLcd.Width - 8, Math.Max(1, ly - 13), frame);

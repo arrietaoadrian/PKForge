@@ -84,7 +84,7 @@ public static class MonFieldService
         {
             var max = FormArgumentUtil.GetFormArgumentMax(pk.Species, (byte)form, pk.Context);
             arg.ChangeFormArgument(pk.Species, (byte)form, pk.Context, max);
-            notes.Add($"Temporizador de formulario configurado en {Words.Count((int)max, "day")}.");
+            notes.Add($"Temporizador de formulario configurado en {Words.Count((int)max, "día")}.");
         }
 
         engine.FollowStatInputs(pk, box);

@@ -233,7 +233,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
             var returning = SavePickerViewModel.Returning;
             _steps = SetupPlan.Steps(Shelf.HasLinks && (Shelf.IsBusy || Shelf.Saves.Count > 0));
             _step = SetupPlan.Resume(_steps, Preferences.Default.Get(StepKey, ""));
-            AppLog.Info("setup", $"La configuración comienza en {_step}, {(returning ? "a returning player" : "a new player")}");
+            AppLog.Info("setup", $"La configuración comienza en {_step}, {(returning ? "un jugador que vuelve" : "un jugador nuevo")}");
             await Task.Delay(120);
             await WipeAsync();
             MenuSounds.Play(MenuSound.Open);
@@ -432,7 +432,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         if (reply == Reply.Pick)
         {
             PixelLookSetting.On = index == 0;
-            AppLog.Info("setup", $"El jugador eligió el aspecto {(index == 0 ? "Pixel" : "Smooth")}");
+            AppLog.Info("setup", $"El jugador eligió el aspecto {(index == 0 ? "Píxel" : "Suave")}");
         }
         else PixelLookSetting.Apply();
         await PlatesOutAsync();

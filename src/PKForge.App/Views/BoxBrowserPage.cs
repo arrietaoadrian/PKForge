@@ -724,7 +724,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 else failed++;
             }
             return new GenerationOutcome(imported > 0,
-                $"{imported} Pokémon importados." + (failed > 0 ? $" {Words.Count(failed, "file")} no reconocido." : ""));
+                $"{imported} Pokémon importados." + (failed > 0 ? $" {Words.Count(failed, "archivo")} no reconocido." : ""));
         }, Math.Max(0, _viewModel.SelectedSlot), action: SaveAction.CreateMon);
         _viewModel.RefreshAllSlots();
         _canvas.InvalidateSurface();
@@ -852,7 +852,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 rng.EncryptionConstant is { } ec ? $"CE: {ec:X8}" : "EC: not in this generation",
                 $"IV: {string.Join("/", rng.IVs)}",
                 $"Naturaleza: {data.NatureNames[Math.Clamp(rng.Nature, 0, data.NatureNames.Count - 1)]}",
-                $"Variocolor: {(rng.Shiny ? "Yes" : "No")}");
+                $"Variocolor: {(rng.Shiny ? "Sí" : "No")}");
             // A nature reroll edits the mon, so Hardcore mode hides the affordance and leaves
             // the read-out (PID, EC, IVs) alone - viewing stays, editing does not.
             if (HardcoreMode.IsOn) message += "\n" + HardcoreMode.StatusLine;
@@ -1954,7 +1954,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 if (PKForge.Engine.EntityBytes.RomHackGame(export.Format) is { } hack)
                 {
                     await PadMenu.ShowAsync(_hostGrid, ".pk QR",
-                        $"Pokémon from {hack} can't travel by .pk QR. Use Send to Bank or Export .pk file instead.", "OK");
+                        $"Los Pokémon de {hack} no pueden viajar por QR .pk. Usa Enviar al Banco o Exportar archivo .pk.", "OK");
                     return;
                 }
                 var detail = session.ReadEntity(_viewModel.BoxIndex, slot);
@@ -2087,7 +2087,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         var affected = slots?.Count(x => !session.ReadEntity(x.Item1, x.Item2).IsEmpty) ?? -1;
 
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Apply to all of them?",
-            $"{op} · {(affected < 0 ? "every box" : $"{affected} Pokémon")}" +
+            $"{op} · {(affected < 0 ? "todas las cajas" : $"{affected} Pokémon")}" +
             (session.SupportsLegalityAnalysis ? "\nNo se vuelve a comprobar su legalidad." : ""), "Apply");
         if (!confirmed) return;
 

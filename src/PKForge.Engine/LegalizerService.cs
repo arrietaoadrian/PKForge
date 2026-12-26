@@ -604,7 +604,7 @@ public sealed partial class LegalizerService : ILegalizerService
             var slot = FindEmptySlot(save);
             if (slot is null)
                 return placed > 0
-                    ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "egg")}; el almacenamiento ahora está lleno.")
+                    ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "huevo")}; el almacenamiento ahora está lleno.")
                     : new GenerationOutcome(false, "No empty PC slots.");
 
             // A real egg, as the Day Care hands it over (the game's egg encounter, unhatched,
@@ -629,7 +629,7 @@ public sealed partial class LegalizerService : ILegalizerService
             onProgress?.Invoke(placed, species.Count);
         }
         return placed > 0
-            ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "egg")} en espacios vacíos.")
+            ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "huevo")} en espacios vacíos.")
             : new GenerationOutcome(false, "PKForge could not make any of those species in this game.");
     }
 
@@ -746,7 +746,7 @@ public sealed partial class LegalizerService : ILegalizerService
             if (hack.EggLineOf(species[i]) is not { } line || !lines.Add(line)) continue;
             if (!free.TryPeek(out var slot))
                 return placed > 0
-                    ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "egg")}; el almacenamiento ahora está lleno.")
+                    ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "huevo")}; el almacenamiento ahora está lleno.")
                     : new GenerationOutcome(false, "No empty PC slots.");
             var request = new GenerationRequest(line.Species, null, options.Shiny, null, null, null, null, line.Form,
                 Ivs: options.MaxIv ? GeneratedIvMode.Perfect : GeneratedIvMode.Random);
@@ -766,7 +766,7 @@ public sealed partial class LegalizerService : ILegalizerService
             onProgress?.Invoke(i + 1, species.Count);
         }
         return placed > 0
-            ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "egg")} en espacios vacíos.")
+            ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "huevo")} en espacios vacíos.")
             : new GenerationOutcome(false, "PKForge could not make any of those species in this game.");
     }
 

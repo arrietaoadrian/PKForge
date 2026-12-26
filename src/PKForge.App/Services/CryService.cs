@@ -238,7 +238,7 @@ public sealed class CryService
             if (!ok) Interlocked.Increment(ref failed);
             progress.Report((Interlocked.Increment(ref done), wanted.Count));
         });
-        AppLog.Info("cries", $"Descargar todo ({(legacy ? "legacy" : "latest")}): {wanted.Count - failed} recuperado, falta {failed}");
+        AppLog.Info("cries", $"Descargar todo ({(legacy ? "heredado" : "más reciente")}): {wanted.Count - failed} recuperado, falta {failed}");
         return failed;
     }
 

@@ -56,7 +56,7 @@ internal sealed partial class MysteryGiftPage
         }
         g.On(GiftPlane.Lean);
         g.Text(x, 106, "Gift database", Said(0), 6);
-        g.Text(x, 134, _restReady ? $"{Count(_events.Values.Sum(), "event")}, generación 4 a generación 9" : FromHome ? "Gen 4 to Gen 9" : Count(_own.Spool.Page.Total, "event"), Low(0));
+        g.Text(x, 134, _restReady ? $"{Count(_events.Values.Sum(), "evento")}, generación 4 a generación 9" : FromHome ? "Gen 4 to Gen 9" : Count(_own.Spool.Page.Total, "event"), Low(0));
 
         // The gift of the day.
         x = 306 + side;
@@ -83,7 +83,7 @@ internal sealed partial class MysteryGiftPage
         if (FromHome && GiftCloth.IconOf("px_community") is { } crowd)
             g.Picture(crowd, SKRect.Create(crowd.Width, crowd.Height), 32, 190, 1, alpha: Lit(2) ? 1 : 0.5f, tint: Pale);
         var kept = _cards.Count(c => !c.Empty);
-        g.Text(16, 163, FromHome ? "Event boxes for your Bank" : !_keeps ? "This game keeps no cards." : _cards.Count == 0 ? "No card yet." : _writes ? $"{Count(kept, "card")} de {_cards.Count}" : Count(kept, "card"), Low(2));
+        g.Text(16, 163, FromHome ? "Event boxes for your Bank" : !_keeps ? "This game keeps no cards." : _cards.Count == 0 ? "No card yet." : _writes ? $"{Count(kept, "tarjeta")} de {_cards.Count}" : Count(kept, "card"), Low(2));
         g.Text(16, 292, "Received", Said(3), 6);
         g.Text(16, 316, Count(_receivedCount, "gift"), _touch ? Low(3) : _corner == 3 ? Gold : new SKColor(170, 130, 80));
         g.On(GiftPlane.Flat);

@@ -191,8 +191,8 @@ public sealed partial class EvolutionService
         if (fit.Length == 0) return null;
         // Legends: Arceus and the games of Gen 9 let it take back a move from its own page.
         if (fit.Any(learned => learned.Level <= pk.CurrentLevel))
-            return pk.Context is EntityContext.Gen8a || pk.Format >= 9 ? $"Puede recordar {(any ? "one" : MoveName(c.Method.Argument))} de sus movimientos"
-                : $"Move Reminder puede enseñarle {(any ? "one" : MoveName(c.Method.Argument))}";
+            return pk.Context is EntityContext.Gen8a || pk.Format >= 9 ? $"Puede recordar {(any ? "uno" : MoveName(c.Method.Argument))} de sus movimientos"
+                : $"El Recordador de Movimientos puede enseñarle {(any ? "uno" : MoveName(c.Method.Argument))}";
         var (next, level) = fit.MinBy(learned => learned.Level);
         return $"Aprende {MoveName(next)} en Lv. {level}";
     }

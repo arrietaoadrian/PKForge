@@ -201,11 +201,11 @@ public static class LegendsResearchService
         CatchLight => "Number of light specimens caught",
         CatchAtTime => $"Número capturado {t.TimeOfDay switch
         {
-            PokedexTimeOfDay8a.Morning => "in the morning",
-            PokedexTimeOfDay8a.Midday => "at midday",
-            PokedexTimeOfDay8a.Evening => "in the evening",
-            PokedexTimeOfDay8a.Night => "at night",
-            _ => "during daylight hours",
+            PokedexTimeOfDay8a.Morning => "por la mañana",
+            PokedexTimeOfDay8a.Midday => "al mediodía",
+            PokedexTimeOfDay8a.Evening => "por la tarde",
+            PokedexTimeOfDay8a.Night => "por la noche",
+            _ => "durante las horas de luz",
         }}",
         CatchSleeping => "Number caught while asleep",
         CatchInAir => "Number caught while in the air",

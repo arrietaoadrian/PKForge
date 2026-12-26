@@ -84,7 +84,7 @@ internal sealed partial class FlagsWindow : DialWindow
         Do(_unnamed ? "Hide the unnamed" : "Show the unnamed", _unnamed ? "px_hide" : "px_show", () => { _unnamed = !_unnamed; Find(); });
     }
 
-    private static string Told(EventEntry entry) => entry.Changed ? $"era {(entry.Kind == EventEntryKind.Flag ? entry.Original != 0 ? "on" : "off" : entry.Original)}." : "";
+    private static string Told(EventEntry entry) => entry.Changed ? $"era {(entry.Kind == EventEntryKind.Flag ? entry.Original != 0 ? "activado" : "desactivado" : entry.Original)}." : "";
 
     protected override EditScene Dress(EditScene scene)
     {
@@ -154,7 +154,7 @@ internal sealed partial class FlagsWindow : DialWindow
         if (!long.TryParse(text.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value)
             || value < entry.Min || value > entry.Max)
         {
-            await EditorMenu.ShowAsync(_host, "Out of range", $"{(entry.Numbered ? $"Value #{entry.Id}" : "It")} tiene {entry.Range}.", "OK");
+            await EditorMenu.ShowAsync(_host, "Out of range", $"{(entry.Numbered ? $"Value #{entry.Id}" : "Eso")} tiene {entry.Range}.", "OK");
             return;
         }
         await ConfirmWorkAsync(entry, value);

@@ -30,7 +30,7 @@ public sealed record ComparePlace(CompareHome Home, string? DocumentId, int Box,
     /// <param name="game">The save's game; null for the Bank.</param>
     /// <param name="name">What its box is called in the game.</param>
     public static string Words(string? game, int box, string? name = null) =>
-        $"{(string.IsNullOrWhiteSpace(game) ? "Bank" : game)}, {(box < 0 ? "Party" : string.IsNullOrWhiteSpace(name) ? $"Box {box + 1}" : name.Trim())}";
+        $"{(string.IsNullOrWhiteSpace(game) ? "Banco" : game)}, {(box < 0 ? "Equipo" : string.IsNullOrWhiteSpace(name) ? $"Box {box + 1}" : name.Trim())}";
 }
 
 /// <summary>One Pokémon picked to be compared: what it is, where it lives, and a copy of its bytes to count with.</summary>

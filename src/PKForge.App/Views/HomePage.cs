@@ -953,7 +953,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             [
                 // One short line each: a row is narrow, and a line that scrolls is a line nobody reads.
                 new(GamesSection, IconPath: "link", Detail: hidden > 0
-                    ? $"Emuladores, archivos, {hidden} ocultos {(hidden == 1 ? "save" : "saves")}"
+                    ? $"Emuladores, archivos, {hidden} ocultos {(hidden == 1 ? "partida" : "partidas")}"
                     : "Emulators, files, rescan"),
                 new(LookSection, IconPath: "palette", Detail: "Colors, animations, music, cries"),
                 // Its own row, one press from Home: the widgets live outside PKForge, so nothing inside points at them.
@@ -1028,7 +1028,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     [
         (new($"Esquema de colores: {PKForge.Chrome.ColorTheme.Current.Name}", IconPath: "palette"), ShowColorSchemeAsync),
         (new($"Fondo del cuadro: {BoxBackground.Name(BoxBackground.Style)}", IconPath: "box"), Stay(ShowBoxBackgroundAsync)),
-        (new($"Estilo: {(PixelLookSetting.On ? "Pixel" : "Smooth")}", IconPath: "blocks"), Stay(TogglePixelLookAsync)),
+        (new($"Estilo: {(PixelLookSetting.On ? "Píxel" : "Suave")}", IconPath: "blocks"), Stay(TogglePixelLookAsync)),
         (new($"Animaciones: {MotionSetting.Name(MotionSetting.Level)}", IconPath: "gears", Detail: MotionSetting.Describe(MotionSetting.Level)), Stay(CycleMotionAsync)),
         (new($"Escala de interfaz de usuario: {UiScaleSetting.Name(UiScaleSetting.Percent)}", IconPath: "compact", Detail: UiScaleSetting.Describe(UiScaleSetting.Percent)), Stay(CycleUiScaleAsync)),
         (new("How do you play?", IconPath: "platform-gba", Detail: PlayStyleName), Stay(AskPlayStyleAsync)),
@@ -1036,9 +1036,9 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         (new("Sprite packs", IconPath: "download"), Leave(ShowSpritePacksAsync)),
         (new("Music", IconPath: "music", Detail: "PKForge's, or your own files."), Stay(ShowMusicAsync)),
         (new($"Pokémon llora: {CryMenu.Describe(IPlatformApplication.Current!.Services.GetRequiredService<CryService>())}", IconPath: "pokedex"), Stay(() => CryMenu.ShowAsync(_hostGrid, text => _viewModel.Status = text))),
-        (new($"Sonidos del menú: {(MenuSounds.IsOn ? "ON" : "OFF")}", IconPath: "music"), Stay(ToggleMenuSoundsAsync)),
-        (new($"Sonido de logro: {(GameSound.Achievement.IsOn ? "ON" : "OFF")}", IconPath: "achievements"), Stay(() => ToggleSoundAsync(GameSound.Achievement))),
-        (new($"Sonido de evolución: {(GameSound.Evolution.IsOn ? "ON" : "OFF")}", IconPath: "evolve"), Stay(() => ToggleSoundAsync(GameSound.Evolution))),
+        (new($"Sonidos del menú: {(MenuSounds.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "music"), Stay(ToggleMenuSoundsAsync)),
+        (new($"Sonido de logro: {(GameSound.Achievement.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "achievements"), Stay(() => ToggleSoundAsync(GameSound.Achievement))),
+        (new($"Sonido de evolución: {(GameSound.Evolution.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "evolve"), Stay(() => ToggleSoundAsync(GameSound.Evolution))),
         (new("Home-screen widgets", IconPath: "park"), () => WidgetMenu.ShowAsync(_hostGrid, HomeWidgetTab.Pokepark)),
     ]);
 
@@ -1191,7 +1191,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             await PadMenu.ShowAsync(_hostGrid, "PKForge data imported",
                 (told.Length > 0 ? $"{told}.\n\n" : others ? "" : "Nada nuevo que agregar.\n\n")
                 + (result.BankUnreadable > 0 ? $"{result.BankUnreadable} Los Pokémon del archivo no se pudieron leer, por lo que no se agregaron.\n\n" : "")
-                + (preview.ToRelink.Count > 0 ? $"Vuelva a vincular las carpetas de su emulador desde Configuración, en {(TouchMode.On ? "Games" : "Games and folders")}.\n\n" : "")
+                + (preview.ToRelink.Count > 0 ? $"Vuelva a vincular las carpetas de su emulador desde Configuración, en {(TouchMode.On ? "Juegos" : "Juegos y carpetas")}.\n\n" : "")
                 + "Cierre y vuelva a abrir PKForge para que todas las configuraciones surtan efecto.", "OK");
         }
         catch (DataArchiveException refused)
@@ -1261,7 +1261,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     private Task TogglePixelLookAsync()
     {
         PixelLookSetting.On = !PixelLookSetting.On;
-        AppLog.Info("look", $"El jugador estableció el estilo en {(PixelLookSetting.On ? "pixel" : "smooth")}");
+        AppLog.Info("look", $"El jugador estableció el estilo en {(PixelLookSetting.On ? "píxel" : "suave")}");
         _viewModel.Status = "Menus change when PKForge starts again.";
         return Task.CompletedTask;
     }
@@ -1370,7 +1370,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             var save = await SavePickerSheet.ChooseFromTileAsync(_hostGrid, hidden, "Hidden saves",
                 copies == 0
                     ? "Pick a save to show it again."
-                    : $"Elija un guardado para mostrarlo nuevamente. {copies} de estos {(copies == 1 ? "is a backup copy" : "are backup copies")} se encuentran en una copia de seguridad o en una carpeta oculta.",
+                    : $"Elija un guardado para mostrarlo nuevamente. {copies} de estos {(copies == 1 ? "es una copia de seguridad" : "son copias de seguridad")} se encuentran en una copia de seguridad o en una carpeta oculta.",
                 allowSingle: true);
             if (save is null) return;
             var current = _viewModel.Identities.Get(save.DocumentId) ?? new SaveIdentity(save.DocumentId);

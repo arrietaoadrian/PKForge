@@ -141,7 +141,7 @@ internal sealed partial class SendScreen
         var (lands, taken) = (slots[0], slots[0] != new SlotRef(_box, _slot));
         if (!taken) return ($"Ranura {_slot + 1}", "is free.", false);
         return (Closes ? $"{Named(read, _box)} está lleno" : $"El espacio {_slot + 1} está ocupado",
-            lands.Box == _box ? $"entonces {(One ? "it goes" : "they start")} al espacio {lands.Slot + 1}." : $"entonces {(One ? "it goes" : "they go")} a {Named(read, lands.Box)}.", false);
+            lands.Box == _box ? $"entonces {(One ? "va" : "empiezan")} al espacio {lands.Slot + 1}." : $"entonces {(One ? "va" : "van")} a {Named(read, lands.Box)}.", false);
     }
 
     private static string Named(TransferRehearsal read, int box) => box < read.BoxNames.Count ? read.BoxNames[box] : $"Caja {box + 1}";

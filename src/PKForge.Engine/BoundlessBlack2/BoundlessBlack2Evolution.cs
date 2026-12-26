@@ -73,7 +73,7 @@ internal sealed partial class BoundlessBlack2EngineSession
         var name = _tables.SpeciesName(mon.Species);
         return new GenerationOutcome(true, $"¡{before} evolucionó a {name}!"
             + (option.ConsumedItem is { } used ? $" {used} estaba agotado." : string.Empty)
-            + (left.Count > 0 && met is not null ? $" No había espacio para {string.Join(" and ", left.Select(_tables.MoveName))} al lado de {_tables.MoveName(met.Taught)}." : string.Empty)
+            + (left.Count > 0 && met is not null ? $" No había espacio para {string.Join(" y ", left.Select(_tables.MoveName))} al lado de {_tables.MoveName(met.Taught)}." : string.Empty)
             + (mon.IsNicknamed ? $" Todavía se llama {mon.Nickname}." : string.Empty));
     }
 

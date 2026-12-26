@@ -314,7 +314,7 @@ internal static class WriteSafety
         }
         return foreign == 0
             ? null
-            : ($"{foreign} de sus Pokémon {(foreign == 1 ? "doesn't" : "don't")} existen en el juego original, por lo que probablemente sea un hack de ROM.",
+            : ($"{foreign} de sus Pokémon {(foreign == 1 ? "no" : "no")} existen en el juego original, por lo que probablemente sea un hack de ROM.",
               $"{foreign} de {readable} Pokémon tienen identificadores de especies que no existen en vainilla {save.Version}, " +
               "so this is most likely a ROM hack built on its layout.");
     }

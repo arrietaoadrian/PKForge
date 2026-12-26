@@ -25,7 +25,7 @@ public static class EntralinkEditor
         {
             var state = EntralinkService.GetState(session);
             var detail = $"Nivel Bosque Blanco {state.WhiteForestLevel} · Nivel Ciudad Negra {state.BlackCityLevel}" + Environment.NewLine +
-                $"Bosque: {state.VisitorCount} Pokémon · áreas 1-{state.UnlockedAreas} abiertas{(state.NinthAreaUnlocked ? " + area 9" : "")}";
+                $"Bosque: {state.VisitorCount} Pokémon · áreas 1-{state.UnlockedAreas} abiertas{(state.NinthAreaUnlocked ? " + área 9" : "")}";
             var blocked = PKForge.App.Services.HardcoreMode.Blocks(SaveAction.EditWorld, out var status);
 
             var options = new List<PadOption> { new(Areas, IconPath: "tree") };
@@ -99,7 +99,7 @@ public static class EntralinkEditor
     private static Task ShowAreasAsync(Grid host, EntralinkState state)
     {
         var lines = state.Areas.Select(a =>
-            $"{a.Name}{(a.Unlocked ? "" : " (locked)")}: {(a.Visitors.Count == 0 ? "empty" : string.Join(", ", a.Visitors.Distinct().Take(8)) + (a.Visitors.Distinct().Count() > 8 ? "…" : ""))}");
+            $"{a.Name}{(a.Unlocked ? "" : " (bloqueado)")}: {(a.Visitors.Count == 0 ? "vacío" : string.Join(", ", a.Visitors.Distinct().Take(8)) + (a.Visitors.Distinct().Count() > 8 ? "…" : ""))}");
         return EditorMenu.ShowAsync(host, "Entree Forest", string.Join(Environment.NewLine, lines), "OK");
     }
 

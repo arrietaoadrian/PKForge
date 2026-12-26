@@ -42,7 +42,7 @@ internal sealed partial class GameCard
         if (_ofBlade) list.Add(new("Its card", "", "game", () => Go(GameCardFace.Main)));
         list.Add(new("Take a snapshot", "", "kept", () => Run(SnapshotAsync), "Y", ("A snapshot", "is a restore point that you name")));
         if (!_unread) list.Add(new("What changed", _headline ?? "", "records", OpenChanged, Told: ("Since", "the last restore point")));
-        if (others > 0 && !_unread) list.Add(new("Compare", $"{Numeral(others)} otro {(others == 1 ? "save" : "saves")}", "range", () => Run(CompareAsync)));
+        if (others > 0 && !_unread) list.Add(new("Compare", $"{Numeral(others)} otro {(others == 1 ? "partida" : "partidas")}", "range", () => Run(CompareAsync)));
         list.Add(new("Copy it to a folder", "", "folder", () => Run(() => row is null ? Task.CompletedTask : _model.Library.ExportAsync(row))));
         if (_reading is null && _save.Generation <= 5 && !_unread || _reading?.Shapes is { Count: > 0 })
             list.Add(new("For another emulator", _reading?.Shapes is { } shapes ? shapes.Count == 1 ? EmulatorOf(shapes[0]) : shapes.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : "", "send",
@@ -199,7 +199,7 @@ internal sealed partial class GameCard
             }.Where(part => part.Item1).Select(part => part.Item2),
         ];
         var list = goes.Length switch { 0 => "", 1 => goes[0], _ => $"{string.Join(", ", goes[..^1])} y {goes[^1]}" };
-        if (!await PadMenu.ConfirmAsync(Host, "Reset to detected?", $"Es {list} {(goes.Length == 1 && goes[0] != "pictures" ? "goes" : "go")}. El archivo de partida permanece como está.", "Reset")) return;
+        if (!await PadMenu.ConfirmAsync(Host, "Reset to detected?", $"Es {list} {(goes.Length == 1 && goes[0] != "imágenes" ? "va" : "van")}. El archivo de partida permanece como está.", "Reset")) return;
         _model.Forget(_save);
         Follow();
         Turn(_save);

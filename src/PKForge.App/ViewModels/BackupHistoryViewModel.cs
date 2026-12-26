@@ -134,7 +134,7 @@ public partial class BackupHistoryViewModel : ObservableObject
         var scope = CanRestore ? "of this save" : "in all. Open a save to restore one";
         var filter = Filters[FilterIndex];
         var shown = filter.Kind is null && !filter.PinnedOnly ? "" : $" Mostrando {filter.Label}: {Backups.Count}.";
-        return $"{_all.Count} restaurar {(_all.Count == 1 ? "point" : "points")} {scope}.{shown}";
+        return $"{_all.Count} restaurar {(_all.Count == 1 ? "punto" : "puntos")} {scope}.{shown}";
     }
 
     private void ApplyFilter()

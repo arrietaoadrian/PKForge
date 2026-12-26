@@ -191,7 +191,7 @@ internal sealed partial class TuneWheel
         a.Say(Under(shown).ToString(), w - 41, 296, T.Ink, SKTextAlign.Center, 36);
         a.Say(fast ? "slower" : "lower", w - 41, 318, T.Best, SKTextAlign.Center);
         var more = Under(shown) - Under(was);
-        if (more != 0) a.Say($"{Math.Abs(more)} {(more > 0 ? "more" : "fewer")} ahora", w - 41, 332, more > 0 ? PksmPaint.Mix(ink, T.Ink, 0.35f) : DropInk, SKTextAlign.Center);
+        if (more != 0) a.Say($"{Math.Abs(more)} {(more > 0 ? "más" : "menos")} ahora", w - 41, 332, more > 0 ? PksmPaint.Mix(ink, T.Ink, 0.35f) : DropInk, SKTextAlign.Center);
         a.Say("Often seen", 12, 332, Quiet);
         a.Say("in battles", 12, 346, Quiet);
     }

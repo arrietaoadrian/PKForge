@@ -398,7 +398,7 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
         var species = UnboundData.SpeciesFromNational(nationalSpecies);
         if (species <= 0)
             return new GenerationOutcome(false,
-                $"{(speciesName.Length == 0 ? "That Pokémon" : speciesName)} no está en Unbound.");
+                $"{(speciesName.Length == 0 ? "Ese Pokémon" : speciesName)} no está en Unbound.");
 
         var scratch = new byte[PcMonSize];
         var mon = new UnboundMon(scratch, 0, party: false);

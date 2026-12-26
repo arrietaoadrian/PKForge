@@ -311,7 +311,7 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         else
             mon.Gender = source.Gender;
         if (mon.Gender != source.Gender)
-            adjustments?.Add($"{name} es {(mon.Gender == 2 ? "genderless" : mon.Gender == 1 ? "always female" : "always male")} en {Game}.");
+            adjustments?.Add($"{name} es {(mon.Gender == 2 ? "sin género" : mon.Gender == 1 ? "siempre hembra" : "siempre macho")} en {Game}.");
         if (mon.Pid != source.PID)
             adjustments?.Add($"Su PID se convierte en {mon.Pid:X8}, de modo que la Generación 5 lee el mismo espacio de habilidad, género y brillo.");
         mon.RefreshChecksum();
@@ -374,7 +374,7 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         var kept = RibbonInfo.GetRibbonInfo(pk5).Where(Owned).Select(r => r.Name).ToHashSet();
         var dropped = RibbonInfo.GetRibbonInfo(source).Count(r => Owned(r) && !kept.Contains(r.Name));
         if (dropped > 0)
-            notes.Add($"{(dropped == 1 ? "1 ribbon" : $"{dropped} ribbons")} de juegos posteriores {(dropped == 1 ? "is" : "are")} eliminados: la generación 5 no almacena {(dropped == 1 ? "it" : "them")}.");
+            notes.Add($"{(dropped == 1 ? "1 cinta" : $"{dropped} ribbons")} de juegos posteriores {(dropped == 1 ? "es" : "son")} eliminados: la generación 5 no almacena {(dropped == 1 ? "ello" : "ellos")}.");
         if (source is IHyperTrain { HyperTrainFlags: not 0 })
             notes.Add("Hyper Training no existe en la Generación 5: las estadísticas vuelven a los IV reales.");
         if (source is ITeraTypeReadOnly)
@@ -432,7 +432,7 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
             while (kept.Count < 4) kept.Add((0, 0));
             pk.SetMoves([.. kept.Select(m => (ushort)m.Move)]);
             (pk.Move1_PPUps, pk.Move2_PPUps, pk.Move3_PPUps, pk.Move4_PPUps) = ((byte)kept[0].Ups, (byte)kept[1].Ups, (byte)kept[2].Ups, (byte)kept[3].Ups);
-            notes.Add($"{name} no sabe {string.Join(", ", missing)}: {Game} no tiene {(missing.Count == 1 ? "it" : "them")}.");
+            notes.Add($"{name} no sabe {string.Join(", ", missing)}: {Game} no tiene {(missing.Count == 1 ? "ello" : "ellos")}.");
         }
         if (lacksItem)
         {

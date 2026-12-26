@@ -482,7 +482,7 @@ public sealed class LowerMonView : ContentView
 
     private static List<Block> SpeedBlocks(MonBattleInfo battle, SpeedPlacement speed)
     {
-        string List(IEnumerable<SpeedBenchmark> list) => string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Scarf)" : "")} {b.Speed}"));
+        string List(IEnumerable<SpeedBenchmark> list) => string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Pañuelo)" : "")} {b.Speed}"));
         List<Block> blocks = [Pair($"En Lv. {battle.SpeedLevel}", $"{speed.Speed}")];
         foreach (var (title, list) in new[] { ("Faster than", speed.Outspeeds), ("As fast as", speed.Ties), ("Slower than", speed.OutspedBy) })
             if (list.Count > 0) { blocks.Add(Caption(title)); blocks.Add(Para(List(list))); }

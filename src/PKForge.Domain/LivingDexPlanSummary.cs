@@ -57,7 +57,7 @@ public static class LivingDexPlanSummary
             .OrderByDescending(s => s.Count).ThenBy(s => s.Label, StringComparer.Ordinal)];
 
         static string Breakdown(IReadOnlyList<LivingDexSourceShare> from) =>
-            string.Join(" · ", from.Take(4).Select(s => $"{(s.Id == LivingDexPlanner.BankId ? "Bank" : s.Label)} {s.Count}"))
+            string.Join(" · ", from.Take(4).Select(s => $"{(s.Id == LivingDexPlanner.BankId ? "Banco" : s.Label)} {s.Count}"))
             + (from.Count > 4 ? $" · +{from.Count - 4} más" : "");
 
         var groups = new List<LivingDexGroup>();
@@ -98,7 +98,7 @@ public static class LivingDexPlanSummary
         [] => "",
         [var one] => $" de {Place(one.Id, one.Label)}",
         _ when from.All(s => s.Id != LivingDexPlanner.BankId) => $" de {from.Count} juegos",
-        _ => $" de {Count(from.Count(s => s.Id != LivingDexPlanner.BankId), "game", "games")} y el banco",
+        _ => $" de {Count(from.Count(s => s.Id != LivingDexPlanner.BankId), "juego", "juegos")} y el banco",
     };
 
     /// <summary>A group's name on its plate, which shows the count apart ("Move from the Bank").</summary>

@@ -28,7 +28,7 @@ public sealed partial class BoxBrowserPage
                         slot, changeDescription: description, action: SaveAction.EditMon)),
                 _ => new SetsWindow(_hostGrid, _sprites, session, box, slot, Guard.Allows(SaveAction.CreateMon), Guard.Allows(SaveAction.EditMon),
                     preview => _viewModel.RunMutationAsync(s => StrategyService.Apply(s, box, slot, preview)
-                            ? new GenerationOutcome(true, $"{preview.Set.Title}: {Words.Count(preview.Accepted.Count, "change")} aplicado.")
+                            ? new GenerationOutcome(true, $"{preview.Set.Title}: {Words.Count(preview.Accepted.Count, "cambio")} aplicado.")
                             : new GenerationOutcome(false, "Nothing changed."),
                         slot, changeDescription: $"Aplicar conjunto: {preview.Set.Title}", action: SaveAction.EditMon)),
             };

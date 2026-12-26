@@ -136,7 +136,7 @@ internal sealed partial class MysteryGiftPage
         var page = _shelf.Spool.Page;
         var says = _told ?? (_shelf.Kind == ShelfKind.Received && Current is { } got
             ? _history.ReceivedAnywhereOn(got.Gift) is { } day ? "Recibido " + Day(day) : ""
-            : searching ? $"{Number(page.Items.Count)} de {Count(page.Total, "gift")}"
+            : searching ? $"{Number(page.Items.Count)} de {Count(page.Total, "regalo")}"
             : _picking ? "Pick a card to keep in the save" : Current is { } e ? Landing(e) : "");
         var ask = _asking;
         return new Look { Head = HeadingOf(_shelf), Keys = ask?.Keys ?? keys, Says = ask?.Says ?? says, Front = ask is null ? null : AskBack(ask), Live = ask is null, Around = AroundDatabase };
@@ -423,7 +423,7 @@ internal sealed partial class MysteryGiftPage
         {
             Head = HeadingOf(_shelf), Own = 0, Mon = 0, Facts = false, After = g => PaintFilters(g, open),
             Keys = [new("A", "Change", PadButton.A), new("X", "Clear all", PadButton.X), new("B", "Done", PadButton.B)],
-            Says = $"{Number(page.Items.Count)} de {Count(page.Total, "gift")}",
+            Says = $"{Number(page.Items.Count)} de {Count(page.Total, "regalo")}",
         };
     }
 
@@ -514,7 +514,7 @@ internal sealed partial class MysteryGiftPage
     private async Task PickSpeciesAsync()
     {
         var items = _shelf.All.Where(e => !IsItem(e)).GroupBy(e => e.Gift.Species).OrderBy(g => g.Key)
-            .Select(g => new PickItem(g.Key, SpeciesName(g.Key), Detail: $"Núm. {g.Key:000} · {Count(g.Count(), "card")}"))
+            .Select(g => new PickItem(g.Key, SpeciesName(g.Key), Detail: $"Núm. {g.Key:000} · {Count(g.Count(), "tarjeta")}"))
             .Prepend(new PickItem(0, "Any Pokémon")).ToArray();
         if (await PickerMenu.ShowAsync(_host, "Pokémon", items, currentId: _shelf.Query.Species ?? 0) is { } picked)
             Ask(_shelf.Query with { Species = picked.Id == 0 ? null : picked.Id });
@@ -724,7 +724,7 @@ internal sealed partial class MysteryGiftPage
     {
         if (_history.Count == 0) return;
         MenuSounds.Play(MenuSound.Warning);
-        _asking = new Question($"Borrar {Count(_history.Count, "mark")}", "Clear", "Keep", "For all your saves. Your Pokémon stay.", () =>
+        _asking = new Question($"Borrar {Count(_history.Count, "marca")}", "Clear", "Keep", "For all your saves. Your Pokémon stay.", () =>
         {
             _history.Clear();
             Remark();

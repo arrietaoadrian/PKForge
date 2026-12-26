@@ -51,12 +51,12 @@ public static class ZygardeCellEditor
                     break;
                 case CollectAll:
                     if (!await viewModel.RunMutationAsync(s => new GenerationOutcome(true,
-                            $"{Words.Count(ZygardeCellService.CollectAll(s), "Zygarde Cell")} recopilado."), slot, refreshSlot: false, action: Action))
+                            $"{Words.Count(ZygardeCellService.CollectAll(s), "Célula de Zygarde")} recopilado."), slot, refreshSlot: false, action: Action))
                         return;
                     break;
                 case PutBack:
                     if (!await viewModel.RunMutationAsync(s => new GenerationOutcome(true,
-                            $"{Words.Count(ZygardeCellService.Reset(s), "Zygarde Cell")} volver a colocar."), slot, refreshSlot: false, action: Action))
+                            $"{Words.Count(ZygardeCellService.Reset(s), "Célula de Zygarde")} volver a colocar."), slot, refreshSlot: false, action: Action))
                         return;
                     break;
             }

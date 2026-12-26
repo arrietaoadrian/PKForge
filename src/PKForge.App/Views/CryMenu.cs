@@ -85,7 +85,7 @@ public static class CryMenu
             PadOption Whole(bool legacy)
             {
                 var (here, all) = (CryService.CountCached(legacy), PokemonCries.All(legacy).Count());
-                return new($"Descargar todos los {(legacy ? "legacy" : "latest")} gritos ({PokemonCries.SizeHint(legacy)})", IconPath: "download",
+                return new($"Descargar todos los {(legacy ? "heredado" : "más reciente")} gritos ({PokemonCries.SizeHint(legacy)})", IconPath: "download",
                     Detail: here >= all ? "All on this device." : $"{here} de {all} en este dispositivo.");
             }
             var size = CryService.CacheSize();
@@ -150,7 +150,7 @@ public static class CryMenu
         try
         {
             var missing = await cries.DownloadAllAsync(legacy, new Progress<(int Done, int Total)>(p => overlay.Report(p.Done, p.Total)), overlay.Cancellation.Token);
-            status(missing == 0 ? $"Cada {(legacy ? "legacy" : "latest")} llanto está en este dispositivo." : $"No se pudieron descargar {missing} gritos: inténtalo de nuevo más tarde.");
+            status(missing == 0 ? $"Cada {(legacy ? "heredado" : "más reciente")} llanto está en este dispositivo." : $"No se pudieron descargar {missing} gritos: inténtalo de nuevo más tarde.");
         }
         catch (OperationCanceledException)
         {

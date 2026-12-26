@@ -8,7 +8,7 @@ public sealed partial class CollectionDexPage
     {
         var tally = Tally(_scope);
         // Of the kind that counts, what is found or missing while something is looked for.
-        string Of(bool shiny) => shiny == _shinyDex && Found is not null ? $"{_found} {(_query.Length > 0 ? "found" : "missing")}" : $"{(shiny ? tally.Shiny : tally.Owned)} de {tally.Total}";
+        string Of(bool shiny) => shiny == _shinyDex && Found is not null ? $"{_found} {(_query.Length > 0 ? "encontrado" : "faltante")}" : $"{(shiny ? tally.Shiny : tally.Owned)} de {tally.Total}";
         List<SlantTool> tools =
         [
             new("Autopilot", "gi_shuffle", () => Press(PadButton.Start)),

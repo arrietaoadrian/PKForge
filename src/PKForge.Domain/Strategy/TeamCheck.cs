@@ -148,7 +148,7 @@ public static class TeamCheck
                     "A Choice item locks it into the first move it uses."));
             if (format is not null && usage.FirstOrDefault(u => u.Mon == member.Mon) is { Items.Count: > 0 } common
                 && common.Items[0] is { Part: >= 0.4 } top && !string.Equals(top.Value, member.Item, StringComparison.OrdinalIgnoreCase))
-                tips.Add(new TeamTip($"La mayoría de {format.Label} {member.Name} tienen {top.Value}; el tuyo tiene {member.Item ?? "nothing"}.",
+                tips.Add(new TeamTip($"La mayoría de {format.Label} {member.Name} tienen {top.Value}; el tuyo tiene {member.Item ?? "nada"}.",
                     string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{top.Part * 100:0}% de sus conjuntos en las cifras de uso.")));
         }
 

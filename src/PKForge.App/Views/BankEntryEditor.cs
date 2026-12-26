@@ -654,8 +654,8 @@ public static partial class BankEntryEditor
             var kept = _session.GetRibbons(0, 0).Count(r => !r.IsReadOnly && r.Value != 0);
             if (removed == 0 || kept > 0)
                 await EditorMenu.ShowAsync(_host, "Ribbons",
-                    (removed == 0 ? "Nothing could be removed." : $"{removed}cinta{(removed == 1 ? "" : "s")} quitada.")
-                    + (kept > 0 ? $" {kept}quedarse{(kept == 1 ? "s" : "")}: su legalidad necesita {(kept == 1 ? "it" : "them")}." : ""), "OK");
+                    (removed == 0 ? "No se pudo quitar nada." : $"{removed} cinta{(removed == 1 ? "" : "s")} quitada{(removed == 1 ? "" : "s")}.")
+                    + (kept > 0 ? (kept == 1 ? " 1 se queda: su legalidad la necesita." : $" {kept} se quedan: su legalidad las necesita.") : ""), "OK");
         }
 
         private LabPage FormPage()

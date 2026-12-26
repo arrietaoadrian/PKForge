@@ -444,7 +444,7 @@ public sealed class PinnedSavesMirrorSource(IBackupService backups) : IMirrorSou
         foreach (var point in points)
         {
             var game = PkFileExport.SafeFileName(point.DisplayName is { Length: > 0 } name ? name : point.Format);
-            var file = PkFileExport.SafeFileName($"{point.CreatedUtc.ToLocalTime():yyyy-MM-dd HHmm} - {point.ChangeDescription ?? "restore point"}.sav");
+            var file = PkFileExport.SafeFileName($"{point.CreatedUtc.ToLocalTime():yyyy-MM-dd HHmm} - {point.ChangeDescription ?? "punto de restauración"}.sav");
             var path = PkFileExport.Unique($"{Root}{game}/{file}", taken);
             byPath[path] = point.BackupId;
             var id = point.BackupId;

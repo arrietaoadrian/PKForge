@@ -483,7 +483,7 @@ public sealed partial class PokeparkPage
             if (_hand) DrawHand();
             else if (_at == Egg)
                 Plate(Math.Max(P._modeAt, _atSince), [P.Portrait(Keeper(Life), Laid is null ? "Normal" : "Joyous")], Laid is null ? "Blissey" : "An egg",
-                    Laid is { } egg ? $"De {egg.First.Name} y {egg.Second.Name}. {(Writes ? "It goes to your Bank." : "It becomes a keepsake.")}" : "No egg yet.", w: 340);
+                    Laid is { } egg ? $"De {egg.First.Name} y {egg.Second.Name}. {(Writes ? "Va a tu Banco." : "Se convierte en recuerdo.")}" : "No egg yet.", w: 340);
             else if (_at < guests.Count)
             {
                 var (time, growth) = _grown.GetValueOrDefault(guests[_at].Id);

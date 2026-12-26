@@ -210,7 +210,7 @@ public static class PokemonHistoryService
     {
         var back = new List<string>();
         if (old.Ability != plain.Ability)
-            back.Add($"{(old.AbilityNumber == 4 ? "Hidden Ability " : "ability ")}{Label(Strings.Value.abilitylist, old.Ability)}");
+            back.Add($"{(old.AbilityNumber == 4 ? "Habilidad Oculta " : "habilidad ")}{Label(Strings.Value.abilitylist, old.Ability)}");
         if (old.PID != plain.PID) back.Add("its original PID");
         if (old.IsShiny && !plain.IsShiny) back.Add("its shininess");
         if (old.MetLocation != plain.MetLocation || old.Version != plain.Version)

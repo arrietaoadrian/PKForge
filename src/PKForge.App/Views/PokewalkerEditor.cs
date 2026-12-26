@@ -124,7 +124,7 @@ public sealed partial class PokewalkerEditor : IPadHandler
         var catches = course.Encounters.Count > 0 ? string.Join(", ", course.Encounters) : "No catches listed";
         if (!course.AvailableForLanguage && !course.Unlocked)
             return $"{course.Name}: el idioma de tu juego nunca recibió este curso. {catches}.";
-        return $"{course.Name}{(course.IsSpecial ? " (event course)" : "")}: {catches}. Un {(course.Unlocked ? "locks" : "opens")} eso.";
+        return $"{course.Name}{(course.IsSpecial ? " (curso de evento)" : "")}: {catches}. Un {(course.Unlocked ? "bloquea" : "abre")} eso.";
     }
 
     private SKImage? Art(PokewalkerPokemon mon)
@@ -239,7 +239,7 @@ public sealed partial class PokewalkerEditor : IPadHandler
                     await WriteAsync(s =>
                     {
                         PokewalkerService.SetCourse(s, course.Index, !course.Unlocked);
-                        return $"{course.Name} {(course.Unlocked ? "locked" : "opened")}.";
+                        return $"{course.Name} {(course.Unlocked ? "bloqueado" : "abierto")}.";
                     });
                     break;
                 }

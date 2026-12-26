@@ -108,6 +108,6 @@ internal sealed class HoneyTreeEditor : SaveWindow
     private async Task ShakesAsync()
     {
         if (Chosen is not { } on || await StatsPopup.ShowSingleAsync(_host, "Shakes", on.Shakes, HoneyTreeService.MaxShakes) is not { } next || next == on.Shakes) return;
-        await SetAsync(s => HoneyTreeService.SetTree(s, on.Index, on.Time, on.Group, on.Slot, next), x => $"{x.Location} tiembla {Words.Count(x.Shakes, "time")}.");
+        await SetAsync(s => HoneyTreeService.SetTree(s, on.Index, on.Time, on.Group, on.Slot, next), x => $"{x.Location} tiembla {Words.Count(x.Shakes, "tiempo")}.");
     }
 }

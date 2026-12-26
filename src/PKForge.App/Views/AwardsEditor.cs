@@ -91,7 +91,7 @@ public static class AwardsEditor
         if (SuperTrainingService.GetMedals(session, box, slot) is not { } medals) return false;
         var detail = $"Regular {medals.Regular}/{MonSuperTraining.RegularCount} · secreto {medals.Secret}/{MonSuperTraining.SecretCount}" +
             (medals.HasSecretFlags
-                ? $"{Environment.NewLine}Súper entrenamiento secreto {(medals.SecretUnlocked ? "unlocked" : "locked")}{(medals.SupremelyTrained ? " · supremely trained" : "")}"
+                ? $"{Environment.NewLine}Súper entrenamiento secreto {(medals.SecretUnlocked ? "desbloqueado" : "bloqueado")}{(medals.SupremelyTrained ? " · entrenamiento supremo" : "")}"
                 : "");
         if (!medals.CanTrain)
         {

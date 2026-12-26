@@ -108,7 +108,7 @@ internal sealed partial class FlagsWindow
         var end = right - 14;
         a.A.Text(entry.Id, end, m, on ? t.Ink : t.Faint, align: SKTextAlign.Right);
         end -= MathF.Max(36, ChipArt.Measure(entry.Id) + 8);
-        var aside = entry.Changed ? $"era {(entry.Kind == EventEntryKind.Flag ? entry.Original != 0 ? "on" : "off" : entry.Original.ToString(CultureInfo.InvariantCulture))}" : _page == 0 ? Short(entry.Category) : "";
+        var aside = entry.Changed ? $"era {(entry.Kind == EventEntryKind.Flag ? entry.Original != 0 ? "activado" : "desactivado" : entry.Original.ToString(CultureInfo.InvariantCulture))}" : _page == 0 ? Short(entry.Category) : "";
         a.A.Text(aside, end, m, entry.Changed ? t.Best : TouchArt.Soft, align: SKTextAlign.Right);
         if (aside.Length > 0) end -= ChipArt.Measure(aside) + 10;
         a.A.Text(ChipArt.Fit(entry.DisplayName, end - left - 16), left + 16, m, on ? t.Ink : lit ? t.Rim : t.Value, shade: t.Shade);

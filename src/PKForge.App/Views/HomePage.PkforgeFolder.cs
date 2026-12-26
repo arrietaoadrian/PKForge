@@ -24,7 +24,7 @@ public sealed partial class HomePage
         if (Mirror is not { } mirror) return "";
         if (mirror.IsSyncing) return "Syncing…";
         return mirror.LastReport is { } last
-            ? $"{(last.Error is null ? "Synced" : "Tried")} {last.FinishedUtc.ToLocalTime():MMM d, HH:mm}: {last.Summary}"
+            ? $"{(last.Error is null ? "Sincronizado" : "Intentado")} {last.FinishedUtc.ToLocalTime():MMM d, HH:mm}: {last.Summary}"
             : "Not synced yet";
     }
 
@@ -70,7 +70,7 @@ public sealed partial class HomePage
             (new("Sync now", IconPath: "refresh", Detail: LastSyncLine()), Stay(() => SyncPkforgeFolderAsync(mirror))),
         };
         if (last is { } report && (report.Conflicts.Count > 0 || report.LeftAlone.Count > 0 || report.Error is not null))
-            rows.Add((new("Last sync details", IconPath: "report", Detail: $"{Words.Count(report.Conflicts.Count, "conflict")}, {Words.Count(report.LeftAlone.Count, "file")} se queda solo"),
+            rows.Add((new("Last sync details", IconPath: "report", Detail: $"{Words.Count(report.Conflicts.Count, "conflicto")}, {Words.Count(report.LeftAlone.Count, "archivo")} se queda solo"),
                 Stay(() => ShowSyncDetailsAsync(report))));
         if (held > 0)
             rows.Add((new($"Eliminado recientemente ({held})", IconPath: "history", Detail: "Kept 30 days."),

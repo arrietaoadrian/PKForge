@@ -139,7 +139,7 @@ public sealed partial class BoxBrowserPage
         {
             var ok = await _viewModel.RunMutationAsync(s => operation(s, marked, (done, total) => overlay?.Report(done, total)),
                 Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false,
-                changeDescription: $"{verb.Replace(" the marked", "", StringComparison.Ordinal)} ({marked.Count} marcado)", action: SaveAction.BatchEdit);
+                changeDescription: $"{verb.Replace(" los marcados", "", StringComparison.Ordinal)} ({marked.Count} marcado)", action: SaveAction.BatchEdit);
             _viewModel.RefreshAllSlots();
             _canvas.InvalidateSurface();
             if (!ok) await PadMenu.ShowAsync(_hostGrid, verb, _viewModel.Status, "OK");
@@ -169,7 +169,7 @@ public sealed partial class BoxBrowserPage
         }
         var lockedNote = locked.Count switch { 0 => "", 1 => " 1 locked clone stays.", _ => $" {locked.Count} clones bloqueados permanecen." };
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Delete clones?",
-            $"{Words.Count(targets.Count, "duplicate")} liberado, uno de cada uno conservado.{lockedNote} Los puntos de restauración pueden deshacerlo.",
+            $"{Words.Count(targets.Count, "duplicado")} liberado, uno de cada uno conservado.{lockedNote} Los puntos de restauración pueden deshacerlo.",
             "Delete clones");
         if (!confirmed) return;
         await _viewModel.BulkReleaseAsync(targets);
@@ -215,12 +215,12 @@ public sealed partial class BoxBrowserPage
         while (true)
         {
             var count = chosen.Count(c => c);
-            var importLabel = $"Importar {Words.Count(count, "set")}…";
+            var importLabel = $"Importar {Words.Count(count, "conjunto")}…";
             var options = new List<PadOption>();
             if (count > 0) options.Add(new PadOption(importLabel, Glyph: "●", Accent: UiTokens.Green));
             for (var i = 0; i < previews.Count; i++)
                 options.Add(SetRow(previews[i], chosen[i]));
-            var choice = await PadMenu.ShowAsync(_hostGrid, $"{title} · {Words.Count(previews.Count, "set")}",
+            var choice = await PadMenu.ShowAsync(_hostGrid, $"{title} · {Words.Count(previews.Count, "conjunto")}",
                 Note("A leaves a set out."), options.ToArray());
             if (choice is null) return;
             if (choice == importLabel) break;
@@ -280,7 +280,7 @@ public sealed partial class BoxBrowserPage
         {
             await _viewModel.RunMutationAsync(s => ShowdownTeamService.Place(s, legalizer, picked, targets, hax),
                 Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false,
-                changeDescription: $"Importar {Words.Count(fits, "Showdown set")}", action: SaveAction.CreateMon);
+                changeDescription: $"Importar {Words.Count(fits, "set de Showdown")}", action: SaveAction.CreateMon);
             _viewModel.RefreshAllSlots(includeEmptyPartySlots: targets.Any(t => t.Box == -1));
             _canvas.InvalidateSurface();
         }
@@ -291,7 +291,7 @@ public sealed partial class BoxBrowserPage
     {
         var accent = !set.Generated ? set.Candidate.IsEmpty && set.Verdict.StartsWith("Checked", StringComparison.Ordinal) ? UiTokens.Blueprint : UiTokens.Bad
             : set.Legal ? UiTokens.Green : UiTokens.Warn;
-        var problems = set.ParseProblems.Count > 0 ? $" · {Words.Count(set.ParseProblems.Count, "unread line")}: {set.ParseProblems[0]}" : "";
+        var problems = set.ParseProblems.Count > 0 ? $" · {Words.Count(set.ParseProblems.Count, "línea sin leer")}: {set.ParseProblems[0]}" : "";
         return new PadOption($"{set.Index + 1}. {set.Title}", Glyph: included ? "●" : "○", Accent: accent,
             Detail: (included ? "" : "Left out · ") + set.Verdict + problems);
     }
@@ -312,7 +312,7 @@ public sealed partial class BoxBrowserPage
 
         var here = ShowdownTeamService.EmptySlots(session, box, onlyThisBox: true);
         var onward = ShowdownTeamService.EmptySlots(session, box, onlyThisBox: false);
-        var choice = await PadMenu.ShowAsync(_hostGrid, "Import where?", $"{Words.Count(needed, "set")} para colocar en espacios vacíos.",
+        var choice = await PadMenu.ShowAsync(_hostGrid, "Import where?", $"{Words.Count(needed, "conjunto")} para colocar en espacios vacíos.",
             new PadOption($"{ImportThisBox} · {here.Count} vacío", IconPath: "box", Detail: $"Solo casilla {box + 1:00}"),
             new PadOption($"{ImportOnward} · {onward.Count} vacío", IconPath: "all", Detail: $"Desde la casilla {box + 1:00} en adelante"),
             new PadOption(ImportPickBox, IconPath: "move"));

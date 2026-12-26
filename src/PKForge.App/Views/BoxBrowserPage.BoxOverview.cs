@@ -447,7 +447,7 @@ public sealed partial class BoxBrowserPage
                 return;
             }
             if (!await PadMenu.ConfirmAsync(_host, $"¿Vacío {what}?",
-                $"Libera {mons} Pokémon.{(stay > 0 ? " Your party and your partner stay." : "")} Los puntos de restauración pueden deshacerlo.", "Empty")) return;
+                $"Libera {mons} Pokémon.{(stay > 0 ? " Tu equipo y tu compañero se quedan." : "")} Los puntos de restauración pueden deshacerlo.", "Empty")) return;
             if (await WriteAsync(session =>
             {
                 foreach (var box in boxes) session.ClearBox(box);
