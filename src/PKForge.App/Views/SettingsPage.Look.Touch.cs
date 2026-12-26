@@ -60,7 +60,7 @@ internal sealed partial class SettingsPage
             var pack = _packs[i];
             s.Act(v + i * wide, i == _packs.Count - 1 ? s.Out : v + (i + 1) * wide - 3, Y(5) + 1, Y(5) + tall - 1, pack.Installed ? "art_legal" : "px_download",
                 pack.Name, Do(SettingsDeed.SpritePacks, pack.Name),
-                pack.Installed ? "Downloaded" : $"~{Math.Max(1, pack.Bytes >> 20)} megabytes");
+                pack.Installed ? "Downloaded" : $"~{Math.Max(1, pack.Bytes >> 20)} MB");
         }
     }
 

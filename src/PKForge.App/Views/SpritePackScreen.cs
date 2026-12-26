@@ -131,7 +131,7 @@ public sealed partial class SpritePackScreen : IPadHandler
             _ => [.. IconSamples.Select(s => Icon(s, pack.Installed))],
         };
         var running = _running == pack.Name;
-        return new SpritePackCard(pack.Name, pack.About, $"~{Math.Max(1, pack.Bytes >> 20)} megabytes", pack.Installed, stateText, samples,
+        return new SpritePackCard(pack.Name, pack.About, $"~{Math.Max(1, pack.Bytes >> 20)} MB", pack.Installed, stateText, samples,
             running ? _progress : null, running ? _progressText ?? "Starting…" : null);
     }
 

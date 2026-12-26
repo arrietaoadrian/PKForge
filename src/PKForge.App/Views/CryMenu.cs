@@ -162,5 +162,5 @@ public static class CryMenu
         }
     }
 
-    private static string Megabytes(long bytes) => bytes < 1024 * 1024 ? $"{bytes / 1024} KB" : $"{bytes / (1024.0 * 1024):0.0} megabytes";
+    private static string Megabytes(long bytes) => bytes < 1024 * 1024 ? $"{bytes / 1024} KB" : $"{bytes / (1024.0 * 1024):0.0} MB";
 }

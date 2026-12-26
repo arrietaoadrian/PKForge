@@ -1,4 +1,5 @@
 using PKForge.App.Services;
+using PKForge.Chrome;
 using PKForge.Domain;
 using SkiaSharp;
 using static PKForge.App.Views.GiftInk;
