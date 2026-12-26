@@ -1873,7 +1873,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         switch (choice)
         {
             case "Retrieve from Poképark":
-                if (parkVisitor is not null && park.RemoveVisitor(parkVisitor)) _viewModel.Status = $"{nickname} regresó del Poképarque";
+                if (parkVisitor is not null && park.RemoveVisitor(parkVisitor)) _viewModel.Status = $"{nickname} regresó del Poképark";
                 return;
             case "Explain legality":
             {

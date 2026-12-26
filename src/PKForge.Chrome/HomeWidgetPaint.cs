@@ -368,6 +368,7 @@ public static class HomeWidgetPaint
     /// <summary>Breaks a sentence into lines of about <paramref name="chars"/> characters.</summary>
     private static List<string> Wrap(string text, int chars)
     {
+        text = Loc.T(text);
         chars = Math.Max(6, chars);
         var lines = new List<string>();
         var line = "";

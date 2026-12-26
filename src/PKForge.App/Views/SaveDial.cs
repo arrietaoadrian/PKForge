@@ -1448,6 +1448,7 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
 
     internal static IEnumerable<string> Wrap(string text, float room)
     {
+        text = Loc.T(text);
         var line = "";
         foreach (var word in text.Split((char[])[' ', '\n'], StringSplitOptions.RemoveEmptyEntries))
         {

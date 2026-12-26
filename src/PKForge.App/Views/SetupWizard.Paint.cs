@@ -136,6 +136,7 @@ internal sealed partial class SetupWizard
 
     private void Say(string line)
     {
+        line = Loc.T(line);
         if (_talk.Text == line) return;
         (_talk, _since, _written) = (new(line, TalkVoice.Narrator), Now, 0);
         Redraw();

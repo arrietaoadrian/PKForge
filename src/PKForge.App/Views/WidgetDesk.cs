@@ -79,7 +79,7 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
 
     public string Name => Tab switch
     {
-        HomeWidgetTab.Pokepark => ParkLiving ? "Poképarque viviente" : "Poképark",
+        HomeWidgetTab.Pokepark => ParkLiving ? "Poképark viviente" : "Poképark",
         HomeWidgetTab.Walker => "Pokéwalker de bolsillo",
         HomeWidgetTab.Partner => "Pokémon compañero",
         _ => "Huevo de guardería",

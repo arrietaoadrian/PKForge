@@ -1,4 +1,5 @@
 using PKForge.App.Services;
+using PKForge.Chrome;
 using PKForge.Domain;
 using PKForge.Engine;
 using SkiaSharp;
@@ -326,6 +327,7 @@ public static partial class BankEntryEditor
 
         private static List<string> Wrap(string text, float size, float width, int lines)
         {
+            text = Loc.T(text);
             var result = new List<string>();
             var line = "";
             foreach (var word in text.Replace('\n', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries))

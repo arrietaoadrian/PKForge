@@ -76,9 +76,9 @@ public static class LiveParkWidget
         {
             var bitmaps = LiveParkPaint.Render(view, frames, step, Art(context), r => Load(r.Live), r => Load(r.Sprite), WidgetFont.Face(context), local);
             var names = view.Actors.Select(a => a.Resident.Name).ToList();
-            var words = names.Count == 0 ? view.Lines.Contains(ParkWidget.Mark) ? "Poképarque viviente. Toque para abrir PKForge." : ParkWidget.EmptyLine
-                : view.Phase == ParkDayPhase.Night ? $"Poképarque de noche. {string.Join(", ", names)} dormido."
-                : $"Poképarque. {string.Join(", ", names)} en el césped.";
+            var words = names.Count == 0 ? view.Lines.Contains(ParkWidget.Mark) ? "Poképark viviente. Toque para abrir PKForge." : ParkWidget.EmptyLine
+                : view.Phase == ParkDayPhase.Night ? $"Poképark de noche. {string.Join(", ", names)} dormido."
+                : $"Poképark. {string.Join(", ", names)} en el césped.";
             return new WidgetPicture(bitmaps, LivePark.IntervalMs, words);
         }
         finally
@@ -162,7 +162,7 @@ public static class LiveParkWidget
 }
 
 /// <summary>The launcher's living Poképark widget. Tapping it opens the Poképark.</summary>
-[BroadcastReceiver(Label = "Poképarque viviente", Exported = true)]
+[BroadcastReceiver(Label = "Poképark viviente", Exported = true)]
 [IntentFilter(new[] { AppWidgetManager.ActionAppwidgetUpdate })]
 [MetaData("android.appwidget.provider", Resource = "@xml/live_park_widget_info")]
 public sealed class LiveParkWidgetProvider : AppWidgetProvider

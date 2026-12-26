@@ -22,10 +22,10 @@ public static class ShelfFilter
     /// <summary>The chip text after "Filter · ".</summary>
     public static string CaptionOf(string? key) => Normalize(key) switch
     {
-        "release" => "Release",
+        "release" => "Recientes",
         "az" => "A-Z",
-        "vanilla" => "Vanilla",
-        "hacks" => "ROM hacks",
+        "vanilla" => "Originales",
+        "hacks" => "Hacks ROM",
         "gb" => "Game Boy",
         "gbmono" => "GB",
         "gbc" => "GBC",
@@ -34,7 +34,7 @@ public static class ShelfFilter
         "3ds" => "3DS",
         "switch" => "Switch",
         var k when k.StartsWith("gen", StringComparison.Ordinal) => $"Generación {Roman(k[3] - '0')}",
-        _ => "All",
+        _ => "Todo",
     };
 
     /// <summary>True when a cartridge of this game stays on the shelf under the filter.</summary>

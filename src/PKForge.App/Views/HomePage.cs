@@ -1155,7 +1155,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                 + "Agregado a lo que hay aquí (no se sobrescribe nada):\n"
                 + $"• {bankLine}\n"
                 + $"• Puntos de restauración: {preview.RestorePointsNew}\n"
-                + $"• Fotos del Poképarque: {preview.AlbumPhotosNew}\n"
+                + $"• Fotos del Poképark: {preview.AlbumPhotosNew}\n"
                 + $"• Valores preestablecidos de elementos: {preview.ItemPresetsNew}\n"
                 + $"• Objetos del banco de objetos: {preview.ItemBankNew}\n"
                 + $"• Preajustes de Pokémon: {preview.MonPresetsNew}\n"

@@ -364,7 +364,7 @@ public sealed partial class PokeparkPage : ContentPage, IPadHandler, IPadStickHa
     {
         try { await host.ShowPokeparkJournalAsync(cancellationToken); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Segunda pantalla del Poképarque: {ex.Message}"); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Segunda pantalla del Poképark: {ex.Message}"); }
     }
     protected override void OnDisappearing()
     {
@@ -498,7 +498,7 @@ public sealed partial class PokeparkPage : ContentPage, IPadHandler, IPadStickHa
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Carga del Poképarque: {ex.Message}");
+            Debug.WriteLine($"Carga del Poképark: {ex.Message}");
         }
         finally { _loading = false; }
     }

@@ -34,7 +34,7 @@ public sealed partial class HomePage
         var go = await PadMenu.ShowAsync(_hostGrid, FolderTitle,
             "PKForge guarda una copia de sus datos allí, sincronizada en ambos sentidos:\n"
             + "• Banco: una carpeta por caja. Coloque un archivo .pk en uno para depositarlo.\n"
-            + "• Álbum: tus fotos del Poképarque.\n• Guarda: sus puntos de restauración anclados como archivos .sav.\n• Elementos: sus elementos preestablecidos.\n• Exportaciones: adónde van las exportaciones .pk y los archivos de datos.",
+            + "• Álbum: tus fotos del Poképark.\n• Guarda: sus puntos de restauración anclados como archivos .sav.\n• Elementos: sus elementos preestablecidos.\n• Exportaciones: adónde van las exportaciones .pk y los archivos de datos.",
             "Choose a folder", "Not now");
         if (go != "Choose a folder") return;
         await PickPkforgeFolderAsync(mirror);

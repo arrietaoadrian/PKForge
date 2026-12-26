@@ -419,7 +419,7 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
         // One sent alone is answered by name.
         var left = sent.Count != 1 || outcome.Joined.Count == 1 ? ParkInvitations.Left(outcome)
             : outcome.Eggs == 1 ? "Eggs can visit the Poképark after they hatch."
-            : outcome.AlreadyThere == 1 ? $"{last!.Name} ya vive en el Poképarque."
+            : outcome.AlreadyThere == 1 ? $"{last!.Name} ya vive en el Poképark."
             : outcome.NoRoom == 1 ? "The Poképark is full. Remove a resident first."
             : gone;
         return new ParkSend(outcome.Joined, ParkInvitations.Arrival(outcome, p => p.Name), left);

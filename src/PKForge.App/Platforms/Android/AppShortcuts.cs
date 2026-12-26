@@ -21,10 +21,10 @@ public static class AppShortcuts
     {
         var last = HomeWidgetStore.Last;
         var list = new List<Entry>();
-        if (last is not null) list.Add(new("last-save", "lastsave", "Último guardado", $"Abrir {last.Name}"));
+        if (last is not null) list.Add(new("last-save", "lastsave", "Última partida", $"Abrir {last.Name}"));
         list.Add(new("bank", "bank", "Banco", "Abrir el banco"));
         list.Add(new("walker", "walker", "Pokéwalker", "Abre el Pokéwalker"));
-        list.Add(new("pokepark", "pokepark", "Poképark", "Visita el Poképarque"));
+        list.Add(new("pokepark", "pokepark", "Poképark", "Visita el Poképark"));
         return list;
     }
 

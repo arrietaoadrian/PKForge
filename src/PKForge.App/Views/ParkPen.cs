@@ -303,6 +303,7 @@ internal sealed class ParkPen
 
     public static List<string> Wrap(string text, float room, float p = 1)
     {
+        text = Loc.T(text);
         var lines = new List<string>();
         var line = "";
         foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))

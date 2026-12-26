@@ -47,8 +47,8 @@ public static class ParkInvitations
     public static string? Arrival<T>(ParkInvitation<T> invitation, Func<T, string> name) => invitation.Joined.Count switch
     {
         0 => null,
-        1 => $"{name(invitation.Joined[0])} ahora vive en el Poképarque.",
-        var count => $"{count} Pokémon ahora viven en el Poképarque.",
+        1 => $"{name(invitation.Joined[0])} ahora vive en el Poképark.",
+        var count => $"{count} Pokémon ahora viven en el Poképark.",
     };
 
     /// <summary>Who did not, and why; null when everybody sent moved in.</summary>
@@ -56,7 +56,7 @@ public static class ParkInvitations
     {
         var lines = new List<string>();
         if (invitation.AlreadyThere > 0)
-            lines.Add(invitation.AlreadyThere == 1 ? "1 was already in the Poképark." : $"{invitation.AlreadyThere} ya estaban en el Poképarque.");
+            lines.Add(invitation.AlreadyThere == 1 ? "1 was already in the Poképark." : $"{invitation.AlreadyThere} ya estaban en el Poképark.");
         if (invitation.Eggs > 0)
             lines.Add(invitation.Eggs == 1 ? "1 Egg can go once it hatches." : $"{invitation.Eggs} Los huevos pueden desaparecer una vez que eclosionan.");
         if (invitation.NoRoom > 0)

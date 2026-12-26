@@ -1,4 +1,5 @@
 using PKForge.App.Services;
+using PKForge.Chrome;
 using PKForge.Domain;
 using SkiaSharp;
 
@@ -262,6 +263,7 @@ internal sealed partial class EvolutionWheel
     /// <summary>A text on the lines there are: the sentences that don't fit are left out, and only a first one too long is cut.</summary>
     private static List<string> Wrapped(string text, float room, int most)
     {
+        text = Loc.T(text);
         while (SaveDial.Wrap(text, room).ToList() is { Count: > 0 } lines)
         {
             if (lines.Count <= most) return lines;

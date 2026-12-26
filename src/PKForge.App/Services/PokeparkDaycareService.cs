@@ -122,7 +122,7 @@ public sealed class PokeparkDaycareService(PokeparkService park, IBankService ba
         var written = await boxes.RunMutationAsync(session =>
         {
             var growth = ParkDaycareService.GrowSlot(session, source.Box, source.Slot, exp);
-            return new GenerationOutcome(true, $"{mon.Name} subió al nivel {growth.LevelAfter} ​​en la guardería Poképarque.");
+            return new GenerationOutcome(true, $"{mon.Name} subió al nivel {growth.LevelAfter} ​​en la guardería Poképark.");
         }, source.Slot, refreshSlot: false, changeDescription: $"Guardería Poképark: {mon.Name} creció {grew}", action: SaveAction.EditMon);
         if (written) return ($"{hello}Creció {grew} y se actualiza su guardado.", false);
         return boxes.MayWriteLater

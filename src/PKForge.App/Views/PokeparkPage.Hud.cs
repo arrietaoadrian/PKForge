@@ -358,7 +358,7 @@ public sealed partial class PokeparkPage
             case ParkMode.Explore:
                 switch (button)
                 {
-                    case PadButton.A: if (Subject() is { } who && _scene.Life[who] is not null) Open(who); else Speak(null, _scene.Residents.Count == 0 && _thumbs ? "The park is empty. Invite a Pokémon." : _scene.Residents.Count == 0 ? "En una caja o en el Banco, presiona X en un Pokémon y envíalo al Poképarque. O presione + aquí e invite a uno." : "Nobody is here.", "Normal"); break;
+                    case PadButton.A: if (Subject() is { } who && _scene.Life[who] is not null) Open(who); else Speak(null, _scene.Residents.Count == 0 && _thumbs ? "The park is empty. Invite a Pokémon." : _scene.Residents.Count == 0 ? "En una caja o en el Banco, presiona X en un Pokémon y envíalo al Poképark. O presione + aquí e invite a uno." : "Nobody is here.", "Normal"); break;
                     case PadButton.B: _ = Navigation.PopAsync(); break;
                     case PadButton.L or PadButton.R: FlyToPlace(button == PadButton.R ? 1 : -1); break;
                     case PadButton.Left or PadButton.Right: StepAim(button == PadButton.Right ? 1 : -1); break;

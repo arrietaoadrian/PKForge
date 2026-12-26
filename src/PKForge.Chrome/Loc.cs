@@ -26,6 +26,21 @@ public static class Loc
     public static string T(string? text)
     {
         if (string.IsNullOrEmpty(text)) return text ?? string.Empty;
-        return Map.TryGetValue(text, out var es) && es.Length > 0 ? es : text;
+        var map = Map;
+        if (map.TryGetValue(text, out var es) && es.Length > 0) return es;
+        // Labels made of a translated prefix and a dynamic caption ("Filtrar · All").
+        if (text.Contains(" · ", StringComparison.Ordinal))
+        {
+            var pieces = text.Split(" · ");
+            var changed = false;
+            for (var i = 0; i < pieces.Length; i++)
+            {
+                if (!map.TryGetValue(pieces[i], out var part) || part.Length == 0) continue;
+                pieces[i] = part;
+                changed = true;
+            }
+            if (changed) return string.Join(" · ", pieces);
+        }
+        return text;
     }
 }
