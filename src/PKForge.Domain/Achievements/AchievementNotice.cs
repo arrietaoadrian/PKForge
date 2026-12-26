@@ -52,7 +52,7 @@ public static class AchievementNotice
             var mine = evaluation.Rewards.Where(r => r.Requires.Contains(id, StringComparer.Ordinal)
                 && !earned.Skip(i + 1).Any(later => r.Requires.Contains(later.Definition.Id, StringComparer.Ordinal))).ToList();
             lines.Add(new("Logro: " + definition.Title + Rewards(mine), definition.Tier,
-                definition.Tier.ToString().ToUpperInvariant() + " LOGRO", definition.Title, definition.Icon, mine));
+                "LOGRO " + TierName(definition.Tier), definition.Title, definition.Icon, mine));
         }
         return lines;
     }
@@ -66,4 +66,12 @@ public static class AchievementNotice
     };
 
     private static string Count(int n, string noun) => Words.Count(n, noun);
+
+    private static string TierName(AchievementTier tier) => tier switch
+    {
+        AchievementTier.Bronze => "BRONCE",
+        AchievementTier.Silver => "PLATA",
+        AchievementTier.Gold => "ORO",
+        _ => "PLATINO",
+    };
 }
