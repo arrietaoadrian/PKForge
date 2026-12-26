@@ -30,9 +30,9 @@ internal sealed record TripScene(
 {
     public TripTimeline Time { get; } = new(Stops.Count - 1, Members.Count);
 
-    public string Subject => !Copy ? Who : Count == 1 ? $"A copy of {Who}" : $"Copies of {Who}";
-    public string OnItsWay => Count == 1 ? $"is on its way to {Game}." : $"are on their way to {Game}.";
-    public string Arrived => Count == 1 ? $"is in {Game} now." : $"are in {Game} now.";
+    public string Subject => !Copy ? Who : Count == 1 ? $"Una copia de {Who}" : $"Copias de {Who}";
+    public string OnItsWay => Count == 1 ? $"está en camino a {Game}." : $"están en camino a {Game}.";
+    public string Arrived => Count == 1 ? $"está en {Game} ahora." : $"están en {Game} ahora.";
 
     /// <summary>Where each of several stands: from the group's middle, its feet's height, how far back.</summary>
     public IReadOnlyList<(float X, float Feet, int Depth)> Group => _group ??= Stand();

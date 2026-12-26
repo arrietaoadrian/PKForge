@@ -44,7 +44,7 @@ internal sealed partial class ComparePoster
         Same: row.Edge == CompareEdge.Same || row is { Left: MonComparison.Missing, Right: MonComparison.Missing });
 
     private static Side Move(SummaryMove? move) => move is null ? new(MonComparison.Missing)
-        : new(move.Name, move.Power > 0 ? $"Power {move.Power}, {move.MaxPP} PP" : $"{move.MaxPP} PP", TypeInk(move.Type));
+        : new(move.Name, move.Power > 0 ? $"Potencia {move.Power}, {move.MaxPP} PP" : $"{move.MaxPP} PP", TypeInk(move.Type));
 
     private Sheet Numbers(CompareSection section)
     {
@@ -58,7 +58,7 @@ internal sealed partial class ComparePoster
     /// <summary>What must be said before two numbers are read against each other.</summary>
     private string? Scale(CompareSection section) => !section.OneScale ? "Not the same scale"
         : section.Page != ComparePage.Stats || Head(0).Level is not { } a || Head(1).Level is not { } b || a == b ? null
-        : _model.StatsLevel is { } level ? $"Both at Lv. {level}" : "Each at its own level";
+        : _model.StatsLevel is { } level ? $"Tanto en Lv. {level}" : "Each at its own level";
 
     private static string Number(int? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? MonComparison.Missing;
 

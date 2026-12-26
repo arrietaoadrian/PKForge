@@ -113,7 +113,7 @@ public static class LivingDexSources
     }
 
     public static LivingDexSource FromBank(IBankService bank) => new(
-        LivingDexPlanner.BankId, "Bank", LivingDexSourceKind.Bank, 0, CollectionDex.MaxSpecies,
+        LivingDexPlanner.BankId, "Banco", LivingDexSourceKind.Bank, 0, CollectionDex.MaxSpecies,
         [.. bank.GetAll().Where(e => e.Info.Species > 0).Select(e => new LivingDexHolding(
             e.Info.Species, e.Info.Form, e.Info.Shiny, e.Box, e.Slot, e.Info.Generation, BankId: e.Id, Nickname: e.Info.Nickname))],
         BoxCount: bank.BoxCount);
@@ -268,12 +268,12 @@ public sealed class LivingDexExecutor(
             cancellationToken.ThrowIfCancellationRequested();
             var id = touched[i];
             if (!saves.TryGetValue(id, out var save))
-                throw new LivingDexAbortException($"A save in the plan is no longer on the shelf.");
-            progress?.Report(new LivingDexProgress(LivingDexPhase.Reading, i, touched.Count, $"Reading {save.GameLabel}…", SaveId: id));
+                throw new LivingDexAbortException($"Un ahorro en el plan ya no está disponible.");
+            progress?.Report(new LivingDexProgress(LivingDexPhase.Reading, i, touched.Count, $"Leyendo {save.GameLabel}…", SaveId: id));
             var bytes = (await access.ReadAsync(save.DocumentId, cancellationToken).ConfigureAwait(false)).ToArray();
             if (fingerprints.GetValueOrDefault(id) is { } expected && !string.Equals(expected, LivingDexSources.Fingerprint(bytes), StringComparison.OrdinalIgnoreCase))
                 throw new LivingDexAbortException(
-                    $"{save.GameLabel} changed since the plan was made. Close it in your emulator and plan again.");
+                    $"{save.GameLabel} ha cambiado desde que se creó el plan. Ciérrelo en su emulador y planifique nuevamente.");
             var session = engine.OpenSession(bytes, save.EngineHint, save.Format);
             var state = new LivingDexStaging.SaveState(save, session, bytes);
             staging.Saves[id] = state;
@@ -349,7 +349,7 @@ public sealed class LivingDexExecutor(
             var at = new SlotRef(holding.Box, holding.Slot);
             if (!slotsByKey[step.SourceId!].TryGetValue(at, out var slot) || slot.Species != holding.Species
                 || slot.IsShiny != holding.Shiny || slot.Form != holding.Form || slot.IsEgg)
-                return Fail(step, $"{sourceLabel} no longer has that Pokémon there.");
+                return Fail(step, $"{sourceLabel} ya no tiene ese Pokémon allí.");
             // Let's Go's party always keeps one: said before anything of it lands elsewhere.
             if (holding.IsParty && source.Session.Storage == StorageShape.OneList
                 && source.PartyReleases.Count + 1 >= source.Snapshot.Slots.Count(s => s.Box == -1 && s.Species is not null))
@@ -374,7 +374,7 @@ public sealed class LivingDexExecutor(
             var landing = step.Destination!.Value;
             if (!slotsByKey[staging.Plan.Options.DestinationId].TryGetValue(landing, out var target)
                 || target.Species is not null || !dest.Scope.Add(landing))
-                return Fail(step, $"Box {landing.Box + 1} slot {landing.Slot + 1} of {dest.Save.GameLabel} is not free any more.");
+                return Fail(step, $"La casilla {landing.Box + 1} ranura {landing.Slot + 1} de {dest.Save.GameLabel} ya no está libre.");
             string? refusal = null;
             bool landed;
             if (dest.Session is SaveEngineSession engineSession)
@@ -392,7 +392,7 @@ public sealed class LivingDexExecutor(
             {
                 dest.Scope.Remove(landing);
                 return Fail(step, refusal ?? TransferCompatibility.ExplainRefusal(bytes, holding.Nickname ?? "It", dest.Snapshot.Format, dest.Snapshot.Generation, dest.Save.GameLabel, format)
-                    ?? $"It cannot enter {dest.Save.GameLabel}.");
+                    ?? $"No puede ingresar {dest.Save.GameLabel}.");
             }
             if (legality is not null && dest.Session.SupportsLegalityAnalysis)
             {
@@ -455,7 +455,7 @@ public sealed class LivingDexExecutor(
                 && (!forms || o.Form == step.Form));
             if (option is null)
             {
-                why = card.Unavailable ?? $"It cannot evolve into species #{step.Species} by a plain trade in its game.";
+                why = card.Unavailable ?? $"No puede evolucionar a la especie #{step.Species} mediante un simple intercambio en su juego.";
                 return null;
             }
             var outcome = evolutions.Evolve(scratch, box, slot, new EvolutionRequest(option.Id));
@@ -504,10 +504,10 @@ public sealed class LivingDexExecutor(
             foreach (var state in order)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                progress?.Report(new LivingDexProgress(LivingDexPhase.Writing, done, total, $"Writing {state.Save.GameLabel}…", SaveId: state.Save.DocumentId));
+                progress?.Report(new LivingDexProgress(LivingDexPhase.Writing, done, total, $"Escribiendo {state.Save.GameLabel}…", SaveId: state.Save.DocumentId));
                 var current = await access.ReadAsync(state.Save.DocumentId, cancellationToken).ConfigureAwait(false);
                 if (!current.Span.SequenceEqual(state.Original))
-                    throw new LivingDexAbortException($"{state.Save.GameLabel} changed during the run. Close it in your emulator, then plan again.");
+                    throw new LivingDexAbortException($"{state.Save.GameLabel} cambió durante la ejecución. Ciérrelo en su emulador y luego planifique nuevamente.");
                 var candidate = state.Session.Serialize().ToArray();
                 SaveWriteReceipt receipt;
                 try
@@ -552,9 +552,9 @@ public sealed class LivingDexExecutor(
             var summary = cancelled
                 ? !rolledBack ? "Canceled before anything was written." : rollbackError is null ? "Canceled: every save was put back exactly as it was." : "Canceled."
                 // A save that was cut has been put back by now, or is the rollback's own problem.
-                : $"Stopped: {(error is SaveWriteInterruptedException ? "A save couldn't be written." : why)}"
+                : $"Detenido: {(error is SaveWriteInterruptedException ? "A save couldn't be written." : why)}"
                     + (!rolledBack ? why.Contains("nothing was written", StringComparison.Ordinal) ? "" : " Nothing was written." : rollbackError is null ? " Every save was put back exactly as it was." : "");
-            if (rollbackError is not null) summary += $" Rollback problem: {rollbackError} Use Restore points to recover.";
+            if (rollbackError is not null) summary += $" Problema de reversión: {rollbackError} utilice puntos de restauración para recuperarse.";
             progress?.Report(new LivingDexProgress(LivingDexPhase.Finished, total, total, summary));
             return new LivingDexRunResult(false, rolledBack, summary, outcomes, backups, plan.CoveredBefore, plan.CoveredBefore, error.Message);
         }
@@ -566,9 +566,9 @@ public sealed class LivingDexExecutor(
         var filled = final.Count(o => o.Status == LivingDexStepStatus.Done && o.Step.Fills);
         var after = plan.CoveredBefore + filled;
         var failed = final.Count(o => o.Status == LivingDexStepStatus.Failed);
-        var line = $"{plan.DestinationLabel}: {plan.CoveredBefore} → {after} of {plan.TargetCount}."
-            + (failed > 0 ? $" {failed} step{(failed == 1 ? "" : "s")} skipped." : "")
-            + (plan.Guides > 0 ? $" {plan.TargetCount - after} left to catch." : "");
+        var line = $"{plan.DestinationLabel}: {plan.CoveredBefore} → {after} de {plan.TargetCount}."
+            + (failed > 0 ? $" {failed} paso{(failed == 1 ? "" : "s")} omitido." : "")
+            + (plan.Guides > 0 ? $" {plan.TargetCount - after} queda por atrapar." : "");
         progress?.Report(new LivingDexProgress(LivingDexPhase.Finished, total, total, line));
         return new LivingDexRunResult(true, false, line, final, backups, plan.CoveredBefore, after);
     }
@@ -608,7 +608,7 @@ public sealed class LivingDexExecutor(
             {
                 var now = new SaveSnapshot(state.Snapshot.Format, state.Snapshot.Generation, candidate, [], state.Snapshot.DisplayName);
                 await writer.WriteScopedAsync(state.Save.DocumentId, now, state.Original, WriteScope.Everything,
-                    $"{Description} rollback", CancellationToken.None).ConfigureAwait(false);
+                    $"{Description} revertir", CancellationToken.None).ConfigureAwait(false);
                 sessions?.MarkWritten(state.Save.DocumentId, state.Original);
             }
             catch (Exception error)
@@ -623,19 +623,19 @@ public sealed class LivingDexExecutor(
         }
         catch (Exception error)
         {
-            problem ??= $"Bank: {ErrorText.Plain(error)}";
+            problem ??= $"Banco: {ErrorText.Plain(error)}";
         }
         return problem;
     }
 
     private static string ChangeLine(LivingDexStaging.SaveState state) =>
-        state.Incoming > 0 && state.Outgoing > 0 ? $"{Description}: {state.Incoming} in, {state.Outgoing} out"
-        : state.Incoming > 0 ? $"{Description}: {state.Incoming} Pokémon arrived"
-        : $"{Description}: {state.Outgoing} Pokémon moved out";
+        state.Incoming > 0 && state.Outgoing > 0 ? $"{Description}: {state.Incoming} dentro, {state.Outgoing} fuera"
+        : state.Incoming > 0 ? $"{Description}: Llegó {state.Incoming} Pokémon"
+        : $"{Description}: {state.Outgoing} Pokémon se mudó";
 
     private static LivingDexStepOutcome Fail(LivingDexStep step, string message) =>
         new(step, LivingDexStepStatus.Failed, message, [], null);
 
     private static string StepLine(LivingDexStep step, Dictionary<string, string> labels) =>
-        $"#{step.Species:000} from {labels.GetValueOrDefault(step.SourceId ?? "") ?? "?"}";
+        $"#{step.Species:000} de {labels.GetValueOrDefault(step.SourceId ?? "") ?? "?"}";
 }

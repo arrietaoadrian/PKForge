@@ -21,7 +21,7 @@ public static class ColorThemeSetting
         {
             var theme = ColorThemes.ById(Preferences.Default.Get<string?>(Key, null));
             if (RewardGate.IsUnlocked(theme)) return theme;
-            AppLog.Info("theme", $"The {theme.Id} color scheme is locked here: the default is used until it is earned");
+            AppLog.Info("theme", $"El esquema de color {theme.Id} está bloqueado aquí: el predeterminado se usa hasta que se obtiene");
             return ColorThemes.Default;
         }
     }

@@ -58,7 +58,7 @@ internal sealed partial class GameCard
         var cancellation = _looking.Token;
         try { await ReadPointsAsync(cancellation); }
         catch (OperationCanceledException) { }
-        catch (Exception error) when (error is not OutOfMemoryException) { AppLog.Warn("card", $"The restore points could not be read: {error.Message}"); }
+        catch (Exception error) when (error is not OutOfMemoryException) { AppLog.Warn("card", $"No se pudieron leer los puntos de restauración: {error.Message}"); }
         finally { _pointsReading = false; }
         // The save was changed while they were read: those of the new one are asked for.
         if (cancellation.IsCancellationRequested && !Closed && Face == GameCardFace.Points) ReadPoints();
@@ -255,7 +255,7 @@ internal sealed partial class GameCard
                 if (state is not null) Lineup(a, left, right, [.. state.Team.SkipWhile(mon => mon.IsEgg).Skip(1), .. state.Team.TakeWhile(mon => mon.IsEgg)], top + 24);
                 Numbers(a, left, right, PastFacts(state), top + 33.5f);
                 var undone = _shelf!.UndoneBy(index);
-                Button(a, left, right, undone == 0 ? "Go back" : $"Go back, undoes {undone}", "history", top + 61, () => { if (index == _point) Run(GoBackAsync); });
+                Button(a, left, right, undone == 0 ? "Go back" : $"Volver atrás, deshace {undone}", "history", top + 61, () => { if (index == _point) Run(GoBackAsync); });
             }
             a.Canvas.Restore();
         });
@@ -377,16 +377,16 @@ internal sealed partial class GameCard
         if (Point is not { } point) return;
         var save = _save;
         var undone = _shelf!.UndoneBy(_point);
-        var told = undone switch { 0 => "Everything done since then is undone.", 1 => "This undoes 1 change.", _ => $"This undoes {undone} changes." };
+        var told = undone switch { 0 => "Everything done since then is undone.", 1 => "This undoes 1 change.", _ => $"Esto deshace {undone} cambios." };
         if (!await RestoreQuestions.ConfirmAsync(Host, point, () => _model.Points.ComingBackAsync(save, point),
-            $"{told} {TitleOf(save)} as it is now stays in the pile, so you can come back to it.", Moment(point), _then.GetValueOrDefault(point.BackupId)?.Team, Sprites)) return;
+            $"{told} {TitleOf(save)} tal como está ahora permanece en la pila, por lo que puedes volver a consultarlo.", Moment(point), _then.GetValueOrDefault(point.BackupId)?.Team, Sprites)) return;
         var overlay = LoadingOverlay.Show(Host, TouchMode.On ? "Restoring…" : "Going back…");
         bool changed;
         try { changed = await _model.Points.GoBackAsync(save, point); }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             AppLog.Error("restore", "Going back failed", error);
-            Tell($"Not restored. {ErrorText.Plain(error)}", NoticeTone.Problem);
+            Tell($"No restaurado. {ErrorText.Plain(error)}", NoticeTone.Problem);
             return;
         }
         finally { overlay.Close(); }
@@ -394,14 +394,14 @@ internal sealed partial class GameCard
         // The blades close on the save as it has become.
         Home();
         Turn(save);
-        Tell($"{TitleOf(save)} is back to {Moment(point)}.");
+        Tell($"{TitleOf(save)} ha vuelto a {Moment(point)}.");
     }
 
     private async Task KeepAsync()
     {
         if (Point is not { } point) return;
         if (RestorePoints.GoesAtOnce(Points, point) && await PadMenu.ShowAsync(Host, "It goes away now",
-            $"This save already has {RestorePoints.Allowance} newer points.", "Let it go", "Keep it") != "Let it go") return;
+            $"Este guardado ya tiene {RestorePoints.Allowance} puntos más nuevos.", "Let it go", "Keep it") != "Let it go") return;
         await _model.Points.KeepAsync(point, !point.Pinned);
         _shelf = await _model.PointsOfAsync(_save);
         if (Points.Count == 0) { Home(); return; }

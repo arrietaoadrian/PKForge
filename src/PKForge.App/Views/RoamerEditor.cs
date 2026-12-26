@@ -77,7 +77,7 @@ internal sealed class RoamerEditor : SaveWindow
             // Some games copy only part of them onto the one that's caught.
             if (!on.CatchIVs.SequenceEqual(on.IVs)) facts.Add(("Once caught", string.Join(" ", on.CatchIVs)));
         }
-        if (on.TimesEncountered is { } times) facts.Add(("Met", times == 1 ? "Once" : $"{times} times"));
+        if (on.TimesEncountered is { } times) facts.Add(("Met", times == 1 ? "Once" : $"{times} veces"));
         return Said(scene with
         {
             Look = LookOf(on), Types = LookOf(on) is { } look ? Session.GetSpeciesTypes(look.Species) : [], Name = on.Species == 0 ? on.Label : on.SpeciesName,
@@ -97,13 +97,13 @@ internal sealed class RoamerEditor : SaveWindow
     {
         var states = RoamerService.Gen6States.ToArray();
         if (await PadMenu.ShowAsync(_host, on.SpeciesName, null, states) is not { } picked || Array.IndexOf(states, picked) is not (>= 0 and var state)) return;
-        await WriteAsync(s => $"{RoamerService.SetGen6State(s, state).Label} is now {picked.ToLowerInvariant()}.");
+        await WriteAsync(s => $"{RoamerService.SetGen6State(s, state).Label} ahora es {picked.ToLowerInvariant()}.");
     }
 
     private async Task TimesAsync(RoamerInfo on)
     {
         if (await StatsPopup.ShowSingleAsync(_host, "Times met", (int)(on.TimesEncountered ?? 0), 9999) is not { } times) return;
         var state = Math.Max(0, RoamerService.Gen6States.ToList().IndexOf(on.State));
-        await WriteAsync(s => $"{RoamerService.SetGen6State(s, state, (uint)times).Label}: met {Words.Count(times, "time")}.");
+        await WriteAsync(s => $"{RoamerService.SetGen6State(s, state, (uint)times).Label}: cumplió con {Words.Count(times, "time")}.");
     }
 }

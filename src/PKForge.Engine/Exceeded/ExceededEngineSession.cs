@@ -39,7 +39,7 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
         _originalBytes = bytes.ToArray();
         _data = SramPadding.Trim(RetroArchSaveContainer.Decode(bytes.Span));
         if (!ExceededFormat.Matches(_data))
-            throw new InvalidDataException("These bytes are not an Emerald Exceeded save the engine can prove.");
+            throw new InvalidDataException("Estos bytes no son un Emerald Exceeded, salvo que el motor pueda demostrarlo.");
         _sections = ExceededFormat.SectionOffsets(_data)!;
         _storage = ExceededFormat.ReadStorage(_data, _sections);
         _displayName = displayName;
@@ -142,7 +142,7 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
     /// <summary>Whether this record's species id means the same Pokémon in the pack.</summary>
     private bool SpeciesKnown(ExceededMon mon) => ExceededEntity.SpeciesKnown(mon, _packSpecies != false);
 
-    private string SpeciesNameOf(ExceededMon mon) => SpeciesKnown(mon) ? _tables.SpeciesName(mon.Species) : $"Species {mon.Species}";
+    private string SpeciesNameOf(ExceededMon mon) => SpeciesKnown(mon) ? _tables.SpeciesName(mon.Species) : $"Especie {mon.Species}";
 
     private int LevelOf(ExceededMon mon) => mon.IsParty
         ? mon.PartyLevel
@@ -189,7 +189,7 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
     /// <summary>The PKHeX id of a raw expansion move, below the Z-moves where both builds agree; 0 past it.</summary>
     private static int MoveToNational(int move) => ExceededEntity.MoveToNational(move);
 
-    private string MoveName(int move) => move <= MaxEditableMove ? _tables.MoveName(move) : $"Move #{move}";
+    private string MoveName(int move) => move <= MaxEditableMove ? _tables.MoveName(move) : $"Mover #{move}";
 
     /// <summary>The raw expansion id of a PKHeX move, or 0 when this engine cannot write it.</summary>
     private int MoveFromNational(int national) =>
@@ -201,7 +201,7 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
         ObjectDisposedException.ThrowIf(_disposed, this);
         var mon = TryMon(box, slot);
         if (mon is null || mon.IsEmpty)
-            throw new NotSupportedException("Emerald Exceeded Pokémon cannot be created by PKForge: only the ones already in the save can be edited.");
+            throw new NotSupportedException("PKForge no puede crear Pokémon Emerald Exceeded: solo se pueden editar los que ya están guardados.");
         var current = ReadEntity(box, slot);
         RefuseUnprovenChanges(mon, current, edit);
 
@@ -234,26 +234,26 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
         else if (edit.Gender is { } gender && gender != current.Gender) refused = "gender";
         else if (edit.Friendship is { } friendship && friendship != current.Friendship) refused = "friendship";
         if (refused is not null)
-            throw Expansion.ExpansionMon.Unproven($"A Pokémon's {refused}");
+            throw Expansion.ExpansionMon.Unproven($"El {refused} de un Pokémon");
 
         if (edit.HeldItem is { } item && item != mon.HeldItem && !_tables.IsKnownItem(item))
-            throw HackRefusal.Because("This item isn't in this game.", $"Item {item} is not in Emerald Exceeded's item table.");
+            throw HackRefusal.Because("This item isn't in this game.", $"El objeto {item} no está en la tabla de objetos de Emerald Exceeded.");
         int?[] moves = [edit.Move1, edit.Move2, edit.Move3, edit.Move4];
         var stored = mon.Moves;
         // Edits speak PKHeX ids; the echo of a move shown as its national id (or as 0, unnamed) keeps the stored one.
         bool Kept(int i) => moves[i] is not { } move || move == MoveToNational(stored[i]);
         for (var i = 0; i < 4; i++)
             if (!Kept(i) && !StoresMove(moves[i]!.Value))
-                throw new NotSupportedException($"Move {moves[i]} cannot be written to an Emerald Exceeded save.");
+                throw new NotSupportedException($"El movimiento {moves[i]} no se puede escribir en una partida guardada de Emerald Exceeded.");
         if (Enumerable.Range(0, 4).All(i => (Kept(i) ? stored[i] : moves[i]!.Value) == 0))
             throw new NotSupportedException("A Pokémon must keep at least one move.");
         if (edit.Level is { } level && Math.Clamp(level, 1, 100) != current.Level)
         {
             if (mon.IsParty)
-                throw HackRefusal.Because("PKForge can't change its level in the party. Move it to a box, then edit it there.",
-                    "Emerald Exceeded computes party stats with a formula of its own; the game recalculates them when it rejoins the party.");
+                throw HackRefusal.Because("PKForge no puede cambiar su nivel en el grupo. Muévalo a un cuadro y luego edítelo allí.",
+                    "Emerald Exceeded calcula las estadísticas del grupo con una fórmula propia; el juego los vuelve a calcular cuando se reincorpora al grupo.");
             if (!SpeciesKnown(mon))
-                throw NotYet("Changing the level of a species this Exceeded build numbers differently");
+                throw NotYet("Cambiar el nivel de una especie que excedió los números de compilación de manera diferente");
         }
     }
 
@@ -320,8 +320,8 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
         if (toBox == -1)
         {
             if (fromBox != -1)
-                throw HackRefusal.Because("PKForge can't take this Pokémon out of its box. Do it in the game.",
-                    "Emerald Exceeded computes party stats with a formula of its own.");
+                throw HackRefusal.Because("PKForge no puede sacar este Pokémon de su caja. Hazlo en el juego.",
+                    "Emerald Exceeded calcula las estadísticas del grupo con una fórmula propia.");
             MoveWithinParty(fromSlot, toSlot);
             return;
         }
@@ -332,8 +332,8 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
         if (fromBox == -1)
         {
             if (!target.IsEmpty)
-                throw HackRefusal.Because("PKForge can't take this Pokémon out of its box. Do it in the game.",
-                    "Swapped with a party Pokémon, the boxed one would need party stats.");
+                throw HackRefusal.Because("PKForge no puede sacar este Pokémon de su caja. Hazlo en el juego.",
+                    "Intercambiado con un Pokémon de grupo, el que está en caja necesitaría estadísticas de grupo.");
             if (PartyCount <= 1)
                 throw new InvalidOperationException("The party must keep at least one Pokémon.");
             source.BoxPart.CopyTo(_storage.AsSpan(targetOffset));
@@ -566,7 +566,7 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
         var name = profile?.OriginalTrainer ?? GetTrainer().Name;
         mon.OriginalTrainerName = name;
         Commit(box, slot);
-        return new GenerationOutcome(true, $"{mon.Nickname} now carries {name}'s name.");
+        return new GenerationOutcome(true, $"{mon.Nickname} ahora lleva el nombre de {name}.");
     }
 
     public IReadOnlyList<int> GetMissingSpecies() => [];
@@ -680,5 +680,5 @@ internal sealed class ExceededEngineSession : ISaveEngineSession
 
     public void Dispose() => _disposed = true;
 
-    private static NotSupportedException NotYet(string what) => HackRefusal.NotYet($"{what} is not available for Emerald Exceeded saves.");
+    private static NotSupportedException NotYet(string what) => HackRefusal.NotYet($"{what} no está disponible para partidas guardadas con Emerald Exceeded.");
 }

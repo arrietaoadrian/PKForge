@@ -34,7 +34,7 @@ public static class CrossFormatConverter
     /// physically cannot exist in the target game. The source is never modified.
     /// </summary>
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "PKM subclasses are preserved: PKHeX.Core is consumed whole and every entity type is referenced by EntityBlank.")]
+        Justification = "Las subclases de PKM se conservan: PKHeX.Core se consume completo y EntityBlank hace referencia a cada tipo de entidad.")]
     /// <param name="hack">The ROM hack <paramref name="source"/> was read from, when no official
     /// format held it (<see cref="RadicalRed.CfruTraveler"/>): no official route applies, whatever the
     /// game, so it is always fitted to the target's own data.</param>
@@ -87,7 +87,7 @@ public static class CrossFormatConverter
             // PKHeX's routes keep a form the game taking it lacks (a Hisuian Zoroark into Sword or
             // Shield). The game has no model for it: the camp and every battle freeze on it.
             if (!target.Personal.IsPresentInGame(forward.Species, forward.Form))
-                return Downgrade(source, target, out refusal, opening: $"No official route takes it into {VersionLabel(target.Version)}, ");
+                return Downgrade(source, target, out refusal, opening: $"Ninguna ruta oficial lo lleva a {VersionLabel(target.Version)}, ");
             return new TransferConversion(ReceivedBy(AtLevelOf(source, WithMovesThere(forward, target)), target), false, LeftBehind(source, forward, target));
         }
 
@@ -101,11 +101,11 @@ public static class CrossFormatConverter
         if (target is not SAV4BR) return [];
         var lost = new List<string>();
         if (arrived.Form != source.Form)
-            lost.Add($"Form {source.Form} of {SpeciesLabel(source.Species)} does not exist in {VersionLabel(target.Version)}: stored as its base form.");
+            lost.Add($"El formulario {source.Form} de {SpeciesLabel(source.Species)} no existe en {VersionLabel(target.Version)}: almacenado como su formulario base.");
         if (arrived.HeldItem != source.HeldItem && source.Format == 4)
-            lost.Add($"Held item {ItemLabel(source)} does not exist in {VersionLabel(target.Version)} and is removed.");
+            lost.Add($"El elemento retenido {ItemLabel(source)} no existe en {VersionLabel(target.Version)} y se elimina.");
         if (arrived.Ball != source.Ball)
-            lost.Add($"{BallLabel(source.Ball)} did not exist in {VersionLabel(target.Version)}: now a Poké Ball.");
+            lost.Add($"{BallLabel(source.Ball)} no existía en {VersionLabel(target.Version)}: ahora una Poké Ball.");
         return lost;
     }
 
@@ -191,10 +191,10 @@ public static class CrossFormatConverter
         var name = SpeciesLabel(species);
         var generation = target.Generation;
         if (species > target.MaxSpeciesID)
-            return $"{name} (No. {species}) does not exist in Generation {generation} games: " +
-                   $"their data only knows species No. 1 to {target.MaxSpeciesID}, so there is nothing to store it as.";
+            return $"{name} (No. {species}) no existe en los juegos de Generación {generation}: " +
+                   $"sus datos solo conocen las especies número 1 a {target.MaxSpeciesID}, por lo que no hay nada como almacenarlos.";
         if (!target.Personal.IsPresentInGame(species, 0) && !target.Personal.IsPresentInGame(species, source.Form))
-            return $"{name} is not in {VersionLabel(target.Version)}'s species data at all, so the game has no way to store it.";
+            return $"{name} no está en los datos de especies de {VersionLabel(target.Version)} en absoluto, por lo que el juego no tiene forma de almacenarlo.";
         return null;
     }
 
@@ -205,16 +205,16 @@ public static class CrossFormatConverter
         var warnings = new List<string>
         {
             (opening ?? (hack is null && source.Format > target.Generation
-                ? $"Backwards transfer (Gen {source.Format} format → Gen {target.Generation}): no official route exists, "
-                : $"No official route exists from {hack ?? $"Gen {source.Format}"} to Gen {target.Generation}, ")) +
-            "so legality checkers will likely flag this Pokémon even though the game can load it.",
+                ? $"Transferencia hacia atrás (formato Gen {source.Format} → Gen {target.Generation}): no existe una ruta oficial, "
+                : $"No existe una ruta oficial desde {hack ?? $"Gen {source.Format}"} hasta Gen {target.Generation}, ")) +
+            "por lo que los verificadores de legalidad probablemente marcarán a este Pokémon aunque el juego pueda cargarlo.",
         };
 
         var subject = source.Clone();
         if (subject.IsEgg)
         {
             subject.ForceHatchPKM();
-            warnings.Add("The egg hatches: an egg from a newer game cannot be carried into an older one.");
+            warnings.Add("El huevo eclosiona: un huevo de un juego más nuevo no se puede trasladar a uno más antiguo.");
         }
 
         var pk = target.BlankPKM;
@@ -223,7 +223,7 @@ public static class CrossFormatConverter
         // empty record would take the Pokémon's place in Luminescent Platinum.
         if (pk.Species != source.Species || !EntityConverter.IsCompatibleWithModifications(pk))
         {
-            refusal = $"PKForge can't convert {SpeciesLabel(source.Species)} for this game.";
+            refusal = $"PKForge no puede convertir {SpeciesLabel(source.Species)} para este juego.";
             return null;
         }
 
@@ -236,7 +236,7 @@ public static class CrossFormatConverter
     private sealed class DowngradeContext(PKM src, PKM pk, SaveFile target, List<string> warnings, bool fromHack)
     {
         private int Generation => pk.Format;
-        private string Gen => $"Gen {pk.Format}";
+        private string Gen => $"Generación {pk.Format}";
 
         public void Sanitize()
         {
@@ -267,7 +267,7 @@ public static class CrossFormatConverter
                 return;
             }
             pk.Form = 0;
-            warnings.Add($"Form {src.Form} of {SpeciesLabel(pk.Species)} does not exist in {VersionLabel(target.Version)}: stored as its base form.");
+            warnings.Add($"El formulario {src.Form} de {SpeciesLabel(pk.Species)} no existe en {VersionLabel(target.Version)}: almacenado como su formulario base.");
         }
 
         /// <summary>Origin game, met location, egg location and met level valid for the target structure.</summary>
@@ -286,20 +286,20 @@ public static class CrossFormatConverter
             else
             {
                 pk.Version = fallbackVersion;
-                warnings.Add($"Origin game {VersionLabel(src.Version)} did not exist yet in {Gen}: recorded as {VersionLabel(fallbackVersion)}.");
+                warnings.Add($"El juego de origen {VersionLabel(src.Version)} aún no existía en {Gen}: registrado como {VersionLabel(fallbackVersion)}.");
             }
 
             // A downgraded mon's met data always describes a newer game (or the transfer
             // into it: Pal Park, Poké Transfer, Bank), never a place in the target game.
             var trade = LinkTradeLocation(Generation);
             pk.MetLocation = trade;
-            warnings.Add($"Met location has no equivalent in {Gen}: recorded as {LocationLabel(trade, egg: false)}.");
+            warnings.Add($"La ubicación cumplida no tiene equivalente en {Gen}: registrada como {LocationLabel(trade, egg: false)}.");
             var noEgg = pk is PB8 ? Locations.Default8bNone : (ushort)0;
             if (Generation >= 4 && pk.EggLocation != noEgg)
             {
                 var hadEgg = src.EggLocation is not (0 or Locations.Default8bNone);
                 pk.EggLocation = noEgg;
-                if (hadEgg) warnings.Add($"Egg location has no equivalent in {Gen} and is cleared.");
+                if (hadEgg) warnings.Add($"La ubicación del huevo no tiene equivalente en {Gen} y está borrada.");
             }
             if (pk.MetLevel > pk.CurrentLevel)
                 pk.MetLevel = pk.CurrentLevel;
@@ -354,9 +354,9 @@ public static class CrossFormatConverter
             if (lost.Count > 0)
             {
                 var replacement = gained.Count > 0
-                    ? $" Replaced with level-up moves from {VersionLabel(pk.Format >= 3 ? pk.Version : target.Version)}: {string.Join(", ", gained.Select(MoveLabel))}."
+                    ? $" Reemplazado con movimientos para subir de nivel de {VersionLabel(pk.Format >= 3 ? pk.Version : target.Version)}: {string.Join(", ", gained.Select(MoveLabel))}."
                     : string.Empty;
-                warnings.Add($"{string.Join(", ", lost.Select(MoveLabel))} did not exist in {Gen} and cannot be kept.{replacement}");
+                warnings.Add($"{string.Join(", ", lost.Select(MoveLabel))} no existía en {Gen} y no se puede conservar.{replacement}");
             }
         }
 
@@ -410,14 +410,14 @@ public static class CrossFormatConverter
             }
             if (slot == 2 && (Generation < 5 || info.AbilityCount < 3))
             {
-                warnings.Add($"Hidden Ability {AbilityLabel(src.Ability)} does not exist in {Gen}: the first regular ability is used instead.");
+                warnings.Add($"La habilidad oculta {AbilityLabel(src.Ability)} no existe en {Gen}: en su lugar se usa la primera habilidad normal.");
                 slot = 0;
             }
             if (slot == 1 && info.AbilityCount < 2)
                 slot = 0;
             pk.RefreshAbility(slot);
             if (pk.Ability != src.Ability && src.Ability > pk.MaxAbilityID && slot != 2)
-                warnings.Add($"Ability {AbilityLabel(src.Ability)} did not exist in {Gen}: now {AbilityLabel(pk.Ability)}.");
+                warnings.Add($"La habilidad {AbilityLabel(src.Ability)} no existía en {Gen}: ahora {AbilityLabel(pk.Ability)}.");
             return slot;
         }
 
@@ -433,7 +433,7 @@ public static class CrossFormatConverter
                 {
                     pk.SetIsShiny(src.IsShiny);
                     if (pk.IsShiny != src.IsShiny)
-                        warnings.Add($"Shininess could not be carried into {Gen}'s stat DNA.");
+                        warnings.Add($"El brillo no pudo trasladarse al ADN estadístico de {Gen}.");
                 }
                 return;
             }
@@ -471,9 +471,9 @@ public static class CrossFormatConverter
             if (Generation == 4)
                 pk.Gender = gender;
             pk.RefreshAbility(abilitySlot);
-            warnings.Add($"New PID generated: {Gen} ties nature, gender and ability to it, and the old one disagreed.");
+            warnings.Add($"Nuevo PID generado: {Gen} vincula la naturaleza, el género y la habilidad, y el anterior no está de acuerdo.");
             if (!fits && pk.IsShiny != src.IsShiny)
-                warnings.Add($"Shininess could not be kept alongside the nature and gender in {Gen}'s PID rules.");
+                warnings.Add($"El brillo no se podía mantener junto con la naturaleza y el género en las reglas PID de {Gen}.");
         }
 
         private bool PidFits(uint pid, bool gen34, Nature nature, byte gender, uint abilityBits)
@@ -501,7 +501,7 @@ public static class CrossFormatConverter
                 item = 0;
             pk.HeldItem = item;
             if (item == 0)
-                warnings.Add($"Held item {ItemLabel(src)} does not exist in {Gen} and is removed.");
+                warnings.Add($"El elemento retenido {ItemLabel(src)} no existe en {Gen} y se elimina.");
         }
 
         private void SanitizeBall()
@@ -515,7 +515,7 @@ public static class CrossFormatConverter
                 return;
             }
             pk.Ball = PokeBall;
-            warnings.Add($"{BallLabel(ball)} did not exist in {Gen}: now a Poké Ball.");
+            warnings.Add($"{BallLabel(ball)} no existía en {Gen}: ahora una Poké Ball.");
         }
 
         private void SanitizeLanguageAndNames()
@@ -527,7 +527,7 @@ public static class CrossFormatConverter
                 {
                     var fallback = src.Language == (int)LanguageID.SpanishL ? LanguageID.Spanish : LanguageID.English;
                     pk.Language = (int)fallback;
-                    warnings.Add($"Language {(LanguageID)src.Language} did not exist in {Gen}: recorded as {fallback}.");
+                    warnings.Add($"El idioma {(LanguageID)src.Language} no existía en {Gen}: registrado como {fallback}.");
                 }
                 else
                 {
@@ -537,7 +537,7 @@ public static class CrossFormatConverter
 
             pk.OriginalTrainerName = src.OriginalTrainerName;
             if (!string.Equals(pk.OriginalTrainerName, src.OriginalTrainerName, StringComparison.Ordinal))
-                warnings.Add($"Trainer name '{src.OriginalTrainerName}' does not fit {Gen}'s character set or length: stored as '{pk.OriginalTrainerName}'.");
+                warnings.Add($"El nombre del entrenador '{src.OriginalTrainerName}' no se ajusta al conjunto de caracteres o la longitud de {Gen}: almacenado como '{pk.OriginalTrainerName}'.");
 
             if (!src.IsNicknamed)
             {
@@ -551,11 +551,11 @@ public static class CrossFormatConverter
             if (pk.Nickname.Length == 0)
             {
                 pk.ClearNickname();
-                warnings.Add($"Nickname '{src.Nickname}' cannot be written in {Gen}'s character set: reset to the species name.");
+                warnings.Add($"El apodo '{src.Nickname}' no se puede escribir en el conjunto de caracteres de {Gen}: restablezca el nombre de la especie.");
             }
             else
             {
-                warnings.Add($"Nickname '{src.Nickname}' does not fit {Gen}'s character set or length: stored as '{pk.Nickname}'.");
+                warnings.Add($"El apodo '{src.Nickname}' no se ajusta al conjunto de caracteres ni a la longitud de {Gen}: almacenado como '{pk.Nickname}'.");
             }
         }
 
@@ -567,26 +567,26 @@ public static class CrossFormatConverter
                 src.GetEVs(evs);
                 // Gen 1-2 stat experience grows as the square of a modern EV; Special takes Sp. Atk.
                 gb.SetSqrtEVs([evs[0], evs[1], evs[2], evs[3], evs[4]]);
-                warnings.Add($"IVs become {Gen} DVs (halved, 0-15) and EVs become stat experience; Sp. Def shares Special.");
+                warnings.Add($"Los IV se convierten en {Gen} DV (reducidos a la mitad, 0-15) y los EV se convierten en experiencia estadística; sp. Def acciones especiales.");
                 return;
             }
             if (src is IHyperTrain { HyperTrainFlags: not 0 } && pk is not IHyperTrain)
-                warnings.Add($"Hyper Training does not exist in {Gen}: the stats fall back to the real IVs.");
+                warnings.Add($"Hyper Training no existe en {Gen}: las estadísticas vuelven a los IV reales.");
         }
 
         private void ReportDroppedFeatures()
         {
             if (fromHack) return; // the carrier format's features were never this Pokémon's
             if (src is ITeraTypeReadOnly && pk is not ITeraTypeReadOnly)
-                warnings.Add($"Tera Type is dropped: {Gen} has no Terastallization.");
+                warnings.Add($"Se elimina el tipo de Tera: {Gen} no tiene terastalización.");
             if (src is IGigantamax { CanGigantamax: true } && pk is not IGigantamax)
-                warnings.Add($"Gigantamax Factor is dropped: {Gen} has no Dynamax.");
+                warnings.Add($"Se elimina el factor Gigantamax: {Gen} no tiene Dynamax.");
             if (src is IAlphaReadOnly { IsAlpha: true } && pk is not IAlphaReadOnly)
-                warnings.Add($"Alpha status is dropped: {Gen} has no Alphas.");
+                warnings.Add($"Se elimina el estado alfa: {Gen} no tiene alfa.");
             if (src.Format >= 6 && Generation < 6 && (src.RelearnMove1 | src.RelearnMove2 | src.RelearnMove3 | src.RelearnMove4) != 0)
-                warnings.Add($"Relearnable moves are dropped: {Gen} does not store them.");
+                warnings.Add($"Los movimientos que se pueden volver a aprender se eliminan: {Gen} no los almacena.");
             if (src.Format >= 6 && Generation < 6 && src is IMemoryOT { OriginalTrainerMemory: not 0 })
-                warnings.Add($"Memories are dropped: {Gen} does not store them.");
+                warnings.Add($"Los recuerdos se eliminan: {Gen} no los almacena.");
         }
 
         private string LocationLabel(ushort id, bool egg) =>
@@ -615,13 +615,13 @@ public static class CrossFormatConverter
     };
 
     private static string SpeciesLabel(ushort species) =>
-        species < Strings.Value.specieslist.Length ? Strings.Value.specieslist[species] : $"Species #{species}";
+        species < Strings.Value.specieslist.Length ? Strings.Value.specieslist[species] : $"Especie #{species}";
     private static string MoveLabel(ushort move) =>
-        move < Strings.Value.movelist.Length ? Strings.Value.movelist[move] : $"Move #{move}";
+        move < Strings.Value.movelist.Length ? Strings.Value.movelist[move] : $"Mover #{move}";
     private static string AbilityLabel(int ability) =>
-        (uint)ability < Strings.Value.abilitylist.Length ? Strings.Value.abilitylist[ability] : $"Ability #{ability}";
+        (uint)ability < Strings.Value.abilitylist.Length ? Strings.Value.abilitylist[ability] : $"Habilidad #{ability}";
     private static string BallLabel(int ball) =>
-        (uint)ball < Strings.Value.balllist.Length && ball > 0 ? Strings.Value.balllist[ball] : $"Ball #{ball}";
+        (uint)ball < Strings.Value.balllist.Length && ball > 0 ? Strings.Value.balllist[ball] : $"Bola #{ball}";
     private static string VersionLabel(GameVersion version) =>
         GameInfo.GetVersionName(version) is { Length: > 0 } name ? name : version.ToString();
     private static string ItemLabel(PKM entity)

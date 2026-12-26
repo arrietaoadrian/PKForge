@@ -112,11 +112,11 @@ internal sealed class PortalOverlay
             var star = Load("star.png");
             if (pad.Width == PortalPaint.PadWidth * PortalPaint.PadFrames && pad.Height == PortalPaint.PadHeight * 2 && star.Width == PortalPaint.StarSize * PortalPaint.StarFrames)
                 return (pad, star);
-            AppLog.Warn("portal", "The portal PNGs do not match PortalPaint's frame sizes; transfers play without it.");
+            AppLog.Warn("portal", "Los PNG del portal no coinciden con los tamaños de marco de PortalPaint; Las transferencias juegan sin él.");
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            AppLog.Warn("portal", $"The portal art could not be read: {error.Message}");
+            AppLog.Warn("portal", $"No se pudo leer el arte del portal: {error.Message}");
         }
         return null;
     }

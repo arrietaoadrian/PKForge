@@ -402,12 +402,12 @@ public sealed partial class ParkLife
                 script.Then(rayquaza, new Spark(ParkEffectKind.Quake));
                 script.Beat(900, a => a == rayquaza ? (ParkPose.Attack, ParkEmote.None) : a == kyogre ? (ParkPose.Hurt, ParkEmote.Exclaim) : (ParkPose.Hurt, ParkEmote.None));
                 script.Beat(1600, a => a == rayquaza ? (ParkPose.Pose, ParkEmote.None) : a == groudon ? (ParkPose.Tumble, ParkEmote.Sweat) : (ParkPose.Hurt, ParkEmote.Sweat));
-                script.Then(groudon, new Label($"Beaten by {r}", "Embarrassed"), new Act(ParkPose.Idle, 2400, (Toward(land, front) + 4) % 8, ParkEmote.Ellipsis));
-                script.Then(kyogre, new Label($"Beaten by {r}", "Embarrassed"), new Submerge(true), new Act(ParkPose.Float, 8000), new Submerge(false));
+                script.Then(groudon, new Label($"Derrotado por {r}", "Embarrassed"), new Act(ParkPose.Idle, 2400, (Toward(land, front) + 4) % 8, ParkEmote.Ellipsis));
+                script.Then(kyogre, new Label($"Derrotado por {r}", "Embarrassed"), new Submerge(true), new Act(ParkPose.Float, 8000), new Submerge(false));
                 script.Then(rayquaza, new Label("Going back up to the sky", "Calm"), new Act(ParkPose.Idle, 900), new Ascend(1300),
                     new Act(ParkPose.Idle, 1500), new Descend(HomeLanding(rayquaza), 1500), new Label("Back on its height", "Calm"), new Act(ParkPose.Idle, 2000));
-                journal = $"{g} and {k} met at the shore and fought, land against sea, until {r} came straight down out of the sky between them " +
-                    $"and beat them both. {r} went back up without a word. {g} and {k} have been very quiet since.";
+                journal = $"{g} y {k} se encontraron en la orilla y lucharon, tierra contra mar, hasta que {r} descendió del cielo entre ellos " +
+                    $"y vencerlos a ambos. {r} volvió a subir sin decir palabra. {g} y {k} han estado muy tranquilos desde entonces.";
                 kind = ParkSocialEventKind.Deescalation;
                 script.Then(rayquaza, new Journal(journal, groudon.Resident.Id, kind));
             }
@@ -423,28 +423,28 @@ public sealed partial class ParkLife
                 if (loser == kyogre) script.Then(kyogre, new Submerge(true), new Act(ParkPose.Float, 6000), new Submerge(false));
                 else script.Then(groudon, new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Anger));
                 journal = groudonWins
-                    ? $"{g} and {k} met at the shore and fought, land against sea. {g} won this round, and the shore is still steaming."
-                    : $"{g} and {k} met at the shore and fought, land against sea. {k} won this round, and {g} went home soaked.";
+                    ? $"{g} y {k} se encontraron en la orilla y lucharon, tierra contra mar. {g} ganó esta ronda y la orilla todavía está humeante."
+                    : $"{g} y {k} se encontraron en la orilla y lucharon, tierra contra mar. {k} ganó esta ronda y {g} se fue a casa empapado.";
                 kind = ParkSocialEventKind.Conflict;
                 script.Then(groudon, new Journal(journal, kyogre.Resident.Id, kind));
             }
             var places = new Dictionary<ParkActor, ParkPoint> { [groudon] = land, [kyogre] = front };
             var legend = ParkLegend.WeatherClash;
             var fanfare = judge is null
-                ? new Spotlight($"{g} and {k} are fighting at the shore!", 2, 30_000)
-                : Fanfare(legend, $"{judge.Resident.Name} came down from the sky to stop {g} and {k}!");
+                ? new Spotlight($"¡{g} y {k} están peleando en la orilla!", 2, 30_000)
+                : Fanfare(legend, $"¡{judge.Resident.Name} bajó del cielo para detener a {g} y {k}!");
             Cast(groudon, cast, cast.Length, now, (member, _, troupe) => member == judge
                 ?
                 [
-                    new Label($"Hearing {g} and {k} from far away", "Determined"), new Act(ParkPose.LookUp, 900, 4, ParkEmote.Exclaim),
-                    new Ascend(1300), new Label($"High above {g} and {k}", "Determined"), new Muster(troupe), .. script.For(member)
+                    new Label($"Escuchar {g} y {k} desde lejos", "Determined"), new Act(ParkPose.LookUp, 900, 4, ParkEmote.Exclaim),
+                    new Ascend(1300), new Label($"Muy por encima de {g} y {k}", "Determined"), new Muster(troupe), .. script.For(member)
                 ]
                 :
                 [
-                    new Label(member == groudon ? $"Marching down to the sea to face {k}" : $"Rising out of the sea to face {g}", "Furious"),
+                    new Label(member == groudon ? $"Marchando hacia el mar para enfrentar a {k}" : $"Surgiendo del mar para enfrentar a {g}", "Furious"),
                     new GoTo(places[member], member == kyogre ? .9f : 1.2f), new Muster(troupe),
                     .. member == groudon ? new Step[] { fanfare, new Legendary(legend) } : [],
-                    new Label(member == groudon ? $"Fighting {k}" : $"Fighting {g}", "Furious"), .. script.For(member)
+                    new Label(member == groudon ? $"Luchando {k}" : $"Luchando {g}", "Furious"), .. script.For(member)
                 ]);
             return true;
         }
@@ -524,8 +524,8 @@ public sealed partial class ParkLife
             script.Beat(1600, m => m == judge ? (ParkPose.Pose, ParkEmote.None) : (ParkPose.Tumble, ParkEmote.Sweat));
             script.Then(judge, new Spark(ParkEffectKind.Rift), new Fade(0, 700), new Act(ParkPose.Idle, 800), new Blink(new(judge.X, judge.Y)), new Fade(1, 700),
                 new Act(ParkPose.Idle, 1200, Emote: ParkEmote.Ellipsis));
-            journal = $"{me} and {them} fought until the air between them began to tear. {j} came out through the tear, threw them both to the ground " +
-                "and went back the way it came. Time and space have behaved themselves since.";
+            journal = $"{me} y {them} lucharon hasta que el aire entre ellos comenzó a desgarrarse. {j} salió por el desgarro, los arrojó a ambos al suelo " +
+                "y volvió por donde vino. El tiempo y el espacio se han comportado desde entonces.";
         }
         else
         {
@@ -543,26 +543,26 @@ public sealed partial class ParkLife
                 new Act(ParkPose.Idle, 800), new Blink(new(judge.X, judge.Y)), new Fade(1, 700));
             script.Then(a, new Act(ParkPose.Nod, 1800, Emote: ParkEmote.Ellipsis));
             script.Then(b, new Act(ParkPose.Nod, 1800, Emote: ParkEmote.Ellipsis));
-            journal = $"{me} and {them} were fighting when {j} came out of a sudden cold and froze them both where they stood. " +
-                "For a moment the three dragons stood together, as they did long ago, when they were one.";
+            journal = $"{me} y {them} estaban peleando cuando {j} salió de un resfriado repentino y los congeló a ambos donde estaban. " +
+                "Por un momento los tres dragones permanecieron juntos, como hacía mucho tiempo, cuando eran uno.";
         }
-        script.Then(a, new Label($"Stopped by {j}", "Embarrassed"), new Act(ParkPose.Idle, 2000, 6, ParkEmote.Ellipsis));
-        script.Then(b, new Label($"Stopped by {j}", "Embarrassed"), new Act(ParkPose.Idle, 2000, 2, ParkEmote.Ellipsis));
+        script.Then(a, new Label($"Detenido por {j}", "Embarrassed"), new Act(ParkPose.Idle, 2000, 6, ParkEmote.Ellipsis));
+        script.Then(b, new Label($"Detenido por {j}", "Embarrassed"), new Act(ParkPose.Idle, 2000, 2, ParkEmote.Ellipsis));
         script.Then(judge, new Journal(journal, a.Resident.Id, ParkSocialEventKind.Deescalation));
-        var text = giratina ? $"{j} tore through the air to stop {me} and {them}!" : $"{j} froze {me} and {them} where they stood!";
+        var text = giratina ? $"¡{j} atravesó el aire para detener a {me} y {them}!" : $"¡{j} congeló a {me} y a {them} donde estaban!";
         var fanfare = Fanfare(legend, text);
         Cast(a, cast, 3, now, (member, i, troupe) => member == judge
             ?
             [
                 new Label(giratina ? "Stirring in the Distortion World" : "Feeling a pull it cannot explain", "Determined"),
-                new Spark(arrival), new Fade(0, 600), new Act(ParkPose.Idle, 700), new Blink(at), new Label($"Watching {me} and {them}", "Determined"),
+                new Spark(arrival), new Fade(0, 600), new Act(ParkPose.Idle, 700), new Blink(at), new Label($"Viendo {me} y {them}", "Determined"),
                 new Muster(troupe), .. script.For(member)
             ]
             :
             [
-                new Label(member == a ? $"Squaring up to {them}" : $"Squaring up to {me}", "Furious"), new GoTo(places[i], 1.4f), new Muster(troupe),
+                new Label(member == a ? $"Cuadrando hasta {them}" : $"Cuadrando hasta {me}", "Furious"), new GoTo(places[i], 1.4f), new Muster(troupe),
                 .. member == a ? new Step[] { fanfare, new Legendary(legend) } : [],
-                new Label(member == a ? $"Fighting {them}" : $"Fighting {me}", "Furious"), .. script.For(member)
+                new Label(member == a ? $"Luchando {them}" : $"Luchando {me}", "Furious"), .. script.For(member)
             ]);
         return true;
     }
@@ -599,13 +599,13 @@ public sealed partial class ParkLife
         string g = gigas.Resident.Name;
         var names = Names(regis);
         script.Then(gigas, new Label("Awake after a very long sleep", "Determined"), new Act(ParkPose.Idle, 1800, Emote: ParkEmote.Ellipsis),
-            new Journal($"{names} gathered round {g} and woke it from its long sleep. When it took its first step, the whole park shook.", regis[0].Resident.Id, ParkSocialEventKind.Bond));
+            new Journal($"{names} se reunió alrededor de {g} y lo despertó de su largo sueño. Cuando dio su primer paso, todo el parque tembló.", regis[0].Resident.Id, ParkSocialEventKind.Bond));
         foreach (var regi in regis) script.Then(regi, new Gain(ParkNeed.Social, 12));
         var legend = ParkLegend.RegiAwakening;
-        var fanfare = Fanfare(legend, $"{names} are waking {g}!");
+        var fanfare = Fanfare(legend, $"¡{names} están despertando a {g}!");
         Cast(lead, cast, cast.Length, now, (member, _, troupe) =>
         [
-            new Label(member == gigas ? "Standing very still" : $"Going to wake {g}", member == gigas ? "Calm" : "Determined"),
+            new Label(member == gigas ? "Standing very still" : $"Voy a despertar {g}", member == gigas ? "Calm" : "Determined"),
             new GoTo(places[member], .9f), new Muster(troupe),
             .. member == gigas ? new Step[] { fanfare, new Legendary(legend) } : [],
             .. script.For(member)
@@ -643,11 +643,11 @@ public sealed partial class ParkLife
         var names = Names(beasts);
         script.Then(hoOh, new Spark(ParkEffectKind.Rainbow), new Ascend(1500), new Act(ParkPose.Idle, 1200), new Descend(HomeLanding(hoOh), 1500),
             new Journal(beasts.Length == 1
-                ? $"{names} lay down as if in the ashes of the Burned Tower. {h} came down beside it in a burst of color, and it rose again."
-                : $"{names} lay down as if in the ashes of the Burned Tower. {h} came down among them in a burst of color, and they rose again, as they did long ago.",
+                ? $"{names} yació como si estuviera entre las cenizas de la Torre Quemada. {h} cayó junto a él en una explosión de color y volvió a levantarse."
+                : $"{names} yació como si estuviera entre las cenizas de la Torre Quemada. {h} descendió entre ellos en una explosión de color y volvieron a levantarse, como lo hicieron hace mucho tiempo.",
                 beasts[0].Resident.Id, ParkSocialEventKind.Bond));
         var legend = ParkLegend.BurnedTower;
-        var fanfare = Fanfare(legend, $"{h} came down among {names}!");
+        var fanfare = Fanfare(legend, $"¡{h} quedó entre {names}!");
         Cast(hoOh, cast, cast.Length, now, (member, _, troupe) => member == hoOh
             ?
             [
@@ -695,11 +695,11 @@ public sealed partial class ParkLife
         script.Beat(1800, _ => (ParkPose.Charge, ParkEmote.None));
         script.Beat(1400, _ => (ParkPose.Nod, ParkEmote.Sparkle));
         foreach (var m in trio) script.Then(m, new Gain(ParkNeed.Social, 14), new Gain(ParkNeed.Fun, 8));
-        script.Then(lead, new Journal($"{uxie.Resident.Name}, {mesprit.Resident.Name} and {azelf.Resident.Name} met by the water at dusk: knowledge, emotion " +
-            "and willpower, together for once. For a moment everyone in the park felt something they could not put a name to.",
+        script.Then(lead, new Journal($"{uxie.Resident.Name}, {mesprit.Resident.Name} y {azelf.Resident.Name} se encuentran junto al agua al anochecer: conocimiento, emoción " +
+            "y fuerza de voluntad, juntos por una vez. Por un momento, todos en el parque sintieron algo a lo que no podían ponerle nombre.",
             trio.First(m => m != lead).Resident.Id, ParkSocialEventKind.Bond));
         var legend = ParkLegend.LakeSpirits;
-        var fanfare = Fanfare(legend, $"{uxie.Resident.Name}, {mesprit.Resident.Name} and {azelf.Resident.Name} have met by the water!");
+        var fanfare = Fanfare(legend, $"¡{uxie.Resident.Name}, {mesprit.Resident.Name} y {azelf.Resident.Name} se han encontrado junto al agua!");
         Cast(lead, trio, 3, now, (member, _, troupe) =>
         [
             new Label("Drawn to the water", "Calm"), new GoTo(places[member], .8f), new Muster(troupe),

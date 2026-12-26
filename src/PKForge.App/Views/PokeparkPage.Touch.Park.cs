@@ -94,7 +94,7 @@ public sealed partial class PokeparkPage
         var top = r.Y - r.High - 33;
         var (x, align) = (r.X - r.Wide, SKTextAlign.Right);
         _pen.Air(x, top, name, 2, align, k);
-        _pen.Air(x - 5, top + 20, target is not null ? $"Wild · Lv. {target.Level}" : keeper ? "Daycare" : a.Mood, 1, align, k, ParkTone.AirSoft);
+        _pen.Air(x - 5, top + 20, target is not null ? $"Salvaje · Nv. {target.Level}" : keeper ? "Daycare" : a.Mood, 1, align, k, ParkTone.AirSoft);
         if (a.Resident.Shiny) _pen.Glyph(ParkGlyph.Spark, x - ParkPen.Wide(name, 2) - 10, top, 1, k);
         var (hx, hy) = (r.X + r.Wide + 14, r.Y + r.High + 23);
         if (!wild && !keeper) _pen.Hearts(hx, hy, a.Care.Hearts());
@@ -226,7 +226,7 @@ public sealed partial class PokeparkPage
             if (_berry == i && _heldBerry is null) _pen.Plate(cx - 14, top + 46, 28, 3, _pen.T.Mid);
         }
         _pen.Plate(x + 256 + 10 * ParkPen.Lean, top + 8, 1, high - 18, _pen.T.Hi);
-        _pen.Text(x + 291, top + 20, ParkTaste.Berries[_berry] + " Berry", PaperInk);
+        _pen.Text(x + 291, top + 20, ParkTaste.Berries[_berry] + " Baya", PaperInk);
         _pen.Text(x + 285, top + 38, NatureFacts.FlavorNames[_berry], PaperSoft);
         var px0 = _pen.W - 140;
         _pen.Blade(px0, top - 50, 200, 47);
@@ -247,7 +247,7 @@ public sealed partial class PokeparkPage
     }
 
     private void SendItHome(ParkPokemon mon) =>
-        Go(ParkMode.Window, new AskWindow(this, $"Send {mon.Name} home?", "The original never left its box.", "Send it home", "Let it stay", () => SendHome(mon)));
+        Go(ParkMode.Window, new AskWindow(this, $"¿Enviar {mon.Name} a casa?", "The original never left its box.", "Send it home", "Let it stay", () => SendHome(mon)));
 
     private void ThumbAbout()
     {
@@ -523,15 +523,15 @@ public sealed partial class PokeparkPage
     // What each lesson says to someone with no pad; the others read the same in both.
     private static string ThumbTelling(ParkLesson lesson) => lesson.Name switch
     {
-        "Meet a Pokémon" => "Tap one: its four needs open around it. Pat it from the corner, or tap it again.",
-        "Give it what it needs" => "One blade, one gesture. Food, energy, fun and friends fall with time. Left hungry and tired too long, it falls unwell: a berry cures it.",
-        "Feed it" => "Drag a berry onto it. Its nature decides which one it likes, and Picnic feeds everyone at once.",
-        "Look around" => "One finger moves the park, two fingers zoom. The map takes you anywhere.",
-        "Go where it happens" => "When something happens, it waits on the edge: tap it to go there. Do nothing for a while and the camera goes by itself.",
-        "Take a photo" => "Photo lines it up, then take it. The pictures are in Park, Today, Photo album.",
-        "Know it" => "About says everything about it and its friends. Talk, Snack and Relax raise your bond a little each day, up to five hearts.",
-        "They need you" => "A Snorlax asleep in the way: tap it and play the Poké Flute. A Psyduck in trouble in the water: pull it out.",
-        "Every day" => "Park, Today gives three things to do. Do all three to find something rare.",
+        "Meet a Pokémon" => "Toque uno: sus cuatro deben abrirse a su alrededor. Dale palmaditas desde la esquina o tócala nuevamente.",
+        "Give it what it needs" => "Una espada, un gesto. La comida, la energía, la diversión y los amigos disminuyen con el tiempo. Si se le deja demasiado tiempo hambriento y cansado, se enferma: una baya lo cura.",
+        "Feed it" => "Arrastra una baya sobre ella. Su naturaleza decide cuál le gusta y Picnic alimenta a todos a la vez.",
+        "Look around" => "Un dedo mueve el parque, dos dedos hacen zoom. El mapa te lleva a cualquier parte.",
+        "Go where it happens" => "Cuando sucede algo, espera en el borde: tócalo para ir allí. No haces nada durante un rato y la cámara se va sola.",
+        "Take a photo" => "La foto lo alinea y luego la toma. Las fotos están en Parque, Hoy, Álbum de fotos.",
+        "Know it" => "About dice todo sobre él y sus amigos. Habla, Merienda y Relájate aumenta tu vínculo un poco cada día, hasta cinco corazones.",
+        "They need you" => "Un Snorlax dormido en el camino: tócalo y toca la Poké Flauta. Un Psyduck en problemas en el agua: sácalo.",
+        "Every day" => "Park, Hoy te da tres cosas que hacer. Haz las tres cosas para encontrar algo raro.",
         _ => lesson.Text,
     };
 

@@ -229,7 +229,7 @@ public static class WalkerRules
         string? fingerprint, IEnumerable<int> types, uint seed, DateTimeOffset now)
     {
         if (state.Walk is not null) throw new InvalidOperationException("A Pokémon is already on a walk.");
-        if (!IsUnlocked(state, course)) throw new InvalidOperationException($"{course.Name} is not open yet.");
+        if (!IsUnlocked(state, course)) throw new InvalidOperationException($"{course.Name} aún no está abierto.");
         var random = new WalkerRandom(seed);
         int[] slots = [random.Below(2), 2 + random.Below(2), 4 + random.Below(2)];
         var walk = new WalkerWalk(residentId, name, species, form, shiny, fingerprint, course.Index, HasAdvantage(course, types),
@@ -292,8 +292,8 @@ public static class WalkerRules
     /// <summary>What the Pokéwalker tells the player when its steps cannot come in.</summary>
     public static string? StepSourceProblem(WalkerStepSource source) => source switch
     {
-        WalkerStepSource.NoSensor => "This device has no step counter, so the walk cannot gain steps. Its steps and watts so far are kept.",
-        WalkerStepSource.NeedsPermission => "Allow physical activity to count steps. Its steps and watts so far are kept.",
+        WalkerStepSource.NoSensor => "Este dispositivo no tiene contador de pasos, por lo que el caminante no puede ganar pasos. Se mantienen sus pasos y vatios hasta el momento.",
+        WalkerStepSource.NeedsPermission => "Permita que la actividad física cuente los pasos. Se mantienen sus pasos y vatios hasta el momento.",
         _ => null,
     };
 

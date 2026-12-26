@@ -81,8 +81,8 @@ internal sealed partial class DialEditor
         if (_points is { } points)
         {
             var (l, r) = (X(_p.Left + 116, m), X(_p.Right - 14, m));
-            a.A.Text(string.Create(CultureInfo.InvariantCulture, $"{points.ExpNow:N0} Exp"), l, m - 10, t.Rim);
-            if (_detail.Level < 100) a.A.Text(string.Create(CultureInfo.InvariantCulture, $"{points.ExpLeft:N0} to go"), r, m - 10, soft, align: SKTextAlign.Right);
+            a.A.Text(string.Create(CultureInfo.InvariantCulture, $"{points.ExpNow:N0} Exp."), l, m - 10, t.Rim);
+            if (_detail.Level < 100) a.A.Text(string.Create(CultureInfo.InvariantCulture, $"{points.ExpLeft:N0} para ir"), r, m - 10, soft, align: SKTextAlign.Right);
             SaveDial.Meter(a.A, l, r, m + 5, 6, _detail.Level >= 100 ? 1 : (points.ExpNow - points.ExpAtLevel) / (float)Math.Max(1, points.ExpToNext), t.Best);
         }
         a.Hit(shape, _stops["level"].Turn is null ? Choose("level") : Seeing(() => { Aim("level"); (_sight, _num, _level) = (Sight.Level, "level", null); }));
@@ -170,10 +170,10 @@ internal sealed partial class DialEditor
         a.A.Text($"{level}", X(_p.Left + 29, y0), y0, t.Rim, 48, shade: t.Shade);
         var end = X(_p.Left + 29, y0) + ChipArt.Measure($"{level}", 48);
         a.Hit(new SKRect(end - ChipArt.Measure($"{level}", 48) - 8, y0 - 28, end + 8, y0 + 28), WriteNumber("Level"));
-        if (level != was) a.A.Text($"was {was}", end + 14, y0 + 6, TouchArt.Soft, shade: t.Shade);
+        if (level != was) a.A.Text($"era {was}", end + 14, y0 + 6, TouchArt.Soft, shade: t.Shade);
         y0 = 190 * k;
         if (at.Info is { } info)
-            a.A.Text(string.Create(CultureInfo.InvariantCulture, $"Exp. {(level == was ? info.ExpNow : info.ExpAtLevel):N0}") + (level < info.MetLevel ? $", it was met at level {info.MetLevel}" : ""), X(_p.Left + 29, y0), y0, level < info.MetLevel ? TouchArt.DangerInk : TouchArt.Soft, shade: t.Shade);
+            a.A.Text(string.Create(CultureInfo.InvariantCulture, $"Exp. {(level == was ? info.ExpNow : info.ExpAtLevel):N0}") + (level < info.MetLevel ? $", se cumplió en el nivel {info.MetLevel}" : ""), X(_p.Left + 29, y0), y0, level < info.MetLevel ? TouchArt.DangerInk : TouchArt.Soft, shade: t.Shade);
         if ((at.Stats ?? (level == was ? _detail.Stats : null)) is not { Count: 6 } stats) return;
         var (l, r) = (X(_p.Left + 34, top + 42), _p.Before(top + 42, 30));
         for (var i = 0; i < 6; i++)
@@ -296,7 +296,7 @@ internal sealed partial class DialEditor
         var (shown, m) = (left ?? values.Sum(), C(133));
         var big = Math.Abs(shown) > 9999 ? 24f : 36f;
         a.A.Text(shown.ToString("N0", CultureInfo.InvariantCulture), L(m, 14), m, shown < 0 ? TouchArt.DangerInk : t.Rim, big, shade: t.Shade);
-        a.A.Text(left is not null ? $"{tune.Ev}s left" : ivs ? $"{tune.Iv}s of {whole}" : tune.Limits.Kind == TrainingKind.StatExp ? "Exp in all" : $"{tune.Ev} of {whole}", L(m, 22) + ChipArt.Measure(shown.ToString("N0", CultureInfo.InvariantCulture), big), m + 5, TouchArt.Soft);
+        a.A.Text(left is not null ? $"queda {tune.Ev}" : ivs ? $"{tune.Iv}s de {whole}" : tune.Limits.Kind == TrainingKind.StatExp ? "Exp in all" : $"{tune.Ev} de {whole}", L(m, 22) + ChipArt.Measure(shown.ToString("N0", CultureInfo.InvariantCulture), big), m + 5, TouchArt.Soft);
         var (x0, x1, y2) = (L(C(154), 14), R(C(154)), C(154));
         SaveDial.Meter(a.A, x0, x1, y2, 6, 0, t.Dark);
         var x = x0;
@@ -319,7 +319,7 @@ internal sealed partial class DialEditor
         string Told(ReadySet set) => !set.Reachable ? "Out of reach from the ones it has" : set.DropsEVs ? "This game has none"
             : part == TunePart.IVs ? string.Join(" / ", set.Values)
             : set.Values.All(v => v == 0) ? "" : string.Join(", ", set.Values.Select((v, i) => (v, i)).Where(x => x.v > 0).OrderByDescending(x => x.v).Select(x => $"{x.v} {StatNames[x.i]}"));
-        var items = sets.Select((set, i) => new PickItem(i, set.Type is null ? set.Name : $"Hidden Power {set.Name}", null, Told(set)) { TypeId = set.Type, Muted = !set.Reachable }).ToList();
+        var items = sets.Select((set, i) => new PickItem(i, set.Type is null ? set.Name : $"Poder oculto {set.Name}", null, Told(set)) { TypeId = set.Type, Muted = !set.Reachable }).ToList();
         var current = sets.ToList().FindIndex(set => set.Type is null && !set.DropsEVs && set.Values.SequenceEqual(now.Of(part)));
         if (await PickerMenu.ShowAsync(_host, part == TunePart.IVs ? "Ready-made IVs" : "Spreads", items, current < 0 ? null : current) is not { } pick || !sets[pick.Id].Reachable) return;
         var chosen = sets[pick.Id];
@@ -379,7 +379,7 @@ internal sealed partial class DialEditor
         }
         catch (Exception error)
         {
-            AppLog.Warn("editor", $"Its moves can't be listed: {error.Message}");
+            AppLog.Warn("editor", $"Sus movimientos no se pueden enumerar: {error.Message}");
             _learnt = new((_detail.Species, _detail.Form, _detail.Level), [], false);
         }
         finally { _busy = false; }

@@ -64,16 +64,16 @@ public sealed partial class ParkLife
         var timid = actor.Resident.Temperament == ParkTemperament.Timid || Feeling(actor, great) == ParkPairKind.Fears;
         if (timid)
         {
-            Add(actor, new Label($"Running away from {name}", "Scared"), new Act(ParkPose.Cringe, 600, facing, ParkEmote.Exclaim));
+            Add(actor, new Label($"Huyendo de {name}", "Scared"), new Act(ParkPose.Cringe, 600, facing, ParkEmote.Exclaim));
             var away = Enumerable.Range(0, 6).Select(_ => FreePoint(actor.Navigator, actor.Random, actor)).OfType<ParkPoint>()
                 .OrderByDescending(p => Distance(p.X, p.Y, great.X, great.Y)).FirstOrDefault();
             if (away != default) Add(actor, new GoTo(away, 2.1f));
             Add(actor, new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Sweat));
             return;
         }
-        Add(actor, new Label($"Making way for {name}", "Nervous"), new Act(ParkPose.Idle, 500, facing, ParkEmote.Exclaim));
+        Add(actor, new Label($"Abriendo paso a {name}", "Nervous"), new Act(ParkPose.Idle, 500, facing, ParkEmote.Exclaim));
         if (actor.Navigator.CanStand(back.X, back.Y) && actor.Navigator.Connected(new(actor.X, actor.Y), back)) Add(actor, new GoTo(back, 1.3f));
-        Add(actor, new Act(ParkPose.Nod, 1200, facing, ParkEmote.Sweat), new Label($"Keeping a respectful distance from {name}", "Nervous"),
+        Add(actor, new Act(ParkPose.Nod, 1200, facing, ParkEmote.Sweat), new Label($"Mantener una distancia respetuosa con {name}", "Nervous"),
             new Act(ParkPose.Idle, 1500, facing));
     }
 
@@ -95,19 +95,19 @@ public sealed partial class ParkLife
         {
             script.Beat(1400, a => a == great ? (ParkPose.Nod, ParkEmote.None) : (ParkPose.Hop, ParkEmote.Heart));
             script.Beat(5000, a => a == lead ? (ParkPose.Sit, ParkEmote.Note) : (ParkPose.Idle, ParkEmote.None));
-            journal = $"{me} walked straight up to {them} and sat down beside it as if they were old friends. Everyone else is still talking about it.";
+            journal = $"{me} caminó directamente hacia {them} y se sentó a su lado como si fueran viejos amigos. Todos los demás siguen hablando de ello.";
         }
         else
         {
             script.Beat(2600, a => a == lead ? (ParkPose.Idle, ParkEmote.Question) : (ParkPose.Idle, ParkEmote.Ellipsis));
             script.Beat(1200, a => a == lead ? (ParkPose.Hop, ParkEmote.Note) : null);
-            journal = $"{me} walked straight up to {them} and stared at it for a long time. Everyone else held their breath. {them} did nothing at all.";
+            journal = $"{me} caminó directamente hacia {them} y lo miró fijamente durante mucho tiempo. Todos los demás contuvieron la respiración. {them} no hizo nada en absoluto.";
         }
         script.Then(lead, new Gain(ParkNeed.Social, 10), new Gain(ParkNeed.Fun, 8), new Journal(journal, great.Resident.Id, ParkSocialEventKind.Bond));
         Cast(lead, cast, 2, now, (member, _, troupe) => member == lead
-            ? [new Label($"Wandering over to {them}", "Curious"), new GoTo(spot, .8f), new Muster(troupe),
-               new Spotlight($"{me} walked right up to {them}!", 2, 20_000), new Label($"Staring at {them}", "Curious"), .. script.For(member)]
-            : [new Label($"{me} is coming over", "Calm"), new Muster(troupe), new Face(lead.Resident.Id), new Label($"Being stared at by {me}", "Calm"), .. script.For(member)]);
+            ? [new Label($"Vagando hacia {them}", "Curious"), new GoTo(spot, .8f), new Muster(troupe),
+               new Spotlight($"¡{me} caminó hasta {them}!", 2, 20_000), new Label($"Mirando a {them}", "Curious"), .. script.For(member)]
+            : [new Label($"{me} viene", "Calm"), new Muster(troupe), new Face(lead.Resident.Id), new Label($"Ser observado por {me}", "Calm"), .. script.For(member)]);
         // Everyone close enough to see it stops and holds its breath.
         foreach (var onlooker in _actors.Values.Where(o => o != lead && o != great && Free(o) && InAwe(o, great) &&
                      Distance(o.X, o.Y, great.X, great.Y) < 150).OrderBy(o => Distance(o.X, o.Y, great.X, great.Y)).Take(4).ToArray())
@@ -115,7 +115,7 @@ public sealed partial class ParkLife
             Interrupt(onlooker);
             onlooker.CalmUntil = now + 30_000;
             Add(onlooker, new Act(ParkPose.Idle, 2500 + onlooker.Random.Next(1500), ParkMotion.Facing(great.X - onlooker.X, great.Y - onlooker.Y), ParkEmote.Exclaim),
-                new Label($"Holding its breath while {me} stares at {them}", "Nervous"),
+                new Label($"Conteniendo la respiración mientras {me} mira fijamente a {them}", "Nervous"),
                 new Act(ParkPose.Idle, 6000, ParkMotion.Facing(great.X - onlooker.X, great.Y - onlooker.Y), ParkEmote.Sweat));
         }
         return true;

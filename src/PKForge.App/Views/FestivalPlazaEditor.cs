@@ -26,7 +26,7 @@ public static class FestivalPlazaEditor
     {
         if (!FestivalPlazaService.IsSupported(session))
         {
-            await EditorMenu.ShowAsync(host, "Festival Plaza", "Festival Plaza exists only in Sun, Moon, Ultra Sun and Ultra Moon.", "OK");
+            await EditorMenu.ShowAsync(host, "Festival Plaza", "Festival Plaza existe sólo en Sol, Luna, Ultra Sol y Ultra Luna.", "OK");
             return;
         }
 
@@ -35,9 +35,9 @@ public static class FestivalPlazaEditor
         {
             var info = FestivalPlazaService.Get(session);
             var received = info.Rewards.Count(r => r.State == FestivalPlazaService.RewardReceived);
-            var summary = $"{(info.PlazaName.Length != 0 ? info.PlazaName + " · " : "")}Rank {info.Rank} ({info.RankCoinRange} FC)" + Environment.NewLine +
-                $"{Fc(info.Coins)} FC now · {Fc(info.CoinsUsed)} spent · {Fc(info.CoinsCollected)} collected" + Environment.NewLine +
-                $"Rewards {received}/{info.Rewards.Count} · phrases {info.PhrasesUnlocked}/{info.PhraseCount}";
+            var summary = $"{(info.PlazaName.Length != 0 ? info.PlazaName + " · " : "")}Clasificación {info.Rank} ({info.RankCoinRange} FC)" + Environment.NewLine +
+                $"{Fc(info.Coins)} FC ahora · {Fc(info.CoinsUsed)} gastado · {Fc(info.CoinsCollected)} recaudado" + Environment.NewLine +
+                $"Recompensas {received}/{info.Rewards.Count} · frases {info.PhrasesUnlocked}/{info.PhraseCount}";
             var blocked = HardcoreMode.Blocks(Action, out var status);
             var options = new List<PadOption> { new(Facilities) };
             if (blocked)
@@ -61,14 +61,14 @@ public static class FestivalPlazaEditor
                 {
                     var coins = await StatsPopup.ShowSingleAsync(host, "Festival Coins", info.Coins, FestivalPlazaService.MaxCoins);
                     if (coins is not { } value || value == info.Coins) break;
-                    if (!await WriteAsync(viewModel, slot, s => { FestivalPlazaService.SetCoins(s, value); return $"{Fc(value)} Festival Coins."; })) return;
+                    if (!await WriteAsync(viewModel, slot, s => { FestivalPlazaService.SetCoins(s, value); return $"{Fc(value)} Monedas de festival."; })) return;
                     break;
                 }
                 case SetRank:
                 {
                     var rank = await StatsPopup.ShowSingleAsync(host, "Plaza rank", info.Rank, FestivalPlazaService.MaxRank);
                     if (rank is not { } value || value == info.Rank) break;
-                    if (!await WriteAsync(viewModel, slot, s => { FestivalPlazaService.SetRank(s, value); return $"Festival Plaza rank {Math.Max(value, 1)}."; })) return;
+                    if (!await WriteAsync(viewModel, slot, s => { FestivalPlazaService.SetRank(s, value); return $"Clasificación de Festival Plaza {Math.Max(value, 1)}."; })) return;
                     break;
                 }
                 case AllRewards:
@@ -111,7 +111,7 @@ public static class FestivalPlazaEditor
                 var type = await PickerMenu.ShowAsync(host, "Facility", [.. types.Select((t, i) => new PickItem(i, t))], facility.Type);
                 if (type is null || type.Id == facility.Type) continue;
                 if (!await WriteAsync(viewModel, slot, s =>
-                        $"Facility {facility.Index + 1}: {FestivalPlazaService.SetFacilityType(s, facility.Index, type.Id).TypeLabel}."))
+                        $"Instalación {facility.Index + 1}: {FestivalPlazaService.SetFacilityType(s, facility.Index, type.Id).TypeLabel}."))
                     return false;
             }
             else if (choice == ChangeColor)
@@ -120,7 +120,7 @@ public static class FestivalPlazaEditor
                 var color = await PickerMenu.ShowAsync(host, "Color", [.. colors.Select((c, i) => new PickItem(i, c))], facility.Color);
                 if (color is null || color.Id == facility.Color) continue;
                 if (!await WriteAsync(viewModel, slot, s =>
-                        $"Facility {facility.Index + 1}: {FestivalPlazaService.SetFacilityColor(s, facility.Index, color.Id).ColorName}."))
+                        $"Instalación {facility.Index + 1}: {FestivalPlazaService.SetFacilityColor(s, facility.Index, color.Id).ColorName}."))
                     return false;
             }
         }

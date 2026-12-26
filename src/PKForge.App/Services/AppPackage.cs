@@ -19,7 +19,7 @@ internal static class AppPackage
         try { return LastInstalled().ToString(System.Globalization.CultureInfo.InvariantCulture); }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            AppLog.Warn("start", $"The install time could not be read: {error.Message}");
+            AppLog.Warn("start", $"No se pudo leer la hora de instalación: {error.Message}");
             return "0";
         }
     }

@@ -53,7 +53,7 @@ public static class RewardGate
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
             {
-                AppLog.Warn("rewards", $"The achievement book could not be read: {error.Message}");
+                AppLog.Warn("rewards", $"No se pudo leer el libro de logros: {error.Message}");
                 return new HashSet<string>();
             }
         }

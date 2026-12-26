@@ -49,7 +49,7 @@ public sealed partial class ParkLife
         };
         if (target is not { } to || Distance(actor.X, actor.Y, to.X, to.Y) < 80) return false;
         var place = _map.RegionAt(to.X, to.Y);
-        actor.Plan.Enqueue(new Label(IsWholeOrHere(actor, place) ? "Flying over the park" : $"Flying to {place.Name}", "Joyful"));
+        actor.Plan.Enqueue(new Label(IsWholeOrHere(actor, place) ? "Flying over the park" : $"Volando a {place.Name}", "Joyful"));
         actor.Plan.Enqueue(new Act(ParkPose.Hop, 500, Emote: random.Next(3) == 0 ? ParkEmote.Note : ParkEmote.None));
         actor.Plan.Enqueue(new Fly(to));
         actor.Plan.Enqueue(new Label("Just landed", "Content"));
@@ -69,7 +69,7 @@ public sealed partial class ParkLife
         actor.Plan.Enqueue(new Label("Flying home to roost", "Sleepy"));
         if (Distance(actor.X, actor.Y, to.X, to.Y) > 60) actor.Plan.Enqueue(new Fly(to));
         else actor.Plan.Enqueue(new GoTo(to));
-        actor.Plan.Enqueue(new Label($"Roosting at {home.Name}", "Sleepy"));
+        actor.Plan.Enqueue(new Label($"Descansando en {home.Name}", "Sleepy"));
         actor.Plan.Enqueue(new Act(ParkPose.Lie, 1500));
         actor.Plan.Enqueue(new Act(ParkPose.Sleep, actor.Random.Next(60_000, 180_000), Emote: ParkEmote.Sleep));
         return true;

@@ -351,7 +351,7 @@ internal static class QuetzalFormat
     private static ExpansionData Tables => ExpansionData.SharedSince18;
 
     internal static string SpeciesName(int species) => species <= 0 ? string.Empty
-        : LookOf(species) is { National: > 0 } look ? GameInfo.GetStrings("en").specieslist[look.National] : $"Species {species}";
+        : LookOf(species) is { National: > 0 } look ? GameInfo.GetStrings("en").specieslist[look.National] : $"Especie {species}";
 
     /// <summary>The PKHeX id of a stored move, 0 when PKHeX has none.</summary>
     internal static int MoveToNational(int move) => Tables.IsKnownMove(move) ? Tables.MoveToNational(move) : 0;

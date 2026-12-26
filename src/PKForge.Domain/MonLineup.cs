@@ -139,23 +139,23 @@ public sealed record MonLineup(IReadOnlyList<MonSummary> Mons, IReadOnlyList<Lin
         {
             if (Mons[chosen].AllMoves.ElementAtOrDefault(row) is not { } move) return "";
             var know = Enumerable.Range(0, Mons.Count).Count(i => Knows(i, move));
-            return know > 1 ? $"{know} know {move.Name}" : $"only one with {move.Name}";
+            return know > 1 ? $"{know} sabe {move.Name}" : $"solo uno con {move.Name}";
         }
         if (this[page].Words.ElementAtOrDefault(row) is not { } words || words.Values[chosen] is var own && own == MonComparison.Missing) return "";
         var n = Enumerable.Range(0, Mons.Count).Count(i => words.Same(i, chosen));
         return words.Label switch
         {
-            "Nature" => n > 1 ? $"{n} are {own}" : $"the only {own} one",
-            "Legality" => n > 1 ? $"{n} are {own.ToLowerInvariant()}" : $"the only {own.ToLowerInvariant()} one",
-            "Item" when Mons[chosen].HeldItemName is null => n > 1 ? $"{n} hold nothing" : "the only one without",
-            "Item" => n > 1 ? $"{n} hold {own}" : $"only one with {own}",
-            "Met at" => n > 1 ? $"{n} met there" : "only one met there",
-            "Met on" => n > 1 ? $"{n} met that day" : "only one met that day",
-            "Game" => n > 1 ? $"{n} from {own}" : $"only one from {own}",
-            "OT" => n > 1 ? $"{n} are {own}'s" : $"only one of {own}'s",
+            "Nature" => n > 1 ? $"{n} son {own}" : $"el único {own}",
+            "Legality" => n > 1 ? $"{n} son {own.ToLowerInvariant()}" : $"el único {own.ToLowerInvariant()}",
+            "Item" when Mons[chosen].HeldItemName is null => n > 1 ? $"{n} no retener nada" : "the only one without",
+            "Item" => n > 1 ? $"{n} mantén presionado {own}" : $"solo uno con {own}",
+            "Met at" => n > 1 ? $"{n} se reunió allí" : "only one met there",
+            "Met on" => n > 1 ? $"{n} se conoció ese día" : "only one met that day",
+            "Game" => n > 1 ? $"{n} de {own}" : $"solo uno de {own}",
+            "OT" => n > 1 ? $"{n} son de {own}" : $"solo uno de {own}",
             "Ribbons" => "",
-            "Species" => n > 1 ? $"{n} are {own}" : $"the only {own}",
-            _ => n > 1 ? $"{n} have {own}" : $"only one with {own}",
+            "Species" => n > 1 ? $"{n} son {own}" : $"el único {own}",
+            _ => n > 1 ? $"{n} tiene {own}" : $"solo uno con {own}",
         };
     }
 

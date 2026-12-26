@@ -122,7 +122,7 @@ public static class PokewalkerPaint
     private static void PaintCourses(SKCanvas c, SKRect area, PokewalkerScene scene, SKRect[] items, SKFont mid, SKFont small)
     {
         var open = scene.Courses.Count(course => course.Unlocked);
-        SectionTab(c, new SKRect(area.Left + 40f, area.Top + 28f, area.Left + 420f, area.Top + 84f), $"COURSES {open}/{scene.Courses.Count}", mid);
+        SectionTab(c, new SKRect(area.Left + 40f, area.Top + 28f, area.Left + 420f, area.Top + 84f), $"CURSOS {open}/{scene.Courses.Count}", mid);
 
         var all = new SKRect(area.Right - 470f, area.Top + 28f, area.Right - 40f, area.Top + 84f);
         items[UnlockAllItem] = all;

@@ -246,7 +246,7 @@ internal sealed partial class BankChip
         if (mon is not null)
         {
             var id = mon.Met?.Ids.TidText ?? (mon.TrainerId is { } number ? $"{number:00000}" : null);
-            if (mon.OriginalTrainer.Length > 0 || id is not null) facts.Add(("Trainer", id is null ? mon.OriginalTrainer : $"{mon.OriginalTrainer}   ID {id}"));
+            if (mon.OriginalTrainer.Length > 0 || id is not null) facts.Add(("Trainer", id is null ? mon.OriginalTrainer : $"{mon.OriginalTrainer} identificador {id}"));
             if (mon.NatureName is { } nature) facts.Add(("Nature", nature));
             if (mon.AbilityName is { } ability) facts.Add(("Ability", ability));
             if (mon is { HeldItem: > 0, HeldItemName: { } item }) facts.Add(("Holds", item));
@@ -284,7 +284,7 @@ internal sealed partial class BankChip
         var known = mon.EVs.Count >= 6 && mon.IVs.Count >= 6;
         var first = l.Split + 52f;
         var y = first;
-        var total = $"Total {mon.Stats.Take(6).Sum()}";
+        var total = $"Totales {mon.Stats.Take(6).Sum()}";
         a.Text(total, l.E(y) + 14, y, D.Rim, shade: D.Shade);
         if (known && !mon.ClassicTraining) a.Stars(l.E(y) + 24 + ChipArt.Measure(total), y - 5, IvRank.Stars(mon.IVs));
         if (known)
@@ -414,7 +414,7 @@ internal sealed partial class BankChip
         Grounds(b.A, l, l.Split);
         var (ny, ly) = (l.Split - 50, l.Split - 22);
         b.A.Text("Empty", l.E(ny) + 14, ny, D.Rim, 24, shade: D.Shade);
-        b.A.Text($"Row {s.Cursor / 6 + 1}, slot {s.Cursor % 6 + 1}", l.E(ly) + 14, ly - 2, Tint, shade: D.Shade);
+        b.A.Text($"Fila {s.Cursor / 6 + 1}, espacio {s.Cursor % 6 + 1}", l.E(ly) + 14, ly - 2, Tint, shade: D.Shade);
         Line(b.A, l, l.Split);
         var held = s.Slots.Count(x => x is not null);
         (string Name, string Value)[] facts = [("Box", s.Title == "Box" ? $"{s.Box + 1:00}" : s.Title), ("Pokémon", $"{held}"), ("Free", $"{IBankService.SlotsPerBox - held}"), ("Shiny", $"{s.Slots.Count(x => x?.IsShiny == true)}")];
@@ -494,7 +494,7 @@ internal sealed partial class BankChip
                 b.A.Text(ChipArt.Fit(trades[i].Name, l.Limit - x - 52), x + 52, y - 8, D.Rim, shade: D.Shade);
                 b.A.Text(ChipArt.Fit(trades[i].To, l.Limit - x - 52), x + 49, y + 8, Tint, shade: D.Shade);
             }
-            if (rows < trades.Count) b.A.Text($"And {trades.Count - rows} more", l.E(72 + rows * pitch) + 66, 72 + rows * pitch, Tint, shade: D.Shade);
+            if (rows < trades.Count) b.A.Text($"Y {trades.Count - rows} más", l.E(72 + rows * pitch) + 66, 72 + rows * pitch, Tint, shade: D.Shade);
         }), Whole(l));
         if (swap is not null) a.Button(l.Filed(10, Room(l, l.Height - 60, l.Height - 10) - l.E(l.Height - 10), l.Height - 60, l.Height - 10), "Swap", null, swap, TouchLook.Lit, 24);
     }

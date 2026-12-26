@@ -43,7 +43,7 @@ public static class TouchMode
         }
         catch (Java.Lang.Exception error)
         {
-            AppLog.Warn("touch", $"The input devices could not be read: {error.Message}");
+            AppLog.Warn("touch", $"No se pudieron leer los dispositivos de entrada: {error.Message}");
             return PlayStyle.Touch;
         }
     }

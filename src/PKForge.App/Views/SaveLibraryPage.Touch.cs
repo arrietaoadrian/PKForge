@@ -225,7 +225,7 @@ public sealed partial class SaveLibraryPage
             var (right, save) = (p.Width, row.Entry.Save);
             b.A.Plate([new(edge(45), 45), new(right + 4, 45), new(right + 4, p.Height + 4), new(edge(p.Height + 4), p.Height + 4)], new DialPlate(Tone.Panel, Tone.Panel, Tone.Edge, 1));
 
-            var born = $"Generation {save.Generation}" + (save.Language is { Length: > 0 } language ? $" · {language}" : "");
+            var born = $"Generación {save.Generation}" + (save.Language is { Length: > 0 } language ? $" · {language}" : "");
             b.A.Text(born, right - 8, 69, TouchArt.Soft, align: SKTextAlign.Right);
             var (name, size) = TouchArt.Sized(TitleOf(row), right - 8 - ChipArt.Measure(born) - 34 - edge(82) - 18);
             b.A.Plate(DialArt.Lean(edge(52) + 2, edge(52) + 34 + ChipArt.Measure(name, size), 52, 84, -32 * lean, 2), DialPlate.Gloss, shadow: true);
@@ -279,7 +279,7 @@ public sealed partial class SaveLibraryPage
         var facts = new List<SavesPaint.Fact>();
         if (insight is null) return facts;
         facts.Add(new("Trainer", insight.Trainer));
-        if (insight.Badges is { Total: > 0 } badges) facts.Add(new("Badges", $"{badges.Earned} of {badges.Total}"));
+        if (insight.Badges is { Total: > 0 } badges) facts.Add(new("Badges", $"{badges.Earned} de {badges.Total}"));
         if (insight.DexTotal > 0) facts.Add(new("Pokédex", Count(insight.DexCaught)));
         facts.Add(new("ID No.", insight.Ids.TidText));
         facts.Add(new("In boxes", Count(insight.Boxed)));

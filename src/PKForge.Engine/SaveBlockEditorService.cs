@@ -38,11 +38,11 @@ public static class SaveBlockEditorService
     public static GenerationOutcome SetBool(ISaveEngineSession session, uint key, bool value)
     {
         if (!TryGet(session, key, out var block))
-            return new GenerationOutcome(false, $"No block {key:X8} in this save.");
+            return new GenerationOutcome(false, $"No hay bloqueo {key:X8} en este guardado.");
         if (block.Type is not (SCTypeCode.Bool1 or SCTypeCode.Bool2))
-            return new GenerationOutcome(false, $"Block {key:X8} is {block.Type}, not a boolean.");
+            return new GenerationOutcome(false, $"El bloque {key:X8} es {block.Type}, no booleano.");
         block.ChangeBooleanType(value ? SCTypeCode.Bool2 : SCTypeCode.Bool1);
-        return new GenerationOutcome(true, $"Block {key:X8} = {value}");
+        return new GenerationOutcome(true, $"Bloquear {key:X8} = {value}");
     }
 
     /// <summary>Parses <paramref name="text"/> (invariant culture) as the block's own type and
@@ -50,13 +50,13 @@ public static class SaveBlockEditorService
     public static GenerationOutcome SetNumber(ISaveEngineSession session, uint key, string text)
     {
         if (!TryGet(session, key, out var block))
-            return new GenerationOutcome(false, $"No block {key:X8} in this save.");
+            return new GenerationOutcome(false, $"No hay bloqueo {key:X8} en este guardado.");
         if (!IsNumeric(block.Type))
-            return new GenerationOutcome(false, $"Block {key:X8} is {block.Type}, not a single number.");
+            return new GenerationOutcome(false, $"El bloque {key:X8} es {block.Type}, no un solo número.");
         if (!TryParse(block.Type, text.Trim(), out var value))
-            return new GenerationOutcome(false, $"\"{text}\" is not a valid {block.Type}.");
+            return new GenerationOutcome(false, $"\"{text}\" no es un {block.Type} válido.");
         block.SetValue(value);
-        return new GenerationOutcome(true, $"Block {key:X8} = {FormatValue(block)}");
+        return new GenerationOutcome(true, $"Bloquear {key:X8} = {FormatValue(block)}");
     }
 
     private static SaveBlockEntry Describe(SCBlock block, string? name)
@@ -116,7 +116,7 @@ public static class SaveBlockEditorService
 
     /// <summary>Block names come from reflection over PKHeX's accessor constants; they are a
     /// convenience only, so a trimmed build that lost them still lists every block by key.</summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Names are optional; keys, types and values do not depend on reflection.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Los nombres son opcionales; Las claves, tipos y valores no dependen de la reflexión.")]
     private static SCBlockMetadata? TryLoadNames(ISCBlockArray array)
     {
         try

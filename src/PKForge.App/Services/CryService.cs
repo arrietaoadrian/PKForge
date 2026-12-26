@@ -148,7 +148,7 @@ public sealed class CryService
             if (PokemonCries.Resolve(species, form, generation, Style, gigantamax, egg) is not { } cry) return CryOutcome.NoCry;
             // A cursor that follows a summary (the Bank under it) does not repeat the cry just heard.
             if (settled && cry.CachePath == _lastCry && DateTime.UtcNow - _lastCryAt < TimeSpan.FromSeconds(3)) return CryOutcome.Superseded;
-            if (IsMuted()) { AppLog.Info("cries", $"Muted device: no cry for #{species}"); return CryOutcome.Muted; }
+            if (IsMuted()) { AppLog.Info("cries", $"Dispositivo silenciado: no hay llanto por #{species}"); return CryOutcome.Muted; }
             var path = Path.Combine(Root, cry.CachePath);
             if (!File.Exists(path) && !await FetchAsync(cry, path)) return CryOutcome.Unavailable;
             if (sequence != _sequence) return CryOutcome.Superseded;
@@ -159,7 +159,7 @@ public sealed class CryService
         catch (Exception error)
         {
             // A cry is a nicety: whatever goes wrong, the screen carries on in silence.
-            AppLog.Warn("cries", $"No cry for #{species}: {error.GetType().Name}: {error.Message}");
+            AppLog.Warn("cries", $"No llores por #{species}: {error.GetType().Name}: {error.Message}");
             return CryOutcome.Broken;
         }
     }
@@ -192,7 +192,7 @@ public sealed class CryService
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             if (!cancellation.IsCancellationRequested) _failed[cry.CachePath] = DateTime.UtcNow;
-            AppLog.Info("cries", $"Could not fetch {cry.CachePath}: {error.GetType().Name}");
+            AppLog.Info("cries", $"No se pudo recuperar {cry.CachePath}: {error.GetType().Name}");
             return false;
         }
         finally { _downloads.TryRemove(cry.CachePath, out _); }
@@ -238,7 +238,7 @@ public sealed class CryService
             if (!ok) Interlocked.Increment(ref failed);
             progress.Report((Interlocked.Increment(ref done), wanted.Count));
         });
-        AppLog.Info("cries", $"Download all ({(legacy ? "legacy" : "latest")}): {wanted.Count - failed} fetched, {failed} missing");
+        AppLog.Info("cries", $"Descargar todo ({(legacy ? "legacy" : "latest")}): {wanted.Count - failed} recuperado, falta {failed}");
         return failed;
     }
 
@@ -249,7 +249,7 @@ public sealed class CryService
         SetKept(false, false);
         SetKept(true, false);
         try { if (Directory.Exists(Root)) Directory.Delete(Root, recursive: true); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { AppLog.Warn("cries", $"Could not clear the cache: {error.Message}"); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { AppLog.Warn("cries", $"No se pudo borrar el caché: {error.Message}"); }
     }
 
 #if ANDROID
@@ -285,7 +285,7 @@ public sealed class CryService
             _player = player;
             player.Start();
             (_lastCry, _lastCryAt) = (cry.CachePath, DateTime.UtcNow);
-            AppLog.Info("cries", $"Cry {cry.CachePath}");
+            AppLog.Info("cries", $"Llorar {cry.CachePath}");
             return true;
         }
         catch (Exception error) when (error is Java.Lang.Exception or IOException or InvalidOperationException)
@@ -294,7 +294,7 @@ public sealed class CryService
             if (_player == player) _player = null;
             // A broken file is deleted so the next time fetches it afresh.
             try { File.Delete(path); } catch (IOException) { }
-            AppLog.Warn("cries", $"Could not play {cry.CachePath}: {error.Message}");
+            AppLog.Warn("cries", $"No se pudo reproducir {cry.CachePath}: {error.Message}");
             return false;
         }
     }

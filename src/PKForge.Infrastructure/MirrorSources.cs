@@ -120,7 +120,7 @@ public sealed class BankMirrorSource(
     public ValueTask<IReadOnlyList<LocalMirrorFile>> SnapshotAsync(IReadOnlyDictionary<string, MirrorRecord> records, CancellationToken cancellationToken)
     {
         // An empty list that is not the Bank's would delete every file in the folder.
-        if (bank.IndexUnreadable) throw new MirrorNotReadyException("The Bank here couldn't be read, so the folder was left alone.");
+        if (bank.IndexUnreadable) throw new MirrorNotReadyException("El Banco aquí no se podía leer, por lo que la carpeta se dejó sola.");
         var files = new List<LocalMirrorFile>();
         var byPath = new Dictionary<string, Guid>(MirrorPlan.PathComparer);
         var unread = new List<string>();
@@ -281,7 +281,7 @@ public sealed class BankMirrorSource(
         while (digits < name.Length && char.IsAsciiDigit(name[digits])) digits++;
         if (digits == 0 || !int.TryParse(name[..digits], NumberStyles.None, CultureInfo.InvariantCulture, out var number)) return (0, null);
         var rest = name[digits..].TrimStart(' ', '-').Trim();
-        return (number, rest.Length == 0 || rest == $"Box {number}" ? null : rest);
+        return (number, rest.Length == 0 || rest == $"Caja {number}" ? null : rest);
     }
 
     /// <summary>The named slot when it is free, else the first free slot of the named box, else null (first free anywhere).</summary>
@@ -460,7 +460,7 @@ public sealed class PinnedSavesMirrorSource(IBackupService backups) : IMirrorSou
             if (_byPath.TryGetValue(path, out var id))
                 await backups.SetPinnedAsync(id, false, cancellationToken).ConfigureAwait(false);
         return new MirrorApplied(
-            [.. pulled.Select(file => (file.Path, "saves in the folder are not imported; open one from Games and folders › Open a save file"))], 0);
+            [.. pulled.Select(file => (file.Path, "los guardados en la carpeta no se importan; abra uno desde Juegos y carpetas ›Abra un archivo de partida"))], 0);
     }
 }
 

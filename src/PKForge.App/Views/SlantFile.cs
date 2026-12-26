@@ -118,7 +118,7 @@ internal sealed class SlantFile(ISpriteService sprites)
     private static void Info(TouchArt b, SlantPage h, BankMonCard.Shown shown, MonSummary s, float top)
     {
         var t = DialTone.Current;
-        List<(string, string)> facts = [("Box", $"{shown.Entry.Box + 1:00}, row {shown.Entry.Slot / 6 + 1}")];
+        List<(string, string)> facts = [("Box", $"{shown.Entry.Box + 1:00}, fila {shown.Entry.Slot / 6 + 1}")];
         void Add(string name, string? value) { if (!string.IsNullOrEmpty(value)) facts.Add((name, value)); }
         var id = s.Met?.Ids.TidText ?? (s.TrainerId is { } tid ? $"{tid:00000}" : "");
         Add("Trainer", id.Length > 0 && s.OriginalTrainer.Length > 0 ? $"{s.OriginalTrainer}, {id}" : s.OriginalTrainer);

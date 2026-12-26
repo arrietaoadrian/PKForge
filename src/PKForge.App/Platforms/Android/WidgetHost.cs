@@ -84,7 +84,7 @@ public static class WidgetHost
                 alarms.SetWindow(AlarmType.ElapsedRealtime, now + delay, 2_000, pending);
             }
         }
-        catch (Java.Lang.Exception ex) { Android.Util.Log.Warn("Widgets", $"Retry not scheduled: {ex.Message}"); }
+        catch (Java.Lang.Exception ex) { Android.Util.Log.Warn("Widgets", $"Reintento no programado: {ex.Message}"); }
     }
 }
 
@@ -112,7 +112,7 @@ public static class WidgetFont
             }
             catch (Exception ex) when (ex is IOException or Java.Lang.Exception)
             {
-                Android.Util.Log.Warn("Widgets", $"Pixel face unreadable: {ex.Message}");
+                Android.Util.Log.Warn("Widgets", $"Cara de píxel ilegible: {ex.Message}");
             }
             return _face ??= SKTypeface.Default;
         }

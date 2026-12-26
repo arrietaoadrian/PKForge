@@ -69,7 +69,7 @@ public sealed partial class HomePage
                 RedrawTouch();
             });
         }
-        catch (Exception error) { AppLog.Warn("achievements", $"The count could not be read: {error.Message}"); }
+        catch (Exception error) { AppLog.Warn("achievements", $"No se pudo leer el recuento: {error.Message}"); }
         RefreshNews();
     });
 
@@ -95,6 +95,6 @@ public sealed partial class HomePage
                 RedrawTouch();
             });
         }
-        catch (Exception error) { AppLog.Warn("home", $"The tile tags could not be read: {error.Message}"); }
+        catch (Exception error) { AppLog.Warn("home", $"No se pudieron leer las etiquetas de mosaico: {error.Message}"); }
     });
 }

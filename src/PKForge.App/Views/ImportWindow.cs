@@ -68,8 +68,8 @@ internal sealed class ImportWindow : DialWindow
     private string BoxName(int box)
     {
         if (box < 0) return "Party";
-        try { return _session.GetBoxName(box) is { Length: > 0 } name ? name : $"Box {box + 1}"; }
-        catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException) { return $"Box {box + 1}"; }
+        try { return _session.GetBoxName(box) is { Length: > 0 } name ? name : $"Caja {box + 1}"; }
+        catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException) { return $"Caja {box + 1}"; }
     }
 
     protected override void Lay()
@@ -77,7 +77,7 @@ internal sealed class ImportWindow : DialWindow
         Many("s", _sets.Count, 1, 44, Foot, 40, i => (Cell("", EditKind.Line) with { Value = _sets[i].Title, On = _on[i] },
             new Stop(Can(_sets[i]) ? () => { _on[i] = !_on[i]; return Task.CompletedTask; } : null, _sets[i].Title, Verb: _on[i] ? "Leave it out" : "Put it in")));
         var fits = Math.Min(Picked.Count, Free(_box, _onward).Count);
-        Do(fits == 1 ? "Import 1 set" : $"Import {fits} sets", "px_import", Import, "+", "Import", off: fits == 0);
+        Do(fits == 1 ? "Import 1 set" : $"Importar {fits} conjuntos", "px_import", Import, "+", "Import", off: fits == 0);
         Do("Which box", "art_boxes", PickAsync, "X", "Box");
         if (_paste is not null) Do("Paste", "px_report", PasteAsync, "Y");
     }
@@ -106,7 +106,7 @@ internal sealed class ImportWindow : DialWindow
     private async Task PickAsync()
     {
         var first = _party ? -1 : 0;
-        var names = Enumerable.Range(first, _boxes - first).Select(b => new PadOption($"{(b < 0 ? "" : $"{b + 1}. ")}{BoxName(b)}", Detail: $"{Free(b, false).Count} empty")).ToArray();
+        var names = Enumerable.Range(first, _boxes - first).Select(b => new PadOption($"{(b < 0 ? "" : $"{b + 1}. ")}{BoxName(b)}", Detail: $"{Free(b, false).Count} vacío")).ToArray();
         if (await PadMenu.ShowAsync(_host, "Which box?", null, names) is not { } said) return;
         var to = Array.FindIndex(names, n => n.Label == said);
         if (to >= 0) Go(to + first);
@@ -147,7 +147,7 @@ internal sealed class ImportWindow : DialWindow
             a.Button(ToolPieces.Strip(right - 117, right - 4), "Paste", "px_report", () => Safely(() => Run(PasteAsync)), TouchLook.Cold, 24, scale: 4 / 3f);
             right -= 117;
         }
-        a.Title(_title, 112, right - 112, _sets.Count == 1 ? "1 set" : $"{_sets.Count} sets");
+        a.Title(_title, 112, right - 112, _sets.Count == 1 ? "1 set" : $"{_sets.Count} conjuntos");
     }
 
     protected override void TouchMiddle(TouchArt a, EditScene s)
@@ -256,7 +256,7 @@ internal sealed class ImportWindow : DialWindow
         }, new(left - 90, 40, p.Width + 1, bottom + 4));
         var fits = Math.Min(picked.Count, free.Count);
         var beyond = free.Take(fits).Count(f => f.Box != _box);
-        var small = picked.Count > fits ? $"{picked.Count - fits} without an empty slot" : beyond > 0 ? $"{beyond} in the next boxes" : "";
+        var small = picked.Count > fits ? $"{picked.Count - fits} sin un espacio vacío" : beyond > 0 ? $"{beyond} en los siguientes cuadros" : "";
         a.Button(TouchPage.Band(y => left + 6 + p.E(y), _ => p.Width - 8, p.Height - 54, p.Height - 8), s.Actions[0].Name, small.Length > 0 ? null : "px_import", DeedNamed(s.Actions[0].Name), s.Actions[0].Off ? TouchLook.Off : TouchLook.Lit, 24, scale: 5 / 3f, small: small);
 
         static int Index(IReadOnlyList<SlotRef> free, SlotRef slot)

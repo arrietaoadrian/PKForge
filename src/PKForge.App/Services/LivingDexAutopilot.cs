@@ -64,7 +64,7 @@ public static class LivingDexAutopilot
                 colors[save.DocumentId] = save.Identity?.ColorKey;
                 // "HeartGold", not "Pokémon HeartGold": every label on the plan and the map is a cartridge name.
                 var label = CartridgeName(save.Identity?.DisplayName ?? save.GameLabel);
-                progress?.Report($"Reading {label}…");
+                progress?.Report($"Leyendo {label}…");
                 if (save.Identity?.IsHidden == true)
                 {
                     sources.Add(Excluded(save, label, LivingDexExclusion.Hidden));
@@ -74,8 +74,8 @@ public static class LivingDexAutopilot
                 // gathering from it or into it would split the dex across a file no game plays.
                 if (save.IsCopy)
                 {
-                    sources.Add(Excluded(save, $"{label} (backup)", LivingDexExclusion.Hidden,
-                        $"A backup copy ({SaveTargets.Where(save)})."));
+                    sources.Add(Excluded(save, $"{label} (copia de seguridad)", LivingDexExclusion.Hidden,
+                        $"Una copia de seguridad ({SaveTargets.Where(save)})."));
                     continue;
                 }
                 try
@@ -88,7 +88,7 @@ public static class LivingDexAutopilot
                 catch (OperationCanceledException) { throw; }
                 catch (Exception error)
                 {
-                    sources.Add(Excluded(save, label, LivingDexExclusion.Unreadable, $"PKForge couldn't read it. {Domain.ErrorText.Plain(error)}"));
+                    sources.Add(Excluded(save, label, LivingDexExclusion.Unreadable, $"PKForge no pudo leerlo. {Domain.ErrorText.Plain(error)}"));
                 }
             }
             if (bank is not null) sources.Add(LivingDexSources.FromBank(bank));

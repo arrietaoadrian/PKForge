@@ -75,14 +75,14 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
 
     private HomeWidgetSizeHint? _placed;
 
-    public string SizeValue => Choice is { } chosen ? HomeWidgetSizes.Label(chosen) : $"Auto · {HomeWidgetSizes.Label(Size)}";
+    public string SizeValue => Choice is { } chosen ? HomeWidgetSizes.Label(chosen) : $"Automático · {HomeWidgetSizes.Label(Size)}";
 
     public string Name => Tab switch
     {
-        HomeWidgetTab.Pokepark => ParkLiving ? "Living Poképark" : "Poképark",
-        HomeWidgetTab.Walker => "Pocket Pokéwalker",
-        HomeWidgetTab.Partner => "Partner Pokémon",
-        _ => "Day Care egg",
+        HomeWidgetTab.Pokepark => ParkLiving ? "Poképarque viviente" : "Poképark",
+        HomeWidgetTab.Walker => "Pokéwalker de bolsillo",
+        HomeWidgetTab.Partner => "Pokémon compañero",
+        _ => "Huevo de guardería",
     };
 
     public bool Placed => Kind is { } kind ? HomeWidgets.HasAny(kind)
@@ -132,7 +132,7 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException)
         {
-            AppLog.Warn("widgets", $"Preview failed: {ex.Message}");
+            AppLog.Warn("widgets", $"Error en la vista previa: {ex.Message}");
         }
         if (version != _version || _freed)
         {
@@ -160,7 +160,7 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
         try { HomeWidgetStore.Save(settings); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn("widgets", $"Settings not saved: {ex.Message}");
+            AppLog.Warn("widgets", $"Configuración no guardada: {ex.Message}");
             Note = "That choice couldn't be kept. Try again.";
         }
         HomeWidgets.Refresh(Slot);
@@ -175,9 +175,9 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
         }
         var name = Name;
         await PadMenu.ShowAsync(host, "Add it from your launcher",
-            $"PKForge can't place widgets on this launcher. Add {name} yourself. " +
-            $"Cocoon: Start › New › Add Widget, then PKForge › {name}. " +
-            $"iiSU: add a widget on Home, then PKForge › {name}. " +
+            $"PKForge no puede colocar widgets en este iniciador. Añade {name} tú mismo. " +
+            $"Cocoon: Inicio › Nuevo › Agregar widget, luego PKForge › {name}. " +
+            $"iiSU: agregue un widget en Inicio, luego PKForge › {name}. " +
             "Most launchers: hold the home screen › Widgets › PKForge.", "OK");
     }
 
@@ -207,7 +207,7 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
                 if (roster.FirstOrDefault(r => r.Name == pick) is not { } mon) return;
                 var source = await Task.Run(() => park.SourceOf(mon));
                 var partner = source is null ? null
-                    : HomeWidgets.PartnerFrom(source.Data, source.Format, source.BankId is null ? source.SourceName : "Bank", source.BankId, null);
+                    : HomeWidgets.PartnerFrom(source.Data, source.Format, source.BankId is null ? source.SourceName : "Banco", source.BankId, null);
                 partner ??= new PartnerChoice(mon.Name, mon.Species, mon.Form, mon.Shiny, 0, mon.Source);
                 await SetPartnerAsync(partner);
                 break;
@@ -245,11 +245,11 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
 
     private async Task SetPartnerAsync(PartnerChoice partner)
     {
-        var overlay = LoadingOverlay.Show(host, "Partner", $"Getting {partner.Name} ready…");
+        var overlay = LoadingOverlay.Show(host, "Partner", $"Preparando a {partner.Name}...");
         try { await HomeWidgets.SetPartnerAsync(partner); }
         finally { overlay.Close(); }
         Settings = HomeWidgetStore.Settings;
-        Note = $"{partner.Name} is your partner.";
+        Note = $"{partner.Name} es tu socio.";
         if (IPlatformApplication.Current?.Services.GetService<ISpriteService>() is { } sprites)
             await PartnerOverlay.PlayAsync(host, partner, sprites);
     }
@@ -261,7 +261,7 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
         var shelf = IPlatformApplication.Current?.Services.GetService<ViewModels.SavePickerViewModel>()?.Saves;
         var games = await Services.GameIcons.OfAllAsync(eggs.Select(s => shelf?.FirstOrDefault(d => d.DocumentId == s.DocumentId)));
         options.AddRange(eggs.Select((s, i) => new PadOption(s.SaveName, IconPath: "game", Game: games[i],
-            Detail: s.Eggs.Length > 0 ? $"{s.Eggs.Length} egg{(s.Eggs.Length == 1 ? "" : "s")} in the party" : s.EggWaiting ? "An egg is waiting at the Day Care" : "No egg yet")));
+            Detail: s.Eggs.Length > 0 ? $"{s.Eggs.Length} huevo{(s.Eggs.Length == 1 ? "" : "s")} en la fiesta" : s.EggWaiting ? "An egg is waiting at the Day Care" : "No egg yet")));
         if (eggs.Count == 0)
             options.Add(new("Open a save first", IconPath: "info"));
         var pick = await PadMenu.ShowAsync(host, "Which save?", null, [.. options]);

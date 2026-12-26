@@ -26,9 +26,9 @@ internal sealed partial class DialEditor
         var told = limits.ValuesKnown ? string.Create(CultureInfo.InvariantCulture, $"{StatNames[stat]} {name} {value}") : $"{StatNames[stat]} {name}";
         if (limits.Why(part) is { } why) return new(null, told, why);
         if (!limits.Turns(part, stat)) return new(null, told, !limits.GameBoy ? TuneLimits.NoIVs : stat == 0 ? "comes from the four others." : "goes with Sp. Atk.");
-        var more = part == TunePart.IVs ? $"of {limits.IvMax}, base {based}."
-            : limits.Left(now) is { } left ? left < 0 ? $"{-left} too many in all." : $"{left} left to give."
-            : limits.Kind == TrainingKind.Grit ? $"of {limits.Most(part, stat, now)}, base {based}." : $"base {based}.";
+        var more = part == TunePart.IVs ? $"de {limits.IvMax}, base {based}."
+            : limits.Left(now) is { } left ? left < 0 ? $"{-left} demasiados en total." : $"Queda {left} para donar."
+            : limits.Kind == TrainingKind.Grit ? $"de {limits.Most(part, stat, now)}, base {based}." : $"base {based}.";
         return new(null, told, more, Turn: new(by =>
         {
             var next = TuneMath.Turn(limits, now, part, stat, by);

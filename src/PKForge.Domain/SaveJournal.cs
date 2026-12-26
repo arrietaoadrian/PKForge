@@ -61,15 +61,15 @@ public static class SaveJournal
             if (!earlier.TryGetValue(mon.Key, out var twins) || twins.Count == 0)
             {
                 var where = string.IsNullOrWhiteSpace(mon.MetPlace) ? "" : $" ({mon.MetPlace})";
-                caught.Add(new JournalFact(JournalFactKind.Caught, $"New: {Name(mon, speciesName)}, Lv. {mon.Level}{where}", speciesName(mon.Species), mon.Species));
+                caught.Add(new JournalFact(JournalFactKind.Caught, $"Nuevo: {Name(mon, speciesName)}, nivel. {mon.Level}{where}", speciesName(mon.Species), mon.Species));
                 continue;
             }
             var old = twins.Dequeue();
             if (old.Species != mon.Species)
                 evolved.Add(new JournalFact(JournalFactKind.Evolved,
-                    $"{Name(old, speciesName)} evolved into {speciesName(mon.Species)}" + (mon.Level != old.Level ? $" (Lv. {mon.Level})" : ""), speciesName(mon.Species), mon.Species));
+                    $"{Name(old, speciesName)} evolucionó a {speciesName(mon.Species)}" + (mon.Level != old.Level ? $" (Nivel {mon.Level})" : ""), speciesName(mon.Species), mon.Species));
             else if (mon.Level > old.Level)
-                levelled.Add(new JournalFact(JournalFactKind.LevelUp, $"{Name(mon, speciesName)}: Lv. {old.Level} → {mon.Level}", speciesName(mon.Species), mon.Species));
+                levelled.Add(new JournalFact(JournalFactKind.LevelUp, $"{Name(mon, speciesName)}: Nv. {old.Level} → {mon.Level}", speciesName(mon.Species), mon.Species));
         }
         facts.AddRange(caught);
         facts.AddRange(evolved);
@@ -79,20 +79,20 @@ public static class SaveJournal
         var dexCaught = after.DexCaught - before.DexCaught;
         if (dexSeen != 0 || dexCaught != 0)
             facts.Add(new JournalFact(JournalFactKind.Pokedex,
-                $"Pokédex: {Signed(dexCaught)} caught, {Signed(dexSeen)} seen (now {after.DexCaught} caught, {after.DexSeen} seen)"));
+                $"Pokédex: {Signed(dexCaught)} atrapado, {Signed(dexSeen)} visto (ahora {after.DexCaught} atrapado, {after.DexSeen} visto)"));
 
         if (after.Money != before.Money)
             facts.Add(new JournalFact(JournalFactKind.Money,
-                $"Money: {Signed((long)after.Money - before.Money)} (now {Number(after.Money)})"));
+                $"Dinero: {Signed((long)after.Money - before.Money)} (ahora {Number(after.Money)})"));
 
         if (before.PlayMinutes is { } then && after.PlayMinutes is { } now && now > then)
             facts.Add(new JournalFact(JournalFactKind.PlayTime,
-                $"Played {Duration(now - then)} more (now {now / 60}:{now % 60:00})"));
+                $"Jugaste {Duration(now - then)} más (ahora {now / 60}:{now % 60:00})"));
 
         var gone = earlier.Values.SelectMany(queue => queue).ToList();
         if (gone.Count > 0)
             facts.Add(new JournalFact(JournalFactKind.Left,
-                $"No longer in the save (released, traded or moved out): {string.Join(", ", gone.Select(mon => Name(mon, speciesName)))}"));
+                $"Ya no está guardado (liberado, intercambiado o retirado): {string.Join(", ", gone.Select(mon => Name(mon, speciesName)))}"));
         return facts;
     }
 
@@ -132,7 +132,7 @@ public static class SaveJournal
         {
             0 => "Nothing",
             1 => subjects[0],
-            _ => $"{subjects[0]} and {subjects.Count - 1} more",
+            _ => $"{subjects[0]} y {subjects.Count - 1} más",
         };
     }
 
@@ -142,7 +142,7 @@ public static class SaveJournal
         ArgumentNullException.ThrowIfNull(facts);
         if (facts.Count == 0) return "Nothing changed.";
         var shown = facts.Take(maxLines).Select(fact => "• " + fact.Text).ToList();
-        if (facts.Count > maxLines) shown.Add($"…and {facts.Count - maxLines} more.");
+        if (facts.Count > maxLines) shown.Add($"…y {facts.Count - maxLines} más.");
         return string.Join('\n', shown);
     }
 
@@ -153,12 +153,12 @@ public static class SaveJournal
         if (won.Count > 0)
         {
             foreach (var name in won)
-                facts.Add(new JournalFact(JournalFactKind.Badge, $"Earned the {name} Badge ({after.Earned} of {after.Total})"));
+                facts.Add(new JournalFact(JournalFactKind.Badge, $"Obtuvo la insignia {name} ({after.Earned} de {after.Total})"));
             return;
         }
         facts.Add(new JournalFact(JournalFactKind.Badge, after.Earned > before.Earned
-            ? $"Earned {after.Earned - before.Earned} {(after.Earned - before.Earned == 1 ? "badge" : "badges")} ({after.Earned} of {after.Total})"
-            : $"Badges: {before.Earned} → {after.Earned} of {after.Total}"));
+            ? $"Obtuvo {after.Earned - before.Earned} {(after.Earned - before.Earned == 1 ? "badge" : "badges")} ({after.Earned} de {after.Total})"
+            : $"Insignias: {before.Earned} → {after.Earned} de {after.Total}"));
     }
 
     private static string Name(JournalMon mon, Func<int, string> speciesName) =>
@@ -170,5 +170,5 @@ public static class SaveJournal
     private static string Signed(long value) => value > 0 ? "+" + Number(value) : value < 0 ? "−" + Number(-value) : "0";
 
     private static string Duration(int minutes) =>
-        minutes < 60 ? $"{minutes} min" : minutes % 60 == 0 ? $"{minutes / 60} h" : $"{minutes / 60} h {minutes % 60} min";
+        minutes < 60 ? $"{minutes} minutos" : minutes % 60 == 0 ? $"{minutes / 60} h" : $"{minutes / 60} horas {minutes % 60} minutos";
 }

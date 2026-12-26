@@ -56,8 +56,8 @@ public static class BattleSets
         var moves = entry.Moves.Select(m => m.Value).Distinct().ToList();
         return new BattleSet(
             SetSource.Usage,
-            $"Most common in {format.Label}",
-            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Smogon usage, {pack.MonthLabel} · #{entry.Rank} · {entry.Usage * 100:0.#}% of teams"),
+            $"Más común en {format.Label}",
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Uso de Smogon, {pack.MonthLabel} · #{entry.Rank} · {entry.Usage * 100:0.#}% de los equipos"),
             format.Key,
             entry.Mon,
             gameBoy || entry.Abilities.Count == 0 ? null : entry.Abilities[0].Value,
@@ -89,8 +89,8 @@ public static class BattleSets
         var gameBoy = game.Generation <= 2;
         return new BattleSet(
             SetSource.Random,
-            role.Role.Length > 0 ? $"Random battles: {role.Role}" : "Random battles",
-            role.Moves.Count > 4 ? $"Pokémon Showdown · {role.Moves.Count} moves in its pool" : "Pokémon Showdown",
+            role.Role.Length > 0 ? $"Batallas aleatorias: {role.Role}" : "Random battles",
+            role.Moves.Count > 4 ? $"Pokémon Showdown · {role.Moves.Count} movimientos en su grupo" : "Pokémon Showdown",
             $"gen{game.Key}random",
             role.Mon,
             gameBoy || role.Abilities.Count == 0 ? null : role.Abilities[0],

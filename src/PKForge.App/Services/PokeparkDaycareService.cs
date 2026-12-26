@@ -52,19 +52,19 @@ public sealed class PokeparkDaycareService(PokeparkService park, IBankService ba
     public string CheckIn(ParkPokemon mon)
     {
         var state = Load();
-        if (state.Stays.Any(s => s.ResidentId == mon.Id)) return $"{mon.Name} is already at the daycare.";
-        if (state.Stays.Length >= Capacity) return $"The daycare is full: Blissey can look after {Capacity} at a time.";
+        if (state.Stays.Any(s => s.ResidentId == mon.Id)) return $"{mon.Name} ya está en la guardería.";
+        if (state.Stays.Length >= Capacity) return $"La guardería está llena: Blissey puede cuidar a {Capacity} a la vez.";
         var source = park.SourceOf(mon);
         Save(state with { Stays = [.. state.Stays, new ParkStay(mon.Id, DateTimeOffset.Now, source is null ? null : Fingerprint(source.Data))] });
         var rules = source is null ? null : ParkDaycareService.RulesFor(source.Data, source.Format);
         var note = rules switch
         {
-            null => "Its save isn't open, so whatever it learns here stays in the park.",
+            null => "Su guardado no está abierto, por lo que todo lo que aprenda aquí permanecerá en el parque.",
             { Grows: true } => "It will grow a little for every hour it stays.",
-            { Breeds: true } => "Its game has a Nursery, not a daycare: it won't gain EXP, but it may find a partner.",
-            _ => "Its game has no daycare, so this is a holiday: no EXP, no eggs."
+            { Breeds: true } => "Su juego tiene una guardería, no una guardería: no ganará EXP, pero puede encontrar un compañero.",
+            _ => "Su juego no tiene guardería, por lo que es feriado: no hay EXP, no hay huevos."
         };
-        return $"Blissey takes {mon.Name} by the paw and shows it around. {note}";
+        return $"Blissey toma a {mon.Name} de la pata y le muestra los alrededores. {note}";
     }
 
     /// <summary>What a stay has been worth so far, for the card: hours and the level it would reach.</summary>
@@ -80,7 +80,7 @@ public sealed class PokeparkDaycareService(PokeparkService park, IBankService ba
     public async Task<string> PickUpAsync(ParkPokemon mon)
     {
         var state = Load();
-        if (state.Stays.FirstOrDefault(s => s.ResidentId == mon.Id) is not { } stay) return $"{mon.Name} is not at the daycare.";
+        if (state.Stays.FirstOrDefault(s => s.ResidentId == mon.Id) is not { } stay) return $"{mon.Name} no está en la guardería.";
         var time = DateTimeOffset.Now - stay.Since;
         var stayed = Duration(time);
         var (message, keep) = await GrowAsync(mon, stay, Exp(time), stayed);
@@ -102,32 +102,32 @@ public sealed class PokeparkDaycareService(PokeparkService park, IBankService ba
     {
         var settings = park.Settings;
         var source = park.SourceOf(mon);
-        var hello = $"Blissey brings {mon.Name} back. It stayed {stayed}.";
-        if (source is null) return ($"{hello} Its save isn't open, so the time it spent here stays a park memory.", false);
+        var hello = $"Blissey trae de vuelta a {mon.Name}. Se quedó {stayed}.";
+        if (source is null) return ($"{hello} Su guardado no está abierto, por lo que el tiempo que pasó aquí sigue siendo un recuerdo del parque.", false);
         var rules = ParkDaycareService.RulesFor(source.Data, source.Format);
-        if (!rules.Grows) return ($"{hello} {(rules.Breeds ? "Its game has a Nursery, which doesn't train" : "Its game has no daycare")}, so it comes back as it was, only happier.", false);
+        if (!rules.Grows) return ($"{hello} {(rules.Breeds ? "Its game has a Nursery, which doesn't train" : "Its game has no daycare")}, así que vuelve como estaba, sólo que más feliz.", false);
         var preview = ParkDaycareService.Preview(source.Data, source.Format, exp);
-        var grew = preview.LevelAfter > preview.LevelBefore ? $"from level {preview.LevelBefore} to {preview.LevelAfter}" : $"by {preview.ExpGained} EXP";
-        if (preview.ExpGained == 0) return ($"{hello} It is already as strong as it can get.", false);
-        if (!WritesBack(settings)) return ($"{hello} It grew {grew} here. Writing back is off, so that stays in the park.", false);
+        var grew = preview.LevelAfter > preview.LevelBefore ? $"del nivel {preview.LevelBefore} al {preview.LevelAfter}" : $"por {preview.ExpGained} EXP";
+        if (preview.ExpGained == 0) return ($"{hello} Ya es lo más fuerte posible.", false);
+        if (!WritesBack(settings)) return ($"{hello} Creció {grew} aquí. La respuesta escrita está prohibida, por lo que eso se queda en el parque.", false);
         if (stay.Fingerprint is null || stay.Fingerprint != Fingerprint(source.Data))
-            return ($"{hello} It grew {grew} here, but it was changed in its save since you left it, so the daycare leaves it alone.", false);
+            return ($"{hello} Creció {grew} aquí, pero se cambió en su guardado desde que lo dejaste, por lo que la guardería lo deja en paz.", false);
         if (source.BankId is { } id)
         {
             var entry = bank.GetAll().FirstOrDefault(e => e.Id == id);
-            if (entry is null || ParkDaycareService.GrowBytes(source.Data, source.Format, exp) is not { } grown) return ($"{hello} It grew {grew}, but its Bank entry couldn't be updated.", false);
+            if (entry is null || ParkDaycareService.GrowBytes(source.Data, source.Format, exp) is not { } grown) return ($"{hello} Creció {grew}, pero no se pudo actualizar su entrada de Banco.", false);
             bank.Replace(id, grown.Data, engine.TryDescribeEntity(grown.Data, entry.Info.SourceName, source.Format) ?? entry.Info);
-            return ($"{hello} It grew {grew}, and its Bank entry is updated.", false);
+            return ($"{hello} Creció {grew} y se actualiza su asiento de Banco.", false);
         }
         var written = await boxes.RunMutationAsync(session =>
         {
             var growth = ParkDaycareService.GrowSlot(session, source.Box, source.Slot, exp);
-            return new GenerationOutcome(true, $"{mon.Name} grew to level {growth.LevelAfter} at the Poképark daycare.");
-        }, source.Slot, refreshSlot: false, changeDescription: $"Poképark daycare: {mon.Name} grew {grew}", action: SaveAction.EditMon);
-        if (written) return ($"{hello} It grew {grew}, and its save is updated.", false);
+            return new GenerationOutcome(true, $"{mon.Name} subió al nivel {growth.LevelAfter} ​​en la guardería Poképarque.");
+        }, source.Slot, refreshSlot: false, changeDescription: $"Guardería Poképark: {mon.Name} creció {grew}", action: SaveAction.EditMon);
+        if (written) return ($"{hello}Creció {grew} y se actualiza su guardado.", false);
         return boxes.MayWriteLater
-            ? ($"Blissey keeps {mon.Name} for now: the save couldn't be written. {boxes.WhyNotSaved}", true)
-            : ($"{hello} It grew {grew} here, but the save couldn't be written. {boxes.WhyNotSaved}", false);
+            ? ($"Blissey se queda con {mon.Name} por ahora: no se pudo escribir el guardado. {boxes.WhyNotSaved}", true)
+            : ($"{hello} Creció {grew} aquí, pero no se pudo escribir el guardado. {boxes.WhyNotSaved}", false);
     }
 
     /// <summary>Whether two guests could have an egg, by their real data (false when either can't be read).</summary>
@@ -140,35 +140,35 @@ public sealed class PokeparkDaycareService(PokeparkService park, IBankService ba
         var settings = park.Settings;
         if (!WritesBack(settings) || park.SourceOf(first) is not { } a || park.SourceOf(second) is not { } b)
         {
-            keepsake(new ParkTreasure($"a daycare egg from {first.Name} and {second.Name}", 3));
+            keepsake(new ParkTreasure($"un huevo de guardería de {first.Name} y {second.Name}", 3));
             KeepEgg(null);
             return WritesBack(settings)
-                ? $"Blissey hands you the egg. Their saves aren't open, so it goes in your bag as a keepsake."
-                : $"Blissey hands you the egg. Writing back is off, so it goes in your bag as a keepsake.";
+                ? $"Blissey te entrega el huevo. Sus partidas guardadas no están abiertas, por lo que van en tu bolso como recuerdo."
+                : $"Blissey te entrega el huevo. La respuesta escrita está prohibida, por lo que va en su bolso como recuerdo.";
         }
         if (ParkDaycareService.MakeEgg(a.Data, a.Format, b.Data, b.Format, out var why) is not { } egg)
         {
-            keepsake(new ParkTreasure($"a daycare egg from {first.Name} and {second.Name}", 3));
+            keepsake(new ParkTreasure($"un huevo de guardería de {first.Name} y {second.Name}", 3));
             KeepEgg(null);
-            return $"Blissey hands you the egg, but no legal egg fits in their game ({why}). It goes in your bag as a keepsake.";
+            return $"Blissey te entrega el huevo, pero ningún huevo legal encaja en su juego ({why}). Va en tu bolso como recuerdo.";
         }
         var info = engine.TryDescribeEntity(egg.Data, "Poképark daycare", egg.Format);
         if (info is null)
         {
-            keepsake(new ParkTreasure($"a daycare egg from {first.Name} and {second.Name}", 3));
+            keepsake(new ParkTreasure($"un huevo de guardería de {first.Name} y {second.Name}", 3));
             KeepEgg(null);
-            return "Blissey hands you the egg, but it couldn't be read. It goes in your bag as a keepsake.";
+            return "Blissey te entrega el huevo, pero no se puede leer. Va en tu bolso como recuerdo.";
         }
         BankEntry entry;
         try { entry = bank.Add(egg.Data, info); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             AppLog.Error("pokepark", "The daycare egg could not go to the Bank", error);
-            return $"The egg couldn't go to your Bank. {ErrorText.Plain(error)} Blissey keeps it for you.";
+            return $"El huevo no pudo ir a tu banco. {ErrorText.Plain(error)} Blissey lo guarda para ti.";
         }
         KeepEgg(null);
         HomeNews.BankArrived([entry.Id]);
-        return $"Blissey hands you the egg, warm from the sun. It's in your Bank, box {entry.Box + 1}, slot {entry.Slot + 1}.";
+        return $"Blissey te entrega el huevo, calentito por el sol. Está en tu Banco, casilla {entry.Box + 1}, espacio {entry.Slot + 1}.";
     }
 
     private static uint Exp(TimeSpan time) => (uint)Math.Min(uint.MaxValue / 4, Math.Max(0, time.TotalHours) * ExpPerHour);
@@ -177,9 +177,9 @@ public sealed class PokeparkDaycareService(PokeparkService park, IBankService ba
     {
         < 1 => "less than an hour",
         < 2 => "about an hour",
-        < 24 => $"{(int)time.TotalHours} hours",
+        < 24 => $"{(int)time.TotalHours} horas",
         < 48 => "a day",
-        _ => $"{(int)time.TotalDays} days"
+        _ => $"{(int)time.TotalDays} días"
     };
 
     private static string Fingerprint(byte[] data) => Convert.ToHexString(SHA256.HashData(data));

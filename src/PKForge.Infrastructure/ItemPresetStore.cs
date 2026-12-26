@@ -29,7 +29,7 @@ public sealed class ItemPresetStore(string path)
             throw new ArgumentException("Use a preset name between 1 and 60 characters.");
         var presets = Read().ToList();
         if (presets.Any(p => p.Id != preset.Id && string.Equals(p.Name, preset.Name.Trim(), StringComparison.OrdinalIgnoreCase)))
-            throw new ArgumentException("A preset with that name already exists. Choose another name.");
+            throw new ArgumentException("Ya existe un preset con ese nombre. Elige otro nombre.");
         var index = presets.FindIndex(p => p.Id == preset.Id);
         if (index < 0) presets.Add(preset with { Name = preset.Name.Trim() });
         else presets[index] = preset with { Name = preset.Name.Trim() };

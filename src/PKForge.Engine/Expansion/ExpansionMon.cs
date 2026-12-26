@@ -461,7 +461,7 @@ internal sealed class ExpansionMon
     private void ThrowIfHeaderUnknown()
     {
         if (!KnowsHeader)
-            throw HackRefusal.NotYet("Creating a Pokémon or changing its egg state: this game packs its language and egg/species flags into one byte whose egg bit is not proven.");
+            throw HackRefusal.NotYet("Crear un Pokémon o cambiar el estado de su huevo: este juego empaqueta su idioma y las banderas de huevo/especie en un byte cuyo bit de huevo no está probado.");
     }
 
     /// <summary>True when the stored party stats are exactly what the tables compute, so a
@@ -470,7 +470,7 @@ internal sealed class ExpansionMon
 
     /// <summary>The refusal for a field the record's codec does not prove.</summary>
     public static NotSupportedException Unproven(string what) =>
-        new($"{what} can't be edited in this game yet.");
+        new($"{what} aún no se puede editar en este juego.");
 
     public void Clear()
     {

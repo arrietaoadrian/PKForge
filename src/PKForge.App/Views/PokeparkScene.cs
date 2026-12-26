@@ -179,7 +179,7 @@ public sealed class PokeparkScene(ISpriteService sprites, PokeparkSpriteService 
         using var font = new SKFont(PixelFont.Face, MathF.Max(14, width / 80f));
         using var paint = new SKPaint { Color = new SKColor(255, 255, 255, 230), IsAntialias = false };
         using var back = new SKPaint { Color = new SKColor(0, 0, 0, 150) };
-        var text = $"frame {_drawMs:0.0} ms (life {_lifeMs:0.00} ms)  ·  {(_frameGap > 0 ? 1000 / _frameGap : 0):0} fps  ·  {_life.Actors.Count} Pokémon";
+        var text = $"fotograma {_drawMs:0.0} ms (vida {_lifeMs:0.00} ms) · {(_frameGap > 0 ? 1000 / _frameGap : 0):0} fps · {_life.Actors.Count} Pokémon";
         var w = font.MeasureFallback(text);
         c.DrawRect(width - w - font.Size * 1.5f, 0, w + font.Size * 1.5f, font.Size * 1.8f, back);
         c.DrawTextFallback(text, width - w - font.Size * .75f, font.Size * 1.3f, SKTextAlign.Left, font, paint);
@@ -200,13 +200,13 @@ public sealed class PokeparkScene(ISpriteService sprites, PokeparkSpriteService 
         }
         _traceFrames++; _traceSum += spent; _traceMax = Math.Max(_traceMax, spent); _traceLifeMax = Math.Max(_traceLifeMax, _lastLifeMs);
         if (spent > 25)
-            PerfTrace.Park($"slow frame {spent:0.0} ms (life {_lastLifeMs:0.0} ms, GC gen0 {GC.CollectionCount(0)} gen1 {GC.CollectionCount(1)} gen2 {GC.CollectionCount(2)}) · " +
+            PerfTrace.Park($"fotograma lento {spent:0.0} ms (vida {_lastLifeMs:0.0} ms, GC gen0 {GC.CollectionCount(0)} gen1 {GC.CollectionCount(1)} gen2 {GC.CollectionCount(2)}) · " +
                 string.Join(" | ", _life.Actors.Take(14).Select(a => $"{a.Resident.Name}:{a.Activity}")));
         if (time - _traceSince < 5000) return;
         var seconds = (time - _traceSince) / 1000.0;
-        PerfTrace.Park($"5s: {_traceFrames / seconds:0} fps · frame avg {_traceSum / _traceFrames:0.0} ms max {_traceMax:0.0} ms · " +
-            $"life avg {_lifeMs:0.00} ms max {_traceLifeMax:0.0} ms · {_life.Actors.Count} Pokémon · {width}×{height} scale {Viewport.Scale:0.##} · " +
-            $"{_life.Phase} {_life.Weather} · GC gen0 {GC.CollectionCount(0)} gen2 {GC.CollectionCount(2)} · heap {GC.GetTotalMemory(false) / 1024 / 1024} MB");
+        PerfTrace.Park($"5 s: {_traceFrames / seconds:0} fps · promedio de fotogramas {_traceSum / _traceFrames:0.0} ms máx. {_traceMax:0.0} ms · " +
+            $"promedio de vida {_lifeMs:0.00} ms max {_traceLifeMax:0.0} ms · {_life.Actors.Count} Pokémon · {width}×{height} escala {Viewport.Scale:0.##} · " +
+            $"{_life.Phase} {_life.Weather} · GC gen0 {GC.CollectionCount(0)} gen2 {GC.CollectionCount(2)} · montón {GC.GetTotalMemory(false) / 1024 / 1024} MB");
         _traceSince = time; _traceFrames = 0; _traceSum = _traceMax = _traceLifeMax = 0;
     }
 

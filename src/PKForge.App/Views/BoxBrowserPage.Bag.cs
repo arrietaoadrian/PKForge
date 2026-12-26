@@ -111,7 +111,7 @@ public sealed partial class BoxBrowserPage
                 return (Cell("", EditKind.Line) with { Value = name, Note = ByTouch ? "" : $"×{count}", End = ByTouch ? $"×{count}" : "", Item = name, Numbers = [count] },
                     new Stop(null, name, "", Turn: can ? new Turn(by => Turned(item, by), () => Nudge(item, item.Count), "Most, one") { Now = () => Count(item), Set = to => Nudge(item, to), Least = 1, Quick = [99] } : null, Verb: "How many"));
             });
-            if (items.Count == 0) _empty = _sought.Length > 0 ? $"Nothing named \"{_sought}\" in this pouch." : "Nothing in this pouch yet.";
+            if (items.Count == 0) _empty = _sought.Length > 0 ? $"No hay nada llamado \"{_sought}\" en esta bolsa." : "Nothing in this pouch yet.";
             if (!ByTouch) Do("Add an item", "px_create", AddAsync, "+", "Add", off: !can);
             if (Chosen is { } on)
             {
@@ -125,12 +125,12 @@ public sealed partial class BoxBrowserPage
                         await FlushPendingAsync();
                         var held = Owned(on.Id);
                         if (held > 0 && await AskAsync(name, held, held, "How many go to the Item Bank") is > 0 and var n) await DepositAsync(on, n);
-                    }, "X", "Bank", off: !can);
+                    }, "X", "Banco", off: !can);
                 Do("Throw away", "px_clear", async () =>
                 {
                     // The count that was still turning is written, whatever the answer.
                     if (ByTouch) await FlushPendingAsync();
-                    if (Refuse() || !await PadMenu.ConfirmAsync(_host, $"Throw away {name}?", "Restore points can undo it.", "Throw away")) return;
+                    if (Refuse() || !await PadMenu.ConfirmAsync(_host, $"¿Desechar {name}?", "Restore points can undo it.", "Throw away")) return;
                     await WriteAsync(on.Id, 0);
                 }, off: !can);
             }
@@ -149,11 +149,11 @@ public sealed partial class BoxBrowserPage
                 {
                     var offer = _offers[i];
                     var name = OfferName(offer);
-                    var from = offer.Entry.Origins.Count > 0 ? $"from {offer.Entry.Origins[^1].Game}" : "in the Item Bank";
+                    var from = offer.Entry.Origins.Count > 0 ? $"de {offer.Entry.Origins[^1].Game}" : "in the Item Bank";
                     return (Cell("", EditKind.Line) with { Value = name, Item = name, Note = offer.Reason ?? from, End = $"×{offer.Entry.Count}", Dark = !offer.CanWithdraw },
                         new Stop(() => TakeOutAsync(offer), name, offer.CanWithdraw ? "" : offer.Reason ?? "", Verb: "Take out"));
                 });
-                if (_offers.Count == 0) _empty = _query.Length > 0 ? $"Nothing named \"{_query}\" in the Item Bank." : "The Item Bank has nothing for this pouch.";
+                if (_offers.Count == 0) _empty = _query.Length > 0 ? $"Nada llamado \"{_query}\" en el banco de objetos." : "The Item Bank has nothing for this pouch.";
             }
             else
             {
@@ -162,9 +162,9 @@ public sealed partial class BoxBrowserPage
                     var (id, name) = (_catalog[i], ItemName(_catalog[i]));
                     var owned = Owned(id);
                     return (Cell("", EditKind.Tile) with { Value = name, Item = name, End = owned > 0 ? $"×{owned}" : "" },
-                        new Stop(() => PutAsync(id, null), name, owned > 0 ? $"you have {owned}." : "", Verb: "Add"));
+                        new Stop(() => PutAsync(id, null), name, owned > 0 ? $"tienes {owned}." : "", Verb: "Add"));
                 });
-                if (_catalog.Count == 0) _empty = _query.Length > 0 ? $"Nothing named \"{_query}\" in this pouch." : "This pouch takes nothing more.";
+                if (_catalog.Count == 0) _empty = _query.Length > 0 ? $"No hay nada llamado \"{_query}\" en esta bolsa." : "This pouch takes nothing more.";
                 if (At("a") is { } at && at < _catalog.Count)
                 {
                     var id = _catalog[at];
@@ -192,10 +192,10 @@ public sealed partial class BoxBrowserPage
             return scene with
             {
                 Title = _adding ? _fromBank ? "Item Bank" : "Add an item" : title,
-                Aside = _adding ? _fromBank ? title : $"{title}, {_catalog.Count} kinds" : Pouch.Items.Count == 0 ? "" : $"{Pouch.Items.Count} {(Pouch.Items.Count == 1 ? "kind" : "kinds")}, {total:N0} in all",
+                Aside = _adding ? _fromBank ? title : $"{title}, {_catalog.Count} tipos" : Pouch.Items.Count == 0 ? "" : $"{Pouch.Items.Count} {(Pouch.Items.Count == 1 ? "kind" : "kinds")}, {total:N0} en total",
                 Item = name, Emblem = name is null ? _pages[_page].Icon : null, Name = name ?? title,
                 Note = NoteOf(looked), Facts = facts,
-                Told = _status.Length > 0 ? _status : scene.Told, More = _status.Length > 0 ? "" : scene.More.Length == 0 && looked?.FirstSeen is { } first ? $"first seen in {first}." : scene.More,
+                Told = _status.Length > 0 ? _status : scene.Told, More = _status.Length > 0 ? "" : scene.More.Length == 0 && looked?.FirstSeen is { } first ? $"visto por primera vez en {first}." : scene.More,
             };
         }
 
@@ -203,8 +203,8 @@ public sealed partial class BoxBrowserPage
         private string NoteOf(ItemLore? lore)
         {
             if (lore is null) return "";
-            var held = lore.HeldBy is { } wild ? $"Wild {wild} may hold one." : "";
-            var first = ByTouch && lore.FirstSeen is { } game ? $"First seen in {game}." : "";
+            var held = lore.HeldBy is { } wild ? $"El comodín {wild} puede tener uno." : "";
+            var first = ByTouch && lore.FirstSeen is { } game ? $"Visto por primera vez en {game}." : "";
             // Six lines in all: what it does is what gives way.
             var about = Cut(lore.About ?? "", ByTouch ? 150 - held.Length - first.Length : held.Length > 0 ? 100 : 144);
             return string.Join(ByTouch ? ' ' : '\n', new[] { about, held, first }.Where(line => line.Length > 0));
@@ -245,7 +245,7 @@ public sealed partial class BoxBrowserPage
             catch (Exception error)
             {
                 // async void, and only a few words less on the page.
-                AppLog.Warn("bag", $"No words for an item: {error.Message}");
+                AppLog.Warn("bag", $"No hay palabras para un objeto: {error.Message}");
                 return;
             }
             if (!_closed && OnName() == name) MainThread.BeginInvokeOnMainThread(() => { if (!_closed) Show(); });
@@ -406,18 +406,18 @@ public sealed partial class BoxBrowserPage
             var outcome = await _viewModel.RunMutationAsync(s =>
             {
                 var taken = PKForge.Engine.ItemBankService.Withdraw(s, before, offer.Entry.Key, amount, out moved);
-                if (moved <= 0) return new GenerationOutcome(false, $"No room for {name}: the pouch is full or at this game's cap.");
+                if (moved <= 0) return new GenerationOutcome(false, $"No hay espacio para {name}: la bolsa está llena o al límite de este juego.");
                 store.Apply(before, taken);
                 after = taken;
-                return new GenerationOutcome(true, $"{name} ×{moved} from the Item Bank.");
+                return new GenerationOutcome(true, $"{name} ×{moved} del banco de objetos.");
             }, _slotSeed, refreshSlot: false, action: SaveAction.EditInventory);
             var bankWritten = after is not null;
             if (!outcome && bankWritten) RestoreBank(store, after!, before);
             Read(); // what came in, or the save as the game left it
             if (!outcome) { Report(_viewModel.Status); return; }
             Report(moved < Math.Min(amount, offer.Entry.Count)
-                ? $"{name} ×{moved} came out: this game stops there. The rest stays banked."
-                : $"Saved: {name} ×{moved} from the Item Bank.");
+                ? $"Salió {name} ×{moved}: este juego termina ahí. El resto se queda bancarizado."
+                : $"Guardado: {name} ×{moved} del Banco de objetos.");
             Back(offer.Place!.ItemId);
         }
 
@@ -449,11 +449,11 @@ public sealed partial class BoxBrowserPage
                 after = banked;
                 s.SetItemCount(pouchName, item.Id, plan.Remaining);
                 moved = plan.Moved;
-                return new GenerationOutcome(true, $"{name} ×{moved} sent to the Item Bank.");
+                return new GenerationOutcome(true, $"{name} ×{moved} enviado al banco de objetos.");
             }, _slotSeed, refreshSlot: false, action: SaveAction.EditInventory);
             var bankWritten = after is not null;
             if (!outcome && bankWritten) RestoreBank(store, after!, before);
-            Report(outcome ? $"Saved: {name} ×{moved} is in the Item Bank." : _viewModel.Status);
+            Report(outcome ? $"Guardado: {name} ×{moved} está en el banco de objetos." : _viewModel.Status);
             Read();
         }
 
@@ -463,7 +463,7 @@ public sealed partial class BoxBrowserPage
             try { store.Apply(after, before); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
             {
-                AppLog.Error("item-bank", "The Item Bank could not be put back after a failed save write", error);
+                AppLog.Error("item-bank", "El banco de objetos no se pudo devolver después de una escritura de guardado fallida.", error);
             }
         }
 
@@ -487,7 +487,7 @@ public sealed partial class BoxBrowserPage
                 {
                     foreach (var change in changes)
                         s.SetItemCount(change.Pouch, change.Item, change.Count);
-                    return new GenerationOutcome(true, $"Updated {changes.Length} item{(changes.Length == 1 ? "" : "s")}.");
+                    return new GenerationOutcome(true, $"{changes.Length}elemento{(changes.Length == 1 ? "" : "s")} actualizado.");
                 }, _slotSeed, refreshSlot: false, action: SaveAction.EditInventory);
                 Read();
                 // The game has its own ceiling (99 in most bags): say so instead of staying silent.
@@ -496,7 +496,7 @@ public sealed partial class BoxBrowserPage
                     && held.Count < change.Count) : default;
                 var cap = capped.Pouch is null ? 0 : _bag.First(p => p.Name == capped.Pouch).Items.First(i => i.Id == capped.Item).Count;
                 Report(!outcome ? "Not saved."
-                    : capped.Pouch is not null ? $"{ItemName(capped.Item)} stops at ×{cap} in this game."
+                    : capped.Pouch is not null ? $"{ItemName(capped.Item)} se detiene en ×{cap} en este juego."
                     : "Saved. Restart the game to see it.");
                 return outcome;
             }
@@ -516,9 +516,9 @@ public sealed partial class BoxBrowserPage
             var outcome = await _viewModel.RunMutationAsync(s =>
             {
                 stored = s.SetItemCount(pouchName, itemId, count);
-                return new GenerationOutcome(true, stored == 0 ? $"{name} removed." : $"{name} ×{stored}");
+                return new GenerationOutcome(true, stored == 0 ? $"{name} eliminado." : $"{name} ×{stored}");
             }, _slotSeed, refreshSlot: false, action: SaveAction.EditInventory);
-            Report(outcome ? $"Saved: {(stored == 0 ? $"{name} removed" : $"{name} ×{stored}")}. Restart the game to see it." : "Not saved.");
+            Report(outcome ? $"Guardado: {(stored == 0 ? $"{name} removed" : $"{name} ×{stored}")}. Reinicia el juego para verlo." : "Not saved.");
             Read();
         }
 
@@ -547,7 +547,7 @@ public sealed partial class BoxBrowserPage
                 new PadOption("Refill this pouch to 99", IconPath: "fill"),
                 new PadOption("Give every Poké Ball x50", IconPath: "ball"),
                 new PadOption("Healing supplies x20", IconPath: "heal", Detail: "Potions, drinks, revives, status heals."),
-                new PadOption("Nuzlocke starter supplies", IconPath: "skull", Detail: "10 Poké Balls, 10 Potions, 3 Antidotes, 3 Paralyze Heals, 2 Escape Ropes."),
+                new PadOption("Nuzlocke starter supplies", IconPath: "skull", Detail: "10 Poké Balls, 10 pociones, 3 antídotos, 3 curas paralizantes, 2 cuerdas de escape."),
                 new PadOption("Remove every item in this pouch", IconPath: "clear"));
             if (choice is null) return;
 
@@ -570,7 +570,7 @@ public sealed partial class BoxBrowserPage
             if (choice == "Remove every item in this pouch")
             {
                 var confirmed = await PadMenu.ConfirmAsync(_host, "Empty this pouch?",
-                    $"{BagPouchLooks.Of(Pouch.Name).Title}. Restore points can undo it.", "Empty");
+                    $"{BagPouchLooks.Of(Pouch.Name).Title}. Los puntos de restauración pueden deshacerlo.", "Empty");
                 if (!confirmed) return;
             }
 
@@ -585,9 +585,9 @@ public sealed partial class BoxBrowserPage
             {
                 foreach (var change in changes)
                     s.SetItemCount(change.Pouch, change.Item, change.Count);
-                return new GenerationOutcome(true, $"Preset changed {Words.Count(changes.Count, "item")}.");
+                return new GenerationOutcome(true, $"El preajuste cambió {Words.Count(changes.Count, "item")}.");
             }, _slotSeed, refreshSlot: false, action: SaveAction.EditInventory);
-            Report(ok ? $"Preset applied: {Words.Count(changes.Count, "item")}." : _viewModel.Status);
+            Report(ok ? $"Preajuste aplicado: {Words.Count(changes.Count, "item")}." : _viewModel.Status);
             Read();
         }
 
@@ -607,7 +607,7 @@ public sealed partial class BoxBrowserPage
             var name = existing?.Name ?? await TextPopup.ShowLineAsync(_host, "Preset name", "Name your bag preset (60 characters max)");
             if (string.IsNullOrWhiteSpace(name)) return;
             store.Save(new ItemPreset(existing?.Id ?? Guid.NewGuid().ToString("N"), name, Session.Generation, entries));
-            Report($"Preset saved: {Words.Count(entries.Length, "item")}.");
+            Report($"Preajuste guardado: {Words.Count(entries.Length, "item")}.");
         }
 
         private async Task ShowPersonalPresetsAsync(PKForge.Infrastructure.ItemPresetStore store)
@@ -626,7 +626,7 @@ public sealed partial class BoxBrowserPage
                 if (index < 0) return;
                 var preset = presets[index];
                 var action = await PadMenu.ShowAsync(_host, preset.Name,
-                    $"{Words.Count(preset.Items.Count, "item")}, Gen {preset.Generation}",
+                    $"{Words.Count(preset.Items.Count, "item")}, generación {preset.Generation}",
                     new PadOption("Apply preset", IconPath: "confirm"),
                     new PadOption("Update from current bag", IconPath: "refresh"),
                     new PadOption("Rename", IconPath: "rename"),
@@ -652,11 +652,11 @@ public sealed partial class BoxBrowserPage
                         pouch => pouches.Contains(pouch) ? Session.GetPouchLegalItems(pouch) : []);
                     if (changes.Count == 0)
                     {
-                        await PadMenu.ShowAsync(_host, "No compatible items", $"This preset was made for Gen {preset.Generation}.", "OK");
+                        await PadMenu.ShowAsync(_host, "No compatible items", $"Este ajuste preestablecido se creó para la generación {preset.Generation}.", "OK");
                         continue;
                     }
                     if (!await PadMenu.ConfirmAsync(_host, "Apply item preset?",
-                        $"{Words.Count(changes.Count, "item")} set, {preset.Items.Count - changes.Count} not in this game.", "Apply")) continue;
+                        $"{Words.Count(changes.Count, "item")} establecido, {preset.Items.Count - changes.Count} no en este juego.", "Apply")) continue;
                     var ok = await _viewModel.RunMutationAsync(s =>
                     {
                         var original = s.GetBag().SelectMany(pouch => pouch.Items.Select(item =>
@@ -678,9 +678,9 @@ public sealed partial class BoxBrowserPage
                                 s.SetItemCount(item.Pouch, item.ItemId, original.GetValueOrDefault((item.Pouch, item.ItemId)));
                             throw;
                         }
-                        return new GenerationOutcome(true, $"Preset changed {Words.Count(changes.Count, "item")}.");
+                        return new GenerationOutcome(true, $"El preajuste cambió {Words.Count(changes.Count, "item")}.");
                     }, _slotSeed, refreshSlot: false, action: SaveAction.EditInventory);
-                    Report(ok ? $"Preset applied: {Words.Count(changes.Count, "item")}." : _viewModel.Status);
+                    Report(ok ? $"Preajuste aplicado: {Words.Count(changes.Count, "item")}." : _viewModel.Status);
                     Read();
                     return;
                 }

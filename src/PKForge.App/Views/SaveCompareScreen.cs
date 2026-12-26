@@ -318,9 +318,9 @@ internal sealed partial class SaveCompareScreen : DialScreen<SaveCompareAnswer>
 
     private string NameOf(RosterMon mon) => NickOf(mon) ?? SpeciesOf(mon);
 
-    private static string PlaceOf(Rider rider, RosterMon mon) => mon.InTeam ? "in the party" : $"{BoxOf(rider.Read, mon.Slot.Box)}, slot {mon.Slot.Slot + 1}";
+    private static string PlaceOf(Rider rider, RosterMon mon) => mon.InTeam ? "in the party" : $"{BoxOf(rider.Read, mon.Slot.Box)}, espacio {mon.Slot.Slot + 1}";
 
-    private static string BoxOf(ReadSave? read, int box) => read?.OwnNameOf(box) ?? $"box {box + 1}";
+    private static string BoxOf(ReadSave? read, int box) => read?.OwnNameOf(box) ?? $"cuadro {box + 1}";
 
     /// <summary>A file by where it is ("nds/backup/Platinum.sav").</summary>
     private static string FileOf(DetectedSave save) => save.FolderHint is { Length: > 0 } folder ? $"{folder}/{save.FileName}" : save.FileName;
@@ -352,7 +352,7 @@ internal sealed partial class SaveCompareScreen : DialScreen<SaveCompareAnswer>
             var more = (NickOf(mon) is null ? "" : SpeciesOf(mon) + ", ") + PlaceOf(rider, mon);
             // Two adventures that traded: said on the ones they share.
             if (_pair is { Shape: Shape.Apart, Met: { InBoth.Count: > 0 } met } && met.InBoth.Any(two => ReferenceEquals(_focus == 0 ? two.First : two.Second, mon)))
-                more += $", one of {met.InBoth.Count} in both";
+                more += $", uno de {met.InBoth.Count} en ambos";
             return (NameOf(mon), more, false);
         }
     }

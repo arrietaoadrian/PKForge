@@ -128,11 +128,11 @@ public sealed class SpritePackDownloader(ISpriteService sprites, IGameDataServic
             try { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                AppLog.Warn("sprites", $"Deleting {folder}: {error.Message}");
+                AppLog.Warn("sprites", $"Eliminando {folder}: {error.Message}");
             }
         }
         sprites.ForgetAddOnLookups();
-        AppLog.Info("sprites", $"Player deleted the {name} pack");
+        AppLog.Info("sprites", $"El jugador eliminó el paquete {name}");
     }
 
     /// <summary>Every item icon still missing, a bounded number at a time. Whatever arrived stays when it stops.</summary>
@@ -227,7 +227,7 @@ public sealed class SpritePackDownloader(ISpriteService sprites, IGameDataServic
             if (!File.Exists(archive))
             {
                 await DownloadArchiveAsync(partial, source, onProgress, cancellationToken).ConfigureAwait(false);
-                onProgress($"{source.Name} · checking the download…", 1);
+                onProgress($"{source.Name} · comprobando la descarga…", 1);
                 if (!await MatchesAsync(partial, source, cancellationToken).ConfigureAwait(false))
                 {
                     File.Delete(partial);
@@ -270,13 +270,13 @@ public sealed class SpritePackDownloader(ISpriteService sprites, IGameDataServic
         int read;
         while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
         {
-            if (written + read > pack.Bytes) throw new InvalidDataException($"{pack.Name} is larger than expected.");
+            if (written + read > pack.Bytes) throw new InvalidDataException($"{pack.Name} es más grande de lo esperado.");
             await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             written += read;
             if (written - lastReport >= 1 << 20 || written == pack.Bytes)
             {
                 lastReport = written;
-                onProgress($"{pack.Name} · downloading {written >> 20} / {pack.Bytes >> 20} MB", (double)written / pack.Bytes);
+                onProgress($"{pack.Name} · descargando {written >> 20} / {pack.Bytes >> 20} MB", (double)written / pack.Bytes);
             }
         }
     }
@@ -313,7 +313,7 @@ public sealed class SpritePackDownloader(ISpriteService sprites, IGameDataServic
                 }
             }
             if (done % 100 == 0 || done == total)
-                onProgress($"{name} · unpacking {done} / {total}", (double)done / total);
+                onProgress($"{name} · desempacando {done} / {total}", (double)done / total);
         }
     }
 

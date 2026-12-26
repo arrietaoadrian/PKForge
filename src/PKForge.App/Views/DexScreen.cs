@@ -330,7 +330,7 @@ public abstract partial class DexScreen : IPadPagingHandler
         }
         catch (Exception error)
         {
-            ViewModel.Status = $"Nothing was caught. {ErrorText.Plain(error)}";
+            ViewModel.Status = $"No se pilló nada. {ErrorText.Plain(error)}";
         }
         finally { Busy = false; }
     }

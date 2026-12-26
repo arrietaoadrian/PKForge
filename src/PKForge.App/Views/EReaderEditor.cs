@@ -27,7 +27,7 @@ public static class EReaderEditor
     {
         if (!EReaderService.IsSupported(session))
         {
-            await EditorMenu.ShowAsync(host, Title, "e-Reader data is kept by Ruby, Sapphire, Emerald, FireRed and LeafGreen.", "OK");
+            await EditorMenu.ShowAsync(host, Title, "Los datos del e-Reader se conservan en Ruby, Sapphire, Emerald, FireRed y LeafGreen.", "OK");
             return;
         }
         while (true)
@@ -45,7 +45,7 @@ public static class EReaderEditor
             {
                 options.Add(new(ExportBerry, IconPath: "export", Detail: $"{berry.Name} as a .bin file, to bring to another save."));
                 if (berry.EnigmaBerriesInBag == 0)
-                    options.Add(new(GiveBerry, IconPath: "item", Detail: $"It is the {berry.Name}."));
+                    options.Add(new(GiveBerry, IconPath: "item", Detail: $"Es el {berry.Name}."));
                 options.Add(new(ClearBerry, IconPath: "clear", Accent: UiTokens.GiftRed, Detail: "Enigma Berries become plain Enigma Berries again."));
             }
             options.Add(new(ImportTrainer, IconPath: "trainer", Detail: "A Battle e-Reader card trainer file (188 bytes)."));
@@ -65,12 +65,12 @@ public static class EReaderEditor
                 case ExportTrainer: await ShareAsync(host, EReaderService.ExportTrainer(session), $"e-reader-trainer-{Slug(trainer.Name)}.bin"); break;
                 case GiveBerry: await WriteAsync(host, viewModel, EReaderService.GiveEnigmaBerry, SaveAction.EditInventory); break;
                 case ClearBerry:
-                    var held = berry.EnigmaBerriesInBag > 0 ? $"\nThe {berry.EnigmaBerriesInBag} Enigma Berr{(berry.EnigmaBerriesInBag == 1 ? "y" : "ies")} in the bag stay, as plain Enigma Berries." : "";
-                    if (await PadMenu.ConfirmAsync(host, "Clear the e-Reader berry?", $"{berry.Name}.{held}\nRestore points can undo it.", "Clear"))
+                    var held = berry.EnigmaBerriesInBag > 0 ? $"\nLas {berry.EnigmaBerriesInBag} Enigma Berr{(berry.EnigmaBerriesInBag == 1 ? "y" : "ies")} en la bolsa permanecen, como simples Enigma Berres." : "";
+                    if (await PadMenu.ConfirmAsync(host, "Clear the e-Reader berry?", $"{berry.Name}.{held}\nLos puntos de restauración pueden deshacerlo.", "Clear"))
                         await WriteAsync(host, viewModel, s => Refreshed(s, EReaderService.ClearBerry(s)), SaveAction.InjectEvent);
                     break;
                 case ClearTrainer:
-                    if (await PadMenu.ConfirmAsync(host, "Clear the e-Reader trainer?", $"{trainer.Name}. Restore points can undo it.", "Clear"))
+                    if (await PadMenu.ConfirmAsync(host, "Clear the e-Reader trainer?", $"{trainer.Name}. Los puntos de restauración pueden deshacerlo.", "Clear"))
                         await WriteAsync(host, viewModel, EReaderService.ClearTrainer, SaveAction.InjectEvent);
                     break;
             }
@@ -80,10 +80,10 @@ public static class EReaderEditor
     private static string Summary(EReaderInfo info)
     {
         var berry = info.Berry.Present
-            ? $"Berry: {info.Berry.Name}{(info.Berry.Valid ? "" : " (fails the game's check: ignored in game)")}. {info.Berry.Distribution}"
+            ? $"Baya: {info.Berry.Name}{(info.Berry.Valid ? "" : " (fails the game's check: ignored in game)")}. {info.Berry.Distribution}"
             : "Berry: none. Enigma Berries stay plain.";
         var trainer = info.Trainer.Present
-            ? $"Trainer: {info.Trainer.Name}{(info.Trainer.Valid ? "" : " (fails the game's check: the game erases it)")}."
+            ? $"Entrenador: {info.Trainer.Name}{(info.Trainer.Valid ? "" : " (fails the game's check: the game erases it)")}."
             : "Trainer: none.";
         return $"{berry}\n{trainer}";
     }

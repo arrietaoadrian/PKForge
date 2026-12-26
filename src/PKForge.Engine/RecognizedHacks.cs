@@ -76,13 +76,13 @@ internal static class RecognizedHacks
 
     /// <summary>The message shown when the stock parser cannot open a recognized hack.</summary>
     internal static string RefusalMessage(Hack hack) => hack.Why is null
-        ? $"This Pokémon {hack.Name} save looks damaged, so PKForge can't open it."
-        : $"PKForge can't open Pokémon {hack.Name} saves yet: {hack.Why}.";
+        ? $"Esta partida guardada de Pokémon {hack.Name} parece dañada, por lo que PKForge no puede abrirla."
+        : $"PKForge aún no puede abrir Pokémon {hack.Name} guardados: {hack.Why}.";
 
     /// <summary>The layout-risk reason for a recognized hack the stock parser can show.</summary>
     internal static string ReadOnlyReason(Hack hack) => hack.Why is null
-        ? $"this Pokémon {hack.Name} save looks damaged."
-        : $"PKForge can't edit Pokémon {hack.Name} saves yet: {hack.Why}.";
+        ? $"esta partida guardada de Pokémon {hack.Name} parece dañada."
+        : $"PKForge aún no puede editar Pokémon {hack.Name} guardados: {hack.Why}.";
 
     // ── Envelopes ──
 

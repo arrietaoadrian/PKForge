@@ -74,7 +74,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         _boxViewModel = boxViewModel;
         _facts = new BankFacts(bank, data);
         _data = data;
-        Title = "Bank";
+        Title = "Banco";
         NavigationPage.SetHasNavigationBar(this, false);
         // The window's black shows between the rows; a light theme fills it with its page.
         if (ColorTheme.Current.Light) BackgroundColor = UiTokens.Housing;
@@ -121,7 +121,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (_selecting)
             return [("A", _marked.Contains((_boxIndex, _selectedSlot)) ? "Unmark" : "Mark"), ("-", BoxAllMarked ? "Clear box" : "Whole box"), ("LR", "Box"), ("X", "Actions"), ("B", "Done")];
         if (_marked.Count > 0)
-            return [("A", $"Grab {_marked.Count}"), ("Y", "Select"), ("X", "Actions"), ("LR", "Box"), ("+", "Menu"), ("B", "Clear")];
+            return [("A", $"Agarra {_marked.Count}"), ("Y", "Select"), ("X", "Actions"), ("LR", "Box"), ("+", "Menu"), ("B", "Clear")];
         return EntryAt(_selectedSlot) is null
             ? [("A", "Add"), ("Y", "Select"), ("-", "Search"), ("+", "Menu"), ("B", "Back")]
             : [("A", "Grab"), ("Y", "Select"), ("X", "Actions"), ("-", "Search"), ("+", "Menu"), ("B", "Back")];
@@ -144,7 +144,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (IPlatformApplication.Current?.Services.GetService<SecondScreenState>() is { } lower) lower.BankLower = Lower;
         _secondClaim?.Activate();
         var host = IPlatformApplication.Current?.Services.GetService<ISecondaryDisplayHost>();
-        if (host?.IsAvailable == true) { try { _ = host.ShowAsync(); } catch (Exception error) { AppLog.Warn("second", $"The lower screen could not be shown: {error.Message}"); } }
+        if (host?.IsAvailable == true) { try { _ = host.ShowAsync(); } catch (Exception error) { AppLog.Warn("second", $"No se pudo mostrar la pantalla inferior: {error.Message}"); } }
         RefreshBoxEntries();
         UpdatePreview();
         UpdateStatus();
@@ -296,7 +296,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         }
         catch (Exception error)
         {
-            _boxViewModel.Status = $"Search closed. {Domain.ErrorText.Plain(error)}";
+            _boxViewModel.Status = $"Búsqueda cerrada. {Domain.ErrorText.Plain(error)}";
         }
     }
 
@@ -306,7 +306,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (!HasSecondScreen) return;
         Lower.Show(summary, false, entry.Box, []);
         if (summary is not null && IPlatformApplication.Current?.Services.GetService<SecondScreenState>() is { } state)
-            state.Inspected = new InspectorContent(summary, summary.Legal is null, $"Bank · Box {entry.Box + 1:00} · slot {entry.Slot + 1:00}");
+            state.Inspected = new InspectorContent(summary, summary.Legal is null, $"Banco · Caja {entry.Box + 1:00} · ranura {entry.Slot + 1:00}");
     }
 
     /// <summary>Opens on this box with the cursor on this slot (the Poképark's "Find in its box").</summary>
@@ -363,14 +363,14 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         var marked = _marked.Count > 0 ? Selection() : [];
         var rows = new List<(string Id, string Name, IReadOnlyList<BankEntry> Entries)>();
         if (marked.Count > 0) rows.Add(("marked", $"{marked.Count} {Picked}", marked));
-        rows.Add(("box", $"Box {_boxIndex + 1:00}", [.. all.Where(e => e.Box == _boxIndex)]));
+        rows.Add(("box", $"Caja {_boxIndex + 1:00}", [.. all.Where(e => e.Box == _boxIndex)]));
         rows.Add(("bank", "Whole bank", all));
         ChipItem[] Counts(string format) => [.. rows.Select(r => new ChipItem($"{format}:{r.Id}", $"{r.Entries.Count}"))];
         var at = rows.FindIndex(r => r.Entries.Count > 0);
         var choice = await MenuAsync(new ChipMenu([new(".pk files", Counts("pk"), "for PKHeX"), new(".bnk", Counts("bnk"), "for PKSM")], 0, Math.Max(0, at))
         {
             Rows = [.. rows.Select(r => r.Name)], Title = "Export",
-            Verbs = item => item.Id.StartsWith("pk:", StringComparison.Ordinal) ? $"Export {item.Label} file{(item.Label == "1" ? "" : "s")}" : $"Export {item.Label} Pokémon",
+            Verbs = item => item.Id.StartsWith("pk:", StringComparison.Ordinal) ? $"Exportar {item.Label} archivo{(item.Label == "1" ? "" : "s")}" : $"Exportar {item.Label} Pokémon",
         }, tool: 3);
         if (choice is null) return;
         var parts = choice.Id.Split(':');
@@ -380,7 +380,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             _boxViewModel.Status = parts[1] == "box" ? "Nothing to export: this box is empty." : "Nothing to export: the Bank is empty.";
             return;
         }
-        var label = row.Id switch { "marked" => $"{marked.Count} {Picked}", "box" => $"box {_boxIndex + 1:00}", _ => "the whole Bank" };
+        var label = row.Id switch { "marked" => $"{marked.Count} {Picked}", "box" => $"cuadro {_boxIndex + 1:00}", _ => "the whole Bank" };
         if (parts[0] == "bnk") await ExportPksmAsync(row.Entries, row.Id == "marked" ? PksmExportLayout.Pack : PksmExportLayout.KeepPositions, label);
         else await ExportToFolderAsync(row.Id == "bank" ? null : row.Entries, label);
     }
@@ -402,11 +402,11 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             var exported = await Task.Run(() => BankArchive.ExportAsync(_bank, files, folder.TreeId, candidates));
             _boxViewModel.Status = exported == 0
                 ? "Nothing to export: the Bank is empty."
-                : $"Archive written: {exported} Pokémon from {label} → {folder.DisplayName}.";
+                : $"Archivo escrito: {exported} Pokémon de {label} → {folder.DisplayName}.";
         }
         catch (Exception error)
         {
-            Tell($"Export failed. {Domain.ErrorText.Plain(error)}");
+            Tell($"La exportación falló. {Domain.ErrorText.Plain(error)}");
         }
         finally
         {
@@ -437,7 +437,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         }
         var folder = await picker.PickFolderAsync();
         if (folder is null) return;
-        var overlay = LoadingOverlay.Show(_hostGrid, "Saving .pk files…", $"Writing to {folder.DisplayName}.");
+        var overlay = LoadingOverlay.Show(_hostGrid, "Saving .pk files…", $"Escribiendo a {folder.DisplayName}.");
         try
         {
             var written = await Task.Run(() => PkFileExport.WriteAsync(files, folder.TreeId,
@@ -446,7 +446,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         }
         catch (Exception error)
         {
-            Tell($"Saving failed. {Domain.ErrorText.Plain(error)}");
+            Tell($"Error al guardar. {Domain.ErrorText.Plain(error)}");
         }
         finally
         {
@@ -471,7 +471,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (locking && _hand.Find(e => e.Box == box) is { } carried)
         {
             // A lock would keep the Pokémon in hand from ever leaving its box: it is dropped first.
-            _boxViewModel.Status = $"Drop {carried.Info.Nickname} first: it is in hand from box {box + 1:00}.";
+            _boxViewModel.Status = $"Suelte {carried.Info.Nickname} primero: está disponible en el cuadro {box + 1:00}.";
             return false;
         }
         try
@@ -484,8 +484,8 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             return false;
         }
         _boxViewModel.Status = locking
-            ? $"Box {box + 1:00} locked."
-            : $"Box {box + 1:00} unlocked.";
+            ? $"Casilla {box + 1:00} bloqueada."
+            : $"Caja {box + 1:00} desbloqueada.";
         RepaintGrid();
         return true;
     }
@@ -551,7 +551,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             "Import");
         if (!confirmed) return;
 
-        var overlay = LoadingOverlay.Show(_hostGrid, "Reading the archive…", $"Scanning {folder.DisplayName}.");
+        var overlay = LoadingOverlay.Show(_hostGrid, "Reading the archive…", $"Escaneando {folder.DisplayName}.");
         try
         {
             var summary = await Task.Run(() => BankArchive.ImportAsync(_bank,
@@ -559,8 +559,8 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                 files, folder.TreeId, (done, total) => overlay.Report(done, total), overlay.Cancellation.Token));
             _boxViewModel.Status = summary.Imported == 0 && summary.SkippedDuplicates == 0
                 ? "No recognizable Pokémon in that folder."
-                : $"{summary.Imported} imported · {Words.Count(summary.SkippedDuplicates, "duplicate")} skipped"
-                  + (summary.Rejected > 0 ? $" · {summary.Rejected} unreadable" : "") + ".";
+                : $"{summary.Imported} importado · {Words.Count(summary.SkippedDuplicates, "duplicate")} omitido"
+                  + (summary.Rejected > 0 ? $" · {summary.Rejected} ilegible" : "") + ".";
         }
         catch (OperationCanceledException)
         {
@@ -568,7 +568,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         }
         catch (Exception error)
         {
-            Tell($"Import failed. {Domain.ErrorText.Plain(error)}");
+            Tell($"La importación falló. {Domain.ErrorText.Plain(error)}");
         }
         finally
         {
@@ -653,7 +653,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         var state = services?.GetService<SecondScreenState>();
         if (state is null) return;
         _inspectCancel?.Cancel();
-        var caption = $"Bank · Box {_boxIndex + 1:00} · slot {_selectedSlot + 1:00}";
+        var caption = $"Banco · Caja {_boxIndex + 1:00} · ranura {_selectedSlot + 1:00}";
         var entry = EntryAt(_selectedSlot);
         if (entry is null)
         {
@@ -721,7 +721,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             (slot, legality) => entries.TryGetValue(slot, out var e)
                 ? SummaryLoaders.FromBank(_bank, engine, summaries, e, legality)
                 : Task.FromResult<MonSummary?>(null),
-            $"Bank · Box {box + 1:00}",
+            $"Banco · Caja {box + 1:00}",
             CanEdit: Allowed(SaveAction.EditMon),
             Icon: slot => entries.TryGetValue(slot, out var e) ? new SlotIcon(e.Info.Species, e.Info.Form, e.Info.Shiny, _facts.HeldItem(e) != 0, e.Info.Traits ?? default) : null,
             Moved: slot =>
@@ -746,8 +746,8 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
     {
         var entry = EntryAt(_selectedSlot);
         _quietStatus = entry is null
-            ? $"Box {_boxIndex + 1:00} slot {_selectedSlot + 1:00} empty" + (HardcoreMode.IsOn ? $" · {HardcoreMode.Marker}" : TouchMode.On ? "" : " · A adds")
-            : TouchMode.On ? Describe(entry) : $"{Describe(entry)} · Y mark · X actions";
+            ? $"Caja {_boxIndex + 1:00} ranura {_selectedSlot + 1:00} vacía" + (HardcoreMode.IsOn ? $" · {HardcoreMode.Marker}" : TouchMode.On ? "" : " · A adds")
+            : TouchMode.On ? Describe(entry) : $"{Describe(entry)} · Marca Y · X acciones";
         _boxViewModel.Status = _quietStatus;
     }
 
@@ -785,7 +785,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
     {
         var species = _facts.SpeciesName(entry.Info.Species);
         var nickname = BankFilter.IsDefaultNamed(entry.Info.Nickname, species) ? "" : $" \"{entry.Info.Nickname}\"";
-        return $"#{entry.Info.Species:000} {species}{nickname} Lv.{entry.Info.Level} · Gen {entry.Info.Generation} · {entry.Info.SourceName}";
+        return $"#{entry.Info.Species:000} {species}{nickname} Nivel{entry.Info.Level} · Generación {entry.Info.Generation} · {entry.Info.SourceName}";
     }
 
     /// <summary>The cursor slot's mark, as the Y button and the footer chip both do it.</summary>
@@ -998,7 +998,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (entries.Count == 0) return;
         var (free, held) = BankBoxLocks.Split(entries, _bank.LockedBoxes);
         if (free.Count == 0) { _boxViewModel.Status = BankBoxLocks.Refusal(entries[0].Box); return; }
-        if (held > 0) _boxViewModel.Status = $"{held} in a locked box stay where they are.";
+        if (held > 0) _boxViewModel.Status = $"{held} en una caja cerrada permanecen donde están.";
         if (_picking) StopPicking();
         (_selecting, _sweep) = (false, null);
         _hand.Clear();
@@ -1021,7 +1021,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         try
         {
             var drop = Drop();
-            if (drop.Landing.Count == 0) { _boxViewModel.Status = $"A box holds {IBankService.SlotsPerBox}: you're carrying {_hand.Count}."; return; }
+            if (drop.Landing.Count == 0) { _boxViewModel.Status = $"Una caja contiene {IBankService.SlotsPerBox}: llevas {_hand.Count}."; return; }
             var there = _bank.GetAll().ToDictionary(e => new SlotRef(e.Box, e.Slot), e => e.Id);
             _bank.Place([.. _hand.Select((e, i) => (e.Id, _boxIndex, drop.Landing[i])), .. drop.Trades.Select(t => (there[t.From], t.To.Box, t.To.Slot))]);
         }
@@ -1053,7 +1053,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Tell($"Nothing was changed. {Domain.ErrorText.Plain(error)}");
+            Tell($"No se cambió nada. {Domain.ErrorText.Plain(error)}");
             return false;
         }
     }
@@ -1095,8 +1095,8 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         var columns = new List<ChipColumn> { new("Pokémon", see), new("Send", send), new("Keep", file) };
         if (!held)
             columns.Add(new("Let go", [new("Release from bank", "Release", Note: "Can't be undone."), new("Release to the Wilds", "To Wilds", Note: "It may visit your Poképark.")]));
-        var note = HardcoreMode.IsOn ? HardcoreMode.StatusLine : held ? $"Box {entry.Box + 1:00} is locked."
-            : $"From {entry.Info.SourceName}, {entry.AddedUtc.ToLocalTime():yyyy-MM-dd}.";
+        var note = HardcoreMode.IsOn ? HardcoreMode.StatusLine : held ? $"La casilla {entry.Box + 1:00} está bloqueada."
+            : $"De {entry.Info.SourceName}, {entry.AddedUtc.ToLocalTime():yyyy-MM-dd}.";
         if (taken is "Release from bank" or "Release to the Wilds" && RefuseLocked(entry.Box)) return;
         var choice = taken ?? (await MenuAsync(new ChipMenu(columns) { RowHeight = 26, Note = note, Title = NameOf(entry) }))?.Id;
         switch (choice)
@@ -1107,7 +1107,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             case "Set as widget partner":
             {
                 var data = _bank.GetData(entry.Id);
-                var partner = await Task.Run(() => HomeWidgets.PartnerFrom(data, entry.Info.Format, "Bank", entry.Id, null));
+                var partner = await Task.Run(() => HomeWidgets.PartnerFrom(data, entry.Info.Format, "Banco", entry.Id, null));
                 if (partner is null) { _boxViewModel.Status = "This Pokémon can't be a partner."; return; }
                 await PartnerOverlay.ChooseAsync(_hostGrid, partner, _sprites, status => _boxViewModel.Status = status);
                 return;
@@ -1135,7 +1135,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                     RefreshBoxEntries();
                     UpdatePageLabel();
                     UpdatePreview();
-                    _boxViewModel.Status = $"{entry.Info.Nickname} duplicated in the Bank.";
+                    _boxViewModel.Status = $"{entry.Info.Nickname} duplicado en el Banco.";
                     RepaintGrid();
                     await scene.PlayAsync(_hostGrid, _boxViewModel.Status);
                 }
@@ -1155,7 +1155,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                 return;
             case "Release from bank":
                 var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Release from the Bank?",
-                    $"Release {entry.Info.Nickname}? A Bank release can't be undone.",
+                    $"¿Liberar {entry.Info.Nickname}? Una liberación bancaria no se puede deshacer.",
                     "Release");
                 if (!confirmed || !TryBank(() => _bank.Remove(entry.Id))) return;
                 RefreshBoxEntries();
@@ -1225,7 +1225,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             act.Add(new("Send to Poképark", "Poképark", Note: many ? "They stay in the Bank too." : "It stays in the Bank too."));
             act.Add(new("Export", "Export", Note: "As .pk files or a PKSM bank."));
             act.Add(new("Release from bank…", "Release", Note: "Can't be undone."));
-            columns.Add(new(many ? $"The {Picked}" : "This one", act));
+            columns.Add(new(many ? $"El {Picked}" : "This one", act));
         }
         var sort = new List<ChipItem> { new("Sort box", "This box"), new("Sort the whole bank…", "All boxes") };
         if (_marked.Count > 1) sort.Add(new("Sort the marked into boxes…", "Marked", Note: "Into new boxes at the end."));
@@ -1240,7 +1240,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             new("Save box", "As .pk"),
         };
         if (_bank.BoxCount > 1 && !locked) box.Add(new("Delete box", "Delete", Note: "Its Pokémon move to other boxes."));
-        columns.Add(new($"Box {_boxIndex + 1:00}", box));
+        columns.Add(new($"Caja {_boxIndex + 1:00}", box));
         var choice = taken ?? (await MenuAsync(new ChipMenu(columns, (onMarked || many) && selection.Count > 0 ? 1 : 0)
         {
             // As high as its longest column needs, so the last row stays clear of the line at the foot.
@@ -1256,7 +1256,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                 _boxViewModel.Status = BankBoxLocks.Refusal(selection[0].Box);
                 return;
             }
-            if (held > 0) _boxViewModel.Status = $"{held} in a locked box stay where they are.";
+            if (held > 0) _boxViewModel.Status = $"{held} en una caja cerrada permanecen donde están.";
             selection = free;
         }
         switch (choice)
@@ -1267,7 +1267,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                 ToggleBoxLock(_boxIndex);
                 return;
             case "Save box":
-                await SavePkFilesAsync([.. _bank.GetAll().Where(e => e.Box == _boxIndex).OrderBy(e => e.Slot)], $"box {_boxIndex + 1:00}");
+                await SavePkFilesAsync([.. _bank.GetAll().Where(e => e.Box == _boxIndex).OrderBy(e => e.Slot)], $"cuadro {_boxIndex + 1:00}");
                 return;
             case "Move to another box…":
                 await MoveSelectionToBoxAsync(selection);
@@ -1342,9 +1342,9 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
     /// <summary>Bulk move: the selection takes the target box's gaps, in order.</summary>
     private async Task MoveSelectionToBoxAsync(List<BankEntry> selection)
     {
-        var boxes = Enumerable.Range(1, _bank.BoxCount).Select(n => $"Box {n:00}").ToArray();
+        var boxes = Enumerable.Range(1, _bank.BoxCount).Select(n => $"Caja {n:00}").ToArray();
         var target = await PadMenu.ShowAsync(_hostGrid, "Move to which box?",
-            $"{selection.Count} {Picked} · the box's empty slots take them in order.", boxes);
+            $"{selection.Count} {Picked} · las ranuras vacías de la caja las ocupan en orden.", boxes);
         if (target is null) return;
         var box = Array.IndexOf(boxes, target);
         if (RefuseLocked(box)) return;
@@ -1352,28 +1352,28 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         var placements = BankPlacement.IntoBox(selection.Select(e => e.Id).ToArray(), box, before);
         if (placements.Count == 0)
         {
-            _boxViewModel.Status = $"Nothing moved: box {box + 1:00} is full.";
+            _boxViewModel.Status = $"No se ha movido nada: la casilla {box + 1:00} está llena.";
             return;
         }
         var moved = 0;
         if (!TryBank(() => moved = _bank.Place(placements))) return;
         RemapMarks(before, placements);
         var waiting = selection.Count(e => e.Box != box) - moved;
-        FinishOrganizer($"{moved} moved into box {box + 1:00}"
-            + (waiting > 0 ? $" · {waiting} stayed (no room)." : "."));
+        FinishOrganizer($"{moved} se movió al cuadro {box + 1:00}"
+            + (waiting > 0 ? $" · {waiting} se quedó (sin habitación)." : "."));
     }
 
     /// <summary>Bulk move to an exact spot: the selection fills forward from a chosen slot
     /// and the box's other entries slide back.</summary>
     private async Task MoveSelectionToPositionAsync(List<BankEntry> selection)
     {
-        var boxes = Enumerable.Range(1, _bank.BoxCount).Select(n => $"Box {n:00}").ToArray();
+        var boxes = Enumerable.Range(1, _bank.BoxCount).Select(n => $"Caja {n:00}").ToArray();
         var target = await PadMenu.ShowAsync(_hostGrid, "Move to which box?", $"{selection.Count} {Picked}.", boxes);
         if (target is null) return;
         var box = Array.IndexOf(boxes, target);
         if (RefuseLocked(box)) return;
-        var slots = Enumerable.Range(1, IBankService.SlotsPerBox).Select(n => $"Slot {n:00}").ToArray();
-        var startChoice = await PadMenu.ShowAsync(_hostGrid, $"Fill forward from slot? (box {box + 1:00})",
+        var slots = Enumerable.Range(1, IBankService.SlotsPerBox).Select(n => $"Ranura {n:00}").ToArray();
+        var startChoice = await PadMenu.ShowAsync(_hostGrid, $"¿Llenar hacia adelante desde la ranura? (cuadro {box + 1:00})",
             "What is already there slides back.", slots);
         if (startChoice is null) return;
         var start = Array.IndexOf(slots, startChoice);
@@ -1382,7 +1382,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         var placements = BankPlacement.InsertRun(selection.Select(e => e.Id).ToArray(), box, start, before);
         if (placements.Count == 0)
         {
-            _boxViewModel.Status = $"No room in box {box + 1:00} from slot {start + 1:00}.";
+            _boxViewModel.Status = $"No hay espacio en la casilla {box + 1:00} del espacio {start + 1:00}.";
             return;
         }
         var ids = selection.Select(e => e.Id).ToHashSet();
@@ -1390,8 +1390,8 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         var moved = 0;
         if (!TryBank(() => moved = _bank.Place(placements))) return;
         RemapMarks(before, placements);
-        FinishOrganizer($"{landed} placed from box {box + 1:00} slot {start + 1:00} · {moved} slots changed"
-            + (landed < selection.Count ? $" · {selection.Count - landed} had no room." : "."));
+        FinishOrganizer($"{landed} colocado desde la casilla {box + 1:00} espacio {start + 1:00} · {moved} espacios cambiados"
+            + (landed < selection.Count ? $" · {selection.Count - landed} no tenía espacio." : "."));
     }
 
     /// <summary>Keepsakes: the selection is copied, each copy landing in the first gap.</summary>
@@ -1403,12 +1403,12 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         try { _bank.AddMany([.. selection.Select(e => new BankDeposit(_bank.GetData(e.Id), e.Info))]); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Tell($"Nothing was duplicated. {Domain.ErrorText.Plain(error)}");
+            Tell($"No se duplicó nada. {Domain.ErrorText.Plain(error)}");
             return;
         }
         var line = selection.Count == 1
-            ? $"{selection[0].Info.Nickname} duplicated in the Bank."
-            : $"{selection.Count} Pokémon duplicated in the Bank.";
+            ? $"{selection[0].Info.Nickname} duplicado en el Banco."
+            : $"{selection.Count} Pokémon duplicados en el Banco.";
         FinishOrganizer(line);
         await scene.PlayAsync(_hostGrid, line);
     }
@@ -1428,13 +1428,13 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
     {
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Release from the Bank?",
             selection.Count == 1
-                ? $"Release {selection[0].Info.Nickname}? A Bank release can't be undone."
-                : $"Release {selection.Count} Pokémon? A Bank release can't be undone.",
+                ? $"¿Liberar {selection[0].Info.Nickname}? Una liberación bancaria no se puede deshacer."
+                : $"¿Liberar {selection.Count} Pokémon? Una liberación bancaria no se puede deshacer.",
             selection.Count == 1 ? "Release" : "Release all");
         if (!confirmed) return;
         var released = 0;
         if (!TryBank(() => released = _bank.RemoveMany(selection.Select(e => e.Id).ToArray()))) return;
-        FinishOrganizer($"Released {released} Pokémon from the Bank.");
+        FinishOrganizer($"Liberaste {released} Pokémon del banco.");
     }
 
     /// <summary>The entries as the portal shows them leaving: read before the transfer takes them out.</summary>
@@ -1454,7 +1454,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
     {
         if (box is { } only && RefuseLocked(only)) return;
         var picked = await BankSearchPage.PickSortAsync(_hostGrid,
-            box is null ? "Sort the whole Bank" : $"Sort box {box.Value + 1:00}");
+            box is null ? "Sort the whole Bank" : $"Ordenar cuadro {box.Value + 1:00}");
         if (picked is null) return;
         var (order, reverse, label) = picked.Value;
 
@@ -1468,7 +1468,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             _boxViewModel.Status = "Nothing to sort there yet.";
             return;
         }
-        var where = box is { } sorted ? $"box {sorted + 1:00}" : "the whole Bank";
+        var where = box is { } sorted ? $"cuadro {sorted + 1:00}" : "the whole Bank";
         await ApplyLayoutAsync(before, BankPlacement.Reorder(box, BankSorting.Order(scope, order, _facts, reverse), box is null ? locked : new HashSet<int>()),
             label, where, scope.Count);
     }
@@ -1487,7 +1487,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             return;
         }
         selection = free;
-        var picked = await BankSearchPage.PickSortAsync(_hostGrid, $"Sort {selection.Count} {Picked}",
+        var picked = await BankSearchPage.PickSortAsync(_hostGrid, $"Ordenar {selection.Count} {Picked}",
             "Into new boxes at the end.");
         if (picked is null) return;
         var (order, reverse, label) = picked.Value;
@@ -1499,8 +1499,8 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             .Concat(locked.Select(b => b + 1)).DefaultIfEmpty(0).Max();
         var boxes = (selection.Count + IBankService.SlotsPerBox - 1) / IBankService.SlotsPerBox;
         var settled = await ApplyLayoutAsync(before, BankPlacement.Reorder(shelf, BankSorting.Order(selection, order, _facts, reverse)),
-            label, boxes == 1 ? $"box {shelf + 1:00}" : $"boxes {shelf + 1:00}-{shelf + boxes:00}", selection.Count, toNewBoxes: true);
-        if (settled && held > 0) _boxViewModel.Status += $" · {held} in a locked box stayed.";
+            label, boxes == 1 ? $"cuadro {shelf + 1:00}" : $"casillas {shelf + 1:00}-{shelf + boxes:00}", selection.Count, toNewBoxes: true);
+        if (settled && held > 0) _boxViewModel.Status += $" · {held} se quedó en una caja cerrada.";
     }
 
     // ── Box management ─────────────────────────────────────────────────────
@@ -1545,11 +1545,11 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (RefuseLocked(box)) return false;
         var inside = _bank.GetAll().Where(e => e.Box == box).OrderBy(e => e.Slot).ToList();
         var later = _bank.BoxCount - box - 1;
-        var shift = later > 0 ? $" The {later} box{(later == 1 ? "" : "es")} after it move{(later == 1 ? "s" : "")} down one." : "";
+        var shift = later > 0 ? $" El {later} cuadro{(later == 1 ? "" : "es")} que hay después se mueve{(later == 1 ? "s" : "")} hacia abajo." : "";
         var message = inside.Count == 0
-            ? $"It is empty.{shift}"
-            : $"Its {inside.Count} Pokémon move to free spaces in your other boxes.{shift}";
-        if (!await PadMenu.ConfirmAsync(_hostGrid, $"Delete {BankBoxDecor.Label(box)}?", message, "Delete"))
+            ? $"Está vacío.{shift}"
+            : $"Sus {inside.Count} Pokémon se mueven a espacios libres en tus otras cajas.{shift}";
+        if (!await PadMenu.ConfirmAsync(_hostGrid, $"¿Eliminar {BankBoxDecor.Label(box)}?", message, "Delete"))
             return false;
 
         if (inside.Count > 0)
@@ -1577,13 +1577,13 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             }
         }
         if (!ApplyBoxRemap(BankBoxRemap.Remove(_bank.BoxCount, box))) return false;
-        _boxViewModel.Status = inside.Count == 0 ? "Box deleted." : $"Box deleted; its {inside.Count} Pokémon moved to free spaces.";
+        _boxViewModel.Status = inside.Count == 0 ? "Box deleted." : $"Cuadro eliminado; sus {inside.Count} Pokémon se movieron a espacios libres.";
         return true;
     }
 
     public async Task<bool> RenameBoxAsync(int box)
     {
-        var name = await TextPopup.ShowLineAsync(_hostGrid, $"Rename box {box + 1:00}", "Empty for its number.",
+        var name = await TextPopup.ShowLineAsync(_hostGrid, $"Cambiar nombre del cuadro {box + 1:00}", "Empty for its number.",
             BankBoxDecor.Names.Get(box) ?? "", maxLength: 24);
         if (name is null) return false;
         name = name.Trim();
@@ -1591,13 +1591,13 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         BankBoxDecor.Names.SetMany([(box, name)]);
         UpdatePageLabel();
         RepaintGrid(); // the side panel shows the box name on empty slots
-        _boxViewModel.Status = name.Length == 0 ? $"Box {box + 1:00} shows its number again." : $"Box {box + 1:00} is now \"{name}\".";
+        _boxViewModel.Status = name.Length == 0 ? $"El cuadro {box + 1:00} vuelve a mostrar su número." : $"El cuadro {box + 1:00} ahora es \"{name}\".";
         return true;
     }
 
     public async Task<bool> PickWallpaperAsync(int box)
     {
-        var chosen = await BankWallpaperPicker.ShowAsync(_hostGrid, $"Wallpaper · {BankBoxDecor.Label(box)}", BankBoxArt.Of(box));
+        var chosen = await BankWallpaperPicker.ShowAsync(_hostGrid, $"Fondo de pantalla · {BankBoxDecor.Label(box)}", BankBoxArt.Of(box));
         if (chosen is null) return false;
         BankBoxDecor.Wallpapers.Set(box, chosen);
         RepaintGrid();
@@ -1679,11 +1679,11 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         var moving = BankPlacement.ChangedCount(placements, before);
         if (moving == 0)
         {
-            _boxViewModel.Status = $"Nothing to do: {where} is already in that order.";
+            _boxViewModel.Status = $"Nada que hacer: {where} ya está en ese orden.";
             return true;
         }
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Rearrange now?",
-            $"{moving} of {scopeCount} Pokémon {(toNewBoxes ? moving == 1 ? "goes to" : "go to" : moving == 1 ? "changes place in" : "change place in")} {where}.",
+            $"{moving} de {scopeCount} Pokémon {(toNewBoxes ? moving == 1 ? "goes to" : "go to" : moving == 1 ? "changes place in" : "change place in")} {where}.",
             "Sort");
         if (!confirmed) return false;
 
@@ -1699,7 +1699,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             _selectedSlot = slot;
             break;
         }
-        FinishOrganizer($"{label} · {where} · {moved} moved.");
+        FinishOrganizer($"{label} · {where} · {moved} movido.");
         return true;
     }
 
@@ -1727,7 +1727,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         RefreshBoxEntries();
         UpdatePageLabel();
         UpdatePreview();
-        _boxViewModel.Status = _marked.Count > 0 ? $"{status} · {_marked.Count} still marked" : status;
+        _boxViewModel.Status = _marked.Count > 0 ? $"{status} · {_marked.Count} todavía marcado" : status;
         RepaintGrid();
     }
 
@@ -1742,9 +1742,9 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (connected is null) return (null, detected);
         // The connected save by the player's own name when the shelf knows it.
         var connectedSave = detected.FirstOrDefault(s => s.DocumentId == connected.Document.DocumentId);
-        var connectedName = connectedSave is { IsCopy: true } copy ? $"{copy.GameLabel} (backup)"
+        var connectedName = connectedSave is { IsCopy: true } copy ? $"{copy.GameLabel} (copia de seguridad)"
             : connectedSave?.GameLabel ?? connected.Document.DisplayName;
-        return ($"{connectedName} (open)",
+        return ($"{connectedName} (abierto)",
             detected.Where(s => s.DocumentId != connected.Document.DocumentId).ToArray());
     }
 
@@ -1759,7 +1759,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (await DeniedAsync(SaveAction.EditMon)) return;
         if (PKForge.Engine.EntityBytes.RomHackGame(entry.Info.Format) is { } hack)
         {
-            await PadMenu.ShowAsync(_hostGrid, "Evolution", $"Pokémon from {hack} can only be evolved in their own game.", "OK");
+            await PadMenu.ShowAsync(_hostGrid, "Evolution", $"Los Pokémon de {hack} solo pueden evolucionar en su propio juego.", "OK");
             return;
         }
         var services = IPlatformApplication.Current!.Services;
@@ -1804,7 +1804,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             RefreshBoxEntries();
             ForgetPanelSummary(); // same id, edited bytes: the panel must read it again
             UpdatePreview();
-            _boxViewModel.Status = $"{EntryAt(_selectedSlot)?.Info.Nickname ?? "Pokémon"} updated in the Bank.";
+            _boxViewModel.Status = $"{EntryAt(_selectedSlot)?.Info.Nickname ?? "Pokémon"} actualizado en el Banco.";
             RepaintGrid();
         }
     }
@@ -1827,7 +1827,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                 var eras = new[] { "Generation I", "Generation II", "Generation III", "Generation IV", "Generation V",
                     "Generation VI", "Generation VII", "Generation VIII", "Generation IX" };
                 var era = await PadMenu.ShowAsync(_hostGrid, "Create for which game era?",
-                    "No save is open, so it gets a default trainer you can edit after.",
+                    "No hay ningún guardado abierto, por lo que obtiene un entrenador predeterminado que puedes editar después.",
                     eras);
                 if (era is null) return;
                 var generation = Array.IndexOf(eras, era) + 1;
@@ -1882,7 +1882,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                     var bytes = (await access.ReadAsync(document.DocumentId)).ToArray();
                     if (engine.TryDescribeEntity(bytes, document.DisplayName, document.DisplayName) is not { } parsed) // the extension names the format
                     {
-                        _boxViewModel.Status = $"Nothing was deposited: {document.DisplayName} isn't a recognizable Pokémon.";
+                        _boxViewModel.Status = $"No se depositó nada: {document.DisplayName} no es un Pokémon reconocible.";
                         return;
                     }
                     deposits.Add(new BankDeposit(bytes, parsed));
@@ -1890,11 +1890,11 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
                 try
                 {
                     _bank.AddMany(deposits);
-                    _boxViewModel.Status = $"Deposited {deposits.Count} Pokémon into the Bank.";
+                    _boxViewModel.Status = $"Depositaste {deposits.Count} Pokémon en el banco.";
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
                 {
-                    Tell($"Nothing was deposited. {Domain.ErrorText.Plain(error)}");
+                    Tell($"No se depositó nada. {Domain.ErrorText.Plain(error)}");
                 }
                 RefreshBoxEntries();
                 RepaintGrid();
@@ -1913,7 +1913,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         RefreshBoxEntries();
         UpdatePageLabel();
         UpdatePreview();
-        _boxViewModel.Status = $"{generated.Info.Nickname} deposited in the Bank.";
+        _boxViewModel.Status = $"{generated.Info.Nickname} depositado en el Banco.";
         RepaintGrid();
     }
 
@@ -1929,7 +1929,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         }
         catch (Exception error)
         {
-            Tell($"Export failed. {Domain.ErrorText.Plain(error)}");
+            Tell($"La exportación falló. {Domain.ErrorText.Plain(error)}");
         }
     }
 
@@ -2027,7 +2027,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         {
             Scope = _boxUnder.Length > 0 ? _boxUnder : null,
             Trading = [.. drop.Trades.Where(t => EntryAt(t.From.Slot) is not null).Select(t => (Who: EntryAt(t.From.Slot)!, t.To)).Select(t => new BankTrade(Slot(t.Who, t.Who.Slot), NameOf(t.Who),
-                t.To.Box == _boxIndex ? $"Row {t.To.Slot / Columns + 1}, slot {t.To.Slot % Columns + 1}" : $"To box {t.To.Box + 1:00}"))],
+                t.To.Box == _boxIndex ? $"Fila {t.To.Slot / Columns + 1}, espacio {t.To.Slot % Columns + 1}" : $"Al cuadro {t.To.Box + 1:00}"))],
             Box = _boxIndex, Title = _boxTitle, Under = _boxUnder.Length > 0 ? _boxUnder : $"{_boxEntries.Count} / {IBankService.SlotsPerBox}", Locked = IsLocked(_boxIndex), Boxes = _boxes, Slots = slots,
             Cursor = _selectedSlot, Zone = _zone, ZoneAt = _zoneAt, Marked = marked,
             Hand = [.. _hand.Select(e => Slot(e, e.Slot))], Landing = drop.Landing, Trades = [.. trades.Select(e => Slot(e, e.Slot))],
@@ -2038,7 +2038,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
             Empty = _boxEntries.Count == 0 ? "This box is empty." : "An empty space.",
             Tab = _picking || _spritesNext ? BankMonCard.SpritesTab : _cardTab, Picker = _picking ? CurrentPicker() : null, HasCry = cry,
             Menu = _menu, Tool = _menuTool, Keys = Keys(),
-            Left = _hand.Count > 0 ? $"{_hand.Count} in hand" : _marked.Count > 0 ? $"{_marked.Count} marked" : _selecting ? "Select" : CompareFlow.Waiting, Selecting = _selecting,
+            Left = _hand.Count > 0 ? $"{_hand.Count} en la mano" : _marked.Count > 0 ? $"{_marked.Count} marcado" : _selecting ? "Select" : CompareFlow.Waiting, Selecting = _selecting,
         };
     }
 

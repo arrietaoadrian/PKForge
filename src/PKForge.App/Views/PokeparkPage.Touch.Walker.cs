@@ -16,7 +16,7 @@ public sealed partial class PokeparkPage
         public override void DrawTouch()
         {
             if (_setup is { } setup) { if (setup.Where) Courses(setup); else Walkers(setup); return; }
-            P.Heading("Pokéwalker", $"{Number(_state.Watts)} watts · {Number(_state.LifetimeSteps)} steps in all");
+            P.Heading("Pokéwalker", $"{Number(_state.Watts)} vatios · {Number(_state.LifetimeSteps)} pasos en total");
             if (_ask is { } ask)
             {
                 P.Question(ask.Head, ask.Text, ask.Yes, null, () => P.PressNow(PadButton.A), "Not now", () => P.PressNow(PadButton.B));
@@ -41,7 +41,7 @@ public sealed partial class PokeparkPage
             {
                 WalkerPage.Walk => _state.Walk is null ? "Start a walk" : _source == WalkerStepSource.NeedsPermission ? "Count my steps" : null,
                 WalkerPage.Radar or WalkerPage.Dowsing => "Search",
-                WalkerPage.Bag => "Come home",
+                WalkerPage.Bag => "Ven a casa",
                 WalkerPage.Sync => "Sync",
                 _ => _background.CountsClosed(_state) ? "Turn off" : "Turn on",
             };
@@ -82,8 +82,8 @@ public sealed partial class PokeparkPage
             if (_state.Walk is { } walk) P.Icon(new SpriteLook(walk.Species, walk.Form, walk.Shiny), 4 + at * (wide - 40), y - 9 - MathF.Abs(Pen.Wave(180)) * 3);
             if (P._words is not null) return;
             var hint = Hint();
-            var text = next is null ? "Every course is open" : _state.LifetimeWatts >= next.Watts ? $"{next.Name} needs a synced HeartGold or SoulSilver save"
-                : $"{next.Name} opens in {Number(next.Watts - _state.LifetimeWatts)} W";
+            var text = next is null ? "Every course is open" : _state.LifetimeWatts >= next.Watts ? $"{next.Name} necesita una partida guardada HeartGold o SoulSilver sincronizada"
+                : $"{next.Name} abre en {Number(next.Watts - _state.LifetimeWatts)} W";
             // What the page has to say comes first; the road is told by its gauge.
             Pen.Air(16, y + 24, ParkPen.Cut(hint.Length > 0 ? hint : text, 400));
         }
@@ -155,7 +155,7 @@ public sealed partial class PokeparkPage
         private void Courses(Setup s)
         {
             var mon = Folk[Math.Min(s.Mon, Folk.Count - 1)];
-            P.Heading($"Where to, {ParkPen.Cut(mon.Name, Pen.W - 260, 2)}?");
+            P.Heading($"¿Adónde, {ParkPen.Cut(mon.Name, Pen.W - 260, 2)}?");
             const float h = 48;
             var open = Open;
             var types = HabitatCatalog.TypesFor(mon.Species, mon.Form);

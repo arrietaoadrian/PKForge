@@ -67,6 +67,7 @@ internal static class SummaryInk
 
     public static float Width(string text, float size, bool bold = false)
     {
+        text = Loc.T(text);
         var width = 0f;
         foreach (var (run, face) in Runs(text)) width += Font(face, size, bold).MeasureText(run);
         return width;
@@ -75,6 +76,7 @@ internal static class SummaryInk
     /// <summary>The ink a line covers, relative to its left end on the baseline (as drawn left-aligned).</summary>
     public static SKRect Bounds(string text, float size, bool bold = false)
     {
+        text = Loc.T(text);
         var ink = SKRect.Empty;
         var left = 0f;
         foreach (var (run, face) in Runs(text))
@@ -93,6 +95,7 @@ internal static class SummaryInk
         bool bold = false, SKTextAlign align = SKTextAlign.Left)
     {
         if (string.IsNullOrEmpty(text)) return 0;
+        text = Loc.T(text);
         var width = Width(text, size, bold);
         var left = align switch
         {
@@ -119,6 +122,7 @@ internal static class SummaryInk
     /// <summary>Greedy word wrap; words longer than the width break by character.</summary>
     public static List<string> Wrap(string text, float size, float width, bool bold = false)
     {
+        text = Loc.T(text);
         var lines = new List<string>();
         foreach (var paragraph in text.Replace("\r", "").Split('\n'))
         {
@@ -149,6 +153,7 @@ internal static class SummaryInk
     /// <summary>One line, ellipsized to <paramref name="width"/>.</summary>
     public static string Fit(string text, float size, float width, bool bold = false)
     {
+        text = Loc.T(text);
         if (Width(text, size, bold) <= width) return text;
         var cut = text.Length;
         while (cut > 0 && Width(text[..cut] + "…", size, bold) > width) cut--;

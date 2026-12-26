@@ -147,11 +147,11 @@ public sealed partial class BoxBrowserPage
                 new("More", "art_settings", Page: "more", Why: "Export, compare…"),
                 new("Release", "art_release", Page: "release"))),
             ["send"] = new(null, null, Rows(
-                new("Bank", "art_bank", "Send to Bank", Told: "leaves this save for the Bank."),
+                new("Banco", "art_bank", "Send to Bank", Told: "leaves this save for the Bank."),
                 new("Another game", "px_game", "Send to another game…", Told: "leaves this save for the game you choose."),
                 Park("It stays in this save too.")), Half: 0, Verb: "Send", Halves: copies ? 2 : 1),
             ["copy"] = new(null, null, Rows(
-                new("Bank", "art_bank", "Copy to Bank", Told: "stays here, and a copy goes to the Bank."),
+                new("Banco", "art_bank", "Copy to Bank", Told: "stays here, and a copy goes to the Bank."),
                 new("Another game", "px_game", "Copy to another game…", Told: "stays here, and a copy goes to the game you choose."),
                 Park(""),
                 new("This save", "px_copy", "Duplicate", Why: party ? "Into the party's next place." : "Into the first free slot.", Told: "stays here, and its copy joins it.")), Half: 1, Verb: "Copy"),
@@ -174,7 +174,7 @@ public sealed partial class BoxBrowserPage
         if (bad)
             pages["legal"] = new("Legalize", "px_fix", Rows(
                 Can(SaveAction.EditMon, new("This one", "px_fix", "Legalize this one", Told: "may get another PID, nature or IVs.")),
-                Can(SaveAction.EditMon, new("All illegal ones", "px_all", "Legalize all illegal", Why: others is > 0 and var n ? $"{n} in this save." : "")),
+                Can(SaveAction.EditMon, new("All illegal ones", "px_all", "Legalize all illegal", Why: others is > 0 and var n ? $"{n} en este guardado." : "")),
                 new("What's wrong", "art_info", "Explain legality", Why: problem)));
         return pages;
     }
@@ -193,9 +193,9 @@ public sealed partial class BoxBrowserPage
         var pages = new Dictionary<string, DialSheet>
         {
             ["select"] = new("Select", "px_selectall", Rows(
-                new(full ? $"Unmark {here}" : party ? "Whole party" : "Whole box", "px_selectall", full ? $"Unmark {here}" : $"Select all in {here}"),
+                new(full ? $"Desmarcar {here}" : party ? "Whole party" : "Whole box", "px_selectall", full ? $"Desmarcar {here}" : $"Seleccionar todo en {here}"),
                 new("All boxes", "px_all", "Select all boxes"),
-                new("Invert", "px_invert", $"Invert {here}"),
+                new("Invert", "px_invert", $"Invertir {here}"),
                 new("Holding an item", "art_helditems", "Mark Pokémon holding…"),
                 count > 0 ? new("Clear", "px_deselect", "Clear marks") : null,
                 new("Boxes", "boxes", "Box manager…"))),
@@ -217,11 +217,11 @@ public sealed partial class BoxBrowserPage
             new("Select", "px_selectall", Page: "select", Why: "All, invert, holding"),
             new("Release", "art_release", Page: "release", Why: bulk.Contains(BulkClones) ? "All, or only clones" : "")));
         pages["send"] = new(null, null, Rows(
-            new("Bank", "art_bank", "Move to Bank", Told: one ? "leaves this save for the Bank." : "leave this save for the Bank."),
+            new("Banco", "art_bank", "Move to Bank", Told: one ? "leaves this save for the Bank." : "leave this save for the Bank."),
             new("Another game", "px_game", "Move to another game…", Told: one ? "leaves this save for the game you choose." : "leave this save for the game you choose."),
             new("Poképark", "art_park", "Send to Poképark", Why: one ? "It stays in this save too." : "They stay in this save too.")), Half: 0, Verb: "Send", Halves: copies ? 2 : 1);
         pages["copy"] = new(null, null, Rows(
-            new("Bank", "art_bank", "Copy to Bank", Told: one ? "stays here, and a copy goes to the Bank." : "stay here, and copies go to the Bank."),
+            new("Banco", "art_bank", "Copy to Bank", Told: one ? "stays here, and a copy goes to the Bank." : "stay here, and copies go to the Bank."),
             new("Another game", "px_game", "Copy to another game…", Told: one ? "stays here, and a copy goes to the game you choose." : "stay here, and copies go to the game you choose."),
             new("Poképark", "art_park", "Send to Poképark", Told: "stay in this save too."),
             new("This save", "px_copy", "Duplicate", Why: "Into the first free slots.", Told: one ? "stays here, and its copy joins it." : "stay here, and their copies join them.")), Half: 1, Verb: "Copy");
@@ -230,7 +230,7 @@ public sealed partial class BoxBrowserPage
             new("Share the files", "art_export", "Export (.pk files)"),
             new("Save to a folder", "art_folder", "Save .pk files to a folder")));
         pages["release"] = new("Release", "art_release", Rows(
-            new(one ? "Let it go" : $"All {count}", "art_release", "Release", Told: one ? "leaves this save for good." : "leave this save for good."),
+            new(one ? "Let it go" : $"Todo {count}", "art_release", "Release", Told: one ? "leaves this save for good." : "leave this save for good."),
             Bulk(BulkClones, "Only clones", "px_compact", "Keeps one of each.")));
         return pages;
     }
@@ -403,7 +403,7 @@ public sealed partial class BoxBrowserPage
     {
         if (_saveStory is not { } story) return [];
         var facts = new List<(string, string)>();
-        if (story.BadgesTotal > 0) facts.Add(("Badges", $"{story.BadgesGot} of {story.BadgesTotal}"));
+        if (story.BadgesTotal > 0) facts.Add(("Badges", $"{story.BadgesGot} de {story.BadgesTotal}"));
         if (story.Started is { Length: > 0 } started) facts.Add(("Started", started));
         if (story.HallOfFame is { } fame) facts.Add(("Hall of Fame", fame.Length > 0 ? fame : "Not yet"));
         if (story.LastSaved is { Length: > 0 } last) facts.Add(("Last saved", last));
@@ -414,12 +414,12 @@ public sealed partial class BoxBrowserPage
     private DialFan ToolsFace(IReadOnlyList<StorageToolGroup> groups)
     {
         var slots = _viewModel.AllSlots;
-        string Of(Func<SlotSummary, bool> where) => $"{slots.Count(s => where(s) && s.Species is not null)} of {slots.Count(where)}";
+        string Of(Func<SlotSummary, bool> where) => $"{slots.Count(s => where(s) && s.Species is not null)} de {slots.Count(where)}";
         return new DialFan(2, [.. groups.Select(g => new DialGroup(g.Title == "Check & share" ? "Check" : g.Title, [.. g.Rows.Select(r => TileOf(r.Short, r.Title, r.Detail))]))],
             _toolsTab, _toolsRow, Facts:
             [
                 ("This box", Of(s => s.Box == _shownBox)), ("All boxes", Of(s => s.Box >= 0)),
-                ("Party", $"{slots.Count(s => s.Box == -1 && s.Species is not null)} of 6"),
+                ("Party", $"{slots.Count(s => s.Box == -1 && s.Species is not null)} de 6"),
             ]);
     }
 }

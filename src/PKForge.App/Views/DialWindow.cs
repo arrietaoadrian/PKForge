@@ -111,7 +111,7 @@ internal abstract partial class DialWindow : IPadPagingHandler
     /// <summary>A page that could not be read, or a command refused.</summary>
     protected virtual Task FailedAsync(Exception error)
     {
-        AppLog.Warn("dial", $"{GetType().Name} refused a change: {error.Message}");
+        AppLog.Warn("dial", $"{GetType().Name} rechazó un cambio: {error.Message}");
         return PadMenu.ShowAsync(_host, "Not changed", ErrorText.Plain(error), "OK");
     }
 
@@ -280,7 +280,7 @@ internal abstract partial class DialWindow : IPadPagingHandler
         catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException)
         {
             // What this game can't describe is said on the page, never a crash.
-            AppLog.Warn("dial", $"{GetType().Name}, page {_page} can't be read: {error.Message}");
+            AppLog.Warn("dial", $"{GetType().Name}, la página {_page} no se puede leer: {error.Message}");
             _empty = ErrorText.Plain(error);
         }
         if (_touch) Spread();

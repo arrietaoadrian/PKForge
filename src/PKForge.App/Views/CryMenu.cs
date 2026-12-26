@@ -31,16 +31,16 @@ public static class CryMenu
             PadOption[] options =
             [
                 new(cries.Enabled ? "Cries: ON" : "Cries: OFF", IconPath: "music"),
-                new($"Which cries: {StyleName(cries.Style)}", IconPath: "generation", Detail: StyleDetail(cries.Style)),
-                new($"Volume: {cries.Volume}%", IconPath: "music"),
+                new($"Que llora: {StyleName(cries.Style)}", IconPath: "generation", Detail: StyleDetail(cries.Style)),
+                new($"Volumen: {cries.Volume}%", IconPath: "music"),
                 new(cries.WhileBrowsing ? "While browsing: ON" : "While browsing: OFF", IconPath: "pokedex",
                     Detail: "When the cursor rests on a Pokémon."),
                 new("Hear a cry", IconPath: "play", Detail: "A random Pokémon."),
-                new($"Download all latest cries ({PokemonCries.SizeHint(false)})", IconPath: "download",
-                    Detail: latest >= latestTotal ? "All on this device." : $"{latest} of {latestTotal} on this device."),
-                new($"Download all legacy cries ({PokemonCries.SizeHint(true)})", IconPath: "download",
-                    Detail: legacy >= legacyTotal ? "All on this device." : $"{legacy} of {legacyTotal} on this device."),
-                new(size > 0 ? $"Delete downloaded cries ({Megabytes(size)})" : "-", IconPath: "delete",
+                new($"Descargar todos los últimos gritos ({PokemonCries.SizeHint(false)})", IconPath: "download",
+                    Detail: latest >= latestTotal ? "All on this device." : $"{latest} de {latestTotal} en este dispositivo."),
+                new($"Descargar todos los gritos heredados ({PokemonCries.SizeHint(true)})", IconPath: "download",
+                    Detail: legacy >= legacyTotal ? "All on this device." : $"{legacy} de {legacyTotal} en este dispositivo."),
+                new(size > 0 ? $"Eliminar gritos descargados ({Megabytes(size)})" : "-", IconPath: "delete",
                     Detail: null),
             ];
             var choice = await PadMenu.ShowAtAsync(host, "Pokémon cries",
@@ -85,12 +85,12 @@ public static class CryMenu
             PadOption Whole(bool legacy)
             {
                 var (here, all) = (CryService.CountCached(legacy), PokemonCries.All(legacy).Count());
-                return new($"Download all {(legacy ? "legacy" : "latest")} cries ({PokemonCries.SizeHint(legacy)})", IconPath: "download",
-                    Detail: here >= all ? "All on this device." : $"{here} of {all} on this device.");
+                return new($"Descargar todos los {(legacy ? "legacy" : "latest")} gritos ({PokemonCries.SizeHint(legacy)})", IconPath: "download",
+                    Detail: here >= all ? "All on this device." : $"{here} de {all} en este dispositivo.");
             }
             var size = CryService.CacheSize();
             List<PadOption> options = [Whole(false), Whole(true)];
-            if (size > 0) options.Add(new($"Delete downloaded cries ({Megabytes(size)})", IconPath: "delete"));
+            if (size > 0) options.Add(new($"Eliminar gritos descargados ({Megabytes(size)})", IconPath: "delete"));
             var choice = await PadMenu.ShowAsync(host, "Cry downloads", "Each cry downloads the first time you hear it.", [.. options]);
             if (choice is null) return;
             if (choice.StartsWith("Download all ", StringComparison.Ordinal)) await DownloadAllAsync(host, cries, choice.Contains("legacy", StringComparison.Ordinal), status);
@@ -150,7 +150,7 @@ public static class CryMenu
         try
         {
             var missing = await cries.DownloadAllAsync(legacy, new Progress<(int Done, int Total)>(p => overlay.Report(p.Done, p.Total)), overlay.Cancellation.Token);
-            status(missing == 0 ? $"Every {(legacy ? "legacy" : "latest")} cry is on this device." : $"{missing} cries couldn't be downloaded: try again later.");
+            status(missing == 0 ? $"Cada {(legacy ? "legacy" : "latest")} llanto está en este dispositivo." : $"No se pudieron descargar {missing} gritos: inténtalo de nuevo más tarde.");
         }
         catch (OperationCanceledException)
         {
@@ -162,5 +162,5 @@ public static class CryMenu
         }
     }
 
-    private static string Megabytes(long bytes) => bytes < 1024 * 1024 ? $"{bytes / 1024} KB" : $"{bytes / (1024.0 * 1024):0.0} MB";
+    private static string Megabytes(long bytes) => bytes < 1024 * 1024 ? $"{bytes / 1024} KB" : $"{bytes / (1024.0 * 1024):0.0} megabytes";
 }

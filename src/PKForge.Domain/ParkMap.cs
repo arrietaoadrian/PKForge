@@ -40,7 +40,7 @@ public sealed partial class ParkMap
         {
             '.' => ParkTerrain.Land, '~' => ParkTerrain.Water, '^' => ParkTerrain.Lava, '=' => ParkTerrain.Air,
             '#' => ParkTerrain.Blocked,
-            _ => throw new ArgumentException($"Unknown collision cell '{cell}'.", nameof(rows))
+            _ => throw new ArgumentException($"Celda de colisión desconocida '{cell}'.", nameof(rows))
         })).ToArray();
     }
 

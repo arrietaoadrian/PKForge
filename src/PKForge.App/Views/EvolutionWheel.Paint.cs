@@ -453,7 +453,7 @@ internal sealed partial class EvolutionWheel
         }
         if (shown == way.Moves.Count) return;
         x = Row(a, Hub, RowEdge, y, y + 16, end, DialPlate.Rest);
-        a.Say($"and {way.Moves.Count - shown} more", x + 10, y + 8, Soft);
+        a.Say($"y {way.Moves.Count - shown} más", x + 10, y + 8, Soft);
     }
 
     /// <summary>What changes besides its numbers, and what stays though it might not have; the most telling first.</summary>
@@ -466,11 +466,11 @@ internal sealed partial class EvolutionWheel
         foreach (var step in way.Steps)
         {
             if (step is { Kind: EvolutionStepKind.Teach, InPlaceOf: { } forgotten }) yield return ("Forgets", forgotten, true);
-            if (step.Kind == EvolutionStepKind.Level) yield return ("Level", $"Goes to {step.Value}", true);
+            if (step.Kind == EvolutionStepKind.Level) yield return ("Level", $"Va a {step.Value}", true);
         }
         if (way.ItemBack is { } back) yield return ("Keeps", back, true);
         else if (way.CanGo && way is { ConsumedItem: not null, Trigger: not EvolutionTrigger.UseItem }) yield return ("Item", "Used up", true);
-        if (_plan.Nicknamed) yield return ChipArt.Measure($"Stays {_plan.Nickname}") > 80 ? ("Stays", _plan.Nickname, true) : ("Name", $"Stays {_plan.Nickname}", true);
+        if (_plan.Nicknamed) yield return ChipArt.Measure($"Estancias {_plan.Nickname}") > 80 ? ("Stays", _plan.Nickname, true) : ("Name", $"Estancias {_plan.Nickname}", true);
         if (way.Trainer is { } partner) yield return ("Trainer", partner, true);
         else if (way.HandlerNote is not null) yield return ("Trainer", "No change", false);
         if (way.FormName is { Length: > 0 } form) yield return ("Form", form, true);

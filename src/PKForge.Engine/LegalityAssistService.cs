@@ -46,13 +46,13 @@ public sealed class LegalityAssistService : ILegalityAssistService
         {
             var move = la.Info.Moves[i];
             if (!move.IsParsed || move.Valid) continue;
-            Add(CheckIdentifier.CurrentMove, CheckSeverity.Invalid, $"Move {i + 1} ({MoveName(pk.GetMove(i))}): {move.Summary(ctx)}{Hint(pk.GetMove(i))}");
+            Add(CheckIdentifier.CurrentMove, CheckSeverity.Invalid, $"Mover {i + 1} ({MoveName(pk.GetMove(i))}): {move.Summary(ctx)}{Hint(pk.GetMove(i))}");
         }
         for (var i = 0; i < la.Info.Relearn.Length; i++)
         {
             var move = la.Info.Relearn[i];
             if (!move.IsParsed || move.Valid) continue;
-            Add(CheckIdentifier.RelearnMove, CheckSeverity.Invalid, $"Relearn {i + 1} ({MoveName(pk.GetRelearnMove(i))}): {move.Summary(ctx)}{Hint(pk.GetRelearnMove(i))}");
+            Add(CheckIdentifier.RelearnMove, CheckSeverity.Invalid, $"Volver a aprender {i + 1} ({MoveName(pk.GetRelearnMove(i))}): {move.Summary(ctx)}{Hint(pk.GetRelearnMove(i))}");
         }
         foreach (var check in la.Results)
         {
@@ -140,7 +140,7 @@ public sealed class LegalityAssistService : ILegalityAssistService
         var changes = Diff(basis, candidate);
         if (changes.Count == 0)
             return Unavailable(fix, box, slot, fix == LegalityFix.AllSafe
-                ? "No safe fix applies: every suggestion either changes nothing or adds a problem."
+                ? "No se aplica ninguna solución segura: cada sugerencia no cambia nada o añade un problema."
                 : "Already matches the suggestion.", basis, before);
         return new LegalityFixPreview(fix, TitleOf(fix), box, slot, true, null, changes,
             before.Valid, after.Valid, Problems(before), Problems(after), Stored(basis), Bytes(candidate));
@@ -154,7 +154,7 @@ public sealed class LegalityAssistService : ILegalityAssistService
         if (!TryGet(session, preview.Box, preview.Slot, out var engine, out var current))
             return new GenerationOutcome(false, "This save can't be edited here.");
         if (!Stored(current).AsSpan().SequenceEqual(preview.Basis.Span))
-            return new GenerationOutcome(false, "The Pokémon changed since the preview; open the suggestion again.");
+            return new GenerationOutcome(false, "Los Pokémon cambiaron desde la vista previa; Abre la sugerencia nuevamente.");
         if (current.Data.Length != preview.Candidate.Length)
             return new GenerationOutcome(false, "The preview does not match this Pokémon's format.");
 
@@ -162,7 +162,7 @@ public sealed class LegalityAssistService : ILegalityAssistService
         preview.Candidate.Span.CopyTo(updated.Data);
         updated.RefreshChecksum();
         Place(engine.SaveFile, preview.Box, preview.Slot, updated);
-        return new GenerationOutcome(true, $"{preview.Title}: {Words.Count(preview.Changes.Count, "field")} updated.");
+        return new GenerationOutcome(true, $"{preview.Title}: {Words.Count(preview.Changes.Count, "field")} actualizado.");
     }
 
     // ───────────────────────────── suggestions ─────────────────────────────
@@ -578,7 +578,7 @@ public sealed class LegalityAssistService : ILegalityAssistService
             var score = InvalidCount(new LegalityAnalysis(trial), CheckIdentifier.IVs);
             if (score < bestScore) (bestScore, best) = (score, ivs);
         }
-        if (best is null) return baseline == 0 ? "The IVs already pass every check." : "No IV spread passes the IV checks (the origin fixes them to its PID).";
+        if (best is null) return baseline == 0 ? "The IVs already pass every check." : "Ningún diferencial de IV pasa las comprobaciones de IV (el origen las fija en su PID).";
         pk.SetIVs(best);
         return null;
     }
@@ -753,10 +753,10 @@ public sealed class LegalityAssistService : ILegalityAssistService
             Field("Egg date", Date(a.EggMetDate), Date(b.EggMetDate));
         }
         if (a.Format >= 3) Field("Ball", Name(Strings.balllist, a.Ball), Name(Strings.balllist, b.Ball));
-        for (var i = 0; i < 4; i++) Field($"Move {i + 1}", MoveName(a.GetMove(i)), MoveName(b.GetMove(i)));
+        for (var i = 0; i < 4; i++) Field($"Mover {i + 1}", MoveName(a.GetMove(i)), MoveName(b.GetMove(i)));
         if (a.Format >= 6)
-            for (var i = 0; i < 4; i++) Field($"Relearn {i + 1}", MoveName(a.GetRelearnMove(i)), MoveName(b.GetRelearnMove(i)));
-        if (a is ITechRecord ta && b is ITechRecord tb) Field("Tech records", $"{Records(ta)} learned", $"{Records(tb)} learned");
+            for (var i = 0; i < 4; i++) Field($"Volver a aprender {i + 1}", MoveName(a.GetRelearnMove(i)), MoveName(b.GetRelearnMove(i)));
+        if (a is ITechRecord ta && b is ITechRecord tb) Field("Tech records", $"{Records(ta)} aprendido", $"{Records(tb)} aprendido");
         Field("IVs", Spread(a, iv: true), Spread(b, iv: true));
         Field("EVs", Spread(a, iv: false), Spread(b, iv: false));
         if (a is IMemoryOT oa && b is IMemoryOT ob) Field("OT memory", Memory(oa.OriginalTrainerMemory, oa.OriginalTrainerMemoryIntensity, oa.OriginalTrainerMemoryFeeling, oa.OriginalTrainerMemoryVariable),
@@ -781,7 +781,7 @@ public sealed class LegalityAssistService : ILegalityAssistService
     }
 
     private static string Memory(byte memory, byte intensity, byte feeling, ushort variable) =>
-        memory == 0 ? "none" : $"#{memory} (intensity {intensity}, feeling {feeling}, detail {variable})";
+        memory == 0 ? "none" : $"#{memory} (intensidad {intensity}, sentimiento {feeling}, detalle {variable})";
 
     private static int Records(ITechRecord records)
     {

@@ -243,7 +243,7 @@ internal sealed partial class SaveDial
         {
             y = AskTop + fit * AskLine + 9;
             a.Key("LR", at.X(y, inset + 30), y, t.Key);
-            a.Text($"Page {shown + 1} of {pages}", at.X(y, inset + 45), y, t.Label);
+            a.Text($"Página {shown + 1} de {pages}", at.X(y, inset + 45), y, t.Label);
         }
 
         var lines = AskTop + tall;
@@ -409,7 +409,7 @@ internal sealed partial class SaveDial
         var offset = Math.Clamp(scene.Offset, 0, most);
         var rows = new List<(int, SKRect)>();
         if (scene.Count == 0)
-            a.Say(scene.Query.Length > 0 ? $"Nothing matches \"{scene.Query}\"." : "Nothing to pick here.", (k0 + k1) / 2, 180, t.Value, SKTextAlign.Center);
+            a.Say(scene.Query.Length > 0 ? $"Nada coincide con \"{scene.Query}\"." : "Nothing to pick here.", (k0 + k1) / 2, 180, t.Value, SKTextAlign.Center);
         else
         {
             c.Save();

@@ -79,7 +79,7 @@ internal static class RestorePieces
             var y = p.Height - 68;
             b.A.Text(ChipArt.Fit(said, Wide(y) - 8), X(y), y, T.Best, shade: T.Shade);
         }
-        Feet(b, [(point.Pinned ? "Don't keep" : "Keep", "px_preset", keep)], "Restore", "art_reset", back, undone switch { 0 => "", 1 => "Undoes 1 change", _ => $"Undoes {undone} changes" });
+        Feet(b, [(point.Pinned ? "Don't keep" : "Keep", "px_preset", keep)], "Restore", "art_reset", back, undone switch { 0 => "", 1 => "Undoes 1 change", _ => $"Deshace {undone} cambios" });
     }
 
     public static List<(string, string)> Facts(RestoreState? state)

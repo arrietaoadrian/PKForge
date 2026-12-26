@@ -31,7 +31,7 @@ public static class SaveContainerConversion
     // DeSmuME's footer (desmume/src/mc.cpp, BackupDevice::ensure): the text, six little-endian
     // words (bytes written, padded size, memory type, address size, memory size, version 0)
     // and the cookie.
-    private static readonly byte[] FooterText = Encoding.ASCII.GetBytes("|<--Snip above here to create a raw sav by excluding this DeSmuME savedata footer:");
+    private static readonly byte[] FooterText = Encoding.ASCII.GetBytes("|<--Recorte aquí arriba para crear un guardado sin formato excluyendo este pie de página de datos guardados de DeSmuME:");
     private static readonly byte[] Cookie = Encoding.ASCII.GetBytes("|-DESMUME SAVE-|");
     private static int FooterLength => FooterText.Length + 24 + Cookie.Length;
 
@@ -79,7 +79,7 @@ public static class SaveContainerConversion
         var from = Detect(bytes, fileName);
         if (from == target) return Refuse("The save is already in that format.");
         if (generation is not (1 or 2 or 3 or 4 or 5))
-            return Refuse("Only cartridge saves (Game Boy to DS) are plain memory that another emulator can take as it is.");
+            return Refuse("Sólo los cartuchos guardados (de Game Boy a DS) son memoria simple que otro emulador puede tomar tal como está.");
         if (target == SaveContainer.DeSmuME && generation is not (4 or 5))
             return Refuse("The .dsv format is for DS games only.");
 
@@ -96,14 +96,14 @@ public static class SaveContainerConversion
         byte[] back;
         try { back = Unwrap(output, target); }
         catch (InvalidDataException) { return Refuse("The converted file did not read back."); }
-        if (!back.AsSpan().SequenceEqual(raw)) return Refuse("Converting back did not give the same save, so nothing was written.");
+        if (!back.AsSpan().SequenceEqual(raw)) return Refuse("Volver a convertir no dio el mismo ahorro, por lo que no se escribió nada.");
         if (from != SaveContainer.RetroArch || !RetroArchSaveContainer.IsCompressed(bytes))
         {
             var again = Wrap(back, from, out _);
             if (again is null || !again.AsSpan().SequenceEqual(bytes))
                 return Refuse(from == SaveContainer.DeSmuME
-                    ? "This .dsv footer is not the one DeSmuME writes for its size, so it could not be rebuilt on the way back."
-                    : "Converting back did not give the same file, so nothing was written.");
+                    ? "Este pie de página .dsv no es el que escribe DeSmuME por su tamaño, por lo que no se pudo reconstruir en el camino de regreso."
+                    : "Al volver a convertir no se obtuvo el mismo archivo, por lo que no se escribió nada.");
         }
         return new SaveConversion(Path.GetFileNameWithoutExtension(fileName) + Extension(target), output, null);
     }
@@ -130,7 +130,7 @@ public static class SaveContainerConversion
         if (target != SaveContainer.DeSmuME) return raw.ToArray();
         if (DeSmuMEType(raw.Length) is not { } type)
         {
-            refusal = $"PKForge can't make a .dsv file from a save of this size.";
+            refusal = $"PKForge no puede crear un archivo .dsv a partir de un archivo guardado de este tamaño.";
             return null;
         }
         var output = new byte[raw.Length + FooterLength];

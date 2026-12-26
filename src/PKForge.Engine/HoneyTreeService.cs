@@ -130,7 +130,7 @@ public static class HoneyTreeService
     public static HoneyTree SetMunchlaxReady(ISaveEngineSession session, int index)
     {
         if (!GetMunchlaxTrees(session).Contains(index))
-            throw new InvalidOperationException($"{Locations[index]} is not a Munchlax tree for this trainer; a Munchlax caught there would be illegal.");
+            throw new InvalidOperationException($"{Locations[index]} no es un árbol de Munchlax para este entrenador; un Munchlax capturado allí sería ilegal.");
         return SetTree(session, index, CatchableTime, GroupMunchlax, 0, MunchlaxShakes);
     }
 
@@ -152,7 +152,7 @@ public static class HoneyTreeService
             return "—";
         var name = SpeciesName.GetSpeciesName(species, (int)LanguageID.English);
         return species == (ushort)PKHeX.Core.Species.Silcoon && save is SAV4DP
-            ? $"{name} (Diamond) / {SpeciesName.GetSpeciesName((ushort)(species + 2), (int)LanguageID.English)} (Pearl)"
+            ? $"{name} (Diamante) / {SpeciesName.GetSpeciesName((ushort)(species + 2), (int)LanguageID.English)} (Perla)"
             : name;
     }
 
@@ -160,5 +160,5 @@ public static class HoneyTreeService
         session is SaveEngineSession engine ? engine.SaveFile as SAV4Sinnoh : null;
 
     private static SAV4Sinnoh RequireSave(ISaveEngineSession session) =>
-        TryGetSave(session) ?? throw new NotSupportedException("Honey trees exist only in Diamond, Pearl and Platinum saves.");
+        TryGetSave(session) ?? throw new NotSupportedException("Los árboles de miel solo existen en las partidas guardadas Diamante, Perla y Platino.");
 }

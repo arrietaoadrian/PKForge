@@ -44,7 +44,7 @@ public static class NameCharset
         if (wanted.Length == 0) return true; // an empty name clears it: nothing to encode
         if (maxLength > 0 && wanted.Length > maxLength)
         {
-            problem = $"{Label(field, capital: true)}s hold at most {maxLength} characters in this game.";
+            problem = $"{Label(field, capital: true)}s tiene como máximo {maxLength} caracteres en este juego.";
             return false;
         }
 
@@ -68,8 +68,8 @@ public static class NameCharset
         var where = Label(field, capital: false);
         var save = japanese ? "This Japanese save" : "This save";
         problem = bestBad.Count == 0
-            ? $"{save} cannot store that {where} as typed."
-            : $"{save} has no {Quote(bestBad)} in its character set, so it cannot go in a {where}.";
+            ? $"{save} no puede almacenar ese {where} tal como se escribió."
+            : $"{save} no tiene {Quote(bestBad)} en su juego de caracteres, por lo que no puede ir en {where}.";
         return false;
     }
 

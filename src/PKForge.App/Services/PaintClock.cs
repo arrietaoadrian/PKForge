@@ -32,7 +32,7 @@ public static class PaintClock
         if (!On) return;
         var ms = Stopwatch.GetElapsedTime(probe.Ticks).TotalMilliseconds;
         var bytes = GC.GetAllocatedBytesForCurrentThread() - probe.Bytes;
-        Console.WriteLine($"PKF-FRAME {area.Replace(' ', '_')} {ms:0.000} {bytes}");
+        Console.WriteLine($"MARCO-PKF {area.Replace(' ', '_')} {ms:0.000} {bytes}");
 #endif
     }
 }

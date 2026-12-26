@@ -89,7 +89,7 @@ public static partial class RestoreTales
             : IdOf(who, names) is > 0 and var known ? names[known] : who;
 
         if (said.StartsWith("Safety copy", StringComparison.Ordinal)) return (RestorePoints.WentBackTo(said) is { } at
-            ? $"Went back to {at.ToString("MMM d, H:mm", CultureInfo.InvariantCulture)}" : "Went back to an earlier point", null, Whom.Nobody);
+            ? $"Regresó a {at.ToString("MMM d, H:mm", CultureInfo.InvariantCulture)}" : "Went back to an earlier point", null, Whom.Nobody);
         if (said.StartsWith("Here's your gift", StringComparison.Ordinal)) return ("Received a gift", null, Whom.Came);
         // Points made by an older version say "Generated - ".
         if (said.StartsWith("Created, ", StringComparison.Ordinal) || said.StartsWith("Made with HaX mode", StringComparison.Ordinal)
@@ -99,7 +99,7 @@ public static partial class RestoreTales
         if (Moved().Match(said) is { Success: true } move)
         {
             var (from, to) = (move.Groups[2].Value, move.Groups[3].Value);
-            return ($"Moved {Nice(move.Groups[1].Value)} {(from == to ? $"within {Place(from)}" : $"to {Place(to)}")}", move.Groups[1].Value, Whom.Named);
+            return ($"Movido {Nice(move.Groups[1].Value)} {(from == to ? $"within {Place(from)}" : $"to {Place(to)}")}", move.Groups[1].Value, Whom.Named);
         }
         foreach (var (pattern, told) in Sentences)
             if (pattern.Match(said) is { Success: true } match)
@@ -113,7 +113,7 @@ public static partial class RestoreTales
             }
         var text = Plural().Replace(Marked().Replace(said, ": $1 Pokémon"), match => match.Groups[1].Value == "1" ? $"1 {match.Groups[2].Value}" : $"{match.Groups[1].Value} {match.Groups[2].Value}{match.Groups[3].Value}");
         text = text.Replace(" -> ", " to ", StringComparison.Ordinal);
-        if (text.StartsWith("Import ", StringComparison.Ordinal)) text = "Imported " + text[7..];
+        if (text.StartsWith("Import ", StringComparison.Ordinal)) text = "Importado " + text[7..];
         return (text.EndsWith('.') && !text.EndsWith("..", StringComparison.Ordinal) ? text[..^1] : text, null, Whom.Nobody);
     }
 
@@ -121,25 +121,25 @@ public static partial class RestoreTales
 
     private static readonly (Regex Pattern, string Told)[] Sentences =
     [
-        (new(@"^Legalize (?<who>\d+) flagged (?<to>Pokémon)$"), "Legalized {0} {1}"),
-        (new(@"^Legalize (?<who>.+?) \([^()]*\)$"), "Legalized {0}"),
-        (new(@"^Edit (?<who>.+?) \([^()]*\)$"), "Edited {0}"),
-        (new(@"^Deposit (?<who>.+?) in the Bank\b"), "Sent {0} to the Bank"),
-        (new(@"^(?<who>.+?) arrived from a transfer$"), "Received {0}"),
-        (new(@"^(?<who>.+?) arrived from the bank$", RegexOptions.IgnoreCase), "Took {0} out of the Bank"),
-        (new(@"^(?<who>.+?) went back to the bank\.?$", RegexOptions.IgnoreCase), "Sent {0} to the Bank"),
-        (new(@"^(?<who>.+?) sent back: the transfer was undone$"), "Sent back {0}"),
-        (new(@"^(?<who>.+?) moved to (?:Pokémon )?(?<to>(?!box\b).+?)\.$"), "Sent {0} to {1}"),
-        (new(@"^Released (?<who>\d+ Pokémon)\. Bye-bye!$"), "Released {0}"),
-        (new(@"^(?<who>.+?) was released\. Bye-bye!$"), "Released {0}"),
-        (new(@"^(?<who>.+?) went to live in the Wilds\.$", RegexOptions.IgnoreCase), "Released {0}"),
-        (new(@"^(?<who>.+?) duplicated\.$"), "Duplicated {0}"),
-        (new(@"^(?<who>.+?) deleted\.$"), "Deleted {0}"),
-        (new(@"^(?<who>.+?) joined the game\.$"), "Created {0}"),
-        (new(@"^(?<who>.+?) now belongs to (?<to>.+?)\.$"), "Gave {0} to {1}"),
-        (new(@"^(?<who>.+?) waits in place \d+\.$"), "Put {0} in the Day Care"),
-        (new(@"^Pokéwalker: (?<who>.+?) came home$"), "{0} came back from its walk"),
-        (new(@"^Poképark daycare: (?<who>.+?) grew from level (?<to>.+)$"), "{0} grew from level {1}"),
+        (new(@"^Legalize (?<who>\d+) flagged (?<to>Pokémon)$"), "Legalizado {0} {1}"),
+        (new(@"^Legalize (?<who>.+?) \([^()]*\)$"), "Legalizado {0}"),
+        (new(@"^Edit (?<who>.+?) \([^()]*\)$"), "Editado {0}"),
+        (new(@"^Deposit (?<who>.+?) in the Bank\b"), "Enviado {0} al banco"),
+        (new(@"^(?<who>.+?) arrived from a transfer$"), "Recibido {0}"),
+        (new(@"^(?<who>.+?) arrived from the bank$", RegexOptions.IgnoreCase), "Sacó a {0} del banco"),
+        (new(@"^(?<who>.+?) went back to the bank\.?$", RegexOptions.IgnoreCase), "Enviado {0} al banco"),
+        (new(@"^(?<who>.+?) sent back: the transfer was undone$"), "Devuelto {0}"),
+        (new(@"^(?<who>.+?) moved to (?:Pokémon )?(?<to>(?!box\b).+?)\.$"), "Enviado {0} a {1}"),
+        (new(@"^Released (?<who>\d+ Pokémon)\. Bye-bye!$"), "Publicado {0}"),
+        (new(@"^(?<who>.+?) was released\. Bye-bye!$"), "Publicado {0}"),
+        (new(@"^(?<who>.+?) went to live in the Wilds\.$", RegexOptions.IgnoreCase), "Publicado {0}"),
+        (new(@"^(?<who>.+?) duplicated\.$"), "Duplicado {0}"),
+        (new(@"^(?<who>.+?) deleted\.$"), "Eliminado {0}"),
+        (new(@"^(?<who>.+?) joined the game\.$"), "Creado {0}"),
+        (new(@"^(?<who>.+?) now belongs to (?<to>.+?)\.$"), "Dio {0} a {1}"),
+        (new(@"^(?<who>.+?) waits in place \d+\.$"), "Pon {0} en la guardería"),
+        (new(@"^Pokéwalker: (?<who>.+?) came home$"), "{0} volvió de su paseo"),
+        (new(@"^Poképark daycare: (?<who>.+?) grew from level (?<to>.+)$"), "{0} creció desde el nivel {1}"),
     ];
 
     [GeneratedRegex(@"^Move (.+?): (Box \d+|[^,]+?)(?:,? Slot \d+| \d+)? -> (Box \d+|[^,]+?)(?:,? Slot \d+| \d+)?$")]

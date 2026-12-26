@@ -34,8 +34,8 @@ public static class ItemBankTransfer
         }
         catch (InvalidOperationException refused) { return new ItemBankMoveResult(false, refused.Message, 0); }
         return await CommitAsync(bank, commit, before, after, deposit.Moved,
-            $"Saved: {deposit.Name} ×{deposit.Moved} is in the Item Bank.",
-            "Not saved: the file was left as it was, and the Item Bank too.").ConfigureAwait(false);
+            $"Guardado: {deposit.Name} ×{deposit.Moved} está en el banco de objetos.",
+            "No guardado: el archivo quedó como estaba, y el Banco de Ítems también.").ConfigureAwait(false);
     }
 
     public static async Task<ItemBankMoveResult> WithdrawAsync(ISaveEngineSession session, IItemBankStore bank,
@@ -53,11 +53,11 @@ public static class ItemBankTransfer
             after = ItemBankService.Withdraw(session, before, key, amount, out moved);
         }
         catch (InvalidOperationException refused) { return new ItemBankMoveResult(false, refused.Message, 0); }
-        if (moved <= 0) return new ItemBankMoveResult(false, $"No room for {name}: the pouch is full or at this game's cap.", 0);
+        if (moved <= 0) return new ItemBankMoveResult(false, $"No hay espacio para {name}: la bolsa está llena o al límite de este juego.", 0);
         var wanted = Math.Min(amount, before.CountOf(key));
         return await CommitAsync(bank, commit, before, after, moved,
-            moved < wanted ? $"{name} ×{moved} came out: this game stops there. The rest stays banked." : $"Saved: {name} ×{moved} from the Item Bank.",
-            "Not saved: the file was left as it was, the items stay banked.").ConfigureAwait(false);
+            moved < wanted ? $"Salió {name} ×{moved}: este juego termina ahí. El resto se queda bancarizado." : $"Guardado: {name} ×{moved} del Banco de objetos.",
+            "No guardado: el archivo quedó como estaba, los elementos quedan bancarizados.").ConfigureAwait(false);
     }
 
     /// <summary>Throws banked items away: the bank alone changes, no save is touched.</summary>
@@ -72,7 +72,7 @@ public static class ItemBankTransfer
         });
         return gone <= 0
             ? new ItemBankMoveResult(false, "The Item Bank holds none.", 0)
-            : new ItemBankMoveResult(true, $"{name} ×{gone} thrown away.", gone);
+            : new ItemBankMoveResult(true, $"{name} ×{gone} desechado.", gone);
     }
 
     private static async Task<ItemBankMoveResult> CommitAsync(IItemBankStore bank, Func<Task> commit, ItemBank before, ItemBank after,
@@ -97,7 +97,7 @@ public static class ItemBankTransfer
             try { bank.Update(current => ItemBank.ThreeWay(after, current, before)); }
             catch (Exception restore) when (restore is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
             {
-                return new ItemBankMoveResult(false, ErrorText.After($"{undone} The Item Bank couldn't be put back.", restore), 0);
+                return new ItemBankMoveResult(false, ErrorText.After($"{undone} No se pudo devolver el banco de objetos.", restore), 0);
             }
             return new ItemBankMoveResult(false, $"{undone} {ErrorText.Plain(error)}", 0);
         }

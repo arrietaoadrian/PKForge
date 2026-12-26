@@ -118,45 +118,45 @@ public static class TeamCheck
         if (team.Count == 0) return tips;
 
         foreach (var row in rows.Where(r => r.IsHole).OrderByDescending(r => r.Weak))
-            tips.Add(new TeamTip($"{row.Weak} of {team.Count} are weak to {TypeFacts.Name(row.Type)} and none resists it.",
-                $"A {TypeFacts.Name(row.Type)} attack threatens most of the team and has no safe switch-in."));
+            tips.Add(new TeamTip($"{row.Weak} de {team.Count} son débiles ante {TypeFacts.Name(row.Type)} y ninguno lo resiste.",
+                $"Un ataque {TypeFacts.Name(row.Type)} amenaza a la mayor parte del equipo y no tiene un cambio seguro."));
 
         foreach (var row in rows.Where(r => !r.IsHole && r.Weak >= 3 && r.Weak * 2 > team.Count).OrderByDescending(r => r.Weak))
-            tips.Add(new TeamTip($"{row.Weak} of {team.Count} are weak to {TypeFacts.Name(row.Type)}.",
-                (row.Resist + row.Immune) switch { 0 => "Nobody takes it well.", 1 => "Only 1 takes it well.", var well => $"Only {well} take it well." }));
+            tips.Add(new TeamTip($"{row.Weak} de {team.Count} son débiles frente a {TypeFacts.Name(row.Type)}.",
+                (row.Resist + row.Immune) switch { 0 => "Nobody takes it well.", 1 => "Only 1 takes it well.", var well => $"Sólo {well} lo toma bien." }));
 
         if (coverage.HasAttacks && coverage.Resisted.Count + coverage.Immune.Count > 0)
         {
             var walls = coverage.Resisted.Concat(coverage.Immune).Select(TypeFacts.Name);
-            tips.Add(new TeamTip($"No attack of the team hits {string.Join(", ", walls)} for more than half.",
-                "Checked over every damaging move of every member, against each single type."));
+            tips.Add(new TeamTip($"Ningún ataque del equipo alcanza a {string.Join(", ", walls)} durante más de la mitad.",
+                "Comprobado cada movimiento dañino de cada miembro, contra cada tipo."));
         }
 
         foreach (var member in team)
         {
             var attacks = member.Moves.Where(m => m.Damaging).ToList();
             if (member.Moves.Count > 0 && attacks.Count == 0)
-                tips.Add(new TeamTip($"{member.Name} has no attacking move.", "Only status moves: it cannot pressure anything by itself."));
+                tips.Add(new TeamTip($"{member.Name} no tiene ningún movimiento de ataque.", "Only status moves: it cannot pressure anything by itself."));
             else if (attacks.Count > 0 && !attacks.Any(a => member.Types.Contains(a.Type)))
-                tips.Add(new TeamTip($"{member.Name} runs no move of its own type.",
+                tips.Add(new TeamTip($"{member.Name} no ejecuta ningún movimiento de su propio tipo.",
                     "Same-type moves hit 1.5 times as hard (STAB)."));
             if (generation >= 2 && string.IsNullOrEmpty(member.Item))
-                tips.Add(new TeamTip($"{member.Name} holds no item.", "Every Pokémon can hold one item in battle."));
+                tips.Add(new TeamTip($"{member.Name} no tiene ningún objeto.", "Every Pokémon can hold one item in battle."));
             if (member.Item is { } item && item.StartsWith("Choice ", StringComparison.Ordinal)
                 && member.Moves.Any(m => m.Category == MoveCategory.Status && m.Move is not (271 or 415))) // Trick, Switcheroo
-                tips.Add(new TeamTip($"{member.Name} holds {item} with a status move.",
+                tips.Add(new TeamTip($"{member.Name} retiene a {item} con un movimiento de estado.",
                     "A Choice item locks it into the first move it uses."));
             if (format is not null && usage.FirstOrDefault(u => u.Mon == member.Mon) is { Items.Count: > 0 } common
                 && common.Items[0] is { Part: >= 0.4 } top && !string.Equals(top.Value, member.Item, StringComparison.OrdinalIgnoreCase))
-                tips.Add(new TeamTip($"Most {format.Label} {member.Name} hold {top.Value}; yours holds {member.Item ?? "nothing"}.",
-                    string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{top.Part * 100:0}% of its sets in the usage numbers.")));
+                tips.Add(new TeamTip($"La mayoría de {format.Label} {member.Name} tienen {top.Value}; el tuyo tiene {member.Item ?? "nothing"}.",
+                    string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{top.Part * 100:0}% de sus conjuntos en las cifras de uso.")));
         }
 
         if (threats.Count > 0)
         {
             var worst = threats[0];
-            var name = speciesName?.Invoke(worst.Mon) ?? $"the #{RankOf(usage, worst.Mon)} Pokémon";
-            tips.Add(new TeamTip($"Watch for {name} (#{RankOf(usage, worst.Mon)} in {format?.Label}): it hits {worst.HitsSuperEffective.Count} of yours super-effectively.",
+            var name = speciesName?.Invoke(worst.Mon) ?? $"el Pokémon #{RankOf(usage, worst.Mon)}";
+            tips.Add(new TeamTip($"Esté atento a {name} (#{RankOf(usage, worst.Mon)} en {format?.Label}): golpea a {worst.HitsSuperEffective.Count} suyos de manera súper efectiva.",
                 "From its moves carried on a fifth or more of its sets."));
         }
         return tips;

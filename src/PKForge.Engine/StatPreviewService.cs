@@ -30,7 +30,7 @@ public sealed class StatPreviewService : IStatPreviewService
             : session.GetBaseStats(species);
         level = Math.Clamp(level, 1, 100);
         var preview = NatureStatMath.Preview(baseStats, level, [31, 31, 31, 31, 31, 31], [0, 0, 0, 0, 0, 0], -1,
-            $"Lv.{level} · 31 IVs · 0 EVs \u00b7 vs neutral");
+            $"Nivel{level} · 31 IV · 0 EV · frente a neutral");
         // ROM hacks number their species their own way: only the official games get the sprite.
         return session is SaveEngineSession && species < GameInfo.Strings.specieslist.Length
             ? preview with { Look = PokemonForms.Look(session, species, Math.Max(0, form)), Name = GameInfo.Strings.specieslist[species], Level = level }
@@ -86,7 +86,7 @@ public sealed class StatPreviewService : IStatPreviewService
             byNature[n] = StatsWithNature(work, (Nature)n);
 
         var minted = work.Format >= 8 && work.StatAlignment != work.Nature;
-        var basis = $"Lv.{work.CurrentLevel} · {(overrides is null ? "its" : "edited")} IVs/{TrainingLabel(work)}";
+        var basis = $"Nivel{work.CurrentLevel} · {(overrides is null ? "its" : "edited")} IV/{TrainingLabel(work)}";
         return new NatureStatPreview((int)work.Nature, minted ? (int)work.StatAlignment : null, basis,
             AppOrder(Compute(work.Clone())), byNature)
         {
@@ -139,7 +139,7 @@ public sealed class StatPreviewService : IStatPreviewService
         var ivs = overrides?.IVs is { Count: 6 } i ? i : detail.IVs;
         var evs = overrides?.EVs is { Count: 6 } e ? e : detail.EVs;
         return NatureStatMath.Preview(session.GetBaseStats(species), level, ivs, evs, detail.Nature,
-            $"Lv.{Math.Clamp(level, 1, 100)} · {(overrides is null ? "its" : "edited")} IVs/EVs")
+            $"Nivel{Math.Clamp(level, 1, 100)} · {(overrides is null ? "its" : "edited")} IV/EV")
             with { Name = species == detail.Species ? detail.SpeciesName : null, Level = Math.Clamp(level, 1, 100) };
     }
 }

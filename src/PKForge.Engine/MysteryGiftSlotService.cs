@@ -61,7 +61,7 @@ public static class MysteryGiftSlotService
 
     private static SaveFile Save(ISaveEngineSession session) => session is SaveEngineSession engine
         ? engine.SaveFile
-        : throw new NotSupportedException("This save has no Mystery Gift card storage PKForge can edit.");
+        : throw new NotSupportedException("Este guardado no tiene almacenamiento de tarjeta de regalo misteriosa que PKForge pueda editar.");
 
     public static GiftAlbum? Load(ISaveEngineSession session)
     {
@@ -131,9 +131,9 @@ public static class MysteryGiftSlotService
         }
         var index = replace ?? FirstEmpty(album, target);
         if (index is null)
-            return new GenerationOutcome(false, $"Every {target} slot is taken: delete a card or replace one.");
+            return new GenerationOutcome(false, $"Se ocupa cada {target} espacio: elimine una tarjeta o reemplace una.");
         if ((uint)index.Value >= (uint)album.Length || album[index.Value].Type != target)
-            return new GenerationOutcome(false, $"Slot {index.Value + 1} cannot hold a {target} card.");
+            return new GenerationOutcome(false, $"La ranura {index.Value + 1} no puede contener una tarjeta {target}.");
 
         var card = (DataMysteryGift)gift.Clone();
         if (card is not WR7) card.GiftUsed = false;
@@ -152,8 +152,8 @@ public static class MysteryGiftSlotService
         if (storage is IMysteryGiftFlags flags && card.CardID > 0 && card.CardID < flags.MysteryGiftReceivedFlagMax)
             flags.SetMysteryGiftReceivedFlag(card.CardID, true);
         EndAccess(storage);
-        var title = TitleOf(card, $"Card #{card.CardID:0000}");
-        return new GenerationOutcome(true, $"{title} is waiting in slot {index.Value + 1}: collect it from the delivery person in game.");
+        var title = TitleOf(card, $"Tarjeta #{card.CardID:0000}");
+        return new GenerationOutcome(true, $"{title} está esperando en el espacio {index.Value + 1}: recógelo del repartidor en el juego.");
     }
 
     /// <summary>Clears a slot; later cards of the same format move up, as the game keeps them packed.</summary>
@@ -165,15 +165,15 @@ public static class MysteryGiftSlotService
         if ((uint)slot >= (uint)album.Length || album[slot].IsEmpty)
         {
             EndAccess(storage);
-            return new GenerationOutcome(false, $"Slot {slot + 1} is already empty.");
+            return new GenerationOutcome(false, $"El espacio {slot + 1} ya está vacío.");
         }
-        var title = TitleOf(album[slot], $"Slot {slot + 1}");
+        var title = TitleOf(album[slot], $"Ranura {slot + 1}");
         album[slot].Clear();
         for (var i = slot; i + 1 < album.Length && !album[i + 1].IsEmpty && album[i + 1].Type == album[i].Type; i++)
             (album[i], album[i + 1]) = (album[i + 1], album[i]);
         Commit(storage, Save(session), album);
         EndAccess(storage);
-        return new GenerationOutcome(true, $"{title} deleted.");
+        return new GenerationOutcome(true, $"{title} eliminado.");
     }
 
     public static GenerationOutcome SetReceivedFlag(ISaveEngineSession session, int cardId, bool value)
@@ -181,22 +181,22 @@ public static class MysteryGiftSlotService
         if (Storage(session) is not IMysteryGiftFlags flags)
             return new GenerationOutcome(false, "This game keeps no received-gift flags.");
         if (cardId < 1 || cardId >= flags.MysteryGiftReceivedFlagMax)
-            return new GenerationOutcome(false, $"Card numbers go from 1 to {flags.MysteryGiftReceivedFlagMax - 1}.");
+            return new GenerationOutcome(false, $"Los números de tarjeta van del 1 al {flags.MysteryGiftReceivedFlagMax - 1}.");
         flags.SetMysteryGiftReceivedFlag(cardId, value);
         EndAccess((IMysteryGiftStorage)flags);
         return new GenerationOutcome(true, value
-            ? $"Card #{cardId:0000} marked as received."
-            : $"Card #{cardId:0000} can be received again.");
+            ? $"Tarjeta #{cardId:0000} marcada como recibida."
+            : $"La tarjeta #{cardId:0000} se puede recibir nuevamente.");
     }
 
     private static string? Refusal(DataMysteryGift gift, SaveFile save)
     {
         if (gift.Generation != save.Generation || gift.Context != save.Context)
-            return $"This is a Generation {gift.Generation} {gift.Type} card; this save is Generation {save.Generation} ({save.Version}).";
+            return $"Esta es una tarjeta de Generación {gift.Generation} {gift.Type}; este guardado es la Generación {save.Generation} ({save.Version}).";
         if (gift is PCD { IsLockCapsule: true })
-            return "The Lock Capsule card has its own slot; PKForge does not write it.";
+            return "La tarjeta Lock Capsule tiene su propia ranura; PKForge no lo escribe.";
         if (gift is PCD { CanConvertToPGT: false })
-            return "This PCD card carries no gift the delivery man can hand out.";
+            return "Esta tarjeta PCD no incluye ningún regalo que el repartidor pueda entregar.";
         if (!gift.IsCardCompatible(save, out var message))
             return string.IsNullOrWhiteSpace(message) ? "This card is not compatible with this game." : message;
         return null;
@@ -207,7 +207,7 @@ public static class MysteryGiftSlotService
 
     private static string? WrongFormat(DataMysteryGift[] album, string format) =>
         album.Any(g => g.Type == format) ? null
-            : $"This game's slots hold {album[0].Type} cards, not {format}.";
+            : $"Las máquinas tragamonedas de este juego contienen {album[0].Type} cartas, no {format}.";
 
     private static DataMysteryGift[] Album(IMysteryGiftStorage storage)
     {
@@ -249,7 +249,7 @@ public static class MysteryGiftSlotService
         bool used;
         try { used = gift is not WR7 && gift.GiftUsed; }
         catch (Exception e) when (e is not OutOfMemoryException) { used = false; }
-        return new GiftSlot(index, gift.Type, false, Math.Max(0, gift.CardID), TitleOf(gift, $"Slot {index + 1}"),
+        return new GiftSlot(index, gift.Type, false, Math.Max(0, gift.CardID), TitleOf(gift, $"Ranura {index + 1}"),
             entity, entity ? gift.Species : 0, entity ? gift.LevelMin : 0, used);
     }
 

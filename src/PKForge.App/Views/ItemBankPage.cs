@@ -186,7 +186,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
             if (!ItemBankService.IsSupported(session))
             {
                 session.Dispose();
-                Report($"{target.GameLabel}: the Item Bank can't read this game's bag.");
+                Report($"{target.GameLabel}: el banco de objetos no puede leer la bolsa de este juego.");
                 return;
             }
             _view?.Dispose();
@@ -202,7 +202,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException
                                           or NotSupportedException or InvalidDataException or ArgumentException)
         {
-            Report(Domain.ErrorText.After($"{target.GameLabel} couldn't be opened.", error));
+            Report(Domain.ErrorText.After($"{target.GameLabel} no se pudo abrir.", error));
             return;
         }
         _tab = Math.Max(0, _tabs.IndexOf(keep));
@@ -244,7 +244,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
             {
-                Report(Domain.ErrorText.After($"{target.GameLabel} couldn't be read again.", error));
+                Report(Domain.ErrorText.After($"{target.GameLabel} no se pudo volver a leer.", error));
             }
         }
         Rebuild();
@@ -278,7 +278,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
     private string? Note(ItemBankLine line)
     {
         if (line.Bank is { Reason: not null } row)
-            return ItemBankKeys.IsMachineKey(row.Entry.Key) ? $"Only in {Short(ItemBankShelf.LatestGame(row.Entry))}" : $"Not in {Short(_targetTitle ?? "this game")}";
+            return ItemBankKeys.IsMachineKey(row.Entry.Key) ? $"Sólo en {Short(ItemBankShelf.LatestGame(row.Entry))}" : $"No en {Short(_targetTitle ?? "this game")}";
         if (line.Bank is null && line.Bag is { Kept: not null } item)
             return item.Pouch == "KeyItems" ? "Key item" : "Stays here";
         return null;
@@ -363,7 +363,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         else
         {
             if (held > 0 && line!.Bag!.Kept is null) keys.Add(("◀", "To the Bank"));
-            if (banked > 0) keys.Add(("▶", game.Length > 0 && line!.Bank!.Reason is null ? $"To {game}" : "Throw away"));
+            if (banked > 0) keys.Add(("▶", game.Length > 0 && line!.Bank!.Reason is null ? $"A {game}" : "Throw away"));
             keys.Add(("B", _query.Length > 0 ? "Clear search" : "Back"));
         }
         var shut = !HardcoreMode.Guard.CanEditInventory;
@@ -373,19 +373,19 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
             Pouches = [.. _tabs.Select((p, i) => PouchOf(p, CountIn(p, i)))],
             Pouch = _tab,
             Game = _targetTitle is null ? "No game" : game,
-            Under = _targetTitle is null ? "" : _trainer.Length > 0 ? $"{_trainer}'s bag" : "The bag",
+            Under = _targetTitle is null ? "" : _trainer.Length > 0 ? $"bolso de {_trainer}" : "The bag",
             Change = _targetTitle is null ? "Choose" : "Change",
             GameIcon = _target is { } save ? AutopilotArt.Save(save, _frame.Request) : null,
             Hero = _target is { } shown ? AutopilotArt.HeroOf(shown, _frame.Request) : null,
-            LeftLabel = "Bank",
+            LeftLabel = "Banco",
             RightLabel = _targetTitle is null ? "" : "In the bag",
             LeftCount = banked - _push,
             RightCount = held + _push,
             Ticks = ticks,
             Say = _push != 0
-                ? [refusal ?? (_push > 0 ? $"Send {_push} to {game}" : $"Take {-_push} from {game}")]
+                ? [refusal ?? (_push > 0 ? $"Enviar {_push} a {game}" : $"Toma {-_push} de {game}")]
                 : line is null ? EmptyHint() : About(line.Bank?.Entry.Name ?? line.Name),
-            Empty = _query.Length > 0 ? $"No \"{_query}\"" : "Nothing here",
+            Empty = _query.Length > 0 ? $"Sin \"{_query}\"" : "Nothing here",
             Legs = [new("key:+", "Make items"), new("key:-", "Search"), new("key:Y", _sort switch { ItemBankSort.Count => "By count", ItemBankSort.Recent => "Latest", ItemBankSort.Game => "By game", _ => "By name" })],
             Leg = 0,
             Keys = keys,
@@ -436,16 +436,16 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         {
             var item = MakeItem;
             _lower.Show(PouchOf(_makeTabs[_makeTab], 0).Title, "In the Bank", "", _makeViews, _makeCursor,
-                item is null ? "" : $"{BagPouchLooks.Of(item.Pouch).Title} · up to {item.Recipe.StackCap}",
-                item is null ? "" : ItemBankKeys.IsMachineKey(item.Recipe.Key) ? "Goes to these games only" : $"Gen {item.Recipe.Generation} games and later",
+                item is null ? "" : $"{BagPouchLooks.Of(item.Pouch).Title} · hasta {item.Recipe.StackCap}",
+                item is null ? "" : ItemBankKeys.IsMachineKey(item.Recipe.Key) ? "Goes to these games only" : $"Juegos de la generación {item.Recipe.Generation} y posteriores",
                 item is null ? "" : Text(item.EnglishName) ?? "");
             return;
         }
         var line = Line;
         var pouch = line?.Bag?.Pouch ?? line?.Bank?.Place?.Pouch;
-        _lower.Show(PouchOf(_tabs[_tab], 0).Title, _targetTitle is null ? "In the Bank" : "Bank above", _targetTitle is null ? "" : $"{Short(_targetTitle)} below", _views, _cursor,
+        _lower.Show(PouchOf(_tabs[_tab], 0).Title, _targetTitle is null ? "In the Bank" : "Bank above", _targetTitle is null ? "" : $"{Short(_targetTitle)} a continuación", _views, _cursor,
             line is null ? "" : pouch is null ? line.Name : $"{line.Name} · {BagPouchLooks.Of(pouch).Title}",
-            line?.Bank is { } row ? $"From {ItemBankShelf.Origins(row.Entry)}" : "",
+            line?.Bank is { } row ? $"Desde {ItemBankShelf.Origins(row.Entry)}" : "",
             line is null ? "" : line.Bank?.Reason ?? line.Bag?.Kept ?? Text(line.Bank?.Entry.Name ?? line.Name) ?? "");
     }
 
@@ -471,7 +471,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         var refusal = _make > 0 ? MakeRefusal() : null;
         var label = (_makeFamily?.Label ?? "").Split(" / ");
         List<(string, string)> keys = _make == 0 ? [("A", "Make"), ("B", _makeQuery.Length > 0 ? "Clear search" : "Back")]
-            : refusal is null ? [("A", $"Make {_make}"), ("LR", "10 at a time"), ("Y", "All"), ("B", "Cancel")] : [("B", "Cancel")];
+            : refusal is null ? [("A", $"Hacer {_make}"), ("LR", "10 at a time"), ("Y", "All"), ("B", "Cancel")] : [("B", "Cancel")];
         return new ItemScene
         {
             Making = true,
@@ -483,12 +483,12 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
             Change = "Change",
             GameIcon = AutopilotArt.Game(label[0], _frame.Request),
             LeftLabel = "Make",
-            RightLabel = "Bank",
+            RightLabel = "Banco",
             LeftCount = _make,
             RightCount = banked + _make,
             Ticks = _make > 0 ? new ItemTicks(0, _make, banked) : null,
-            Say = _make > 0 ? [refusal ?? $"Make {_make} for the Bank"] : item is null ? ["Try part of its name."] : About(item.EnglishName),
-            Empty = _makeQuery.Length > 0 ? $"No \"{_makeQuery}\"" : "Nothing here",
+            Say = _make > 0 ? [refusal ?? $"Haz {_make} para el banco"] : item is null ? ["Try part of its name."] : About(item.EnglishName),
+            Empty = _makeQuery.Length > 0 ? $"Sin \"{_makeQuery}\"" : "Nothing here",
             Legs = [new("key:+", "Done"), new("key:-", "Search")],
             Leg = 0,
             Keys = keys,
@@ -545,7 +545,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         if (_busy || Line is not { } line) return;
         if (by < 0 && _push <= 0)
         {
-            if (line.Bag is null) { if (_push == 0) Report(_targetTitle is null ? "Choose a game to take items from." : $"{Short(_targetTitle)} has none."); return; }
+            if (line.Bag is null) { if (_push == 0) Report(_targetTitle is null ? "Choose a game to take items from." : $"{Short(_targetTitle)} no tiene ninguno."); return; }
             if (line.Bag.Kept is { } kept) { Report(kept); return; }
         }
         if (by > 0 && _push >= 0 && line.Bank is null)
@@ -599,7 +599,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         var labels = BankPage.TransferLabels(shelf);
         // Twin saves are long labels: the file and its folder underneath tell them apart at a glance.
         var games = await GameIcons.OfAllAsync(shelf);
-        var options = shelf.Select((save, i) => new PadOption(save.DocumentId == open ? $"{labels[i]} (open)" : labels[i],
+        var options = shelf.Select((save, i) => new PadOption(save.DocumentId == open ? $"{labels[i]} (abierto)" : labels[i],
             IconPath: "game", Detail: SaveTargets.Detail(save), Game: games[i])).ToArray();
         var start = _target is { } now ? Math.Max(0, shelf.ToList().FindIndex(s => s.DocumentId == now.DocumentId)) : 0;
         var choice = await PadMenu.ShowAtAsync(_hostGrid, "Trade items with", null, start, options);
@@ -616,10 +616,10 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         if (Refusal() is { } refusal) { Report(refusal); return; }
         var amount = Math.Abs(_push);
         if (_push > 0 && line.Bank is { } banked)
-            await MoveAsync($"{banked.Name} ×{amount} from the Item Bank", (session, commit) =>
+            await MoveAsync($"{banked.Name} ×{amount} del banco de objetos", (session, commit) =>
                 ItemBankTransfer.WithdrawAsync(session, _store!, commit, banked.Entry.Key, amount, banked.Name));
         else if (_push < 0 && line.Bag is { } item)
-            await MoveAsync($"{item.Name} ×{amount} sent to the Item Bank", (session, commit) =>
+            await MoveAsync($"{item.Name} ×{amount} enviado al banco de objetos", (session, commit) =>
                 ItemBankTransfer.DepositAsync(session, _store!, commit, item.Pouch, item.Id, amount));
     }
 
@@ -652,19 +652,19 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
                     await _boxes.LoadChangedAsync(live);
                     said = _boxes.Status;
                 }
-                else said = $"{target.FileName} has unsaved changes. Save or undo them first.";
+                else said = $"{target.FileName} tiene cambios sin guardar. Guárdelos o deshazlos primero.";
             }
             else
             {
                 var result = await move(session, () => _transfer.WriteGameAsync(target, snapshot, session, description));
                 // The live session was reopened from the written file: the boxes read it again.
                 if (isOpen) _boxes?.RefreshFromCurrentSession();
-                said = result.Success ? $"{result.Message} Restart the game to see it." : result.Message;
+                said = result.Success ? $"{result.Message} Reinicia el juego para verlo." : result.Message;
             }
         }
         catch (Exception error)
         {
-            said = $"Not saved. {Domain.ErrorText.Plain(error)}";
+            said = $"No salvo. {Domain.ErrorText.Plain(error)}";
             AppLog.Error("item-bank", "An Item Bank move failed", error);
         }
         finally
@@ -679,7 +679,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
     {
         if (_store is null || _push <= 0 || Line?.Bank is not { } row) return;
         var amount = Math.Min(_push, row.Entry.Count);
-        if (!await PadMenu.ConfirmAsync(_hostGrid, $"Throw away {row.Name} ×{amount}?",
+        if (!await PadMenu.ConfirmAsync(_hostGrid, $"¿Desechar {row.Name} ×{amount}?",
             "Can't be undone.", "Throw away")) return;
         try
         {
@@ -736,7 +736,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
         var families = ItemBankCatalog.Families;
         // A group of games shows its own picture, else its first game's.
         var games = await Task.WhenAll(families.Select(async f => await GameIcons.OfAsync(f.Label) ?? await GameIcons.OfAsync(f.Games.Split(", ")[0])));
-        var options = families.Select((f, i) => new PadOption(f.Label, IconPath: "game", Detail: $"Gen {f.Generation} · {f.Games}", Game: games[i])).ToArray();
+        var options = families.Select((f, i) => new PadOption(f.Label, IconPath: "game", Detail: $"Generación {f.Generation} · {f.Games}", Game: games[i])).ToArray();
         var start = _makeFamily is { } now ? Math.Max(0, families.ToList().FindIndex(f => f.Id == now.Id)) : families.Count - 1;
         var choice = await PadMenu.ShowAtAsync(_hostGrid, "Make items for which games?", subtitle, start, options);
         var index = Array.FindIndex(options, o => o.Label == choice);
@@ -748,13 +748,13 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
     private async Task<bool> LoadFamilyAsync(ItemBankFamily family)
     {
         _busy = true;
-        Busy($"Reading {family.Label}'s items…");
+        Busy($"Leyendo los elementos de {family.Label}...");
         IReadOnlyList<ItemBankCatalogItem> catalog;
         try { catalog = await Task.Run(() => ItemBankCatalog.Items(family)); }
         catch (Exception error)
         {
-            AppLog.Error("item-bank", $"Reading {family.Label}'s items failed", error);
-            Report(Domain.ErrorText.After($"{family.Label}: its items couldn't be read.", error));
+            AppLog.Error("item-bank", $"Error al leer los elementos de {family.Label}", error);
+            Report(Domain.ErrorText.After($"{family.Label}: sus elementos no se pudieron leer.", error));
             return false;
         }
         finally { _busy = false; }
@@ -812,7 +812,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
 
     private async Task SearchMakerAsync()
     {
-        var typed = await TextPopup.ShowLineAsync(_hostGrid, $"Search {_makeFamily?.Label}'s items", "Part of the item's name", _makeQuery, confirm: "Search");
+        var typed = await TextPopup.ShowLineAsync(_hostGrid, $"Buscar elementos de {_makeFamily?.Label}", "Part of the item's name", _makeQuery, confirm: "Search");
         if (typed is null) return;
         SetMakeQuery(typed.Trim());
     }
@@ -846,7 +846,7 @@ public sealed partial class ItemBankPage : ContentPage, IPadHandler
             _store.Save(made);
             _bank = made;
             _lastMade = item.Recipe.Key;
-            Report($"{item.Recipe.Name} ×{_make} added to the Item Bank.");
+            Report($"{item.Recipe.Name} ×{_make} agregado al banco de objetos.");
             _make = 0;
             ViewMaker();
         }

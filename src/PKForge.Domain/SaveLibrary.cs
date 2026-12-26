@@ -144,7 +144,7 @@ public static class SaveLibrary
         var parts = new List<string>(3);
         if (!string.IsNullOrWhiteSpace(save.FolderHint)) parts.Add(save.FolderHint!);
         parts.Add(save.FileName);
-        if (save.LastModified is { } modified) parts.Add($"changed {RestorePoints.When(modified, now)}");
+        if (save.LastModified is { } modified) parts.Add($"cambiado {RestorePoints.When(modified, now)}");
         return string.Join(" · ", parts);
     }
 
@@ -249,7 +249,7 @@ public static class SaveInsights
         var (stem, extension) = dot > 0 ? (fileName[..dot], fileName[dot..]) : (fileName, "");
         for (var n = 1; ; n++)
         {
-            var candidate = n == 1 ? $"{stem} (copy){extension}" : $"{stem} (copy {n}){extension}";
+            var candidate = n == 1 ? $"{stem} (copiar){extension}" : $"{stem} (copiar {n}){extension}";
             if (!taken.Contains(candidate)) return candidate;
         }
     }

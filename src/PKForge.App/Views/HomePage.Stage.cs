@@ -192,7 +192,7 @@ public sealed partial class HomePage
             Word(c, "Achievements", plate.Left + 42, plate.MidY, label, UiTokens.Ink0);
             Word(c, _achievementsCount.Text ?? "", plate.Right - 13, plate.MidY, label, UiTokens.InkSoft, SKTextAlign.Right);
             Key("-", at.Tops[1]);
-            Word(c, $"Filter · {_viewModel.Filter.Caption}", Tab(at.Tops[2]).MidX, y, label, UiTokens.Ink0, SKTextAlign.Center);
+            Word(c, $"Filtrar · {_viewModel.Filter.Caption}", Tab(at.Tops[2]).MidX, y, label, UiTokens.Ink0, SKTextAlign.Center);
             Key("R", at.Tops[3]);
             Word(c, "Restore points", Tab(at.Tops[4]).MidX, y, label, UiTokens.Ink0, SKTextAlign.Center);
         }
@@ -364,7 +364,7 @@ public sealed partial class HomePage
         {
             SKImage? image = null;
             try { image = await GameIcons.OfAsync(save); }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { AppLog.Warn("art", $"A cover could not be read: {error.Message}"); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { AppLog.Warn("art", $"No se pudo leer una portada: {error.Message}"); }
             _stageCovers[save.DocumentId] = (image, true);
             StageChanged?.Invoke();
         }

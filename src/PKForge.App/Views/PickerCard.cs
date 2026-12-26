@@ -139,7 +139,7 @@ internal static class PickerCard
         var rows = new List<(int, SKRect)>();
         if (scene.Count == 0)
         {
-            var empty = scene.Query.Length > 0 ? $"Nothing matches \"{scene.Query}\"." : "Nothing to pick here.";
+            var empty = scene.Query.Length > 0 ? $"Nada coincide con \"{scene.Query}\"." : "Nothing to pick here.";
             MenuPaint.Shadowed(c, SummaryInk.Fit(empty, NameSize, list.Width - 40), list.MidX, SummaryInk.Center(list.MidY, NameSize), NameSize,
                 Pksm.InkSoft, SKTextAlign.Center);
         }

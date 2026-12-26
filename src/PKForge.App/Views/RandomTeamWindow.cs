@@ -53,7 +53,7 @@ internal sealed class RandomTeamWindow : DialWindow
         void Line(string key, string name, string value, Action take, float top) =>
             Add(Cell(key, EditKind.Line) with { Left = Left, Right = Right, Top = top, Bottom = top + 34, Value = name, End = value }, new Stop(() => { take(); return Task.CompletedTask; }, name));
         Line("size", "Team size", $"{_count}", () => Size(_count % 6 + 1), 50);
-        Line("band", "Level", _band < 0 ? $"Lv {_level}" : Bands[_band].Name, () => Band((_band + 1) % Bands.Length), 88);
+        Line("band", "Level", _band < 0 ? $"Nivel {_level}" : Bands[_band].Name, () => Band((_band + 1) % Bands.Length), 88);
         Add(Cell("level", EditKind.Line) with { Left = Left, Right = Right, Top = 126, Bottom = 160, Value = "Pick a level" }, new Stop(LevelAsync, "Pick a level"));
         Line("legends", "No legendaries", _noLegends ? "On" : "Off", Legends, 164);
         Line("twins", "No duplicates", _noTwins ? "On" : "Off", Twins, 202);
@@ -64,7 +64,7 @@ internal sealed class RandomTeamWindow : DialWindow
 
     protected override IReadOnlyList<TouchSlice> Slices() => [];
 
-    protected override EditScene Dress(EditScene scene) => scene with { Changes = [.. _team.Select(m => new EditChange(new(m.Species, 0, false), _names[m.Species], $"Lv {m.Level}", ""))] };
+    protected override EditScene Dress(EditScene scene) => scene with { Changes = [.. _team.Select(m => new EditChange(new(m.Species, 0, false), _names[m.Species], $"Nivel {m.Level}", ""))] };
 
     private void Again()
     {
@@ -127,7 +127,7 @@ internal sealed class RandomTeamWindow : DialWindow
         }
         Plates(62, [.. Enumerable.Range(1, 6).Select(i => ($"{i}", i == _count, 24f, (Action)(() => Size(i))))], false);
         Plates(130, [.. Enumerable.Range(0, 3).Select(i => (Bands[i].Name, i == _band, 24f, (Action)(() => Band(i))))], false);
-        Plates(177, [(Bands[3].Name, _band == 3, 24, () => Band(3)), (_band < 0 ? $"Lv {_level}" : "Pick a level", _band < 0, 24, () => Run(LevelAsync))], false);
+        Plates(177, [(Bands[3].Name, _band == 3, 24, () => Band(3)), (_band < 0 ? $"Nivel {_level}" : "Pick a level", _band < 0, 24, () => Run(LevelAsync))], false);
         Flip(245, "No legendaries", _noLegends, Legends, aim == "legends");
         Flip(292, "No duplicates", _noTwins, Twins, aim == "twins");
         a.Title("Random team", 62, 190);
@@ -201,6 +201,6 @@ internal sealed class RandomTeamWindow : DialWindow
         var x = TouchArt.Across(shape, y1 - 28).Left + 9;
         var (name, size) = TouchArt.Sized(_names[mon.Species], TouchArt.Across(shape, y1 - 28).Right - x - 6);
         a.A.Text(name, x, y1 - 28, SKColors.White, size);
-        a.A.Text($"Lv {mon.Level}", TouchArt.Across(shape, y1 - 7).Left + 9, y1 - 7, new(168, 192, 236));
+        a.A.Text($"Nivel {mon.Level}", TouchArt.Across(shape, y1 - 7).Left + 9, y1 - 7, new(168, 192, 236));
     }
 }

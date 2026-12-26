@@ -145,7 +145,7 @@ public static class LivePark
             if (snapshot.Residents.Length == 0) lines.Add(ParkWidget.Fit(size == ParkWidgetSize.Small ? "Empty. Tap to invite!" : EmptyLine, characters));
             else lines.AddRange(snapshot.Moments.Where(m => !string.IsNullOrWhiteSpace(m)).Take(lineCount).Select(m => ParkWidget.Fit(m, characters)));
             if (lines.Count == 0)
-                lines.Add(ParkWidget.Fit(snapshot.Residents.Length == 1 ? $"{snapshot.Residents[0].Name} lives in the park" : $"{snapshot.Residents.Length} Pokémon live in the park", characters));
+                lines.Add(ParkWidget.Fit(snapshot.Residents.Length == 1 ? $"{snapshot.Residents[0].Name} vive en el parque" : $"{snapshot.Residents.Length} Pokémon viven en el parque", characters));
         }
         var title = size == ParkWidgetSize.Small ? "Park" : "Poképark";
         return new(size, width, height, ParkCare.PhaseAt(local), ParkCare.WeatherAt(local), horizon, actors, lines, title, width * 31 + height);

@@ -63,9 +63,9 @@ public static class MauiProgram
             {
                 try
                 {
-                    if (bank.IndexUnreadable) Services.AppLog.Warn("bank", "The Bank's index and its backup could not be read; the Bank is read-only");
+                    if (bank.IndexUnreadable) Services.AppLog.Warn("bank", "No se pudo leer el índice del Banco y su respaldo; el banco es de solo lectura");
                     else if (bank.LoadedFromBackup)
-                        Services.AppLog.Warn("bank", $"The Bank was opened from its backup index; {bank.CountUnlistedFiles()} files are listed by no entry");
+                        Services.AppLog.Warn("bank", $"El Banco abrió desde su índice de respaldo; {bank.CountUnlistedFiles()} archivos están listados sin entrada");
                 }
                 catch (Exception) { /* only a line in the log */ }
                 try { PKForge.Engine.EntityBytes.MigrateBank(bank); }

@@ -10,7 +10,7 @@ public sealed partial class LegalizerService
     private const string NothingFound = "No legal combination found for this request in this game.";
 
     private static GenerationOutcome CannotStore(SaveFile save) =>
-        new(false, $"{GameName(save)} cannot store this Pokémon; its species does not exist in this generation.");
+        new(false, $"{GameName(save)} no puede almacenar este Pokémon; su especie no existe en esta generación.");
 
     /// <summary>What a search that made nothing says.</summary>
     private GenerationOutcome NotFound(LegalizationResult status, ushort species, GenerationOptions options, SaveFile save) => new(false, status switch
@@ -18,7 +18,7 @@ public sealed partial class LegalizerService
         LegalizationResult.Timeout => GenerationRefusal.TookTooLong,
         LegalizationResult.VersionMismatch => "Engine version mismatch.",
         _ when options.Form is > 0 and var form && PokemonForms.Name(species, form, save.Context) is { Length: > 0 } called =>
-            $"PKForge can't make {_strings.specieslist[species]} ({called}) legally in this game.",
+            $"PKForge no puede crear {_strings.specieslist[species]} ({called}) legalmente en este juego.",
         _ => NothingFound,
     }, Searched: status is not (LegalizationResult.Timeout or LegalizationResult.VersionMismatch));
 
@@ -40,7 +40,7 @@ public sealed partial class LegalizerService
         var usual = save is null ? 0 : PokemonForms.UsualIn(save, (ushort)request.Species);
         if (request.Form == 0) request = request with { Form = usual };
         if (request.Level is { } level && save is not null && LeastLevel(save, (ushort)request.Species, (byte)request.Form) is { } least && level < least)
-            return new(BirthChoice.Level, $"must be at least level {least}.");
+            return new(BirthChoice.Level, $"debe ser al menos el nivel {least}.");
         if (asked.Count == 0) return null;
         // A form of its own may be what stops it, too, unless the game has no other.
         if (asked.Count > 1 || request.Form != usual) return new(null, "can't be made with all of these choices.");
@@ -48,11 +48,11 @@ public sealed partial class LegalizerService
         string Named(IReadOnlyList<string> names, int? id) => id is { } i && (uint)i < (uint)names.Count ? names[i] : $"#{id}";
         return new(asked[0], asked[0] switch
         {
-            BirthChoice.Level => $"can't be level {request.Level} in this game.",
-            BirthChoice.Nature => $"can't have the {Named(_strings.natures, request.Nature)} nature in this game.",
-            BirthChoice.Ability => $"can't have {Named(_strings.abilitylist, request.Ability)} in this game.",
-            BirthChoice.Ball => $"can't come in {A(Named(_strings.balllist, request.Ball))} in this game.",
-            BirthChoice.Moves when request.Moves!.Count == 1 => $"can't know {Named(_strings.movelist, request.Moves[0])} in this game.",
+            BirthChoice.Level => $"No puede estar en el nivel {request.Level} en este juego.",
+            BirthChoice.Nature => $"No puede tener la naturaleza {Named(_strings.natures, request.Nature)} en este juego.",
+            BirthChoice.Ability => $"No puedo tener {Named(_strings.abilitylist, request.Ability)} en este juego.",
+            BirthChoice.Ball => $"No puedo entrar en {A(Named(_strings.balllist, request.Ball))} en este juego.",
+            BirthChoice.Moves when request.Moves!.Count == 1 => $"No puedo saber {Named(_strings.movelist, request.Moves[0])} en este juego.",
             BirthChoice.Moves => "can't know these moves together in this game.",
             _ => "can't be shiny in this game.",
         });

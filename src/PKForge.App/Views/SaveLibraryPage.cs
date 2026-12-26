@@ -399,7 +399,7 @@ public sealed partial class SaveLibraryPage : ContentPage, IPadHandler
         if (_insight is { } insight)
         {
             facts.Add(new("ID No.", insight.Ids.TidText));
-            if (insight.Badges is { Total: > 0 } badges) facts.Add(new("Badges", $"{badges.Earned} of {badges.Total}"));
+            if (insight.Badges is { Total: > 0 } badges) facts.Add(new("Badges", $"{badges.Earned} de {badges.Total}"));
             if (insight.DexTotal > 0) facts.Add(new("Pokédex", Count(insight.DexCaught)));
             if (insight.Money > 0) facts.Add(new("Money", Count(insight.Money)));
             facts.Add(new("In boxes", Count(insight.Boxed)));
@@ -412,10 +412,10 @@ public sealed partial class SaveLibraryPage : ContentPage, IPadHandler
         }
         var lines = new List<string>
         {
-            $"Generation {save.Generation}" + (save.Language is { Length: > 0 } language ? $" · {language}" : ""),
+            $"Generación {save.Generation}" + (save.Language is { Length: > 0 } language ? $" · {language}" : ""),
             save.FolderHint is { Length: > 0 } folder ? $"{folder} · {save.FileName}" : save.FileName,
         };
-        if (save.LastModified is { } modified) lines.Add($"Last changed {RestorePoints.When(modified, DateTimeOffset.Now)}");
+        if (save.LastModified is { } modified) lines.Add($"Último cambio {RestorePoints.When(modified, DateTimeOffset.Now)}");
         return new SavesPaint.Card(row.Title, party, facts, note, lines);
     }
 
@@ -484,7 +484,7 @@ public sealed partial class SaveLibraryPage : ContentPage, IPadHandler
         catch (Exception error)
         {
             AppLog.Error("museum", "The museum could not open", error);
-            _toast.Show($"The museum couldn't open. {ErrorText.Plain(error)}");
+            _toast.Show($"El museo no pudo abrir. {ErrorText.Plain(error)}");
             return;
         }
         finally { _museumOpen = false; }
@@ -511,7 +511,7 @@ public sealed partial class SaveLibraryPage : ContentPage, IPadHandler
 
     private async Task SnapshotAsync(SaveLibraryRow row)
     {
-        var name = await TextPopup.ShowLineAsync(_hostGrid, $"Snapshot of {row.Title}", "A name, like: before the League", "");
+        var name = await TextPopup.ShowLineAsync(_hostGrid, $"Instantánea de {row.Title}", "A name, like: before the League", "");
         if (name is null) return;
         await _viewModel.SnapshotAsync(row, name);
     }

@@ -262,8 +262,8 @@ public sealed partial class BackupHistoryPage : ContentPage, IPadHandler
         try
         {
             var undone = entry.UndoneBy(_rows[_cursor]);
-            var told = undone switch { 0 => "Everything done since then is undone.", 1 => "This undoes 1 change.", _ => $"This undoes {undone} changes." };
-            if (!await RestoreQuestions.ConfirmAsync(_host, point, () => _library.ComingBackAsync(save, point), $"{told} {Name(entry)} as it is now stays in the pile, so you can come back to it.", Moment(point), _then.GetValueOrDefault(point.BackupId)?.Team, _sprites)) return;
+            var told = undone switch { 0 => "Everything done since then is undone.", 1 => "This undoes 1 change.", _ => $"Esto deshace {undone} cambios." };
+            if (!await RestoreQuestions.ConfirmAsync(_host, point, () => _library.ComingBackAsync(save, point), $"{told} {Name(entry)} tal como está ahora permanece en la pila, por lo que puedes volver a consultarlo.", Moment(point), _then.GetValueOrDefault(point.BackupId)?.Team, _sprites)) return;
             var overlay = LoadingOverlay.Show(_host, TouchMode.On ? "Restoring…" : "Going back…");
             bool changed;
             try
@@ -275,7 +275,7 @@ public sealed partial class BackupHistoryPage : ContentPage, IPadHandler
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 AppLog.Error("restore", "Going back failed", error);
-                _toast.Show($"Not restored. {ErrorText.Plain(error)}");
+                _toast.Show($"No restaurado. {ErrorText.Plain(error)}");
                 return;
             }
             finally { overlay.Close(); }
@@ -290,7 +290,7 @@ public sealed partial class BackupHistoryPage : ContentPage, IPadHandler
             _cursor = _rows.Count;
             if (entry.Save is null) StartWith = save.DocumentId;
             await LoadAsync();
-            _toast.Show($"{Name(entry)} is back to {Moment(point)}.");
+            _toast.Show($"{Name(entry)} ha vuelto a {Moment(point)}.");
         }
         finally { _busy = false; }
     }

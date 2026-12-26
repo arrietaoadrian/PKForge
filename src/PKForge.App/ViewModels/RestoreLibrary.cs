@@ -27,7 +27,7 @@ public sealed class RestoreLibrary(
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             // It is back all the same; the next scan finds it.
-            AppLog.Warn("restore", $"The save put back was not looked for: {error.Message}");
+            AppLog.Warn("restore", $"No se buscó el guardado devuelto: {error.Message}");
         }
     }
 
@@ -50,7 +50,7 @@ public sealed class RestoreLibrary(
         }
         catch (Exception error) when (error is not (OperationCanceledException or OutOfMemoryException)) // a damaged save can fail in any way
         {
-            AppLog.Warn("restore", $"A restore point could not be read: {error.Message}");
+            AppLog.Warn("restore", $"No se pudo leer un punto de restauración: {error.Message}");
             return null;
         }
     }, cancellation);

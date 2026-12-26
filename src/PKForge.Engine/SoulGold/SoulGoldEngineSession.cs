@@ -72,20 +72,20 @@ internal sealed class SoulGoldEngineSession : ISaveEngineSession
                 && box18 is 0 or Bx17Magic or Bx18Magic or Bx19Magic
                 && LegacyBoxCount(_storage) is >= 15 and <= 19;
             if (!known)
-                _writeRefusal = "the PC storage generation marker is not a recognized BX word; " +
+                _writeRefusal = "el marcador de generación de almacenamiento de la PC no es una palabra BX reconocida; " +
                     "refusing to write boxes whose layout cannot be proven";
         }
         else if (_slot.AuxSector < 0)
         {
-            _writeRefusal = "the BX21 storage needs its auxiliary sector, which this save does not carry";
+            _writeRefusal = "el almacenamiento BX21 necesita su sector auxiliar, que este guardado no lleva";
         }
 
         // Boxes that live in a tail sector the slot does not carry would be read
         // as erased bytes and their edits dropped on write.
         _writeRefusal ??= (_era == StorageEra.Bx21 || LegacyBoxCount(_storage) >= 16) && _slot.OverflowSector < 0
-            ? "the PC storage needs its overflow sector, which this save does not carry"
+            ? "el almacenamiento de la PC necesita su sector de desbordamiento, que este guardado no lleva"
             : _era == StorageEra.LegacyV19 && LegacyBoxCount(_storage) == 19 && _slot.AuxSector < 0
-                ? "the 19th box lives in the auxiliary sector, which this save does not carry"
+                ? "la casilla 19 vive en el sector auxiliar, que este salvo no lleva"
                 : null;
     }
 
@@ -453,7 +453,7 @@ internal sealed class SoulGoldEngineSession : ISaveEngineSession
     {
         if (mon.IsEmpty || !mon.LooksValid)
             throw new InvalidOperationException(
-                "That Pokémon's record cannot be read, so it cannot be moved into the party.");
+                "El registro de ese Pokémon no se puede leer, por lo que no se puede mover al grupo.");
     }
 
     private void CompactPartyFrom(int removedSlot)
@@ -573,7 +573,7 @@ internal sealed class SoulGoldEngineSession : ISaveEngineSession
     {
         if ((uint)box >= (uint)BoxCount) return string.Empty;
         var name = StringConverter3.GetString(_storage.AsSpan(BoxNameBase(box), 9), jp: false);
-        return string.IsNullOrWhiteSpace(name) ? $"BOX {box + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? $"CAJA {box + 1}" : name;
     }
 
     public bool CanArrangeBoxes => false;
@@ -691,7 +691,7 @@ internal sealed class SoulGoldEngineSession : ISaveEngineSession
         for (var slot = readable; slot < pocket.Capacity; slot++)
             if (BinaryPrimitives.ReadUInt16LittleEndian(_sb1.AsSpan(BagOffset + pocket.Offset + slot * 4)) != 0)
                 throw new InvalidOperationException(
-                    $"The {pocket.Name} pocket holds an entry PKForge cannot read; editing it would erase the entries after it.");
+                    $"El bolsillo {pocket.Name} contiene una entrada que PKForge no puede leer; editarlo borraría las entradas posteriores.");
         var index = items.FindIndex(item => item.Id == itemId);
         if (count <= 0)
         {
@@ -874,7 +874,7 @@ internal sealed class SoulGoldEngineSession : ISaveEngineSession
         mon.OriginalTrainerName = name;
         mon.OtGender = profile?.Gender ?? trainer.Gender;
         _dirty = true;
-        return new GenerationOutcome(true, $"{mon.Nickname} now belongs to {name}.");
+        return new GenerationOutcome(true, $"{mon.Nickname} ahora pertenece a {name}.");
     }
 
     // ── Import / export: the hack's own record bytes, verbatim ──
@@ -1194,5 +1194,5 @@ internal sealed class SoulGoldEngineSession : ISaveEngineSession
     public void Dispose() => _disposed = true;
 
     private NotSupportedException NotYet(string what) =>
-        HackRefusal.NotYet($"{what} is not available for Pokémon Soul Gold yet.");
+        HackRefusal.NotYet($"{what} aún no está disponible para Pokémon Soul Gold.");
 }

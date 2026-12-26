@@ -97,7 +97,7 @@ public static class WalkerNoticePaint
         if (room >= 12)
         {
             lcd.Text(WalkerLcd.Cut(notice.Name, room), left, oy + 2, 3);
-            if (notice.TodaySteps > 0) lcd.Text(WalkerLcd.Cut($"TODAY {Num(notice.TodaySteps)}", room), left, oy + 9, 2);
+            if (notice.TodaySteps > 0) lcd.Text(WalkerLcd.Cut($"HOY {Num(notice.TodaySteps)}", room), left, oy + 9, 2);
             if (notice.Alert)
             {
                 marks.Add((left, oy + 14 - frame));

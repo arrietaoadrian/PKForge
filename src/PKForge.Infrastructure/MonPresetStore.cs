@@ -33,7 +33,7 @@ public sealed class MonPresetStore(string path)
         if (lines.Length == 0) throw new ArgumentException("A preset needs at least one line.");
         var presets = Read().ToList();
         if (presets.Any(p => p.Id != preset.Id && string.Equals(p.Name, preset.Name.Trim(), StringComparison.OrdinalIgnoreCase)))
-            throw new ArgumentException("A preset with that name already exists. Choose another name.");
+            throw new ArgumentException("Ya existe un preset con ese nombre. Elige otro nombre.");
         var clean = preset with { Name = preset.Name.Trim(), Lines = lines };
         var index = presets.FindIndex(p => p.Id == preset.Id);
         if (index < 0) presets.Add(clean);

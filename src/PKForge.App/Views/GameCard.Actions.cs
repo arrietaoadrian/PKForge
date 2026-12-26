@@ -42,7 +42,7 @@ internal sealed partial class GameCard
         if (_ofBlade) list.Add(new("Its card", "", "game", () => Go(GameCardFace.Main)));
         list.Add(new("Take a snapshot", "", "kept", () => Run(SnapshotAsync), "Y", ("A snapshot", "is a restore point that you name")));
         if (!_unread) list.Add(new("What changed", _headline ?? "", "records", OpenChanged, Told: ("Since", "the last restore point")));
-        if (others > 0 && !_unread) list.Add(new("Compare", $"{Numeral(others)} other {(others == 1 ? "save" : "saves")}", "range", () => Run(CompareAsync)));
+        if (others > 0 && !_unread) list.Add(new("Compare", $"{Numeral(others)} otro {(others == 1 ? "save" : "saves")}", "range", () => Run(CompareAsync)));
         list.Add(new("Copy it to a folder", "", "folder", () => Run(() => row is null ? Task.CompletedTask : _model.Library.ExportAsync(row))));
         if (_reading is null && _save.Generation <= 5 && !_unread || _reading?.Shapes is { Count: > 0 })
             list.Add(new("For another emulator", _reading?.Shapes is { } shapes ? shapes.Count == 1 ? EmulatorOf(shapes[0]) : shapes.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : "", "send",
@@ -179,7 +179,7 @@ internal sealed partial class GameCard
             _ => "mGBA, melonDS and others (.sav)",
         };
         var options = conversions.Select(option => new PadOption(Named(option.Target), IconPath: "export",
-            Detail: option.Result.Succeeded ? $"As {option.Result.FileName}" : option.Result.Refusal)).ToArray();
+            Detail: option.Result.Succeeded ? $"Como {option.Result.FileName}" : option.Result.Refusal)).ToArray();
         var picked = await PadMenu.ShowAsync(Host, "For another emulator", null, options);
         if (picked is null) return;
         var chosen = conversions[Array.FindIndex(options, option => option.Label == picked)].Result;
@@ -198,8 +198,8 @@ internal sealed partial class GameCard
                 (said.GameChoiceId is not null, SaveIdentityRules.TrainerOfChoice(said.GameChoiceId) is null ? "game" : "choice of trainer"), (said.AcceptedHackRisk, "permission to change it"), (said.Locked, "read-only setting"),
             }.Where(part => part.Item1).Select(part => part.Item2),
         ];
-        var list = goes.Length switch { 0 => "", 1 => goes[0], _ => $"{string.Join(", ", goes[..^1])} and {goes[^1]}" };
-        if (!await PadMenu.ConfirmAsync(Host, "Reset to detected?", $"Its {list} {(goes.Length == 1 && goes[0] != "pictures" ? "goes" : "go")}. The save file stays as it is.", "Reset")) return;
+        var list = goes.Length switch { 0 => "", 1 => goes[0], _ => $"{string.Join(", ", goes[..^1])} y {goes[^1]}" };
+        if (!await PadMenu.ConfirmAsync(Host, "Reset to detected?", $"Es {list} {(goes.Length == 1 && goes[0] != "pictures" ? "goes" : "go")}. El archivo de partida permanece como está.", "Reset")) return;
         _model.Forget(_save);
         Follow();
         Turn(_save);
@@ -263,7 +263,7 @@ internal sealed partial class GameCard
                 art.Plate(Hung(art, k, top, top + 62), DialPlate.Rest);
                 art.Say(ChipArt.Fit(word, width - k - 60, 16), k + Dial.E(top + 31) + 18, top + 31, _journal is { Read: false } ? DialShapes.BadInk : T.Value, size: 16);
             }
-            Title(art, k, "What changed", _journal?.Since is { } since ? $"since {SinceWhen(since)}" : "");
+            Title(art, k, "What changed", _journal?.Since is { } since ? $"desde {SinceWhen(since)}" : "");
         }
     }
 
@@ -364,7 +364,7 @@ internal sealed partial class GameCard
         {
             _model.Allow(_save);
             Follow();
-            Tell($"{TitleOf(_save)} can be changed.");
+            Tell($"{TitleOf(_save)} se puede cambiar.");
         }
         Back();
     }

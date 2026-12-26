@@ -41,14 +41,14 @@ internal sealed class ExpansionEntity : IHackRecord
 
     public string? HomeRefusal(byte[] bytes) =>
         Open(bytes) is { } mon && (_profile.Codec == ExpansionMonCodec.TeamRocketEdition || !Data.IsNamedSpecies(mon.Species))
-            ? "It can only go into a box: its party stats come from the game's own ROM." : null;
+            ? "Sólo puede ir dentro de una caja: las estadísticas del partido provienen de la propia ROM del juego." : null;
 
     /// <summary>What to know before a record goes into a save of its format, or null. The standard one is
     /// shared by several hacks, which only agree on the ids every release has.</summary>
     public static string? HomeWarning(byte[] bytes) =>
         Standard.Open(bytes) is { } mon && ExpansionData.SharedSince18 is var shared
         && !(mon.Species <= shared.MaxSpecies && mon.Moves.All(shared.IsKnownMove) && shared.IsKnownItem(mon.HeldItem))
-            ? "Only send it back to the hack it came from: in another one its species, moves or item may be something else." : null;
+            ? "Sólo envíalo de vuelta al hack del que vino: en otro su especie, movimientos o elemento puede ser otra cosa." : null;
 
     /// <summary>The record as a Pokémon (a private copy of the bytes), or null when it is not one.</summary>
     public ExpansionMon? Open(byte[] bytes) =>

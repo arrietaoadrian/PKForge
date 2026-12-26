@@ -77,7 +77,7 @@ public sealed class PokewalkerStrolls(PokeparkService park, IBankService bank, I
             try { before = ReadFile(); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                AppLog.Warn("walker", $"The walk could not be read, so it was left as it is: {ex.Message}");
+                AppLog.Warn("walker", $"El paseo no se pudo leer, por lo que se dejó como está: {ex.Message}");
                 return new();
             }
             after = change(before);
@@ -224,19 +224,19 @@ public sealed class PokewalkerStrolls(PokeparkService park, IBankService bank, I
     /// <summary>What the walk gave it, and whether that waits: its save could not be written this time.</summary>
     private async Task<(string Text, bool Keep)> GrowAsync(ParkPokemon? mon, WalkerWalk walk, WalkerHomecoming home)
     {
-        var hello = $"{walk.Name} is back after {home.Steps:N0} steps.";
-        if (mon is null || park.SourceOf(mon) is not { } source) return ($"{hello} Its save is not open, so the walk stays a memory.", false);
-        if (!park.Settings.DaycareWritesBack) return ($"{hello} Writing back to saves is off (Poképark daycare), so the walk stays a memory.", false);
+        var hello = $"{walk.Name} ha vuelto después de {home.Steps:N0} pasos.";
+        if (mon is null || park.SourceOf(mon) is not { } source) return ($"{hello} Su guardado no está abierto, por lo que la caminata sigue siendo un recuerdo.", false);
+        if (!park.Settings.DaycareWritesBack) return ($"{hello} La escritura en las partidas guardadas está desactivada (guardería Poképark), por lo que la caminata sigue siendo un recuerdo.", false);
         if (walk.Fingerprint is null || walk.Fingerprint != Fingerprint(source.Data))
-            return ($"{hello} It was changed in its save since it left, so the Pokéwalker leaves it alone.", false);
+            return ($"{hello} Se cambió en su guardado desde que se fue, por lo que el Pokéwalker lo deja en paz.", false);
         if (source.BankId is { } id)
         {
             var entry = bank.GetAll().FirstOrDefault(e => e.Id == id);
-            if (entry is null) return ($"{hello} Its Bank entry is gone.", false);
+            if (entry is null) return ($"{hello} Su entrada bancaria desapareció.", false);
             var why = "";
             if (await Task.Run(() => WalkerService.ComeHome(source.Data, source.Format, home, out why)) is not { } grown) return ($"{hello} {why}", false);
             bank.Replace(id, grown.Data, engine.TryDescribeEntity(grown.Data, entry.Info.SourceName, source.Format) ?? entry.Info);
-            return ($"{hello} {Grew(grown.Growth)} Its Bank entry is updated.", false);
+            return ($"{hello} {Grew(grown.Growth)} Su entrada bancaria está actualizada.", false);
         }
         var (message, refused) = ("", false);
         var written = await boxes.RunMutationAsync(session =>
@@ -244,19 +244,19 @@ public sealed class PokewalkerStrolls(PokeparkService park, IBankService bank, I
             var growth = WalkerService.ComeHomeSlot(session, source.Box, source.Slot, home, out var why);
             (message, refused) = (growth is null ? why : Grew(growth), growth is null);
             return new GenerationOutcome(growth is not null, message);
-        }, source.Slot, refreshSlot: false, changeDescription: $"Pokéwalker: {walk.Name} came home", action: SaveAction.EditMon);
-        if (written) return ($"{hello} {message} Its save is updated.", false);
+        }, source.Slot, refreshSlot: false, changeDescription: $"Pokéwalker: {walk.Name} llegó a casa", action: SaveAction.EditMon);
+        if (written) return ($"{hello} {message} Su guardado está actualizado.", false);
         // The game itself has nothing to give it: it never will.
         if (refused) return ($"{hello} {message}", false);
         return boxes.MayWriteLater
-            ? ($"{hello} What it learned waits here for now: the save couldn't be written. {boxes.WhyNotSaved}", true)
-            : ($"{hello} The save couldn't be written. {boxes.WhyNotSaved}", false);
+            ? ($"{hello} Lo que aprendió espera aquí por ahora: no se pudo escribir el guardado. {boxes.WhyNotSaved}", true)
+            : ($"{hello} No se pudo escribir el guardado. {boxes.WhyNotSaved}", false);
     }
 
     private static string Grew(WalkerGrowth growth)
     {
-        var grew = growth.LevelAfter > growth.LevelBefore ? $"It grew to level {growth.LevelAfter}"
-            : growth.ExpGained > 0 ? $"It gained {growth.ExpGained:N0} EXP" : null;
+        var grew = growth.LevelAfter > growth.LevelBefore ? $"Creció hasta el nivel {growth.LevelAfter}"
+            : growth.ExpGained > 0 ? $"Obtuvo {growth.ExpGained:N0} EXP" : null;
         return grew is null ? "It feels closer to you." : grew + (growth.FriendshipGained > 0 ? " and feels closer to you." : ".");
     }
 
@@ -270,10 +270,10 @@ public sealed class PokewalkerStrolls(PokeparkService park, IBankService bank, I
             sync = WalkerService.Sync(session, state);
             return new GenerationOutcome(true, "Synced with the Pokéwalker.");
         }, 0, refreshSlot: false, changeDescription: "Pokéwalker: sync", action: SaveAction.EditWorld);
-        if (!written || sync is null) return (false, $"The save couldn't be written. {boxes.WhyNotSaved}");
+        if (!written || sync is null) return (false, $"No se pudo escribir el guardado. {boxes.WhyNotSaved}");
         Update(s => s with { UnsyncedSteps = 0, SyncedCourses = sync.SaveCourses, NationalDex = sync.NationalDex || state.NationalDex });
-        var course = sync.CourseOpened is { } opened ? $" {WalkerCourses.Find(opened)?.Name} is now open in the game too." : "";
-        return (true, $"Synced: {sync.StepsAdded:N0} steps added to the game's Pokéwalker, {sync.Watts:N0} watts.{course}");
+        var course = sync.CourseOpened is { } opened ? $" {WalkerCourses.Find(opened)?.Name} ahora también está abierto en el juego." : "";
+        return (true, $"Sincronizado: {sync.StepsAdded:N0} pasos agregados al Pokéwalker del juego, {sync.Watts:N0} vatios.{course}");
     }
 
     public static bool CanSync(ISaveEngineSession? session) => session is not null && PokewalkerService.IsSupported(session);

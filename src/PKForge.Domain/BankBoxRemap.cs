@@ -76,13 +76,13 @@ public sealed record BankBoxRemap(IReadOnlyList<int> NewIndexOf, int NewCount)
     /// </summary>
     public void Validate(int count)
     {
-        if (NewIndexOf.Count != count) throw new ArgumentException($"The remap covers {NewIndexOf.Count} boxes, the bank has {count}.");
+        if (NewIndexOf.Count != count) throw new ArgumentException($"La reasignación cubre {NewIndexOf.Count} casillas, el banco tiene {count}.");
         if (NewCount < 1) throw new ArgumentException("The bank keeps at least one box.");
         var taken = new HashSet<int>();
         foreach (var to in NewIndexOf)
         {
             if (to < 0) continue;
-            if (to >= NewCount || !taken.Add(to)) throw new ArgumentException("The remap sends two boxes to the same place or outside the bank.");
+            if (to >= NewCount || !taken.Add(to)) throw new ArgumentException("La reasignación envía dos cajas al mismo lugar o fuera del banco.");
         }
     }
 

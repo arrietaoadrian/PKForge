@@ -170,7 +170,7 @@ internal sealed class DexLower(ISpriteService sprites, Func<int, string> name, A
         var y = Foot + 20;
         a.Text($"{name(_species)}{(DexFacts.Default.Genus(_species) is { } genus ? $", the {genus}" : "")}", 16, y);
         if (SpeciesSize.Of(_species) is { } size)
-            a.Text(string.Create(CultureInfo.InvariantCulture, $"{size.Metres:0.0} m    {size.Kilograms:0.0} kg"), page.Width - 16, y, t.Soft, align: SKTextAlign.Right);
+            a.Text(string.Create(CultureInfo.InvariantCulture, $"{size.Metres:0.0} m {size.Kilograms:0.0} kg"), page.Width - 16, y, t.Soft, align: SKTextAlign.Right);
         var (lines, version) = BankChip.DexLines(_species, 0, page.Width - 32);
         y += 24;
         for (var i = 0; i < lines.Count; i++, y += 16)

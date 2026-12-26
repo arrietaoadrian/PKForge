@@ -76,9 +76,9 @@ public static class LiveParkWidget
         {
             var bitmaps = LiveParkPaint.Render(view, frames, step, Art(context), r => Load(r.Live), r => Load(r.Sprite), WidgetFont.Face(context), local);
             var names = view.Actors.Select(a => a.Resident.Name).ToList();
-            var words = names.Count == 0 ? view.Lines.Contains(ParkWidget.Mark) ? "Living Poképark. Tap to open PKForge." : ParkWidget.EmptyLine
-                : view.Phase == ParkDayPhase.Night ? $"Poképark at night. {string.Join(", ", names)} asleep."
-                : $"Poképark. {string.Join(", ", names)} out on the grass.";
+            var words = names.Count == 0 ? view.Lines.Contains(ParkWidget.Mark) ? "Poképarque viviente. Toque para abrir PKForge." : ParkWidget.EmptyLine
+                : view.Phase == ParkDayPhase.Night ? $"Poképarque de noche. {string.Join(", ", names)} dormido."
+                : $"Poképarque. {string.Join(", ", names)} en el césped.";
             return new WidgetPicture(bitmaps, LivePark.IntervalMs, words);
         }
         finally
@@ -128,7 +128,7 @@ public static class LiveParkWidget
             single.SetImageViewBitmap(Resource.Id.pokepark_frame, ToBitmap(picture.Frames[0]));
             single.SetContentDescription(Resource.Id.pokepark_frame, picture.Description);
             single.SetOnClickPendingIntent(Resource.Id.pokepark_root, HomeWidgets.OpenIntent(context, "pokepark", id));
-            Android.Util.Log.Info("Poképark", $"Living park {id}: {size} {widthDp}x{heightDp}dp, one still picture of " +
+            Android.Util.Log.Info("Poképark", $"Parque viviente {id}: {size} {widthDp}x{heightDp}dp, una imagen fija de " +
                 $"{picture.Frames[0].Width}x{picture.Frames[0].Height}");
             return single;
         }
@@ -147,8 +147,8 @@ public static class LiveParkWidget
         views.SetInt(Resource.Id.live_park_flipper, "setFlipInterval", picture.IntervalMs);
         views.SetContentDescription(Resource.Id.live_park_root, picture.Description);
         views.SetOnClickPendingIntent(Resource.Id.live_park_root, HomeWidgets.OpenIntent(context, "pokepark", id));
-        Android.Util.Log.Info("Poképark", $"Living park {id}: {size} {widthDp}x{heightDp}dp, {picture.Frames.Count} frames of " +
-            $"{picture.Frames[0].Width}x{picture.Frames[0].Height}, {bytes / 1024} KB of {MaxWidgetBitmapMemory(context) / 1024} KB allowed");
+        Android.Util.Log.Info("Poképark", $"Parque vivo {id}: {size} {widthDp}x{heightDp}dp, {picture.Frames.Count} fotogramas de " +
+            $"{picture.Frames[0].Width}x{picture.Frames[0].Height}, {bytes / 1024} KB de {MaxWidgetBitmapMemory(context) / 1024} KB permitidos");
         return views;
     }
 
@@ -162,7 +162,7 @@ public static class LiveParkWidget
 }
 
 /// <summary>The launcher's living Poképark widget. Tapping it opens the Poképark.</summary>
-[BroadcastReceiver(Label = "Living Poképark", Exported = true)]
+[BroadcastReceiver(Label = "Poképarque viviente", Exported = true)]
 [IntentFilter(new[] { AppWidgetManager.ActionAppwidgetUpdate })]
 [MetaData("android.appwidget.provider", Resource = "@xml/live_park_widget_info")]
 public sealed class LiveParkWidgetProvider : AppWidgetProvider
@@ -241,7 +241,7 @@ public sealed class LiveParkWidgetProvider : AppWidgetProvider
             catch (Exception ex)
             {
                 // A launcher's binder failure, or a film past the allowance, must never crash PKForge.
-                Android.Util.Log.Warn("Poképark", $"Living park update failed: {ex}");
+                Android.Util.Log.Warn("Poképark", $"Error en la actualización del parque viviente: {ex}");
                 HomeWidgets.Fallback(context, manager, id, "pokepark");
             }
         }

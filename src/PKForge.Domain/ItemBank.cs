@@ -96,7 +96,7 @@ public sealed record ItemBank(IReadOnlyList<ItemBankEntry> Entries)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
-        if (count > Room(key)) throw new InvalidOperationException($"The Item Bank holds at most {MaxPerEntry} {name}.");
+        if (count > Room(key)) throw new InvalidOperationException($"El banco de objetos tiene como máximo {MaxPerEntry} {name}.");
         var entries = Entries.ToList();
         var index = entries.FindIndex(entry => entry.Key == key);
         if (index < 0)
@@ -279,7 +279,7 @@ public static class ItemBankOffers
     {
         var from = entry.Origins.Count > 0 ? entry.Origins[^1].Game : "another game";
         if (ItemBankKeys.MachineFamily(entry.Key) is { } machineFamily && machineFamily != family)
-            return $"A machine teaches a different move in each game: it goes back to {from}.";
+            return $"Una máquina enseña un movimiento diferente en cada juego: vuelve a {from}.";
         return "This game has no such item.";
     }
 }

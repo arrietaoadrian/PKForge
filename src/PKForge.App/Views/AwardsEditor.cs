@@ -43,7 +43,7 @@ public static class AwardsEditor
         catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException)
         {
             result = 0;
-            refusal = $"This change can't be made. {ErrorText.Plain(error)}";
+            refusal = $"Este cambio no se puede realizar. {ErrorText.Plain(error)}";
             return false;
         }
     }
@@ -89,14 +89,14 @@ public static class AwardsEditor
     internal static async Task<bool> EditSuperTrainingAsync(Grid host, ISaveEngineSession session, int box, int slot)
     {
         if (SuperTrainingService.GetMedals(session, box, slot) is not { } medals) return false;
-        var detail = $"Regular {medals.Regular}/{MonSuperTraining.RegularCount} · secret {medals.Secret}/{MonSuperTraining.SecretCount}" +
+        var detail = $"Regular {medals.Regular}/{MonSuperTraining.RegularCount} · secreto {medals.Secret}/{MonSuperTraining.SecretCount}" +
             (medals.HasSecretFlags
-                ? $"{Environment.NewLine}Secret Super Training {(medals.SecretUnlocked ? "unlocked" : "locked")}{(medals.SupremelyTrained ? " · supremely trained" : "")}"
+                ? $"{Environment.NewLine}Súper entrenamiento secreto {(medals.SecretUnlocked ? "unlocked" : "locked")}{(medals.SupremelyTrained ? " · supremely trained" : "")}"
                 : "");
         if (!medals.CanTrain)
         {
             await EditorMenu.ShowAsync(host, "Super Training",
-                detail + Environment.NewLine + "Only a Pokémon that visited X, Y, Omega Ruby or Alpha Sapphire can earn medals.", "OK");
+                detail + Environment.NewLine + "Solo un Pokémon que haya visitado X, Y, Omega Ruby o Alpha Sapphire puede ganar medallas.", "OK");
             return false;
         }
 

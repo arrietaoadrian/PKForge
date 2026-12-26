@@ -61,7 +61,7 @@ internal sealed partial class SendScreen
         x += 23;
         var end = right + bend - 12;
         var shade = on ? SaveDial.Under : T.Shade;
-        var who = sight.Place.Open ? $"{sight.Place.Who}, open now".TrimStart(',', ' ') : sight.Place.Who;
+        var who = sight.Place.Open ? $"{sight.Place.Who}, abierto ahora".TrimStart(',', ' ') : sight.Place.Who;
         who = ChipArt.Fit(who, (end - x) * 0.6f);
         var (name, size) = TouchArt.Sized(Short(sight.Place.Name, end - x - ChipArt.Measure(who) - 12, 12), end - x - ChipArt.Measure(who) - 12, 16);
         d.Text(name, x, y + 13, barred && !on ? Quiet : T.Ink, size, shade: shade);
@@ -97,7 +97,7 @@ internal sealed partial class SendScreen
             paint(blank, tight, ref y);
             rows.Add(new(y, (d, at, from) => paint(d, at, ref from)));
         }
-        if (Here.Check is null) Row((ChipArt d, Ground at, ref float y) => Said(d, at, ref y, DialPlate.Rest, $"Reading {Here.Place.Name}", []));
+        if (Here.Check is null) Row((ChipArt d, Ground at, ref float y) => Said(d, at, ref y, DialPlate.Rest, $"Leyendo {Here.Place.Name}", []));
         else if (Here.Barred || Now is { Goes: false }) Row(Why);
         else if (Now is { After: { } after } now)
         {
@@ -150,7 +150,7 @@ internal sealed partial class SendScreen
     {
         if (_checked is not { } check) return;
         var p = a.P;
-        a.Title($"{Verdict(check.Mon.Legal == true)} in {check.Where}", left + p.E(24) + 10, right - left - 30);
+        a.Title($"{Verdict(check.Mon.Legal == true)} en {check.Where}", left + p.E(24) + 10, right - left - 30);
         IReadOnlyList<(string Name, LegalityJudgement Mood, IReadOnlyList<string> Why)> all = check.Mon.LegalityChecks is { Count: > 0 } checks
             ? [.. checks.OrderBy(one => one.Judgement != LegalityJudgement.Invalid).Select(one => (one.Name, one.Judgement, one.Reasons))]
             : [.. check.Mon.LegalityLines.Select(line => (line, check.Mon.Legal == true ? LegalityJudgement.Valid : LegalityJudgement.Invalid, (IReadOnlyList<string>)[]))];
@@ -284,7 +284,7 @@ internal sealed partial class SendScreen
     {
         var (d, h) = (a.A, a.P.Height);
         var (top, bottom) = (h - 48, h - 6);
-        var (box, slot) = landing is { } at ? (ChipArt.Fit(Named(read, at.Box), 62), $"Slot {at.Slot + 1}") : ("", "");
+        var (box, slot) = landing is { } at ? (ChipArt.Fit(Named(read, at.Box), 62), $"Ranura {at.Slot + 1}") : ("", "");
         var x = Here.Icon is null ? 12f : 33;
         var (name, size) = TouchArt.Sized(Short(Here.Place.Name, 110, 12), 110);
         var column = x + ChipArt.Measure(name, size) + 6;

@@ -42,7 +42,7 @@ public static class InfoKit
 
     /// <summary>The compact move numbers line every move surface uses.</summary>
     public static string MoveNumbers(MoveChoice move) =>
-        $"Pow {Power(move.Power)} · Acc {Accuracy(move.Accuracy)} · PP {move.PP}";
+        $"Energía {Power(move.Power)} · Acc {Accuracy(move.Accuracy)} · PP {move.PP}";
 
     // ---------- Card ----------
 

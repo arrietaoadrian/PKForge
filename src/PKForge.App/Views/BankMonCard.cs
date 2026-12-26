@@ -24,7 +24,7 @@ internal static class BankMonCard
         if (dot >= 0) source = source[(dot + 1)..].Trim();
         if (source.StartsWith("Pokémon ", StringComparison.Ordinal)) source = source["Pokémon ".Length..];
         var looksLikeFile = source.Contains('.') || source.Length == 0 || source.Length > 22;
-        return looksLikeFile ? $"Gen {info.Generation}" : source;
+        return looksLikeFile ? $"Generación {info.Generation}" : source;
     }
 
     /// <summary>The game and look the stage shows.</summary>

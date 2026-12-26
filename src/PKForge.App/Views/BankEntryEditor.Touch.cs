@@ -48,7 +48,7 @@ public static partial class BankEntryEditor
         private (byte[] Data, string? Format, bool Dirty)? Taken()
         {
             try { var now = _session.ExportSlot(0, 0); return (now.Data, now.Format, _dirty); }
-            catch (Exception error) { AppLog.Warn("editor", $"No step back: {error.Message}"); return null; }
+            catch (Exception error) { AppLog.Warn("editor", $"Sin paso atrás: {error.Message}"); return null; }
         }
 
         /// <summary>What a command changed is one step back.</summary>

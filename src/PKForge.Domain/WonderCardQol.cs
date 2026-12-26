@@ -84,7 +84,7 @@ public sealed class InjectedGiftHistory
     }
 
     /// <summary>The "game" of a card that went straight to the Bank.</summary>
-    public const string Bank = "Bank";
+    public const string Bank = "Banco";
 
     private static string CardOf(EventGift gift) => $"{gift.Generation}|{gift.CardId:0000}|{gift.Title}";
     private HashSet<string>? _cards;

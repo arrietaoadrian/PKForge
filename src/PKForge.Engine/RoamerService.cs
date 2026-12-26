@@ -125,11 +125,11 @@ public static class RoamerService
             return new RoamerInfo(index, Label, roamer.Species, Name(roamer.Species), roamer.CurrentLevel, ivs, glitch,
                 roamer.PID, Roamer3.IsShiny(roamer.PID, save), started ? NatureName(roamer.PID % 25) : null, roamer.IsActive,
                 !started ? "Not released yet" : roamer.IsActive ? "Roaming" : "Not roaming (caught or fainted)",
-                started, started ? GlitchNote(roamer) : "The game has not released this roamer yet (it appears after the Elite Four).", 3);
+                started, started ? GlitchNote(roamer) : "El juego aún no ha lanzado este roamer (aparece después del Elite Four).", 3);
         }
 
         private static string? GlitchNote(Roamer3 roamer) => roamer.IsGlitched
-            ? "Ruby, Sapphire, FireRed and LeafGreen copy only one byte of these IVs into the battle: the caught Pokémon gets the \"catch IVs\" shown, as PKHeX expects."
+            ? "Rubí, Zafiro, Rojo Fuego y Verde Hoja copian sólo un byte de estos IV en la batalla: el Pokémon capturado obtiene los \"IV de captura\", como espera PKHeX."
             : null;
 
         public override void Reroll(SaveFile save, bool shiny)
@@ -175,7 +175,7 @@ public static class RoamerService
             return new RoamerInfo(index, started ? Name(roamer.Species) : Label, roamer.Species, Name(roamer.Species), roamer.Level, ivs, ivs,
                 roamer.PID, ShinyUtil.GetIsShiny3(save.ID32, roamer.PID), started ? NatureName(roamer.Nature) : null, roamer.IsActive,
                 !started ? "Not released yet" : roamer.IsActive ? "Roaming" : "Not roaming (caught or fainted)",
-                started, started ? null : "Tornadus or Thundurus starts roaming after the rain scene on Route 7.", 5);
+                started, started ? null : "Tornadus o Thundurus comienza a deambular después de la escena de lluvia en la Ruta 7.", 5);
         }
 
         public override void Reroll(SaveFile save, bool shiny)
@@ -202,10 +202,10 @@ public static class RoamerService
             // SAV_Roamer6.GetInitialIndex: before the League the species is unset and follows the
             // starter choice (EventWork 48): 144 + choice.
             var species = roamer.Species != 0 ? roamer.Species : (ushort)(144 + ((SAV6XY)save).EventWork.GetWork(48));
-            var state = (int)roamer.RoamStatus is var s && s < Gen6States.Count ? Gen6States[s] : $"State {s}";
+            var state = (int)roamer.RoamStatus is var s && s < Gen6States.Count ? Gen6States[s] : $"Estado {s}";
             return new RoamerInfo(index, Name(species), species, Name(species), roamer.CurrentLevel, [], [], null, false, null,
                 roamer.RoamStatus is Roamer6State.Roaming or Roamer6State.Stationary, state, false,
-                "X and Y create the roaming bird's PID and IVs when you meet it, so the save holds none to reroll. You can set its roam state.",
+                "X e Y crean el PID y los IV del pájaro errante cuando lo encuentras, por lo que la partida guardada no contiene nada para volver a tirar. Puede configurar su estado de itinerancia.",
                 6, roamer.TimesEncountered);
         }
 

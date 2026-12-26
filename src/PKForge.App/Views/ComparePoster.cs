@@ -60,7 +60,7 @@ internal sealed partial class ComparePoster : DialScreen<CompareAnswer>
     protected override (string Who, string More, bool Bad) Told => _acts is not null ? (Head(_focus).Name, "", false)
         : _sheets[_tab].Said is { } said ? (said, "", false)
         : _model.Copies ? ("Exact copies", "", false)
-        : (Head(_focus).Name, _model.Differences switch { 0 => "", 1 => "1 difference", var n => $"{n} differences" }, false);
+        : (Head(_focus).Name, _model.Differences switch { 0 => "", 1 => "1 difference", var n => $"{n} diferencias" }, false);
 
     private CompareHead Head(int side) => side == 0 ? _model.Left : _model.Right;
 

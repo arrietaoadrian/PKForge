@@ -49,10 +49,10 @@ public sealed partial class ParkLife
                 var innocent = others.Where(o => o != victim).OrderBy(_ => random.Next()).First();
                 if (Beside(troll, victim) is not { } spot) return false;
                 victim.PartnerId = troll.Resident.Id; troll.PartnerId = victim.Resident.Id;
-                Add(troll, new Label($"Up to something, looking like {innocent.Resident.Name}", "Mischievous"), new Copy(innocent.Resident.Id),
+                Add(troll, new Label($"Haciendo algo, parecido a {innocent.Resident.Name}", "Mischievous"), new Copy(innocent.Resident.Id),
                     new GoTo(spot, .8f), new Face(victim.Resident.Id), new Spark(ParkEffectKind.Scare),
                     new Engage(victim.Resident.Id, [new Act(ParkPose.Hurt, 600, Emote: ParkEmote.Exclaim), new Face(troll.Resident.Id),
-                        new Label($"Furious at {innocent.Resident.Name}", "Grumpy"), new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Anger)]),
+                        new Label($"Furioso con {innocent.Resident.Name}", "Grumpy"), new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Anger)]),
                     new Act(ParkPose.Hop, 1500, Emote: ParkEmote.Note), new Frame(innocent.Resident.Id, victim.Resident.Id), new Release());
                 return true;
             }));
@@ -63,11 +63,11 @@ public sealed partial class ParkLife
             {
                 if (Beside(troll, eater) is not { } spot) return false;
                 eater.PartnerId = troll.Resident.Id; troll.PartnerId = eater.Resident.Id;
-                Add(troll, new Label($"Eyeing {eater.Resident.Name}'s berry", "Mischievous"), new GoTo(spot, 1.6f), new Face(eater.Resident.Id),
-                    new Engage(eater.Resident.Id, [new Act(ParkPose.Cringe, 700, Emote: ParkEmote.Exclaim), new Label($"Robbed by {name}", "Grumpy"),
+                Add(troll, new Label($"Mirando la baya de {eater.Resident.Name}", "Mischievous"), new GoTo(spot, 1.6f), new Face(eater.Resident.Id),
+                    new Engage(eater.Resident.Id, [new Act(ParkPose.Cringe, 700, Emote: ParkEmote.Exclaim), new Label($"Robado por {name}", "Grumpy"),
                         new Gain(ParkNeed.Hunger, -12), new Gain(ParkNeed.Fun, -6), new Act(ParkPose.Idle, 2200, Emote: ParkEmote.Anger), new Defend(eater.Resident.Id)]),
                     new Act(ParkPose.Eat, 2500, Prop: ParkProp.Berry), new Gain(ParkNeed.Hunger, 12), new Act(ParkPose.Hop, 900, Emote: ParkEmote.Note),
-                    new Journal($"{name} snatched {eater.Resident.Name}'s berry right out of its paws and ate it in front of it.", eater.Resident.Id, ParkSocialEventKind.Conflict),
+                    new Journal($"{name} le arrebató la baya a {eater.Resident.Name} de sus patas y se la comió delante de ella.", eater.Resident.Id, ParkSocialEventKind.Conflict),
                     new Release());
                 return true;
             }));
@@ -79,12 +79,12 @@ public sealed partial class ParkLife
             {
                 if (Beside(troll, sleeper) is not { } spot) return false;
                 sleeper.PartnerId = troll.Resident.Id; troll.PartnerId = sleeper.Resident.Id;
-                Add(troll, new Label($"Creeping up on sleeping {sleeper.Resident.Name}", "Mischievous"), new GoTo(spot, .7f), new Face(sleeper.Resident.Id),
+                Add(troll, new Label($"Arrastrándose al dormir {sleeper.Resident.Name}", "Mischievous"), new GoTo(spot, .7f), new Face(sleeper.Resident.Id),
                     new Act(ParkPose.Attack, 700), new Spark(ParkEffectKind.Scare),
-                    new Engage(sleeper.Resident.Id, [new Act(ParkPose.Wake, 900, Emote: ParkEmote.Exclaim), new Label($"Woken up by {name}", "Grumpy"),
+                    new Engage(sleeper.Resident.Id, [new Act(ParkPose.Wake, 900, Emote: ParkEmote.Exclaim), new Label($"Despertado por {name}", "Grumpy"),
                         new Gain(ParkNeed.Energy, -10), new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Anger), new Defend(sleeper.Resident.Id)]),
                     new Act(ParkPose.Hop, 1600, Emote: ParkEmote.Note),
-                    new Journal($"{name} woke {sleeper.Resident.Name} up just to see what would happen. {sleeper.Resident.Name} is not amused.", sleeper.Resident.Id, ParkSocialEventKind.Conflict),
+                    new Journal($"{name} despertó a {sleeper.Resident.Name} solo para ver qué pasaba. A {sleeper.Resident.Name} no le hace gracia.", sleeper.Resident.Id, ParkSocialEventKind.Conflict),
                     new Release());
                 return true;
             }));
@@ -95,11 +95,11 @@ public sealed partial class ParkLife
             {
                 if (Beside(troll, walker) is not { } spot) return false;
                 walker.PartnerId = troll.Resident.Id; troll.PartnerId = walker.Resident.Id;
-                Add(troll, new Label($"Waiting for {walker.Resident.Name} to walk by", "Mischievous"), new GoTo(spot, 1.4f), new Face(walker.Resident.Id),
-                    new Engage(walker.Resident.Id, [new Act(ParkPose.Trip, 1100, Emote: ParkEmote.Sweat), new Label($"Tripped by {name}", "Grumpy"),
+                Add(troll, new Label($"Esperando a que pase {walker.Resident.Name}", "Mischievous"), new GoTo(spot, 1.4f), new Face(walker.Resident.Id),
+                    new Engage(walker.Resident.Id, [new Act(ParkPose.Trip, 1100, Emote: ParkEmote.Sweat), new Label($"Tropezado por {name}", "Grumpy"),
                         new Gain(ParkNeed.Fun, -8), new Act(ParkPose.Idle, 1800, Emote: ParkEmote.Anger), new Defend(walker.Resident.Id)]),
                     new Act(ParkPose.Hop, 1500, Emote: ParkEmote.Note),
-                    new Journal($"{name} stuck out a foot and tripped {walker.Resident.Name} on purpose.", walker.Resident.Id, ParkSocialEventKind.Conflict),
+                    new Journal($"{name} sacó un pie y hizo tropezar a {walker.Resident.Name} a propósito.", walker.Resident.Id, ParkSocialEventKind.Conflict),
                     new Release());
                 return true;
             }));
@@ -111,11 +111,11 @@ public sealed partial class ParkLife
             {
                 if (Beside(troll, timid) is not { } spot) return false;
                 timid.PartnerId = troll.Resident.Id; troll.PartnerId = timid.Resident.Id;
-                Add(troll, new Label($"Picking on {timid.Resident.Name}", "Mischievous"), new GoTo(spot, 1.2f), new Face(timid.Resident.Id),
+                Add(troll, new Label($"Molestando a {timid.Resident.Name}", "Mischievous"), new GoTo(spot, 1.2f), new Face(timid.Resident.Id),
                     new Engage(timid.Resident.Id, [new Face(troll.Resident.Id), new Act(ParkPose.Cringe, 1500, Emote: ParkEmote.Sweat),
-                        new Label($"Picked on by {name}", "Scared"), new Gain(ParkNeed.Social, -10), new Gain(ParkNeed.Fun, -6), new Defend(timid.Resident.Id)]),
+                        new Label($"Molestado por {name}", "Scared"), new Gain(ParkNeed.Social, -10), new Gain(ParkNeed.Fun, -6), new Defend(timid.Resident.Id)]),
                     new Act(ParkPose.Attack, 900, Emote: ParkEmote.Anger), new Act(ParkPose.Pose, 1200),
-                    new Journal($"{name} cornered {timid.Resident.Name} and would not let it pass. {timid.Resident.Name} has been hiding since.", timid.Resident.Id, ParkSocialEventKind.Conflict),
+                    new Journal($"{name} arrinconó a {timid.Resident.Name} y no lo dejó pasar. {timid.Resident.Name} ha estado escondido desde entonces.", timid.Resident.Id, ParkSocialEventKind.Conflict),
                     new Release());
                 return true;
             }));
@@ -125,7 +125,7 @@ public sealed partial class ParkLife
             options.Add(("ball", () =>
             {
                 Add(troll, new Label("Stealing the ball", "Mischievous"), new GoTo(loose.To, 2), new Pickup(), new Act(ParkPose.Hop, 500, Emote: ParkEmote.Note),
-                    new GoTo(stash, 2), new Drop(), new Journal($"{name} ran off with the ball. It is somewhere in the park now. Good luck."));
+                    new GoTo(stash, 2), new Drop(), new Journal($"{name} salió corriendo con el balón. Ahora está en algún lugar del parque. Buena suerte."));
                 return true;
             }));
 
@@ -135,12 +135,12 @@ public sealed partial class ParkLife
             {
                 if (Beside(troll, wobbuffet) is not { } spot) return false;
                 wobbuffet.PartnerId = troll.Resident.Id; troll.PartnerId = wobbuffet.Resident.Id;
-                Add(troll, new Label($"Sneaking up on {wobbuffet.Resident.Name}", "Mischievous"), new GoTo(spot, 1.2f), new Face(wobbuffet.Resident.Id),
+                Add(troll, new Label($"Acercándose sigilosamente a {wobbuffet.Resident.Name}", "Mischievous"), new GoTo(spot, 1.2f), new Face(wobbuffet.Resident.Id),
                     new Act(ParkPose.Attack, 700),
                     new Engage(wobbuffet.Resident.Id, [new Face(troll.Resident.Id), new Act(ParkPose.Pose, 1400, Emote: ParkEmote.Exclaim),
                         new Spark(ParkEffectKind.Psychic), new Label("Countering", "Proud"), new Act(ParkPose.Nod, 1200)]),
                     new Act(ParkPose.Idle, 500), new Act(ParkPose.Tumble, 1500, Emote: ParkEmote.Sweat),
-                    new Journal($"{name} tried to trip {wobbuffet.Resident.Name}. {wobbuffet.Resident.Name} countered. {name} is still on its back.",
+                    new Journal($"{name} intentó hacer tropezar a {wobbuffet.Resident.Name}. {wobbuffet.Resident.Name} respondió. {name} todavía está boca arriba.",
                         wobbuffet.Resident.Id, ParkSocialEventKind.Conflict),
                     new Release());
                 return true;
@@ -152,11 +152,11 @@ public sealed partial class ParkLife
             {
                 if (Beside(troll, watcher) is not { } spot) return false;
                 watcher.PartnerId = troll.Resident.Id; troll.PartnerId = watcher.Resident.Id;
-                Add(troll, new Label($"Sneaking up on {watcher.Resident.Name}", "Mischievous"), new GoTo(spot, .9f), new Face(watcher.Resident.Id),
+                Add(troll, new Label($"Acercándose sigilosamente a {watcher.Resident.Name}", "Mischievous"), new GoTo(spot, .9f), new Face(watcher.Resident.Id),
                     new Engage(watcher.Resident.Id, [new Face(troll.Resident.Id), new Act(ParkPose.Cringe, 900, Emote: ParkEmote.Exclaim),
-                        new Label($"Startled by {name}'s face", "Grumpy"), new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Anger)]),
+                        new Label($"Sorprendido por la cara de {name}", "Grumpy"), new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Anger)]),
                     new Act(ParkPose.Pose, 900, Emote: ParkEmote.Note), new Act(ParkPose.Hop, 1200, Emote: ParkEmote.Note),
-                    new Journal($"{name} popped up right in front of {watcher.Resident.Name} and pulled the silliest face. {watcher.Resident.Name} did not laugh.",
+                    new Journal($"{name} apareció justo en frente de {watcher.Resident.Name} y puso la cara más tonta. {watcher.Resident.Name} no se rió.",
                         watcher.Resident.Id, ParkSocialEventKind.Conflict),
                     new Release());
                 return true;
@@ -168,12 +168,12 @@ public sealed partial class ParkLife
             options.Add(("echo", () =>
             {
                 listener.PartnerId = troll.Resident.Id; troll.PartnerId = listener.Resident.Id;
-                Add(troll, new Label($"Hiding from {listener.Resident.Name}", "Mischievous"), new GoTo(hideout, .9f),
+                Add(troll, new Label($"Ocultándose de {listener.Resident.Name}", "Mischievous"), new GoTo(hideout, .9f),
                     new Act(ParkPose.Sing, 1600, Emote: ParkEmote.Note, Prop: ParkProp.Notes),
                     new Engage(listener.Resident.Id, [new Act(ParkPose.LookUp, 1200, Emote: ParkEmote.Question), new Act(ParkPose.Idle, 900, (listener.Facing + 2) % 8),
                         new Act(ParkPose.Idle, 900, (listener.Facing + 6) % 8, ParkEmote.Question), new Label("Looking for whoever called", "Confused")]),
                     new Act(ParkPose.Hop, 1500, Emote: ParkEmote.Note),
-                    new Journal($"{name} hid and called out in {listener.Resident.Name}'s own voice. {listener.Resident.Name} looked everywhere for itself.",
+                    new Journal($"{name} se escondió y gritó con la propia voz de {listener.Resident.Name}. {listener.Resident.Name} buscó por todas partes por sí mismo.",
                         listener.Resident.Id, ParkSocialEventKind.Play),
                     new Release());
                 return true;
@@ -209,7 +209,7 @@ public sealed partial class ParkLife
                 // The victim saw the innocent's face: their rivalry grows, though the innocent did nothing.
                 if (_actors.TryGetValue(frame.InnocentId, out var innocent) && _actors.TryGetValue(frame.VictimId, out var victim))
                     _moments.Add(new ParkMoment(ParkSocialEventKind.Conflict, frame.VictimId, frame.InnocentId,
-                        $"{victim.Resident.Name} is furious at {innocent.Resident.Name} for a prank {innocent.Resident.Name} never pulled. Somewhere, {actor.Resident.Name} is grinning."));
+                        $"{victim.Resident.Name} está furioso con {innocent.Resident.Name} por una broma que {innocent.Resident.Name} nunca hizo. En algún lugar, {actor.Resident.Name} está sonriendo."));
                 actor.Disguise = null;
                 return true;
             case Defend defend:
@@ -263,15 +263,15 @@ public sealed partial class ParkLife
         // The troublemaker notices and waits, a little too late to run.
         Add(troll, new Face(defender.Resident.Id), new Act(ParkPose.Idle, 20_000, Emote: ParkEmote.Sweat), new Release());
         var supporters = allies.Skip(1).ToArray();
-        var why = Closeness(defender) switch { 3 => $"{poor}'s sweetheart {hero}", 2 => $"{poor}'s family, {hero},", 1 => $"{poor}'s friend {hero}", _ => hero };
+        var why = Closeness(defender) switch { 3 => $"El amor de {poor} {hero}", 2 => $"{poor}'s family, {hero},", 1 => $"amigo de {poor} {hero}", _ => hero };
         var journal = allies.Length > 0
-            ? $"{why} came running when {rascal} went after {poor}, and gave {rascal} a piece of its mind." +
-              (supporters.Length > 0 ? $" {Names(supporters)} stood by {poor} until it felt better." : "")
-            : $"{hero} stood up for {poor} and chased {rascal} off. The park cheered, quietly.";
-        Add(defender, new Label($"Standing up for {poor}", "Determined"), new Act(ParkPose.Idle, 400, Emote: ParkEmote.Exclaim), new GoTo(spot, 1.6f),
-            new Face(troll.Resident.Id), new Spotlight($"{hero} is standing up for {poor}!", 2, 15_000),
+            ? $"{why} vino corriendo cuando {rascal} persiguió a {poor} y le dijo a {rascal} lo que pensaba." +
+              (supporters.Length > 0 ? $" {Names(supporters)} permaneció junto a {poor} hasta que se sintió mejor." : "")
+            : $"{hero} defendió a {poor} y ahuyentó a {rascal}. El parque aplaudió en silencio.";
+        Add(defender, new Label($"Defender a {poor}", "Determined"), new Act(ParkPose.Idle, 400, Emote: ParkEmote.Exclaim), new GoTo(spot, 1.6f),
+            new Face(troll.Resident.Id), new Spotlight($"¡{hero} defiende a {poor}!", 2, 15_000),
             new Engage(troll.Resident.Id, [new Act(ParkPose.Hurt, 700, Emote: ParkEmote.Sweat), new Act(ParkPose.Tumble, 1100),
-                new Label($"Told off by {hero}", "Embarrassed"), new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Ellipsis)]),
+                new Label($"Regañado por {hero}", "Embarrassed"), new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Ellipsis)]),
             new Act(ParkPose.Attack, 900, Emote: ParkEmote.Anger), new Act(ParkPose.Pose, 1400, Emote: ParkEmote.Sparkle),
             new Journal(journal, troll.Resident.Id, ParkSocialEventKind.Conflict), new Release());
         // The others go and stand by the victim, glare at the troublemaker, then comfort it.
@@ -279,16 +279,16 @@ public sealed partial class ParkLife
         {
             if (Beside(friend, victim) is not { } by) continue;
             Interrupt(friend);
-            Add(friend, new Label($"Running to {poor}'s side", "Worried"), new GoTo(by, 1.7f),
+            Add(friend, new Label($"Corriendo al lado de {poor}", "Worried"), new GoTo(by, 1.7f),
                 new Act(ParkPose.Idle, 2200, ParkMotion.Facing(troll.X - by.X, troll.Y - by.Y), ParkEmote.Anger),
-                new Face(victimId), new Label($"Comforting {poor}", "Caring"), new Act(ParkPose.Nod, 1500, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 8));
+                new Face(victimId), new Label($"Reconfortante {poor}", "Caring"), new Act(ParkPose.Nod, 1500, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 8));
         }
         if (!victim.Busy && !victim.IsAsleep)
         {
             // It stops what it was doing to see its defender (and the moment gets its caption).
             Interrupt(victim);
             Add(victim, new Act(ParkPose.Idle, 2500, ParkMotion.Facing(troll.X - victim.X, troll.Y - victim.Y), ParkEmote.Exclaim),
-                new Label($"Glad {hero} came", "Relieved"), new Act(ParkPose.Hop, 900, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 10));
+                new Label($"Me alegro de que {hero} haya venido", "Relieved"), new Act(ParkPose.Hop, 900, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 10));
         }
         return true;
     }

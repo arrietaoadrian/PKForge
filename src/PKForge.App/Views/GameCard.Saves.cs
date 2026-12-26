@@ -164,7 +164,7 @@ internal sealed partial class GameCard
         }
         Line(WhoOf(save), 284, wide > 110 ? 20 : 16, T.Value);
         if (TwinOf(save) is { } twin && Holds(twin)) Line(twin, 302, 12, T.Label);
-        else if (wide >= 80 && save.PlayTime is { Length: > 0 } time && Holds($"Played {Short(time)}")) Line($"Played {Short(time)}", 302, 12, T.Best);
+        else if (wide >= 80 && save.PlayTime is { Length: > 0 } time && Holds($"Jugado {Short(time)}")) Line($"Jugado {Short(time)}", 302, 12, T.Best);
         if (wide >= 80) Line(DayOf(save), 318, 12, T.ColdInk);
         Tap(shape, () => OpenBladeAt(place));
     }

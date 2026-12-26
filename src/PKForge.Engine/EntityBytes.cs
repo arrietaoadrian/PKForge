@@ -344,7 +344,7 @@ public static partial class EntityBytes
         return pattern is not null && pattern.IsMatch(source);
     }
 
-    [GeneratedRegex(@"\b(Pok[eé]mon (X|Y)|X ?/ ?Y|XY|Omega Ruby|Alpha Sapphire|ORAS|Gen ?(VI|6))\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b(Pok[eé]mon (X|Y)|X ?/ ?Y|XY|Omega Rubí|Alfa Zafiro|ORAS|Gen ?(VI|6))\b", RegexOptions.IgnoreCase)]
     private static partial Regex SourceGen6();
     [GeneratedRegex(@"\b(Sun|Moon|USUM|Gen ?(VII|7))\b", RegexOptions.IgnoreCase)]
     private static partial Regex SourceGen7();

@@ -44,7 +44,7 @@ internal sealed partial class TuneWheel
         var (session, self) = (_target.Session, new SpeciesForm(_target.Detail.Species, _target.Detail.Form));
         StatField? found = null;
         try { found = await Task.Run(() => StrategyService.FieldOf(session, self, key.Stat, key.Level)); }
-        catch (Exception error) when (error is not OutOfMemoryException) { AppLog.Warn("tune", $"No field for the lower screen: {error.Message}"); }
+        catch (Exception error) when (error is not OutOfMemoryException) { AppLog.Warn("tune", $"No hay campo para la pantalla inferior: {error.Message}"); }
         if (Closed) return;
         _fields[key] = found;
         if (key != (_stat, _now.Level) || !Filling) return;
@@ -175,7 +175,7 @@ internal sealed partial class TuneWheel
             if (_low.At(before + 8, -90 - LowHalf - 0.6f) is var at && at.Y > 46 && at.Y < foot - 34)
             {
                 LowLine(a, before, -LowHalf - 9, -LowHalf - 0.3f, T.Rim);
-                a.Say($"Was {was}", at.X - 2, at.Y, T.Ink, SKTextAlign.Right);
+                a.Say($"Era {was}", at.X - 2, at.Y, T.Ink, SKTextAlign.Right);
             }
         }
         if (_field is { } field && Places(field) is { } places) foreach (var (mon, across) in places) Crowd(a, mon, across, now, was, foot);
@@ -191,7 +191,7 @@ internal sealed partial class TuneWheel
         a.Say(Under(shown).ToString(), w - 41, 296, T.Ink, SKTextAlign.Center, 36);
         a.Say(fast ? "slower" : "lower", w - 41, 318, T.Best, SKTextAlign.Center);
         var more = Under(shown) - Under(was);
-        if (more != 0) a.Say($"{Math.Abs(more)} {(more > 0 ? "more" : "fewer")} now", w - 41, 332, more > 0 ? PksmPaint.Mix(ink, T.Ink, 0.35f) : DropInk, SKTextAlign.Center);
+        if (more != 0) a.Say($"{Math.Abs(more)} {(more > 0 ? "more" : "fewer")} ahora", w - 41, 332, more > 0 ? PksmPaint.Mix(ink, T.Ink, 0.35f) : DropInk, SKTextAlign.Center);
         a.Say("Often seen", 12, 332, Quiet);
         a.Say("in battles", 12, 346, Quiet);
     }
@@ -274,7 +274,7 @@ internal sealed partial class TuneWheel
         var name = part == TunePart.IVs ? IvName : TrainingName;
         if (TuneMath.Need(bench, bare, part, _stat, value) is not { } need) { Tell(_stat == 5 ? "Too fast for it" : "Too high for it"); return; }
         var (held, reach) = (_now.Of(part)[_stat], TuneMath.Reach(_limits, _now, part, _stat));
-        if (need > reach) { Tell($"It takes {Many(need - held)} more {name}, {Many(reach - held)} left"); return; }
+        if (need > reach) { Tell($"Se necesitan {Many(need - held)} más {name}, quedan {Many(reach - held)}"); return; }
         Set(_stat, need, 0.25f);
     }
 
@@ -305,7 +305,7 @@ internal sealed partial class TuneWheel
         var (title, note, more) = page switch
         {
             _ when _sets is { } sets => (sets[_set].Name, "", ""),
-            TunePage.Level => ($"Level {_now.Level}", LevelInfo(_now.Level) is not { } info ? "" : _now.Level >= 100 ? "" : Many(_now.Level == _entry.Level ? info.ExpLeft : info.ExpToNext), "Exp to go"),
+            TunePage.Level => ($"Nivel {_now.Level}", LevelInfo(_now.Level) is not { } info ? "" : _now.Level >= 100 ? "" : Many(_now.Level == _entry.Level ? info.ExpLeft : info.ExpToNext), "Exp to go"),
             TunePage.Nature => (NatureName(Why is null ? _nature : _now.Nature), "", ""),
             _ => (NameOf(page), "", ""),
         };

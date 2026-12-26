@@ -33,7 +33,7 @@ public static class MetOriginEditor
             if (text.Length == 0) return "";
             if (DateOnly.TryParseExact(text, "yyyy-M-d", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) || DateOnly.TryParse(text, out d))
                 return d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            await EditorMenu.ShowAsync(host, title, $"\"{text}\" isn't a date. Write it like 2026-02-27.", "OK");
+            await EditorMenu.ShowAsync(host, title, $"\"{text}\" no es una cita. Escríbelo como 2026-02-27.", "OK");
             typed = text;
         }
     }

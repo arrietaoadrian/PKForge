@@ -75,8 +75,8 @@ internal sealed record HackMon
     /// the game taking it. What only the hack has goes into the notes.</summary>
     public CfruTraveler.Reading? Read(GameVersion origin, out string? refusal)
     {
-        refusal = Species is null ? $"PKForge can't tell which Pokémon this is in {Game}, so it can only go back there."
-            : National is <= 0 or >= (int)PKHeX.Core.Species.MAX_COUNT ? $"{Species} exists only in {Game}."
+        refusal = Species is null ? $"PKForge no puede saber qué Pokémon está en {Game}, por lo que solo puede regresar allí."
+            : National is <= 0 or >= (int)PKHeX.Core.Species.MAX_COUNT ? $"{Species} existe sólo en {Game}."
             : null;
         if (refusal is not null) return null;
         var notes = new List<string>();
@@ -91,7 +91,7 @@ internal sealed record HackMon
         if (lost || (form != 0 && FormInfo.IsBattleOnlyForm((ushort)National, (byte)form, Latest.Generation)))
         {
             form = 0;
-            notes.Add($"Its {Game} form{(FormName.Length > 0 ? $" ({FormName})" : "")} cannot leave that game: it becomes a regular {Species}.");
+            notes.Add($"Su forma {Game}{(FormName.Length > 0 ? $" ({FormName})" : "")} no puede abandonar ese juego: se convierte en un {Species} normal.");
         }
 
         var pk = new PK9
@@ -114,14 +114,14 @@ internal sealed record HackMon
             MetDate = EncounterDate.GetDateSwitch(),
             Ball = (byte)(Ball is > 0 and <= (int)PKHeX.Core.Ball.LAOrigin ? Ball.Value : (int)PKHeX.Core.Ball.Poke),
         };
-        if (Ball is null) notes.Add($"PKForge can't tell its ball in {Game}: it becomes a Poké Ball.");
+        if (Ball is null) notes.Add($"PKForge no puede distinguir su bola en {Game}: se convierte en una Poké Ball.");
         // A hack may mark its shinies by another bit than the PID, or judge the PID by other odds.
         if (Shiny && !pk.IsShiny) pk.SetShiny();
         else if (!Shiny) ShinySwitch.TurnOff(pk);
 
         var personal = OfficialPersonal(National, form);
         var level = Level ?? PKHeX.Core.Experience.GetLevel(Experience, personal.EXPGrowth);
-        if (Level is null) notes.Add($"PKForge can't tell its level in {Game}: it is read as level {level}.");
+        if (Level is null) notes.Add($"PKForge no puede distinguir su nivel en {Game}: se lee como nivel {level}.");
         pk.CurrentLevel = (byte)level;
         if (PKHeX.Core.Experience.GetLevel(Experience, pk.PersonalInfo.EXPGrowth) == level) pk.EXP = Experience;
         pk.MetLevel = (byte)Math.Min(MetLevel ?? level, level);
@@ -130,12 +130,12 @@ internal sealed record HackMon
         ReadMoves(pk, notes);
         if (HeldItem > 0 && HeldItem <= pk.MaxItemID) pk.HeldItem = HeldItem;
         else if (HeldItem != 0)
-            notes.Add(HeldItemName is null ? $"PKForge can't tell which item it holds in {Game}: it is removed."
-                : $"Held item {HeldItemName} exists only in {Game} and is removed.");
+            notes.Add(HeldItemName is null ? $"PKForge no puede saber qué elemento contiene en {Game}: se elimina."
+                : $"El elemento retenido {HeldItemName} existe solo en {Game} y se elimina.");
 
         var ivs = Ivs ?? DrawnIvs();
         var evs = Evs ?? [0, 0, 0, 0, 0, 0];
-        if (Ivs is null || Evs is null) notes.Add($"PKForge can't read its IVs and EVs in {Game}: it gets random IVs and no EVs.");
+        if (Ivs is null || Evs is null) notes.Add($"PKForge no puede leer sus IV y EV en {Game}: obtiene IV aleatorios y ningún EV.");
         pk.SetIVs([ivs[0], ivs[1], ivs[2], ivs[5], ivs[3], ivs[4]]);
         pk.SetEVs([evs[0], evs[1], evs[2], evs[5], evs[3], evs[4]]);
         (pk.HT_HP, pk.HT_ATK, pk.HT_DEF, pk.HT_SPA, pk.HT_SPD, pk.HT_SPE) =
@@ -159,8 +159,8 @@ internal sealed record HackMon
             var official = slot < personal.AbilityCount ? personal.GetAbilityAtIndex(slot) : 0;
             pk.Ability = (ushort)(official != 0 ? official : personal.GetAbilityAtIndex(0));
             var name = GameInfo.GetStrings("en").abilitylist[pk.Ability];
-            notes.Add(OwnAbility is not null ? $"{OwnAbility} exists only in {Game}: its ability becomes {name}."
-                : $"PKForge can't tell its ability in {Game}: it becomes {name}.");
+            notes.Add(OwnAbility is not null ? $"{OwnAbility} existe sólo en {Game}: su habilidad se convierte en {name}."
+                : $"PKForge no puede distinguir su habilidad en {Game}: se convierte en {name}.");
         }
         pk.AbilityNumber = 1 << slot;
     }
@@ -174,8 +174,8 @@ internal sealed record HackMon
         {
             if (move.National is <= 0 || move.National > pk.MaxMoveID)
             {
-                notes.Add(move.Name is null ? $"PKForge can't name one of its moves in {Game}: it is forgotten."
-                    : $"{move.Name} exists only in {Game} and is forgotten.");
+                notes.Add(move.Name is null ? $"PKForge no puede nombrar uno de sus movimientos en {Game}: está olvidado."
+                    : $"{move.Name} existe solo en {Game} y se olvida.");
                 continue;
             }
             moves[count] = (ushort)move.National;

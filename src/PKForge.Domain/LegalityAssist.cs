@@ -63,9 +63,9 @@ public sealed record LegalityFixPreview(
         : ValidAfter
             ? ValidBefore ? "Stays legal." : "Makes it legal."
             : ProblemsAfter < ProblemsBefore
-                ? $"Fixes {ProblemsBefore - ProblemsAfter} of {ProblemsBefore} problems; the rest need another fix."
+                ? $"Soluciona {ProblemsBefore - ProblemsAfter} de {ProblemsBefore} problemas; el resto necesita otra solución."
                 : ProblemsAfter > ProblemsBefore
-                    ? $"Adds {Words.Count(ProblemsAfter - ProblemsBefore, "new problem")}."
+                    ? $"Agrega {Words.Count(ProblemsAfter - ProblemsBefore, "new problem")}."
                     : "Does not change the legality verdict.";
 }
 
@@ -153,9 +153,9 @@ public sealed record BulkOutcome(int Changed, int Skipped, IReadOnlyList<string>
 {
     public GenerationOutcome ToOutcome(string verb, string noun = "Pokémon")
     {
-        var tail = Skipped > 0 ? $" {Skipped} left unchanged" + (Notes.Count > 0 ? $" ({Notes[0]})" : "") + "." : "";
+        var tail = Skipped > 0 ? $" {Skipped} no se modifica" + (Notes.Count > 0 ? $" ({Notes[0]})" : "") + "." : "";
         return Changed > 0
             ? new GenerationOutcome(true, $"{verb} {Changed} {noun}.{tail}")
-            : new GenerationOutcome(false, Skipped > 0 ? $"Nothing changed:{tail}" : "Nothing to do.");
+            : new GenerationOutcome(false, Skipped > 0 ? $"Nada cambió:{tail}" : "Nothing to do.");
     }
 }

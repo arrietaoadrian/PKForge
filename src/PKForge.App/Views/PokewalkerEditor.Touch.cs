@@ -61,7 +61,7 @@ public sealed partial class PokewalkerEditor
             var name = DisplayName(mon);
             var (word, size) = TouchArt.Sized(name, 176);
             a.A.Text(word, 112, s.V(158), t.Rim, size, SKTextAlign.Center, t.Shade);
-            a.A.Text(ChipArt.Fit(name == mon.SpeciesName ? $"Lv. {mon.Level}" : $"{mon.SpeciesName}, Lv. {mon.Level}", 176), 112, s.V(158) + 20, TouchArt.Soft, align: SKTextAlign.Center, shade: t.Shade);
+            a.A.Text(ChipArt.Fit(name == mon.SpeciesName ? $"Lv. {mon.Level}" : $"{mon.SpeciesName}, nivel. {mon.Level}", 176), 112, s.V(158) + 20, TouchArt.Soft, align: SKTextAlign.Center, shade: t.Shade);
             if (Art(mon) is { } art)
             {
                 var u = a.P.Unit;
@@ -86,7 +86,7 @@ public sealed partial class PokewalkerEditor
         a.A.Text("Courses", x, s.V(24), t.Rim, 24, shade: t.Shade);
         var at = x + ChipArt.Measure("Courses", 24) + 12;
         // What just happened, or why nothing can, takes the count's place.
-        var lines = TouchArt.Words(told.Length > 0 ? told : $"{open} of {_state.Courses.Count} open", s.Width - 14 - at, 2);
+        var lines = TouchArt.Words(told.Length > 0 ? told : $"{open} de {_state.Courses.Count} abierto", s.Width - 14 - at, 2);
         for (var i = 0; i < lines.Count; i++) a.A.Text(lines[i], at, s.V(24) + 1 + (i - (lines.Count - 1) / 2f) * 14, t.ColdInk, shade: t.Shade);
 
         // Each row's words start under each other whatever the slant.

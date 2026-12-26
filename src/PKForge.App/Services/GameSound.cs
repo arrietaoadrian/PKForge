@@ -105,7 +105,7 @@ public sealed class GameSound
                 player.Start();
             }
             BalanceMusic();
-            AppLog.Info("sound", $"Playing {_file}");
+            AppLog.Info("sound", $"Jugando {_file}");
             return playing.Ended.Task;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or Java.Lang.Exception or InvalidOperationException)
@@ -113,7 +113,7 @@ public sealed class GameSound
             lock (Gate)
                 if (_playing is { } held && held.Player == player) _playing = null;
             player?.Release();
-            AppLog.Warn("sound", $"{_file} could not play: {error.Message}");
+            AppLog.Warn("sound", $"{_file} no pudo jugar: {error.Message}");
             return null;
         }
     }

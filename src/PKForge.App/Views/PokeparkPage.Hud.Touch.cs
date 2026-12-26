@@ -228,7 +228,7 @@ public sealed partial class PokeparkPage
                 if (SnowmanArea.Contains(point.X, point.Y))
                 {
                     Speak(null, Random.Shared.Next(10) == 0
-                        ? "You lock eyes with the snowman. It looks at you with a sense of pride and fulfillment. You feel that, just for now, things will be okay."
+                        ? "Cruzas los ojos con el muñeco de nieve. Te mira con una sensación de orgullo y satisfacción. Sientes que, sólo por ahora, todo estará bien."
                         : "Just a snowman. Not much to see here.", "Normal");
                     return;
                 }

@@ -101,8 +101,8 @@ public static class EncounterGallery
     {
         var card = way.Card;
         var where = string.IsNullOrEmpty(card.Location) ? card.Kind.ToLowerInvariant() : card.Location;
-        var later = way.Note is { } note ? $"\nProbably not reachable yet: {note}." : "";
-        if (!await PadMenu.ConfirmAsync(host, "Catch this encounter?", $"Into this box's first empty slot ({card.Kind.ToLowerInvariant()}, {where}).{later}", "Catch")) return false;
+        var later = way.Note is { } note ? $"\nProbablemente aún no esté disponible: {note}." : "";
+        if (!await PadMenu.ConfirmAsync(host, "Catch this encounter?", $"En el primer espacio vacío de este cuadro ({card.Kind.ToLowerInvariant()}, {where}).{later}", "Catch")) return false;
         return await PlaceAsync(viewModel, card, way.Index, species, form);
     }
 
@@ -115,7 +115,7 @@ public static class EncounterGallery
         }
         // A refusal has said why: nothing was caught.
         if (!await viewModel.RunMutationAsync(s => s.PlaceEncounter(species, form, index, target.Box, target.Slot), target.Slot, action: SaveAction.CreateMon, lands: target)) return false;
-        viewModel.Status = $"Caught · {SpeciesName(species)} · {(string.IsNullOrEmpty(card.Location) ? card.Kind : card.Location)}";
+        viewModel.Status = $"Atrapado · {SpeciesName(species)} · {(string.IsNullOrEmpty(card.Location) ? card.Kind : card.Location)}";
         return true;
     }
 
@@ -193,7 +193,7 @@ public static class EncounterGallery
         var card = group.Card;
         var parts = new List<string> { card.LevelMin == card.LevelMax ? $"Lv. {card.LevelMin}" : $"Lv. {card.LevelMin}-{card.LevelMax}" };
         if (group.SameMethod && MethodTag(card.Detail) is { Length: > 0 } method) parts.Add(method);
-        if (group.Indices.Count > 1) parts.Add($"{group.Indices.Count} spots");
+        if (group.Indices.Count > 1) parts.Add($"{group.Indices.Count} lugares");
         if (EncounterReach.Judge(card, progress).Reach == EncounterReachKind.Later) parts.Add("later?");
         return string.Join(" · ", parts);
     }

@@ -69,7 +69,7 @@ public static class LegalityAssistUi
     {
         const int maxLines = 9;
         var lines = preview.Changes.Take(maxLines).Select(c => $"{c.Field}: {c.Before} → {c.After}").ToList();
-        if (preview.Changes.Count > maxLines) lines.Add($"…and {preview.Changes.Count - maxLines} more");
+        if (preview.Changes.Count > maxLines) lines.Add($"…y {preview.Changes.Count - maxLines} más");
         lines.Add("");
         lines.Add(preview.Outcome);
         return string.Join('\n', lines);
@@ -104,12 +104,12 @@ public static class LegalityReportEditor
             var fixable = report.Fixes.Count;
             if (!report.Valid && fixable > 0)
                 options.Add(new PadOption(FixAll, Glyph: "●", Accent: UiTokens.Green,
-                    Detail: fixable == 1 ? "Applies the suggestion below" : $"Applies the {fixable} suggestions below"));
+                    Detail: fixable == 1 ? "Applies the suggestion below" : $"Aplica las {fixable} sugerencias siguientes"));
             foreach (var group in report.Groups)
                 options.Add(GroupOption(group));
 
             var verdict = !report.Supported ? "Not analyzed" : report.Valid ? "Legal" : "Illegal";
-            var message = report.Encounter.Length > 0 ? $"{verdict} · matched: {report.Encounter}" : verdict;
+            var message = report.Encounter.Length > 0 ? $"{verdict} · coincidente: {report.Encounter}" : verdict;
             var choice = await EditorMenu.ShowAsync(host, "Legality report", message, options.ToArray());
             if (choice is null) return dirty;
 
@@ -140,7 +140,7 @@ public static class LegalityReportEditor
             _ => ("✓", UiTokens.Green),
         };
         var first = group.Lines.Count == 0 ? "" : group.Lines[0].Text;
-        var more = group.Lines.Count > 1 ? $" (+{group.Lines.Count - 1} more)" : "";
+        var more = group.Lines.Count > 1 ? $" (+{group.Lines.Count - 1} más)" : "";
         var action = group.Fix is not null && !group.Valid ? $" · A: {FixName(group.Fix.Value)}" : "";
         return new PadOption(group.Title, Glyph: glyph, Accent: accent, Detail: first + more + action);
     }

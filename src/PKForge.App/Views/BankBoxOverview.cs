@@ -63,7 +63,7 @@ public sealed partial class BankBoxOverview : BoxOverview
 
     protected override string Title => _view ?? "All boxes";
 
-    protected override string Summary => $"{_boxes.Length} boxes · {_boxes.Sum(b => b.Count(e => e is not null))} Pokémon";
+    protected override string Summary => $"{_boxes.Length} cajas · {_boxes.Sum(b => b.Count(e => e is not null))} Pokémon";
 
     protected override string NameOf(int box) => BankBoxDecor.Label(box);
 
@@ -153,7 +153,7 @@ public sealed partial class BankBoxOverview : BoxOverview
                 groups = BankBoxGroups.Assign(groups, moved, targetGroup);
                 return swap ? BankBoxGroups.Assign(groups, other, heldGroup) : groups;
             }, null);
-            Status = targetGroup is null ? $"{BankBoxDecor.Label(moved)} is in no group now." : $"{BankBoxDecor.Label(moved)} joined {targetGroup}.";
+            Status = targetGroup is null ? $"{BankBoxDecor.Label(moved)} no está en ningún grupo ahora." : $"{BankBoxDecor.Label(moved)} se unió a {targetGroup}.";
         }
         Reload();
         Cursor = moved;
@@ -173,18 +173,18 @@ public sealed partial class BankBoxOverview : BoxOverview
         {
             foreach (var group in _groups.Where(g => !string.Equals(g.Name, current, StringComparison.OrdinalIgnoreCase)))
             {
-                var label = $"Put it in {group.Name}";
+                var label = $"Ponlo en {group.Name}";
                 if (putIn.TryAdd(label, group.Name))
-                    options.Add(new PadOption(label, IconPath: "move", Detail: $"{group.Boxes.Count} box{(group.Boxes.Count == 1 ? "" : "es")}."));
+                    options.Add(new PadOption(label, IconPath: "move", Detail: $"{group.Boxes.Count}cuadro{(group.Boxes.Count == 1 ? "" : "es")}."));
             }
             options.Add(new PadOption("New group with this box…", IconPath: "create"));
-            if (current is not null) options.Add(new PadOption($"Take it out of {current}", IconPath: "back"));
+            if (current is not null) options.Add(new PadOption($"Sácalo de {current}", IconPath: "back"));
         }
         else options.Add(new PadOption("New group…", IconPath: "create"));
         if (current is not null)
         {
-            options.Add(new PadOption($"Rename {current}…", IconPath: "rename"));
-            options.Add(new PadOption($"Delete the group {current}…", IconPath: "delete",
+            options.Add(new PadOption($"Cambiar el nombre de {current}…", IconPath: "rename"));
+            options.Add(new PadOption($"Eliminar el grupo {current}…", IconPath: "delete",
                 Detail: "The boxes and their Pokémon stay."));
         }
 
@@ -192,15 +192,15 @@ public sealed partial class BankBoxOverview : BoxOverview
         string? choice;
         try
         {
-            choice = await PadMenu.ShowAsync(Host, box is { } shown ? $"Group · {BankBoxDecor.Label(shown)}" : $"Group · {current}",
-                current is null ? "In no group yet." : $"In {current}.", [.. options]);
+            choice = await PadMenu.ShowAsync(Host, box is { } shown ? $"Grupo · {BankBoxDecor.Label(shown)}" : $"Grupo · {current}",
+                current is null ? "In no group yet." : $"En {current}.", [.. options]);
         }
         finally { Busy = false; }
         if (choice is null) return;
 
         if (putIn.TryGetValue(choice, out var into) && box is { } moving)
         {
-            Apply(groups => BankBoxGroups.Assign(groups, moving, into), $"{BankBoxDecor.Label(moving)} is in {into} now.");
+            Apply(groups => BankBoxGroups.Assign(groups, moving, into), $"{BankBoxDecor.Label(moving)} está en {into} ahora.");
             return;
         }
         if (choice.StartsWith("New group", StringComparison.Ordinal))
@@ -208,21 +208,21 @@ public sealed partial class BankBoxOverview : BoxOverview
             var name = await AskNameAsync("New group", "");
             if (name is null) return;
             Apply(groups => box is { } member ? BankBoxGroups.Create(groups, name, member) : BankBoxGroups.Create(groups, name),
-                box is null ? $"Group {name} made." : $"Group {name} made with {BankBoxDecor.Label(box.Value)}.");
+                box is null ? $"Grupo {name} creado." : $"Grupo {name} creado con {BankBoxDecor.Label(box.Value)}.");
             return;
         }
         if (current is null) return;
         if (choice.StartsWith("Take it out", StringComparison.Ordinal) && box is { } leaving)
         {
-            Apply(groups => BankBoxGroups.Assign(groups, leaving, null), $"{BankBoxDecor.Label(leaving)} left {current}.");
+            Apply(groups => BankBoxGroups.Assign(groups, leaving, null), $"{BankBoxDecor.Label(leaving)} salió de {current}.");
             return;
         }
         if (choice.StartsWith("Rename", StringComparison.Ordinal))
         {
-            var name = await AskNameAsync($"Rename {current}", current);
+            var name = await AskNameAsync($"Cambiar nombre {current}", current);
             if (name is null) return;
             var renamed = BankBoxGroups.Clean(name);
-            if (Apply(groups => BankBoxGroups.Rename(groups, current, renamed), $"{current} is now {renamed}.")
+            if (Apply(groups => BankBoxGroups.Rename(groups, current, renamed), $"{current} ahora es {renamed}.")
                 && string.Equals(_view, current, StringComparison.OrdinalIgnoreCase))
                 _view = renamed;
             return;
@@ -233,12 +233,12 @@ public sealed partial class BankBoxOverview : BoxOverview
             bool sure;
             try
             {
-                sure = await PadMenu.ConfirmAsync(Host, $"Delete the group {current}?",
+                sure = await PadMenu.ConfirmAsync(Host, $"¿Eliminar el grupo {current}?",
                     "The boxes and their Pokémon stay.", "Delete group");
             }
             finally { Busy = false; }
             if (!sure) return;
-            if (Apply(groups => BankBoxGroups.Delete(groups, current), $"Group {current} deleted.")
+            if (Apply(groups => BankBoxGroups.Delete(groups, current), $"Grupo {current} eliminado.")
                 && string.Equals(_view, current, StringComparison.OrdinalIgnoreCase))
                 _view = null;
         }
@@ -287,7 +287,7 @@ public sealed partial class BankBoxOverview : BoxOverview
             if (group is not null) _page.ChangeGroups(groups => BankBoxGroups.Assign(groups, at, group), null);
             Reload();
             Cursor = at;
-            Status = group is null ? $"{BankBoxDecor.Label(at)} added." : $"{BankBoxDecor.Label(at)} added to {group}.";
+            Status = group is null ? $"{BankBoxDecor.Label(at)} añadido." : $"{BankBoxDecor.Label(at)} agregado a {group}.";
         }
         Repaint();
         return Task.CompletedTask;

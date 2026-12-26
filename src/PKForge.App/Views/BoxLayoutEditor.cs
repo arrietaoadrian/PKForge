@@ -27,10 +27,10 @@ public static class BoxLayoutEditor
         }
         var current = BoxLayoutService.GetBox(session, box);
         var max = BoxLayoutService.GetNameMaxLength(session);
-        var name = await TextPopup.ShowLineAsync(host, $"Rename box {box + 1:00}", "", current.Name, maxLength: max);
+        var name = await TextPopup.ShowLineAsync(host, $"Cambiar nombre del cuadro {box + 1:00}", "", current.Name, maxLength: max);
         if (string.IsNullOrWhiteSpace(name) || name == current.Name) return false;
         return await WorldEventsMenu.WriteAsync(viewModel, s =>
-            $"Box {box + 1:00} is now \"{BoxLayoutService.Rename(s, box, name).Name}\".", Action);
+            $"El cuadro {box + 1:00} ahora es \"{BoxLayoutService.Rename(s, box, name).Name}\".", Action);
     }
 
     public static async Task<bool> PickWallpaperAsync(ISaveEngineSession session, BoxBrowserViewModel viewModel, int box,
@@ -45,6 +45,6 @@ public static class BoxLayoutEditor
         var picked = await pick(current.Name, BoxLayoutService.GetWallpapers(session), current.Wallpaper ?? 0);
         if (picked is not { } wallpaper || wallpaper == current.Wallpaper) return false;
         return await WorldEventsMenu.WriteAsync(viewModel, s =>
-            $"{current.Name}: wallpaper {BoxLayoutService.SetWallpaper(s, box, wallpaper).WallpaperName}.", Action);
+            $"{current.Name}: fondo de pantalla {BoxLayoutService.SetWallpaper(s, box, wallpaper).WallpaperName}.", Action);
     }
 }

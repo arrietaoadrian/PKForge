@@ -92,11 +92,11 @@ public sealed partial class ParkLife
                 // A short drift, unseen, then back.
                 var drift = FreePoint(actor.Navigator, random, actor, land: !actor.Resident.WaterBound) is { } p && Distance(p.X, p.Y, actor.X, actor.Y) < 110 ? p : (ParkPoint?)null;
                 Add(actor, new Label("Fading out of sight", "Mischievous"), new Spark(ParkEffectKind.Smoke), new Fade(.12f, 900),
-                    new Spotlight($"{name} vanished into thin air!", 1, 15_000), new Label("Drifting about unseen", "Mischievous"));
+                    new Spotlight($"¡{name} desapareció en el aire!", 1, 15_000), new Label("Drifting about unseen", "Mischievous"));
                 if (drift is { } to) Add(actor, new GoTo(to, .9f));
                 Add(actor, new Act(ParkPose.Idle, random.Next(3000, 7000)), new Fade(1, 700), new Spark(ParkEffectKind.Smoke),
                     new Label("Back, grinning", "Mischievous"), new Act(ParkPose.Hop, 1200, Emote: ParkEmote.Note));
-                if (random.Next(4) == 0) Add(actor, new Journal($"{name} vanished into thin air and reappeared somewhere else, grinning."));
+                if (random.Next(4) == 0) Add(actor, new Journal($"{name} desapareció en el aire y reapareció en otro lugar, sonriendo."));
                 return true;
             }
             case Power.Teleport:
@@ -106,14 +106,14 @@ public sealed partial class ParkLife
                 Add(actor, new Label("Teleporting", "Calm"), new Act(ParkPose.Charge, 900), new Spark(ParkEffectKind.Teleport), new Fade(0, 150),
                     new Act(ParkPose.Idle, 300), new Blink(to), new Spark(ParkEffectKind.Teleport), new Fade(1, 300),
                     new Act(ParkPose.Idle, 1500, Emote: random.Next(3) == 0 ? ParkEmote.Question : ParkEmote.None));
-                if (random.Next(5) == 0) Add(actor, new Journal($"{name} teleported across the park, apparently because walking is for other Pokémon."));
+                if (random.Next(5) == 0) Add(actor, new Journal($"{name} se teletransportó por el parque, aparentemente porque caminar es para otros Pokémon."));
                 return true;
             }
             case Power.Camouflage:
             {
                 if ((Spot(actor, ParkSpotKind.Nap) ?? Spot(actor, ParkSpotKind.Hide)) is not { } spot) return false;
                 Add(actor, new Label("Blending in", "Mischievous"), new GoTo(new(spot.X, spot.Y)), new Camouflage(true),
-                    new Spotlight($"{name} has blended into its surroundings. Can you find it?", 1, 20_000),
+                    new Spotlight($"{name} se ha mimetizado con su entorno. ¿Puedes encontrarlo?", 1, 20_000),
                     new Act(ParkPose.Idle, random.Next(15_000, 25_000)), new Camouflage(false), new Act(ParkPose.Hop, 1000, Emote: ParkEmote.Exclaim));
                 return true;
             }
@@ -122,11 +122,11 @@ public sealed partial class ParkLife
                 var model = _actors.Values.Where(o => o != actor && !o.Indoors && o.Resident.Species != actor.Resident.Species && !o.Resident.WaterBound &&
                     Distance(o.X, o.Y, actor.X, actor.Y) < 250).OrderBy(_ => random.Next()).FirstOrDefault();
                 if (model is null) return false;
-                Add(actor, new Label($"Turning into {model.Resident.Name}", "Mischievous"), new Face(model.Resident.Id), new Act(ParkPose.Charge, 900),
-                    new Spark(ParkEffectKind.Psychic), new Copy(model.Resident.Id), new Label($"Being {model.Resident.Name} for a while", "Playful"),
+                Add(actor, new Label($"Convirtiéndose en {model.Resident.Name}", "Mischievous"), new Face(model.Resident.Id), new Act(ParkPose.Charge, 900),
+                    new Spark(ParkEffectKind.Psychic), new Copy(model.Resident.Id), new Label($"Ser {model.Resident.Name} por un tiempo", "Playful"),
                     new Act(ParkPose.Hop, 1200, Emote: ParkEmote.Note));
                 if (FreePoint(actor.Navigator, random, actor, land: true) is { } wander) Add(actor, new GoTo(wander));
-                if (random.Next(3) == 0) Add(actor, new Journal($"{name} spent the afternoon as {model.Resident.Name}. {model.Resident.Name} was not consulted.", model.Resident.Id));
+                if (random.Next(3) == 0) Add(actor, new Journal($"{name} pasó la tarde como {model.Resident.Name}. {model.Resident.Name} no fue consultado.", model.Resident.Id));
                 return true;
             }
             case Power.WaterGun:
@@ -134,7 +134,7 @@ public sealed partial class ParkLife
                 var target = _actors.Values.Where(o => o != actor && Free(o) && o.Altitude == 0 && Distance(o.X, o.Y, actor.X, actor.Y) < 160 &&
                     actor.Navigator.Connected(new(actor.X, actor.Y), new(o.X, o.Y))).OrderBy(_ => random.Next()).FirstOrDefault();
                 if (target is null || Beside(actor, target) is not { } spot) return false;
-                Add(actor, new Label($"Taking aim at {target.Resident.Name}", "Mischievous"), new GoTo(spot), new Face(target.Resident.Id),
+                Add(actor, new Label($"Apuntando a {target.Resident.Name}", "Mischievous"), new GoTo(spot), new Face(target.Resident.Id),
                     new Act(ParkPose.Attack, 900), new SprayAt(target.Resident.Id), new Act(ParkPose.Hop, 1200, Emote: ParkEmote.Note));
                 return true;
             }
@@ -144,10 +144,10 @@ public sealed partial class ParkLife
                     Distance(o.X, o.Y, actor.X, actor.Y) < 260 && actor.Navigator.Connected(new(actor.X, actor.Y), new(o.X, o.Y)));
                 if (snorlax is not null && random.Next(2) == 0 && Beside(actor, snorlax) is { } next)
                 {
-                    Add(actor, new Label($"Trying to lift {snorlax.Resident.Name}", "Determined"), new GoTo(next), new Face(snorlax.Resident.Id),
+                    Add(actor, new Label($"Intentando levantar {snorlax.Resident.Name}", "Determined"), new GoTo(next), new Face(snorlax.Resident.Id),
                         new Act(ParkPose.Pull, 2500, Emote: ParkEmote.Sweat), new Spark(ParkEffectKind.Dirt), new Act(ParkPose.Pull, 2000, Emote: ParkEmote.Sweat),
                         new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Ellipsis),
-                        new Journal($"{name} tried to lift {snorlax.Resident.Name}. {snorlax.Resident.Name} did not move, and did not wake up.", snorlax.Resident.Id));
+                        new Journal($"{name} intentó levantar {snorlax.Resident.Name}. {snorlax.Resident.Name} no se movió y no se despertó.", snorlax.Resident.Id));
                     return true;
                 }
                 var at = Spot(actor, ParkSpotKind.Gate) is { } gate ? new ParkPoint(gate.X, gate.Y) : FreePoint(actor.Navigator, random, actor, land: true);
@@ -173,8 +173,8 @@ public sealed partial class ParkLife
                 Add(actor, new Label(huge ? "Leaping astonishingly high" : "Leaping out of the water", "Determined"), new Act(ParkPose.Float, 800),
                     new Spark(ParkEffectKind.Splash), new Leap(huge ? 46 : 18, huge ? 1600 : 900), new Spark(ParkEffectKind.Wave),
                     new Act(ParkPose.Float, 1200, Emote: huge ? ParkEmote.Sparkle : ParkEmote.None));
-                if (huge) Add(actor, new Spotlight($"{name} leapt higher than anyone expected!", 2, 8000, "The Great Leap", Secret: true),
-                    new Journal($"{name} leapt higher than anyone expected. It did not seem to know why either."));
+                if (huge) Add(actor, new Spotlight($"¡{name} saltó más alto de lo que nadie esperaba!", 2, 8000, "The Great Leap", Secret: true),
+                    new Journal($"{name} saltó más alto de lo que nadie esperaba. Tampoco parecía saber por qué."));
                 return true;
             }
             case Power.Glitch:
@@ -188,7 +188,7 @@ public sealed partial class ParkLife
             case Power.Powder:
                 Add(actor, new Label("Scattering powder", "Content"), new Act(ParkPose.Spin, 1400), new Spark(ParkEffectKind.Pollen), new Lull(36),
                     new Act(ParkPose.Idle, 1500));
-                if (random.Next(4) == 0) Add(actor, new Journal($"{name} scattered powder about, and everyone nearby fell asleep where they stood."));
+                if (random.Next(4) == 0) Add(actor, new Journal($"{name} esparció polvo y todos los que estaban cerca se quedaron dormidos donde estaban."));
                 return true;
         }
         return false;
@@ -219,7 +219,7 @@ public sealed partial class ParkLife
                         target.Say(ParkEmote.Anger, now);
                         if (actor.Random.Next(2) == 0)
                             _moments.Add(new ParkMoment(ParkSocialEventKind.Conflict, actor.Resident.Id, target.Resident.Id,
-                                $"{actor.Resident.Name} sprayed {target.Resident.Name} with water. {target.Resident.Name} hissed with steam and has not calmed down."));
+                                $"{actor.Resident.Name} roció {target.Resident.Name} con agua. {target.Resident.Name} siseó con vapor y no se ha calmado."));
                     }
                     else target.Say(types.Contains(ParkType.Grass) || types.Contains(ParkType.Water) ? ParkEmote.Heart : ParkEmote.Sweat, now);
                 }
@@ -304,15 +304,15 @@ public sealed partial class ParkLife
                 {
                     _nightmareTold = Today;
                     _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, darkrai.Resident.Id, "",
-                        $"Everyone who slept near {darkrai.Resident.Name} had bad dreams tonight."));
-                    Highlight(darkrai, $"{darkrai.Resident.Name} is giving bad dreams to the sleepers near it", 2, 30_000, "A Night of Nightmares");
+                        $"Todos los que durmieron cerca de {darkrai.Resident.Name} tuvieron pesadillas esta noche."));
+                    Highlight(darkrai, $"{darkrai.Resident.Name} está provocando pesadillas a quienes duermen cerca de él", 2, 30_000, "A Night of Nightmares");
                 }
                 if (_actors.Values.FirstOrDefault(c => c.Resident.Species == 488 && Free(c)) is { } cresselia && Beside(cresselia, dreamers[0]) is { } bedside)
                 {
                     Interrupt(cresselia);
                     Add(cresselia, new Label("Soothing the bad dreams", "Caring"), new GoTo(bedside, 1.2f), new Act(ParkPose.Dance, 3000, Emote: ParkEmote.Sparkle),
                         new Spark(ParkEffectKind.Hearts),
-                        new Journal($"{cresselia.Resident.Name} came in the night and sang the bad dreams away. {darkrai.Resident.Name} watched from the dark.", darkrai.Resident.Id));
+                        new Journal($"{cresselia.Resident.Name} vino por la noche y cantó para disipar las pesadillas. {darkrai.Resident.Name} observó desde la oscuridad.", darkrai.Resident.Id));
                 }
             }
         }
@@ -331,10 +331,10 @@ public sealed partial class ParkLife
         if (!guard.Navigator.CanStand(between.X, between.Y)) between = new ParkPoint(chased.X + 12, chased.Y);
         if (!guard.Navigator.CanStand(between.X, between.Y)) return;
         Interrupt(guard);
-        Add(guard, new Label($"Protecting {chased.Resident.Name}", "Determined"), new GoTo(between, 1.8f), new Face(threat.Resident.Id),
+        Add(guard, new Label($"Protegiendo {chased.Resident.Name}", "Determined"), new GoTo(between, 1.8f), new Face(threat.Resident.Id),
             new Act(ParkPose.Charge, 600), new Spark(ParkEffectKind.Barrier), new Act(ParkPose.Pose, 2500, Emote: ParkEmote.Exclaim),
-            new Spotlight($"{guard.Resident.Name} raised a barrier to protect {chased.Resident.Name}!", 2, 10_000),
-            new Journal($"{threat.Resident.Name} went after {chased.Resident.Name}, and {guard.Resident.Name} raised a barrier between them. {threat.Resident.Name} thought better of it.",
+            new Spotlight($"¡{guard.Resident.Name} levantó una barrera para proteger a {chased.Resident.Name}!", 2, 10_000),
+            new Journal($"{threat.Resident.Name} fue tras {chased.Resident.Name} y {guard.Resident.Name} levantó una barrera entre ellos. {threat.Resident.Name} lo pensó mejor.",
                 chased.Resident.Id, ParkSocialEventKind.Help));
         if (!threat.Busy) { Interrupt(threat); Add(threat, new Act(ParkPose.Cringe, 900, Emote: ParkEmote.Exclaim), new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Ellipsis)); }
     }

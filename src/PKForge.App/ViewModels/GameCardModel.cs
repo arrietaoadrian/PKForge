@@ -79,7 +79,7 @@ public sealed class GameCardModel(
         catch (Exception error) when (error is not (OperationCanceledException or OutOfMemoryException))
         {
             // Any failure, PKHeX's own on a damaged or exotic save included: the card tells it and stays.
-            AppLog.Warn("card", $"Reading {save.FileName} failed: {error.GetType().Name}: {error.Message}");
+            AppLog.Warn("card", $"Error al leer {save.FileName}: {error.GetType().Name}: {error.Message}");
             return null;
         }
     }
@@ -156,9 +156,9 @@ public sealed class GameCardModel(
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            AppLog.Warn("gameart", $"Could not read {document.DisplayName}: {error.Message}");
+            AppLog.Warn("gameart", $"No se pudo leer {document.DisplayName}: {error.Message}");
         }
-        return png is null ? throw new InvalidDataException($"{document.DisplayName} is not an image PKForge can read, or is larger than 24 MB.") : (document.DisplayName, png);
+        return png is null ? throw new InvalidDataException($"{document.DisplayName} no es una imagen que PKForge pueda leer o tiene más de 24 MB.") : (document.DisplayName, png);
     }
 
     public void Put(DetectedSave save, GameArtKind kind, byte[] png)

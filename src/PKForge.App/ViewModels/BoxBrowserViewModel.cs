@@ -344,7 +344,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
             return Task.FromResult(false);
         }
         var description = Selected is { IsEmpty: false } detail
-            ? $"Legalize {EditorSubject(detail)} ({SlotLabel(BoxIndex, slot)})"
+            ? $"Legalizar {EditorSubject(detail)} ({SlotLabel(BoxIndex, slot)})"
             : null;
         return RunMutationAsync(session => operation(legalizer, session), slot, changeDescription: description, action: action);
     }
@@ -498,13 +498,13 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         }
         catch (SaveChangedOutsideException)
         {
-            AppLog.Warn("edit", $"Not written: the file changed since it was opened ({action})");
+            AppLog.Warn("edit", $"No escrito: el archivo cambió desde que se abrió ({action})");
             await LoadChangedAsync(asked);
             return false;
         }
         catch (Exception error) when (written is not null)
         {
-            AppLog.Error("edit", $"Written, but the page could not follow ({action})", error);
+            AppLog.Error("edit", $"Escrito, pero la página no pudo seguirse ({action})", error);
             if (_sessions.Current?.Document.DocumentId == written.Value.To) DiscardPartialEdits();
             ReportWrite(written.Value.Said);
             return true;
@@ -513,8 +513,8 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         {
             // Another save opened meanwhile holds nothing of this edit.
             if (_sessions.CurrentSession is not { } open || ReferenceEquals(open, asked)) DiscardPartialEdits();
-            AppLog.Error("edit", $"Edit aborted ({action})", error);
-            Status = $"Not saved. {ErrorText.Plain(error)}";
+            AppLog.Error("edit", $"Edición cancelada ({action})", error);
+            Status = $"No salvo. {ErrorText.Plain(error)}";
             return false;
         }
         finally
@@ -549,8 +549,8 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         {
             AppLog.Error("edit", "The save changed and could not be read again", error);
             DiscardPartialEdits();
-            said = error is InvalidDataException ? "Not saved: the save file may be damaged. Put it back from Restore points."
-                : $"Not saved: the file changed since you opened it. {ErrorText.Plain(error)}";
+            said = error is InvalidDataException ? "No guardado: el archivo de partida puede estar dañado. Vuelve a colocarlo desde los puntos de restauración."
+                : $"No guardado: el archivo cambió desde que lo abrió. {ErrorText.Plain(error)}";
         }
         ClearMarksQuietly();
         if (_sessions.Current is not null)
@@ -660,7 +660,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
     public bool ToggleBoxMarks()
     {
         var marked = _marks.TogglePage(_slots, BoxIndex);
-        AnnounceMarks(marked ? $"{PageName} MARKED" : $"{PageName} CLEARED");
+        AnnounceMarks(marked ? $"{PageName} MARCADO" : $"{PageName} BORRADO");
         return marked;
     }
 
@@ -687,7 +687,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
     public int MarkSlots(IReadOnlyCollection<(int Box, int Slot)> targets)
     {
         _marks.MarkSlots(_slots, targets);
-        AnnounceMarks($"{targets.Count} MARKED");
+        AnnounceMarks($"{targets.Count} MARCADO");
         return _marks.Count;
     }
 
@@ -695,7 +695,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
     public void InvertBoxMarks()
     {
         _marks.InvertPage(_slots, BoxIndex);
-        AnnounceMarks($"{PageName} INVERTED");
+        AnnounceMarks($"{PageName} INVERTIDO");
     }
 
     public void ClearMarks()
@@ -767,7 +767,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         if (PendingRectangle is not { } r || slot < 0) return;
         PendingRectangle = r with { To = slot };
         var span = VisibleSlots.Count(s => s.Species is not null && InPendingRectangle(s.Slot));
-        Status = $"MULTI-SELECT - {(r.Mark ? "MARKING" : "UNMARKING")} {span} · RELEASE TO APPLY";
+        Status = $"SELECCIÓN MÚLTIPLE - {(r.Mark ? "MARKING" : "UNMARKING")} {span} · LIBERAR PARA APLICAR";
     }
 
     /// <summary>Applies the rectangle; false when it never grew past its anchor (a plain tap).</summary>
@@ -790,13 +790,13 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         AnnounceMarks(null);
     }
 
-    private string PageName => BoxIndex == -1 ? "PARTY" : $"BOX {BoxIndex + 1:00}";
+    private string PageName => BoxIndex == -1 ? "PARTY" : $"CAJA {BoxIndex + 1:00}";
 
     private void AnnounceMarks(string? what)
     {
         Status = what is null
-            ? $"MULTI-SELECT - {_marks.Count} MARKED"
-            : $"MULTI-SELECT - {what} · {_marks.Count} MARKED";
+            ? $"SELECCIÓN MÚLTIPLE - {_marks.Count} MARCADO"
+            : $"SELECCIÓN MÚLTIPLE - {what} · {_marks.Count} MARCADO";
         OnPropertyChanged(nameof(MarkedCount));
     }
 
@@ -822,8 +822,8 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
             }
             var leftBehind = marked.Count - moved;
             return new GenerationOutcome(moved > 0,
-                moved == 0 ? $"No free slot from box {start.Box + 1} slot {start.Slot + 1} onward."
-                    : $"Moved {moved} Pokémon." + (leftBehind > 0 ? $" {leftBehind} stayed (no room)." : ""));
+                moved == 0 ? $"No hay hueco libre desde la casilla {start.Box + 1} hueco {start.Slot + 1} en adelante."
+                    : $"Movió {moved} Pokémon." + (leftBehind > 0 ? $" {leftBehind} se quedó (sin habitación)." : ""));
         }, Math.Max(0, SelectedSlot), action: SaveAction.Move);
         RefreshAllSlots();
         if (done) ClearMarksQuietly();
@@ -863,7 +863,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         {
             foreach (var (place, to) in leaving) session.MoveSlot(-1, place, to.Box, to.Slot);
             foreach (var (from, to) in drop.Steps) session.MoveSlot(from.Box, from.Slot, to.Box, to.Slot);
-            return new GenerationOutcome(true, trades == 0 ? $"Moved {count} Pokémon." : $"Swapped {count} Pokémon with {trades}.");
+            return new GenerationOutcome(true, trades == 0 ? $"Movió {count} Pokémon." : $"Se intercambió {count} Pokémon con {trades}.");
         }, Math.Max(0, SelectedSlot), action: SaveAction.Move);
         RefreshAllSlots();
         if (done) ClearMarksQuietly();
@@ -882,7 +882,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         var done = await RunMutationAsync(session =>
         {
             SlotReleases.ReleaseAll(session, targets);
-            return new GenerationOutcome(true, moved ?? $"Released {targets.Count} Pokémon. Bye-bye!");
+            return new GenerationOutcome(true, moved ?? $"Liberaste {targets.Count} Pokémon. ¡Adiós!");
         }, Math.Max(0, SelectedSlot), action: moved is null ? SaveAction.Release : SaveAction.Move);
         try
         {
@@ -1156,7 +1156,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
                 : throw new InvalidOperationException("The save was closed before the move was written.");
             var receipt = await Task.Run(() => _writer.WriteScopedAsync(documentId, original, candidate,
                 WriteScope.Only(new SlotRef(source.Box, source.Slot), new SlotRef(asked.Box, asked.Slot)),
-                $"Move {(carried is { } summary ? summary.Nickname ?? $"#{summary.Species}" : "Pokémon")}: {SlotLabel(source.Box, source.Slot)} -> {SlotLabel(target.Box, target.Slot)}").AsTask());
+                $"Mover {(carried is { } summary ? summary.Nickname ?? $"#{summary.Species}" : "Pokémon")}: {SlotLabel(source.Box, source.Slot)} -> {SlotLabel(target.Box, target.Slot)}").AsTask());
             if (receipt.Changed)
             {
                 // The National Pokédex and the achievements read the session: the next move waits for them too.
@@ -1178,7 +1178,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         {
             // Another save opened meanwhile holds nothing of this move.
             AppLog.Error("edit", "Move aborted", error);
-            Status = $"Not moved. {ErrorText.Plain(error)}";
+            Status = $"No movido. {ErrorText.Plain(error)}";
         }
         catch (Exception error)
         {
@@ -1192,7 +1192,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
                 BoxIndex = Math.Min(keepBox, Math.Max(0, BoxCount - 1));
                 if (keepSlot >= 0) SelectSlot(keepSlot);
             }
-            Status = $"Not moved. {ErrorText.Plain(error)}";
+            Status = $"No movido. {ErrorText.Plain(error)}";
         }
         finally
         {
@@ -1255,7 +1255,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         if (SelectMode) AnnounceMarks(null);
     }
 
-    internal static string SlotLabel(int box, int slot) => box == -1 ? $"Party {slot + 1}" : $"Box {box + 1}, Slot {slot + 1}";
+    internal static string SlotLabel(int box, int slot) => box == -1 ? $"Fiesta {slot + 1}" : $"Caja {box + 1}, ranura {slot + 1}";
 
     private static string EditorSubject(Domain.EntityDetail detail) =>
         string.IsNullOrWhiteSpace(detail.Nickname) ? "Pokémon" : detail.Nickname;

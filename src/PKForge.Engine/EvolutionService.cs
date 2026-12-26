@@ -51,7 +51,7 @@ public sealed partial class EvolutionService : IEvolutionService
         pk.GetMoves(moves);
         return new EvolutionPlan(pk.Species, pk.Form, SpeciesName(pk.Species), detail.Nickname, pk.IsShiny, pk.CurrentLevel,
             pk.Format, moves.Where(m => m != 0).Select(MoveName).ToList(), options,
-            options.Count == 0 ? $"{SpeciesName(pk.Species)} does not evolve in this game." : null, new SpriteTraits(Female: pk.Gender == 1))
+            options.Count == 0 ? $"{SpeciesName(pk.Species)} no evoluciona en este juego." : null, new SpriteTraits(Female: pk.Gender == 1))
         {
             Types = PersonalTypes.Of(pk.PersonalInfo), Nicknamed = pk.IsNicknamed, Ability = AbilityOf(pk),
             Bar = options.Count == 0 ? EvolutionBar.NoEvolution : EvolutionBar.None,
@@ -105,15 +105,15 @@ public sealed partial class EvolutionService : IEvolutionService
         pk.RefreshChecksum();
         // Meeting the condition must not cost legality: a legal Pokémon stays legal.
         if (start != original && new LegalityAnalysis(original).Valid && !new LegalityAnalysis(pk).Valid)
-            return new GenerationOutcome(false, "Meeting the condition would make it illegal here, so nothing was changed.");
+            return new GenerationOutcome(false, "Cumplir la condición lo haría ilegal aquí, por lo que no se cambió nada.");
         if (box == -1) sav.SetPartySlotAtIndex(pk, slot, DexOnly);
         else sav.SetBoxSlotAtIndex(pk, box, slot, DexOnly);
 
         var name = pk.IsNicknamed ? pk.Nickname : option.SpeciesName;
-        return new GenerationOutcome(true, $"{(original.IsNicknamed ? original.Nickname : fromName)} evolved into {option.SpeciesName}!"
-            + (option.ConsumedItem is { } used ? $" {used} was used up." : string.Empty)
+        return new GenerationOutcome(true, $"¡{(original.IsNicknamed ? original.Nickname : fromName)} evolucionó a {option.SpeciesName}!"
+            + (option.ConsumedItem is { } used ? $" {used} estaba agotado." : string.Empty)
             + NoRoom(left, met)
-            + (name != option.SpeciesName ? $" It is still called {name}." : string.Empty));
+            + (name != option.SpeciesName ? $" Todavía se llama {name}." : string.Empty));
     }
 
     // ── Candidates ───────────────────────────────────────────────────────────
@@ -171,7 +171,7 @@ public sealed partial class EvolutionService : IEvolutionService
             ? ItemName(items, method.Argument) : null;
         var untraded = method.Method.IsTrade && pk is IHandlerUpdate && pk.IsUntraded;
         var handler = untraded
-            ? $"Recorded as link-traded: {DefaultTradePartner} becomes its handling trainer, then it comes home to you."
+            ? $"Registrado como enlace negociado: {DefaultTradePartner} se convierte en su entrenador de manejo y luego regresa a casa con usted."
             : method.Method.IsTrade && pk.Format >= 6
                 ? "Already traded once: its trainer memories stay as they are."
                 : null;
@@ -224,45 +224,45 @@ public sealed partial class EvolutionService : IEvolutionService
     internal static string Requirement(PKM pk, EvolutionMethod m, string[] items)
     {
         var item = ItemName(items, m.Argument);
-        var level = m.Level > 1 ? $"Level {m.Level}" : "Level up";
+        var level = m.Level > 1 ? $"Nivel {m.Level}" : "Level up";
         return m.Method switch
         {
             EvolutionType.Trade => "Trade",
-            EvolutionType.TradeHeldItem => $"Trade holding {item}",
+            EvolutionType.TradeHeldItem => $"Participación comercial {item}",
             EvolutionType.TradeShelmetKarrablast => pk.Species == Karrablast ? "Trade with Shelmet" : "Trade with Karrablast",
             EvolutionType.LevelUp => level,
             EvolutionType.LevelUpFriendship => "Level up with high friendship",
             EvolutionType.LevelUpFriendshipMorning => "Level up with high friendship by day",
             EvolutionType.LevelUpFriendshipNight => "Level up with high friendship at night",
-            EvolutionType.UseItem or EvolutionType.UseItemWormhole or EvolutionType.UseItemFullMoon => $"Use {item}",
-            EvolutionType.UseItemMale => $"Use {item} (male)",
-            EvolutionType.UseItemFemale => $"Use {item} (female)",
-            EvolutionType.LevelUpHeldItemDay => $"Level up holding {item} by day",
-            EvolutionType.LevelUpHeldItemNight => $"Level up holding {item} at night",
-            EvolutionType.LevelUpKnowMove => $"Level up knowing {MoveName(m.Argument)}",
-            EvolutionType.LevelUpATK => $"{level} with Attack > Defense",
-            EvolutionType.LevelUpAeqD => $"{level} with Attack = Defense",
-            EvolutionType.LevelUpDEF => $"{level} with Defense > Attack",
-            EvolutionType.LevelUpECl5 or EvolutionType.LevelUpECgeq5 => $"{level} (personality decides which)",
+            EvolutionType.UseItem or EvolutionType.UseItemWormhole or EvolutionType.UseItemFullMoon => $"Utilice {item}",
+            EvolutionType.UseItemMale => $"Utilice {item} (masculino)",
+            EvolutionType.UseItemFemale => $"Utilice {item} (mujer)",
+            EvolutionType.LevelUpHeldItemDay => $"Sube de nivel manteniendo {item} por día",
+            EvolutionType.LevelUpHeldItemNight => $"Sube de nivel manteniendo pulsado {item} por la noche",
+            EvolutionType.LevelUpKnowMove => $"Sube de nivel sabiendo {MoveName(m.Argument)}",
+            EvolutionType.LevelUpATK => $"{level} con Ataque > Defensa",
+            EvolutionType.LevelUpAeqD => $"{level} con Ataque = Defensa",
+            EvolutionType.LevelUpDEF => $"{level} con Defensa > Ataque",
+            EvolutionType.LevelUpECl5 or EvolutionType.LevelUpECgeq5 => $"{level} (la personalidad decide cuál)",
             EvolutionType.LevelUpNinjask => level,
             EvolutionType.LevelUpBeauty => "Level up with high Beauty",
-            EvolutionType.LevelUpMale => $"{level} (male)",
-            EvolutionType.LevelUpFemale or EvolutionType.LevelUpFormFemale1 => $"{level} (female)",
+            EvolutionType.LevelUpMale => $"{level} (masculino)",
+            EvolutionType.LevelUpFemale or EvolutionType.LevelUpFormFemale1 => $"{level} (mujer)",
             EvolutionType.LevelUpElectric => "Level up at a magnetic field",
             EvolutionType.LevelUpForest => "Level up near a Moss Rock",
             EvolutionType.LevelUpCold => "Level up near an Ice Rock",
-            EvolutionType.LevelUpInverted => $"{level} holding the console upside down",
+            EvolutionType.LevelUpInverted => $"{level} sosteniendo la consola boca abajo",
             EvolutionType.LevelUpAffection50MoveType => "Level up with high affection knowing a Fairy move",
-            EvolutionType.LevelUpMoveType => $"{level} with a Dark-type in the party",
-            EvolutionType.LevelUpWeather => $"{level} in rain or fog",
-            EvolutionType.LevelUpMorning => $"{level} by day",
-            EvolutionType.LevelUpNight => $"{level} at night",
-            EvolutionType.LevelUpDusk => $"{level} at dusk",
+            EvolutionType.LevelUpMoveType => $"{level} con un tipo Oscuro en el grupo",
+            EvolutionType.LevelUpWeather => $"{level} bajo lluvia o niebla",
+            EvolutionType.LevelUpMorning => $"{level} por día",
+            EvolutionType.LevelUpNight => $"{level} por la noche",
+            EvolutionType.LevelUpDusk => $"{level} al anochecer",
             EvolutionType.LevelUpWithTeammate => "Level up with a specific teammate",
             EvolutionType.LevelUpSummit => "Level up at Mount Lanakila",
             EvolutionType.LevelUpVersion or EvolutionType.LevelUpVersionDay or EvolutionType.LevelUpVersionNight
-                => $"{level} in the right game version",
-            EvolutionType.LevelUpNatureAmped or EvolutionType.LevelUpNatureLowKey => $"{level} (nature decides the form)",
+                => $"{level} en la versión correcta del juego",
+            EvolutionType.LevelUpNatureAmped or EvolutionType.LevelUpNatureLowKey => $"{level} (la naturaleza decide la forma)",
             EvolutionType.CriticalHitsInBattle => "Land 3 critical hits in one battle",
             EvolutionType.HitPointsLostInBattle => "Lose 49+ HP, then pass the Dusty Bowl",
             EvolutionType.Spin => "Spin while holding a Sweet",
@@ -273,8 +273,8 @@ public sealed partial class EvolutionService : IEvolutionService
             EvolutionType.LevelUpCollect999 => "Collect 999 Gimmighoul Coins",
             EvolutionType.LevelUpDefeatEquals => "Defeat 3 Bisharp leading Pawniard",
             EvolutionType.LevelUpUseMoveSpecial => "Use Rage Fist 20 times",
-            EvolutionType.LevelUpInBattleEC100 or EvolutionType.LevelUpInBattleECElse => $"{level} in battle",
-            EvolutionType.LevelUpKnowMoveEC100 or EvolutionType.LevelUpKnowMoveECElse => $"Level up knowing {MoveName(m.Argument)}",
+            EvolutionType.LevelUpInBattleEC100 or EvolutionType.LevelUpInBattleECElse => $"{level} en batalla",
+            EvolutionType.LevelUpKnowMoveEC100 or EvolutionType.LevelUpKnowMoveECElse => $"Sube de nivel sabiendo {MoveName(m.Argument)}",
             EvolutionType.LevelUpRecoilDamageMale or EvolutionType.LevelUpRecoilDamageFemale => "Lose 294 HP from recoil",
             EvolutionType.Hisui => "Evolve in Hisui",
             EvolutionType.UseMoveAgileStyle => "Use its signature move in Agile Style 20 times",
@@ -522,7 +522,7 @@ public sealed partial class EvolutionService : IEvolutionService
     }
 
     private static string NoRoom(List<ushort> left, Met? met) => left.Count == 0 || met is null ? string.Empty
-        : $" There was no room for {string.Join(" and ", left.Select(MoveName))} beside {MoveName(met.Taught)}.";
+        : $" No había espacio para {string.Join(" and ", left.Select(MoveName))} al lado de {MoveName(met.Taught)}.";
 
     private static int FreeSlot(PKM pk)
     {
@@ -613,10 +613,10 @@ public sealed partial class EvolutionService : IEvolutionService
         species < Strings.Value.specieslist.Length ? Strings.Value.specieslist[species] : $"#{species}";
 
     private static string MoveName(ushort move) =>
-        move < Strings.Value.movelist.Length ? Strings.Value.movelist[move] : $"Move {move}";
+        move < Strings.Value.movelist.Length ? Strings.Value.movelist[move] : $"Mover {move}";
 
     private static string ItemName(string[] items, int item) =>
-        item > 0 && item < items.Length && items[item].Length > 0 ? items[item] : item > 0 ? $"item {item}" : "nothing";
+        item > 0 && item < items.Length && items[item].Length > 0 ? items[item] : item > 0 ? $"objeto {item}" : "nothing";
 
     private static string AbilityName(PKM pk) =>
         pk.Format < 3 ? "—" : pk.Ability < Strings.Value.abilitylist.Length ? Strings.Value.abilitylist[pk.Ability] : $"#{pk.Ability}";

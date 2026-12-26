@@ -180,7 +180,7 @@ public readonly record struct MoveLearn(LearnKind Kind, int Level = 0)
     /// <summary>The picker tag: "Lv 32", "Evo", "TM", "Tutor", "Egg", "Relearn", "Special".</summary>
     public string Label => Kind switch
     {
-        LearnKind.LevelUp => Level > 0 ? $"Lv {Level}" : "Lv",
+        LearnKind.LevelUp => Level > 0 ? $"Nivel {Level}" : "Lv",
         LearnKind.Evolution => "Evo",
         LearnKind.Machine => "TM",
         LearnKind.Tutor => "Tutor",
@@ -194,14 +194,14 @@ public readonly record struct MoveLearn(LearnKind Kind, int Level = 0)
     /// <summary>A sentence for the preview panel ("Learned at level 32").</summary>
     public string Sentence => Kind switch
     {
-        LearnKind.LevelUp => Level > 0 ? $"Learned by level-up at Lv {Level}" : "Learned by level-up",
+        LearnKind.LevelUp => Level > 0 ? $"Se aprende subiendo de nivel en Lv {Level}" : "Learned by level-up",
         LearnKind.Evolution => "Learned on evolution",
         LearnKind.Machine => "Taught by TM / TR / HM",
         LearnKind.Tutor => "Taught by a move tutor",
         LearnKind.Egg => "Egg move (breeding)",
         LearnKind.Relearn => "Relearnable / from its encounter",
         LearnKind.Special => "From its encounter or event",
-        LearnKind.EggIfHatched => "Egg move: legal if it hatched from an egg, not for its current encounter",
+        LearnKind.EggIfHatched => "Movimiento del huevo: legal si nació de un huevo, no para su encuentro actual",
         _ => "Not learnable legally in this game",
     };
 }

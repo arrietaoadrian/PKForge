@@ -28,39 +28,39 @@ public static class ResearchTasksEditor
             const string report = "Report progress";
             if (!page.Complete) options.Add(new PadOption(complete, IconPath: "pokedex", Detail: "Just enough for 100 points."));
             if (!page.Perfect) options.Add(new PadOption(perfect, IconPath: "selectall", Detail: "Every task maxed, every form obtained."));
-            if (page.Unreported > 0) options.Add(new PadOption(report, IconPath: "pokedex", Detail: $"{page.Unreported} task levels to report."));
+            if (page.Unreported > 0) options.Add(new PadOption(report, IconPath: "pokedex", Detail: $"{page.Unreported} niveles de tarea para informar."));
             options.Add(new PadOption("Close", IconPath: "close"));
 
-            var status = $"Research level {page.Level}/10 · {page.Rate} pts" +
+            var status = $"Nivel de investigación {page.Level}/10 · {page.Rate} pts" +
                 (page.Perfect ? " · perfect" : page.Complete ? " · complete" : "");
-            var choice = await PadMenu.ShowAsync(host, $"Research · {name}", status, [.. options]);
+            var choice = await PadMenu.ShowAsync(host, $"Investigación · {name}", status, [.. options]);
             if (choice is null or "Close") return wrote;
 
             if (choice == complete)
                 wrote |= await WorldEventsMenu.WriteAsync(viewModel, s =>
-                    $"{name}: research level {LegendsResearchService.Complete(s, species).Level}.", Action);
+                    $"{name}: nivel de investigación {LegendsResearchService.Complete(s, species).Level}.", Action);
             else if (choice == perfect)
                 wrote |= await WorldEventsMenu.WriteAsync(viewModel, s =>
                     LegendsResearchService.Perfect(s, species) is { Perfect: true }
-                        ? $"{name}: research perfect."
-                        : $"{name}: every task maxed; the rest follows the story.", Action);
+                        ? $"{name}: investigación perfecta."
+                        : $"{name}: todas las tareas al máximo; el resto sigue la historia.", Action);
             else if (choice == report)
                 wrote |= await WorldEventsMenu.WriteAsync(viewModel, s =>
-                    $"{name}: reported, research level {LegendsResearchService.Report(s, species).Level}.", Action);
+                    $"{name}: reportado, nivel de investigación {LegendsResearchService.Report(s, species).Level}.", Action);
             else if (page.Tasks.FirstOrDefault(t => TaskLine(t) == choice) is { } task)
             {
                 if (!task.CanSet)
                 {
-                    viewModel.Status = $"{task.Label} follows the game's own progress.";
+                    viewModel.Status = $"{task.Label} sigue el propio progreso del juego.";
                     continue;
                 }
                 var value = await StatsPopup.ShowSingleAsync(host, task.Label, task.Value, 60000,
-                    $"Levels at {string.Join(" · ", task.Thresholds)}");
+                    $"Niveles en {string.Join(" · ", task.Thresholds)}");
                 if (value is not { } v || v == task.Value) continue;
                 wrote |= await WorldEventsMenu.WriteAsync(viewModel, s =>
                 {
                     LegendsResearchService.SetTaskValue(s, species, task.Index, v);
-                    return $"{name}: {task.Label} set to {v} (report it to earn the points).";
+                    return $"{name}: {task.Label} establecido en {v} (infórmalo para ganar puntos).";
                 }, Action);
             }
         }
@@ -74,13 +74,13 @@ public static class ResearchTasksEditor
             "Perfect all", "Cancel");
         if (confirm != "Perfect all") return false;
         return await WorldEventsMenu.WriteAsync(viewModel, s =>
-            $"Research perfect for {LegendsResearchService.PerfectAll(s)} species.", Action);
+            $"Investigación perfecta para {LegendsResearchService.PerfectAll(s)} especies.", Action);
     }
 
     private static string TaskLine(ResearchTask task) =>
         $"{task.Index + 1}. {task.Label}{(task.Required ? " ★" : "")}";
 
     private static string TaskDetail(ResearchTask task) =>
-        $"{task.Value}/{task.MaxValue} · levels {string.Join(" · ", task.Thresholds)} · reported {task.ReportedLevel}/{task.Thresholds.Count}" +
+        $"{task.Value}/{task.MaxValue} · niveles {string.Join(" · ", task.Thresholds)} · informado {task.ReportedLevel}/{task.Thresholds.Count}" +
         (task.CanSet ? "" : " · follows the game");
 }

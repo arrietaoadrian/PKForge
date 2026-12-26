@@ -8,7 +8,7 @@ namespace PKForge.Engine;
 /// </summary>
 internal sealed class EvolutionConditions
 {
-    public const string NeedHax = "PKForge can't confirm this condition. Evolve it in-game, or turn on HaX mode.";
+    public const string NeedHax = "PKForge no puede confirmar esta condición. Evoluciona en el juego o activa el modo HaX.";
     public const string WrongBirth = "Its personality decides a different evolution.";
 
     private readonly List<EvolutionNeed> _facts = [];
@@ -33,14 +33,14 @@ internal sealed class EvolutionConditions
 
     public void NoEverstone(bool met)
     {
-        if (!met) Look(EvolutionNeedKind.Everstone, false, ("No Everstone", "It's holding one"), default, "It's holding an Everstone, which stops trade evolution. Take it off first.");
+        if (!met) Look(EvolutionNeedKind.Everstone, false, ("No Everstone", "It's holding one"), default, "Está sosteniendo un Everstone, lo que detiene la evolución del comercio. Quítatelo primero.");
     }
 
     public void Holding(bool met, string item) =>
-        Look(EvolutionNeedKind.Item, met, (item, "It has to hold it"), ("Item", $"Holds {item}"), $"Give it {item} to hold first.");
+        Look(EvolutionNeedKind.Item, met, (item, "It has to hold it"), ("Item", $"Tiene {item}"), $"Dale {item} para que se mantenga en espera primero.");
 
     public void InBag(bool met, string item) =>
-        Look(EvolutionNeedKind.Item, met, (item, "None in your bag"), ("Item", item), $"You need {item} in your bag, or turn on HaX mode.");
+        Look(EvolutionNeedKind.Item, met, (item, "None in your bag"), ("Item", item), $"Necesitas {item} en tu bolso o activa el modo HaX.");
 
     public void Gender(int gender, int wanted) =>
         Look(EvolutionNeedKind.Gender, gender == wanted, (wanted == 0 ? "A male" : "A female", gender switch { 0 => "This one is male", 1 => "This one is female", _ => "It has no gender" }),
@@ -50,19 +50,19 @@ internal sealed class EvolutionConditions
         Look(EvolutionNeedKind.Birth, met, ("Another one", other), ("Birth", "The right one"), WrongBirth, lasting: true);
 
     public void Knowing(bool met, string move) =>
-        Look(EvolutionNeedKind.Move, met, (move, "It doesn't know it"), ("Knows", move), $"It has to know {move} first.");
+        Look(EvolutionNeedKind.Move, met, (move, "It doesn't know it"), ("Knows", move), $"Primero debe conocer {move}.");
 
     public void Friendship(int now, int wanted) =>
-        Look(EvolutionNeedKind.Friendship, now >= wanted, ("More friendship", $"{now} of {wanted}"), ("Friendship", "High enough"), $"Friendship is {now}; it needs {wanted}+ and a level up.");
+        Look(EvolutionNeedKind.Friendship, now >= wanted, ("More friendship", $"{now} de {wanted}"), ("Friendship", "High enough"), $"La amistad es {now}; necesita {wanted}+ y subir de nivel.");
 
     /// <param name="sign">Above 0 for more Attack, under 0 for more Defense, 0 for both the same.</param>
     public void Balance(int attack, int defense, int sign)
     {
         var (missing, reason) = sign switch
         {
-            > 0 => (("Higher Attack", $"{attack} for {defense} Defense"), "Its Attack has to be higher than its Defense."),
-            < 0 => (("Higher Defense", $"{defense} for {attack} Attack"), "Its Defense has to be higher than its Attack."),
-            _ => (("Attack = Defense", $"{attack} and {defense}"), "Its Attack and Defense have to be equal."),
+            > 0 => (("Higher Attack", $"{attack} para {defense} defensa"), "Its Attack has to be higher than its Defense."),
+            < 0 => (("Higher Defense", $"{defense} para {attack} ataque"), "Its Defense has to be higher than its Attack."),
+            _ => (("Attack = Defense", $"{attack} y {defense}"), "Its Attack and Defense have to be equal."),
         };
         Look(EvolutionNeedKind.Stats, Math.Sign(attack - defense) == sign, missing, ("Stats", "The right ones"), reason);
     }
@@ -72,8 +72,8 @@ internal sealed class EvolutionConditions
     {
         if (met && wanted <= 1) return;
         var under = wanted > now;
-        Look(EvolutionNeedKind.Level, met, (under ? $"Level {wanted}" : "One more level", under ? $"It's at Lv. {now}" : "It has to level up"), ("Level", "High enough"),
-            under ? $"It needs to reach level {wanted}." : "It evolves on its next level-up; level it once in-game (or use HaX).");
+        Look(EvolutionNeedKind.Level, met, (under ? $"Nivel {wanted}" : "One more level", under ? $"Está en Lv. {now}" : "It has to level up"), ("Level", "High enough"),
+            under ? $"Necesita alcanzar el nivel {wanted}." : "Evoluciona en su siguiente nivel; nivelarlo una vez en el juego (o usar HaX).");
     }
 }
 
@@ -84,15 +84,15 @@ internal static class EvolutionAsks
 
     public static EvolutionAsk TradeWith(string item, int id) => new(EvolutionAskKind.Trade, "Trade", item, item, id);
 
-    public static EvolutionAsk TradeFor(string partner) => new(EvolutionAskKind.Trade, "Trade", $"for a {partner}");
+    public static EvolutionAsk TradeFor(string partner) => new(EvolutionAskKind.Trade, "Trade", $"por un {partner}");
 
-    public static EvolutionAsk Holding(string item, string when, int id) => new(EvolutionAskKind.LevelUp, "Level up", $"holding {item} {when}", item, id);
+    public static EvolutionAsk Holding(string item, string when, int id) => new(EvolutionAskKind.LevelUp, "Level up", $"sosteniendo {item} {when}", item, id);
 
-    public static EvolutionAsk Knowing(string move) => new(EvolutionAskKind.Move, "Level up", $"knowing {move}", move);
+    public static EvolutionAsk Knowing(string move) => new(EvolutionAskKind.Move, "Level up", $"sabiendo {move}", move);
 
     /// <param name="level">Told only when nothing else is asked: a level that is missing has its own line.</param>
     public static EvolutionAsk LevelUp(int level, string rest) =>
-        new(EvolutionAskKind.LevelUp, "Level up", rest.Length > 0 ? rest : level > 1 ? $"from Lv. {level}" : "");
+        new(EvolutionAskKind.LevelUp, "Level up", rest.Length > 0 ? rest : level > 1 ? $"de Lv. {level}" : "");
 
     /// <summary>Something only the game can do: here HaX goes past it, and the way says what it skips.</summary>
     public static EvolutionAsk InTheGame(bool battle) => new(battle ? EvolutionAskKind.Battle : EvolutionAskKind.Other, "HaX");

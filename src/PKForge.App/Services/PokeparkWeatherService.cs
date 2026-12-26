@@ -45,7 +45,7 @@ public sealed class PokeparkWeatherService
         Preferences.Default.Set(CityKey, place.Label);
         AppLog.Info("pokepark", place.Name == ParkRealWeather.DeviceLocationName
             ? "Real weather follows the device's rough location"
-            : $"Real weather follows {place.Label}");
+            : $"El tiempo real sigue a {place.Label}");
     }
 
     /// <summary>Real weather off: the place, the name and the last reading are forgotten.</summary>
@@ -64,7 +64,7 @@ public sealed class PokeparkWeatherService
         try
         {
             var places = ParkRealWeather.ParsePlaces(await Http.GetStringAsync(ParkRealWeather.GeocodeUrl(query, ParkRealWeather.SearchCount), cancellationToken));
-            AppLog.Info("pokepark", $"City search found {places.Count} place(s)");
+            AppLog.Info("pokepark", $"La búsqueda de ciudades encontró {places.Count} lugar(es)");
             return places;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException or OperationCanceledException) { return null; }
@@ -113,7 +113,7 @@ public sealed class PokeparkWeatherService
             var weather = ParkRealWeather.FromWmo(code);
             var reading = new ParkWeatherReading(city, latitude, longitude, weather, DateTimeOffset.Now, ParkRealWeather.IsSnow(code));
             Reading = reading;
-            AppLog.Info("pokepark", $"Real weather: {weather}");
+            AppLog.Info("pokepark", $"Tiempo real: {weather}");
             return reading;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException or OperationCanceledException) { return null; }
@@ -143,7 +143,7 @@ public sealed class PokeparkWeatherService
         }
         catch (Exception e) when (e is PermissionException or InvalidOperationException or Java.Lang.Exception)
         {
-            AppLog.Info("pokepark", $"Device location failed: {e.GetType().Name}");
+            AppLog.Info("pokepark", $"Error en la ubicación del dispositivo: {e.GetType().Name}");
             return null;
         }
 #else

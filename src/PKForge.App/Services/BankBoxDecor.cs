@@ -15,5 +15,5 @@ public static class BankBoxDecor
     public static BankBoxWallpapers Wallpapers => LazyWallpapers.Value;
 
     /// <summary>The box's name, or "Box 07" when it has none.</summary>
-    public static string Label(int box) => Names.Get(box) ?? $"Box {box + 1:00}";
+    public static string Label(int box) => Names.Get(box) ?? $"Caja {box + 1:00}";
 }

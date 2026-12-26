@@ -71,7 +71,7 @@ internal sealed partial class CreateWindow
                 var end = p.Right + p.E(m) - 8;
                 if (_moves[i] is not { } move)
                 {
-                    b.A.Text($"Move {i + 1}", X(16, m), m, on ? t.Ink : t.Rim, 24, shade: on ? SaveDial.Under : t.Shade);
+                    b.A.Text($"Mover {i + 1}", X(16, m), m, on ? t.Ink : t.Rim, 24, shade: on ? SaveDial.Under : t.Shade);
                     b.A.Text("Auto", end, m, on ? t.Ink : t.Best, align: SKTextAlign.Right, shade: t.Shade);
                 }
                 else
@@ -83,7 +83,7 @@ internal sealed partial class CreateWindow
                         var y = m + 14;
                         b.A.TypeTag(known.Type, X(16, y), y - 7);
                         var x = X(26, y) + ChipArt.Measure(ChipArt.TypeName(known.Type)) + 12;
-                        b.A.Text(string.Join("   ", new[] { known.Power > 0 ? $"Power {known.Power}" : "", known.Accuracy > 0 ? $"Accuracy {known.Accuracy}" : "", $"PP {known.PP}" }.Where(w => w.Length > 0)), x, y, on ? t.Ink : t.Rim, shade: t.Shade);
+                        b.A.Text(string.Join("   ", new[] { known.Power > 0 ? $"Poder {known.Power}" : "", known.Accuracy > 0 ? $"Precisión {known.Accuracy}" : "", $"PP {known.PP}" }.Where(w => w.Length > 0)), x, y, on ? t.Ink : t.Rim, shade: t.Shade);
                     }
                 }
                 b.Hit(shape, Doing(() => MoveAsync(at)));

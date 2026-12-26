@@ -28,9 +28,9 @@ public sealed partial class BoxBrowserPage
                         slot, changeDescription: description, action: SaveAction.EditMon)),
                 _ => new SetsWindow(_hostGrid, _sprites, session, box, slot, Guard.Allows(SaveAction.CreateMon), Guard.Allows(SaveAction.EditMon),
                     preview => _viewModel.RunMutationAsync(s => StrategyService.Apply(s, box, slot, preview)
-                            ? new GenerationOutcome(true, $"{preview.Set.Title}: {Words.Count(preview.Accepted.Count, "change")} applied.")
+                            ? new GenerationOutcome(true, $"{preview.Set.Title}: {Words.Count(preview.Accepted.Count, "change")} aplicado.")
                             : new GenerationOutcome(false, "Nothing changed."),
-                        slot, changeDescription: $"Apply set: {preview.Set.Title}", action: SaveAction.EditMon)),
+                        slot, changeDescription: $"Aplicar conjunto: {preview.Set.Title}", action: SaveAction.EditMon)),
             };
             await window.Completion;
             next = window.Next;
@@ -49,12 +49,12 @@ public sealed partial class BoxBrowserPage
         var shown = _viewModel.LiveSlots.FirstOrDefault(s => s.Box == box && s.Slot == slot);
         if (slot < 0 || shown?.Species is null || session.ReadEntity(box, slot).IsEmpty)
         {
-            if (tool is not null) _viewModel.Status = $"{tool}: select a Pokémon first, then open it again.";
+            if (tool is not null) _viewModel.Status = $"{tool}: primero selecciona un Pokémon y luego ábrelo nuevamente.";
             return null;
         }
         if (shown.IsEgg)
         {
-            if (tool is not null) _viewModel.Status = $"{tool}: an egg has nothing to battle with yet.";
+            if (tool is not null) _viewModel.Status = $"{tool}: un huevo no tiene nada con qué luchar todavía.";
             return null;
         }
         return (box, slot);

@@ -66,12 +66,12 @@ public sealed class MainActivity : MauiAppCompatActivity
         if (!OperatingSystem.IsAndroidVersionAtLeast(30) || !AndroidSecondaryDisplayHost.LaunchedOnLowerScreen(this)) return;
         if (Intent?.GetBooleanExtra(MovedToMainScreen, false) == true)
         {
-            Services.AppLog.Warn("second", $"Still on display {Display?.DisplayId} after moving to the main screen");
+            Services.AppLog.Warn("second", $"Todavía en pantalla {Display?.DisplayId} después de pasar a la pantalla principal");
             // "Lower" only where the panels say so (the Thor's small one); equal panels, or a
             // firmware that made the lower one the default, leave it unsaid.
-            var where = AndroidSecondaryDisplayHost.ArrangementFrom(this) == ScreenArrangement.MainOnTop ? "the lower screen" : "the second screen";
+            var where = AndroidSecondaryDisplayHost.ArrangementFrom(this) == ScreenArrangement.MainOnTop ? "la pantalla inferior" : "la segunda pantalla";
             Android.Widget.Toast.MakeText(this,
-                $"PKForge opened on {where}. For the two-screen layout, launch it from the main screen.",
+                $"PKForge se abrió el {where}. Para el diseño de dos pantallas, ejecútelo desde la pantalla principal.",
                 Android.Widget.ToastLength.Long)?.Show();
             return;
         }
@@ -84,13 +84,13 @@ public sealed class MainActivity : MauiAppCompatActivity
             relaunch.PutExtra(MovedToMainScreen, true);
             if (ActivityOptions.MakeBasic() is not { } options) return;
             options.SetLaunchDisplayId(Display.DefaultDisplay);
-            Services.AppLog.Info("second", $"Launched on display {Display?.DisplayId}; moving to the main screen");
+            Services.AppLog.Info("second", $"Lanzado en exhibición {Display?.DisplayId}; moviéndose a la pantalla principal");
             StartActivity(relaunch, options.ToBundle());
             FinishAndRemoveTask();
         }
         catch (Exception error) when (error is Java.Lang.SecurityException or ActivityNotFoundException)
         {
-            Services.AppLog.Error("second", "Could not move to the main screen", error);
+            Services.AppLog.Error("second", "No se pudo pasar a la pantalla principal", error);
         }
     }
 
@@ -199,13 +199,13 @@ public sealed class MainActivity : MauiAppCompatActivity
                 .AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop | ActivityFlags.SingleTop);
             if (intent.Extras is { } extras) back.PutExtras(extras);
             back.PutExtra(MovedToMainScreen, true);
-            Services.AppLog.Info("second", $"Brought to display {Display?.DisplayId} by a tap; back to the main screen");
+            Services.AppLog.Info("second", $"Se muestra {Display?.DisplayId} con un toque; volver a la pantalla principal");
             StartActivity(back, options.ToBundle());
             return true;
         }
         catch (Exception error) when (error is Java.Lang.SecurityException or ActivityNotFoundException or Java.Lang.IllegalArgumentException)
         {
-            Services.AppLog.Error("second", "Could not go back to the main screen", error);
+            Services.AppLog.Error("second", "No se pudo volver a la pantalla principal", error);
             return false;
         }
     }
@@ -227,7 +227,7 @@ public sealed class MainActivity : MauiAppCompatActivity
         // Reopened from Recents, Android hands back the intent that first started the task: that
         // tap was answered long ago.
         if ((intent.Flags & ActivityFlags.LaunchedFromHistory) != 0) return;
-        Services.AppLog.Info("widgets", $"Link {target} ({(intent.Data?.ToString() ?? "shortcut")})");
+        Services.AppLog.Info("widgets", $"Enlace {target} ({(intent.Data?.ToString() ?? "shortcut")})");
         // A launcher widget click can arrive while the secondary Presentation still owns focus:
         // the main activity takes it back, so the tap never strands the player on the lower display.
         Window?.DecorView?.Post(() =>
@@ -278,7 +278,7 @@ public sealed class MainActivity : MauiAppCompatActivity
                 var bottom = Math.Max(safe.Bottom, ime?.Bottom ?? 0);
                 if (view.PaddingLeft != safe.Left || view.PaddingTop != safe.Top || view.PaddingRight != safe.Right || view.PaddingBottom != bottom)
                 {
-                    Services.AppLog.Info("insets", $"Safe area {safe.Left},{safe.Top},{safe.Right},{bottom}");
+                    Services.AppLog.Info("insets", $"Área segura {safe.Left},{safe.Top},{safe.Right},{bottom}");
                     view.SetPadding(safe.Left, safe.Top, safe.Right, bottom);
                     if (safe.Left + safe.Right > 0) view.SetBackgroundColor(new Android.Graphics.Color((int)(uint)Views.DialTone.Current.Page));
                     Views.ScreenEdge.Set(safe.Left, safe.Right);
@@ -593,8 +593,8 @@ public sealed class AndroidSecondaryDisplayHost(IServiceProvider services) : ISe
     public ValueTask ShowAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var display = ResolveDisplay() ?? throw new InvalidOperationException("No secondary display is available.");
-        var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("No foreground Android activity is available.");
+        var display = ResolveDisplay() ?? throw new InvalidOperationException("No hay ninguna pantalla secundaria disponible.");
+        var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("No hay actividad de Android en primer plano disponible.");
 
         lock (_showGate)
         {
@@ -626,12 +626,12 @@ public sealed class AndroidSecondaryDisplayHost(IServiceProvider services) : ISe
             catch (Exception error) when (error is WindowManagerBadTokenException or WindowManagerInvalidDisplayException or Java.Lang.Exception)
             {
                 page.Cleanup();
-                Services.SecondScreenMode.DisableForSession($"display {display.DisplayId} ({display.Name}) refused the lower screen", error);
+                Services.SecondScreenMode.DisableForSession($"mostrar {display.DisplayId} ({display.Name}) rechazó la pantalla inferior", error);
                 return ValueTask.CompletedTask;
             }
             _page = page;
             _presentation = presentation;
-            Services.AppLog.Info("second", $"Second screen on display {display.DisplayId} ({display.Name}, flags 0x{(int)display.Flags:X}), main on {(OperatingSystem.IsAndroidVersionAtLeast(30) ? activity.Display?.DisplayId : Display.DefaultDisplay)}, {_arrangement}");
+            Services.AppLog.Info("second", $"Segunda pantalla en visualización {display.DisplayId} ({display.Name}, banderas 0x{(int)display.Flags:X}), principal en {(OperatingSystem.IsAndroidVersionAtLeast(30) ? activity.Display?.DisplayId : Display.DefaultDisplay)}, {_arrangement}");
         }
         return ValueTask.CompletedTask;
     }
@@ -704,7 +704,7 @@ public sealed class AndroidSecondaryDisplayHost(IServiceProvider services) : ISe
         _resumeAfterActivityPause = false;
         StopWaitingForDisplay();
         try { _ = ShowAsync(); }
-        catch (Exception error) { Services.AppLog.Warn("second", $"The lower screen could not be shown: {error.Message}"); }
+        catch (Exception error) { Services.AppLog.Warn("second", $"No se pudo mostrar la pantalla inferior: {error.Message}"); }
     }
 
     private DisplayWaiter? _displayWaiter;

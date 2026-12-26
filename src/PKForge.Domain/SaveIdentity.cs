@@ -373,7 +373,7 @@ public static class SaveIdentityRules
         _ =>
         [
             new("retail", detectedLabel, SaveFormat.Auto, detectedLabel, false),
-            new("hack-generic", $"ROM hack ({detectedLabel.Replace("Pokémon ", "", StringComparison.Ordinal)} layout)", SaveFormat.Auto, null, true),
+            new("hack-generic", $"Hack de ROM (diseño {detectedLabel.Replace("Pokémon ", "", StringComparison.Ordinal)})", SaveFormat.Auto, null, true),
         ],
     };
 
@@ -385,7 +385,7 @@ public static class SaveIdentityRules
     /// engine like an edition's does: everything that opens this save opens the same trainer.
     /// </summary>
     public static SaveGameChoice TrainerChoice(int number) =>
-        new($"battle-revolution-{number}", $"{BattleRevolution} (trainer {number})", SaveFormat.Standard, BattleRevolution, false);
+        new($"battle-revolution-{number}", $"{BattleRevolution} (entrenador {number})", SaveFormat.Standard, BattleRevolution, false);
 
     /// <summary>The trainer a <see cref="TrainerChoice"/> label names, or null.</summary>
     public static int? TrainerNumberOf(string? label) =>

@@ -44,7 +44,7 @@ internal sealed class FileVoice : IMusicVoice
             _player.Error += (_, e) =>
             {
                 e.Handled = true;
-                MainThread.BeginInvokeOnMainThread(() => Over?.Invoke($"The player stopped ({e.What})."));
+                MainThread.BeginInvokeOnMainThread(() => Over?.Invoke($"El jugador se detuvo ({e.What})."));
             };
         }
         catch
@@ -99,7 +99,7 @@ internal sealed class LoopVoice : IMusicVoice
             Math.Max(least, (int)(Rate * BufferSeconds) * FrameBytes), AudioTrackMode.Stream, AudioManager.AudioSessionIdGenerate);
         if (_track.State == AudioTrackState.Initialized) return;
         _track.Release();
-        throw new InvalidOperationException("The device has no sound output left for the music.");
+        throw new InvalidOperationException("Al dispositivo no le queda salida de sonido para la música.");
     }
 
     public void Start()
@@ -110,7 +110,7 @@ internal sealed class LoopVoice : IMusicVoice
             _track.Play();
             _go.Set();
             if (_thread is not null) return;
-            _thread = new Thread(Run) { IsBackground = true, Name = "PKForge music" };
+            _thread = new Thread(Run) { IsBackground = true, Name = "Música PKForge" };
             _thread.Start();
         }
     }
@@ -175,7 +175,7 @@ internal sealed class LoopVoice : IMusicVoice
         catch (Exception error) when (error is IOException or InvalidOperationException or Java.Lang.Exception)
         {
             broke = error.Message;
-            AppLog.Warn("music", $"{_name} stopped: {error.Message}");
+            AppLog.Warn("music", $"{_name} detenido: {error.Message}");
         }
         var closed = _closed;
         lock (_gate)
@@ -195,7 +195,7 @@ internal sealed class LoopVoice : IMusicVoice
             _go.Wait();
             if (_closed) return false;
             var wrote = _track.Write(samples, at, count - at);
-            if (wrote < 0) throw new InvalidOperationException($"The sound output refused the music ({wrote}).");
+            if (wrote < 0) throw new InvalidOperationException($"La salida de sonido rechazó la música ({wrote}).");
             at += wrote;
             // A pause that has just begun: the gate closes a moment before the track does.
             if (wrote == 0) Thread.Sleep(5);
@@ -246,7 +246,7 @@ internal sealed class OggSource : IPcmSource
                 _extractor.SetDataSource(file.FileDescriptor!, file.StartOffset, file.Length);
             var format = _extractor.GetTrackFormat(0);
             var (rate, channels) = (format.GetInteger(MediaFormat.KeySampleRate), format.GetInteger(MediaFormat.KeyChannelCount));
-            if (rate != 44100 || channels != 2) throw new InvalidOperationException($"{asset} is {rate} Hz with {channels} channel(s), not 44100 Hz stereo.");
+            if (rate != 44100 || channels != 2) throw new InvalidOperationException($"{asset} es {rate} Hz con {channels} canal(es), no estéreo de 44100 Hz.");
             _extractor.SelectTrack(0);
             codec = MediaCodec.CreateDecoderByType(format.GetString(MediaFormat.KeyMime)!);
             codec.Configure(format, null, null, MediaCodecConfigFlags.None);

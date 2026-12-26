@@ -15,7 +15,7 @@ internal sealed partial class SendScreen
         ? (_copy ? How.Miss : How.Lost, [bar.Kind switch
         {
             // An egg keeps its secret.
-            TransferBarKind.SpeciesTooNew or TransferBarKind.SpeciesAbsent when _before[one.Index]?.IsEgg != true => $"Not in {game}",
+            TransferBarKind.SpeciesTooNew or TransferBarKind.SpeciesAbsent when _before[one.Index]?.IsEgg != true => $"No en {game}",
             TransferBarKind.OnlyItsOwn => "Only takes its own",
             TransferBarKind.NoRoom => "No room",
             TransferBarKind.Unreadable => "Can't be read",
@@ -55,7 +55,7 @@ internal sealed partial class SendScreen
         foreach (var row in rows.Where(row => row.Half))
         {
             var (at, past) = row.At == _first ? (Open0 - 2.6f, row.At + 1) : (Open1 + 2.6f, Count - row.At);
-            a.SayAt($"{past} more", Wheel.At(Rim - 14, at), at, T.Value, SKTextAlign.Right);
+            a.SayAt($"{past} más", Wheel.At(Rim - 14, at), at, T.Value, SKTextAlign.Right);
         }
     }
 
@@ -131,11 +131,11 @@ internal sealed partial class SendScreen
         if (_before[Who] is { IsEgg: true } && bar?.Kind is TransferBarKind.SpeciesTooNew or TransferBarKind.SpeciesAbsent)
             return ("It can't go in", "Can't take this egg", name, "can't take what's in this egg.");
         if (!One && bar?.Kind is TransferBarKind.SpeciesTooNew or TransferBarKind.SpeciesAbsent)
-            return (Count == 2 ? "It has neither" : "It has none of them", $"Has none of {it}", name, Count == 2 ? "has neither of them." : "has none of them.");
+            return (Count == 2 ? "It has neither" : "It has none of them", $"No tiene ninguno de {it}", name, Count == 2 ? "has neither of them." : "has none of them.");
         return bar?.Kind switch
         {
-            TransferBarKind.SpeciesTooNew => ($"No {kind} here", $"No {kind} there", $"{name} ends at No. {bar.LastSpecies}", $"and {kind} is No. {_before[Who]?.Species}."),
-            TransferBarKind.SpeciesAbsent => ($"No {kind} here", $"No {kind} there", name, $"doesn't have {kind}."),
+            TransferBarKind.SpeciesTooNew => ($"No hay {kind} aquí", $"No hay {kind} ahí", $"{name} termina en el número {bar.LastSpecies}", $"y {kind} es el número {_before[Who]?.Species}."),
+            TransferBarKind.SpeciesAbsent => ($"No hay {kind} aquí", $"No hay {kind} ahí", name, $"no tiene {kind}."),
             TransferBarKind.OnlyItsOwn => ("Only its own Pokémon", "Only takes its own Pokémon", name, "only takes its own Pokémon."),
             TransferBarKind.NoRoom => ("No free slot", "No free slot", name, "has no free slot."),
             TransferBarKind.Unreadable => ("It can't be read", "Can't be read", NameOf(Who), "can't be read."),
@@ -185,7 +185,7 @@ internal sealed partial class SendScreen
         Tap(shape, () => Go(place, 1));
         if (sight.Icon is { } icon) a.PictureAt(icon, Wheel.At(Rim + 33, middle), middle, 28);
         var going = sight.Read!.Going.Count;
-        var who = going < Count ? $"Takes {going} of {Count}" : sight.Place.Who;
+        var who = going < Count ? $"Toma {going} de {Count}" : sight.Place.Who;
         var size = DialShapes.SizeFor(sight.Place.Name, 122, 20);
         var name = Short(sight.Place.Name, 122, size);
         a.SayAt(name, Wheel.At(Rim + 55, middle), middle, T.Ink, size: size);
@@ -206,7 +206,7 @@ internal sealed partial class SendScreen
         {
             if (_face == Face.Slot) return ToldSlot();
             var sight = _face == Face.Games ? _sights[_row] : Here;
-            if (sight.Check is null) return ($"Reading {sight.Place.Name}", "", false);
+            if (sight.Check is null) return ($"Leyendo {sight.Place.Name}", "", false);
             if (sight.Barred) { var (_, _, first, second) = Refusal(sight); return (first, second, false); }
             var (one, read) = (sight.Read!.Each[Who], sight.Read);
             var caution = _go && _face == Face.Trip ? sight.Place.Caution : null;
@@ -217,9 +217,9 @@ internal sealed partial class SendScreen
                 // What to do first is said first: the end of the line is what a narrow bar cuts.
                 return caution is null ? (first, second, false) : ($"{caution}.", first, false);
             }
-            if (caution is not null) return ($"{caution}.", _copy ? "They stay here too" : $"{read.Going.Count} of {Count} go", false);
+            if (caution is not null) return ($"{caution}.", _copy ? "They stay here too" : $"{read.Going.Count} de {Count} van", false);
             var name = NameOf(Who);
-            if (one.Bar is not null) return (name, $"stays in {_r.From}.", false);
+            if (one.Bar is not null) return (name, $"permanece en {_r.From}.", false);
             if (one.After?.Legal == false) return (name, Before?.Legal == false ? "was illegal already." : "is illegal there.", false);
             var (what, how) = CrossingWords.Bar(name, _r.From, one.Lines, Before?.Legal, one.After?.Legal, false);
             return (name, one.Lines.Any(line => line.Kind == CrossingKind.Lost) ? "loses something." : what == "Nothing is lost" ? "loses nothing." : read.Judged || !read.Judges ? how : "changes a little.", false);

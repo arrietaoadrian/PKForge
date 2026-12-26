@@ -37,7 +37,7 @@ public sealed partial class PokeparkPage
     {
         if (_fillAt > 0 && Clock - _fillAt > 1500) ApplyFill();
         if (_page is not { } page) return;
-        Heading(page, page == PageResidents ? $"{_scene.Residents.Count} of {PokeparkService.MaximumResidents}" : null);
+        Heading(page, page == PageResidents ? $"{_scene.Residents.Count} de {PokeparkService.MaximumResidents}" : null);
         // Nothing of the park is picked through the page.
         _pen.Hit(0, 40, Side(46) + PageWide, Foot - 40, static () => { });
         for (var i = 0; i < ThumbTabs.Length; i++)
@@ -100,7 +100,7 @@ public sealed partial class PokeparkPage
             _fillAt = Clock;
         }, _sel == 2);
         if (folk.Count > 0) RightPlate(46, "art_quit", "Empty the park", null, () => FromPage(() => new EmptyWindow(this)), red: true, pad: _sel == 4);
-        RightPlate(Foot - 106, "art_daycare", "Daycare", $"{Guests.Count} of {PokeparkDaycareCapacity}", () => FromPage(() => new YardWindow(this, 0)), pad: _sel == 3);
+        RightPlate(Foot - 106, "art_daycare", "Daycare", $"{Guests.Count} de {PokeparkDaycareCapacity}", () => FromPage(() => new YardWindow(this, 0)), pad: _sel == 3);
         RightPlate(Foot - 51, "px_send", "Invite", null, () => FromPage(() => new InviteWindow(this)), pad: _sel == 0);
     }
 
@@ -170,7 +170,7 @@ public sealed partial class PokeparkPage
             KeepSky(_scene.PhaseOverride, skies[i]);
             _ = RefreshWeatherAsync();
         }, _sel == 1);
-        Setting(X(198, 73), RowY(198), wide, RowH(73), "px_hide", "Screensaver", [.. ParkScreensaver.Choices.Select(n => n == 0 ? "Off" : $"{n} minutes")], Array.IndexOf([.. ParkScreensaver.Choices], ScreensaverMinutes),
+        Setting(X(198, 73), RowY(198), wide, RowH(73), "px_hide", "Screensaver", [.. ParkScreensaver.Choices.Select(n => n == 0 ? "Off" : $"{n} minutos")], Array.IndexOf([.. ParkScreensaver.Choices], ScreensaverMinutes),
             i => ScreensaverMinutes = ParkScreensaver.Choices[i], _sel == 4);
         var (x, y, h) = (X(274, 73), RowY(274), RowH(73));
         var half = MathF.Floor((wide - 3) / 2);

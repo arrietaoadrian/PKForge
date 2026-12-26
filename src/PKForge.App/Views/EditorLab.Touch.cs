@@ -474,7 +474,7 @@ internal static partial class EditorLab
             b.A.Text(StatShort[stat], at.X, at.Y + (corner == 0 ? -1 : corner == 3 ? 3 : 0), page.Up == stat ? Up : page.Down == stat ? Down : SoftCold,
                 align: corner is 0 or 3 ? SKTextAlign.Center : corner < 3 ? SKTextAlign.Left : SKTextAlign.Right, shade: ShadowInk);
         }
-        if (page.Hidden is { } hidden) b.A.Text($"Hidden Power {hidden}", x, 35, Ink, align: SKTextAlign.Center, shade: ShadowInk);
+        if (page.Hidden is { } hidden) b.A.Text($"Poder oculto {hidden}", x, 35, Ink, align: SKTextAlign.Center, shade: ShadowInk);
     }
 
     private static void Move(TouchArt b, Spot at, LabMove move, LabTouch on)

@@ -44,13 +44,13 @@ public sealed record EventEntry(
     public bool IsOn => Value != 0;
     public bool Changed => Value != Original;
     public bool Labeled => Label is not null;
-    public string DisplayName => Label ?? (Kind == EventEntryKind.Flag ? $"Flag {Id}" : $"Value {Id}");
+    public string DisplayName => Label ?? (Kind == EventEntryKind.Flag ? $"Marcar {Id}" : $"Valor {Id}");
 
     /// <summary>What it is known by under its name.</summary>
     public string Reference => Numbered ? $"#{Id}" : Id;
 
     /// <summary>What a value can hold.</summary>
-    public string Range => Numbered ? $"a whole number from {Min} to {Max}" : $"a whole number, {Min} or more";
+    public string Range => Numbered ? $"un número entero de {Min} a {Max}" : $"un número entero, {Min} o más";
 
     /// <summary>The preset name for the current value, when the label file names it.</summary>
     public string? ValueName => Presets.FirstOrDefault(p => p.Value == Value)?.Name;
@@ -100,13 +100,13 @@ public static class EventFlagService
     public static string? UnsupportedReason(ISaveEngineSession session)
     {
         if (session is not SaveEngineSession engine)
-            return "ROM hacks (Unbound, Radical Red) move the flag table and use their own numbering; PKHeX has no labels for them.";
+            return "Los hacks de ROM (Unbound, Radical Red) mueven la tabla de banderas y usan su propia numeración; PKHeX no tiene etiquetas para ellos.";
         return engine.SaveFile switch
         {
             SAV1 or SAV2 or IEventFlag37 or IEventFlagProvider37 or SAV7b or SAV8BS => null,
             ISCBlockArray => null,
-            SAV3Colosseum or SAV3XD => "Colosseum/XD keep story state in their own script structures; PKHeX has no event flag editor for them.",
-            SAV4BR => "Battle Revolution has no story, so there are no event flags.",
+            SAV3Colosseum or SAV3XD => "Colosseum/XD mantiene el estado de la historia en sus propias estructuras de guión; PKHeX no tiene un editor de indicadores de eventos para ellos.",
+            SAV4BR => "Battle Revolution no tiene historia, por lo que no hay banderas de eventos.",
             _ => "PKHeX exposes no event flags for this save type.",
         };
     }
@@ -189,7 +189,7 @@ public static class EventFlagService
         var backend = Backend.For(engine.SaveFile);
         var flags = backend.Banks.FirstOrDefault(b => b.Bank == bank);
         if (flags is null || !flags.Has(index))
-            return new GenerationOutcome(false, $"No flag {index} in this save.");
+            return new GenerationOutcome(false, $"No hay bandera {index} en este guardado.");
         if (bank == EventFlagBank.Block)
             return SaveBlockEditorService.SetBool(session, unchecked((uint)index), value);
         flags.Set(index, value);
@@ -205,9 +205,9 @@ public static class EventFlagService
             return new GenerationOutcome(false, "This save has no event values.");
         var backend = Backend.For(engine.SaveFile);
         if (backend.Work is not { } work || !work.Has(index))
-            return new GenerationOutcome(false, $"No value {index} in this save.");
+            return new GenerationOutcome(false, $"No hay valor {index} en este guardado.");
         if (value < work.Min || value > work.Max)
-            return new GenerationOutcome(false, $"Value {index} holds {work.Min}–{work.Max}; {value} does not fit.");
+            return new GenerationOutcome(false, $"El valor {index} contiene {work.Min}–{work.Max}; {value} no encaja.");
         work.Set(index, value);
         backend.AfterWrite?.Invoke();
         work.Labels.TryGetValue(index, out var label);
@@ -516,7 +516,7 @@ public static class EventFlagService
         var valueOrder = InOrder(valueKeys);
         var work = new WorkVars(count, i => unchecked((long)places[i].Table.GetValue(places[i].Slot)), (i, v) => places[i].Table.SetValue(places[i].Slot, (ulong)v),
             0, long.MaxValue, _ => Unlabeled, LabelsOf(valueKeys), Indices: () => valueOrder, Id: i => IdOf(valueKeys[i]));
-        return new Backend("Z-A", "PKHeX TechnicalMachine9a, ColorfulScrew9a and gift cards; FlagsEditorEX Z-A list", [.. banks, .. Blocks(save).Banks], valueOrder.Length == 0 ? null : work);
+        return new Backend("Z-A", "PKHeX TechnicalMachine9a, ColorfulScrew9a y tarjetas de regalo; Lista FlagsEditorEX Z-A", [.. banks, .. Blocks(save).Banks], valueOrder.Length == 0 ? null : work);
     }
 
     // SW/SH, PLA, S/V: boolean blocks through SaveBlockEditorService (the key is the index).

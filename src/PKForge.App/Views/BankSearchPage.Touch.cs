@@ -187,18 +187,18 @@ public sealed partial class BankSearchPage
         SlantArt.Bar(a, h, "bar", (_filter.Query, Count), _leaf > 0, _leaf + 1 < Pages, way => TurnLeaf(way, slides: true), () => _ = AskAsync(AskNameAsync), (b, left, right, y) =>
         {
             SaveDial.Icon(b.A, "art_search", left + 8, y - 2, t.Ink, 1);
-            var found = $"{Count.ToString(CultureInfo.CurrentCulture)} found";
+            var found = $"{Count.ToString(CultureInfo.CurrentCulture)} encontrado";
             b.A.Text(found, right, y, t.Light ? t.Ink : t.ColdInk, align: SKTextAlign.Right, shade: SaveDial.Under);
             b.A.Text(ChipArt.Fit(_filter.Query.Length > 0 ? _filter.Query : "Search", right - ChipArt.Measure(found) - 8 - left - 20), left + 20, y, t.Ink, shade: SaveDial.Under);
         });
         if (_typed is var (digits, lowest))
         {
-            SlantArt.Digits(a, h, digits, y => h.E(y), lowest ? "Lowest level" : "Highest level", $"1 to {MaxLevel}");
+            SlantArt.Digits(a, h, digits, y => h.E(y), lowest ? "Lowest level" : "Highest level", $"1 a {MaxLevel}");
             SlantArt.Ends(a, h, y => h.E(y), "Undo", () => KeepTyped(false), "Done", () => KeepTyped(true));
         }
         else if (_picked && Current is { } entry) Card(a, h, entry);
         else Sieve(a, h);
-        SlantArt.Halls(a, h, "Bank", 0, [_all.Count.ToString(CultureInfo.InvariantCulture), _items.ToString(CultureInfo.InvariantCulture), ""], _hall is null ? null : Hall);
+        SlantArt.Halls(a, h, "Banco", 0, [_all.Count.ToString(CultureInfo.InvariantCulture), _items.ToString(CultureInfo.InvariantCulture), ""], _hall is null ? null : Hall);
         List<SlantTool> tools =
         [
             new("Filters", "px_filter", Filters, _picked ? TouchLook.Cold : TouchLook.Lit),

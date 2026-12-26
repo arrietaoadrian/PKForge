@@ -35,7 +35,7 @@ public static class PksmEntityConversion
         if (generation is null && HackEntity.Recognize(Path.GetExtension(sourceName)) is { } hackFormat)
             return HackEntity.Describe(data, hackFormat, sourceName) is { } described
                 ? new(data.ToArray(), described, null)
-                : new(null, null, $"not a {HackEntity.GameName(hackFormat)} Pokémon");
+                : new(null, null, $"no es un {HackEntity.GameName(hackFormat)} Pokémon");
 
         PKM? pk;
         try
@@ -67,11 +67,11 @@ public static class PksmEntityConversion
         if (letsGo)
             return new(null, null, "the Bank can't take Pokémon from Let's Go yet");
         if (pk is null)
-            return new(null, null, generation is null ? "not a recognizable Pokémon file" : $"Gen {generation} is not a PKSM bank format");
+            return new(null, null, generation is null ? "not a recognizable Pokémon file" : $"Gen {generation} no es un formato bancario PKSM");
         if (pk.Species == 0)
             return new(null, null, "empty slot");
         if (pk.Species > pk.MaxSpeciesID)
-            return new(null, null, $"Pokémon No. {pk.Species} doesn't exist in Gen {pk.Format}");
+            return new(null, null, $"El Pokémon número {pk.Species} no existe en la generación {pk.Format}");
         if (!pk.ChecksumValid)
             return new(null, null, "damaged");
 
@@ -93,7 +93,7 @@ public static class PksmEntityConversion
         var format = EntityBytes.FormatOf(pk);
         var reread = EntityBytes.Parse(bytes, format);
         if (reread is null || reread.GetType() != pk.GetType())
-            return new(null, null, $"PKForge would read this {pk.GetType().Name} back as {reread?.GetType().Name ?? "nothing"}");
+            return new(null, null, $"PKForge leería esto {pk.GetType().Name} como {reread?.GetType().Name ?? "nothing"}");
 
         var info = new BankEntryInfo(pk.Species, pk.Form, pk.IsShiny,
             pk.IsNicknamed ? pk.Nickname : GameInfo.GetStrings("en").specieslist[pk.Species],
@@ -112,7 +112,7 @@ public static class PksmEntityConversion
     {
         var pk = EntityBytes.Parse(bankBytes, format);
         if ((pk is null || pk.Species == 0) && EntityBytes.RomHackGame(format) is { } hack)
-            return new(0, false, null, $"a {hack} Pokémon with no Generation 3 counterpart");
+            return new(0, false, null, $"un {hack} Pokémon sin contraparte de la Generación 3");
         if (pk is null || pk.Species == 0)
             return new(0, false, null, "not a readable Pokémon");
 
@@ -127,7 +127,7 @@ public static class PksmEntityConversion
         {
             var converted = BattleRevolutionTrainers.Convert(pk, target, out var result);
             if (converted is null)
-                return new(0, false, null, $"could not convert {pk.GetType().Name} to {target.Name} ({result})");
+                return new(0, false, null, $"no se pudo convertir {pk.GetType().Name} a {target.Name} ({result})");
             pk = converted;
         }
 
@@ -145,7 +145,7 @@ public static class PksmEntityConversion
                 return new(pk.Format, pk is PB7, data, null);
             }
             default:
-                return new(0, false, null, $"PKSM banks have no slot for {pk.GetType().Name} ({pk.Context})");
+                return new(0, false, null, $"Los bancos PKSM no tienen espacio para {pk.GetType().Name} ({pk.Context})");
         }
     }
 }

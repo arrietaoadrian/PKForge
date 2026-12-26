@@ -29,7 +29,7 @@ internal static class ExpansionBalls
             return stored;
         var names = GameInfo.GetStrings("en").balllist;
         throw new InvalidOperationException((uint)ball < (uint)names.Length && ball > 0
-            ? $"{game} doesn't have the {names[ball]}."
-            : $"Ball {ball} does not exist in {game}.");
+            ? $"{game} no tiene el {names[ball]}."
+            : $"La bola {ball} no existe en {game}.");
     }
 }

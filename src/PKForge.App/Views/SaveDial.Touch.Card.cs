@@ -265,7 +265,7 @@ internal sealed partial class SaveDial
         {
             at = MathF.Max(at, 22 + ChipArt.Measure(name));
             // A level stays with its number.
-            var rows = Wrap(value.Replace("Lv. ", "Lv.\u00a0"), Narrow - at - 8 - room).Select(r => r.Replace('\u00a0', ' ')).ToList();
+            var rows = Wrap(value.Replace("Nv. ", "Lv.\u00a0"), Narrow - at - 8 - room).Select(r => r.Replace('\u00a0', ' ')).ToList();
             if (rows.Count == 0) rows.Add("");
             if (Odd = !Odd) Strip(Y, 4 + rows.Count * 14, T.Dark);
             a.A.Text(name, L(Y + 9, 14), Y + 9, T.Label);
@@ -536,12 +536,12 @@ internal sealed partial class SaveDial
             Told("Walled by", walls);
         }
         if (battle.Speed is not { } speed) return;
-        lines.Fact("Speed", $"{speed.Speed} at Lv. {battle.SpeedLevel}");
+        lines.Fact("Speed", $"{speed.Speed} en el nivel {battle.SpeedLevel}");
         string List(IEnumerable<Domain.Strategy.SpeedBenchmark> list) => string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Scarf)" : "")} {b.Speed}"));
-        if (speed.Outspeeds.Count > 0) lines.Say("Outspeeds " + List(speed.Outspeeds), soft);
-        if (speed.Ties.Count > 0) lines.Say("Ties " + List(speed.Ties), soft);
-        if (speed.OutspedBy.Count > 0) lines.Say("Outsped by " + List(speed.OutspedBy), soft);
-        lines.Say($"Faster than {speed.BeatenCount} of {speed.Total} common speeds in {battle.FormatLabel}, with 31 IVs and no boosts.", soft);
+        if (speed.Outspeeds.Count > 0) lines.Say("Supera la velocidad " + List(speed.Outspeeds), soft);
+        if (speed.Ties.Count > 0) lines.Say("Empates " + List(speed.Ties), soft);
+        if (speed.OutspedBy.Count > 0) lines.Say("Superado por " + List(speed.OutspedBy), soft);
+        lines.Say($"Más rápido que {speed.BeatenCount} de {speed.Total} velocidades comunes en {battle.FormatLabel}, con 31 IV y sin mejoras.", soft);
     }
 
     private static float Moves(TouchArt a, MonSummary mon, int chosen, Action<int> pick, float top, float spare)
@@ -584,7 +584,7 @@ internal sealed partial class SaveDial
         {
             var (move, verdict) = (mon.Moves[chosen], verdicts[chosen]);
             var x = lines.L(lines.Y + 10, 14);
-            foreach (var word in new[] { move.Category.ToString(), $"Power {InfoKit.Power(move.Power)}", $"Acc. {InfoKit.Accuracy(move.Accuracy)}" })
+            foreach (var word in new[] { move.Category.ToString(), $"Poder {InfoKit.Power(move.Power)}", $"Acc. {InfoKit.Accuracy(move.Accuracy)}" })
             {
                 d.Text(word, x, lines.Y + 10, t.Rim);
                 x += ChipArt.Measure(word) + 12;
@@ -592,7 +592,7 @@ internal sealed partial class SaveDial
             lines.Y += 19;
             if (IsWrong(verdict)) lines.Say(verdict!.Reason, Pksm.Signal(new(255, 170, 170), new(0x96, 0x20, 0x30)));
             if (!string.IsNullOrWhiteSpace(move.Effect)) lines.Say(move.Effect, TouchArt.Soft);
-            if (move.PPUps > 0) lines.Say($"{move.PPUps} PP Up{(move.PPUps > 1 ? "s" : "")} used", TouchArt.Soft);
+            if (move.PPUps > 0) lines.Say($"{move.PPUps}PP arriba{(move.PPUps > 1 ? "s" : "")} usado", TouchArt.Soft);
         }
         if (mon.RelearnMoves.Count > 0)
         {
@@ -619,12 +619,12 @@ internal sealed partial class SaveDial
         foreach (var (name, value) in OriginOf(mon)) Fact(name, name == "Trainer" && f?.OtGender is { } g ? $"{value}, {Gender(g)}" : value);
         if (f?.HandlerName is { Length: > 0 } handler)
         {
-            string?[] about = [handler, f.HandlerGender is { } hg ? Gender(hg) : null, f.HandlerLanguage, f.HandlerFriendship is { } hf ? $"friendship {hf}" : null];
+            string?[] about = [handler, f.HandlerGender is { } hg ? Gender(hg) : null, f.HandlerLanguage, f.HandlerFriendship is { } hf ? $"amistad {hf}" : null];
             Fact("Handler", string.Join(", ", about.Where(x => !string.IsNullOrEmpty(x))));
             Fact("Now with", f.WithHandler == true ? handler : "Its trainer");
         }
         if (mon.Pokerus is { } rus)
-            Fact("Pokérus", rus.Status switch { PokerusStatus.Infectious => $"Infected, strain {rus.Strain}, {rus.Days} day{(rus.Days == 1 ? "" : "s")} left", PokerusStatus.Cured => "Cured", _ => "Never" });
+            Fact("Pokérus", rus.Status switch { PokerusStatus.Infectious => $"Infectado, cepa {rus.Strain}, queda {rus.Days} día{(rus.Days == 1 ? "" : "s")}", PokerusStatus.Cured => "Cured", _ => "Never" });
         if (mon.Markings.Count > 0)
         {
             var y = lines.Y + 9;
@@ -660,13 +660,13 @@ internal sealed partial class SaveDial
         {
             lines.Band("Trips");
             foreach (var trip in history.Trips.OrderByDescending(x => x.At).Take(8))
-                lines.Fact(trip.At.LocalDateTime.ToString("MMM d", CultureInfo.InvariantCulture), $"{trip.FromGame} to {trip.ToGame}{(trip.Restored ? ", got its data back" : "")}");
-            if (history.Trips.Count > 8) lines.Say($"And {history.Trips.Count - 8} before", TouchArt.Soft);
+                lines.Fact(trip.At.LocalDateTime.ToString("MMM d", CultureInfo.InvariantCulture), $"{trip.FromGame} a {trip.ToGame}{(trip.Restored ? ", got its data back" : "")}");
+            if (history.Trips.Count > 8) lines.Say($"Y {history.Trips.Count - 8} antes", TouchArt.Soft);
             var kept = history.Departures.Select(x => x.Game).Distinct(StringComparer.Ordinal).ToList();
-            if (kept.Count > 0) lines.Say($"Copies kept for {string.Join(", ", kept)}", TouchArt.Soft);
+            if (kept.Count > 0) lines.Say($"Copias guardadas para {string.Join(", ", kept)}", TouchArt.Soft);
         }
         lines.Band("In the save");
-        Fact("Format", $"{mon.Format.ToUpperInvariant()}, Gen {mon.Generation}");
+        Fact("Format", $"{mon.Format.ToUpperInvariant()}, generación {mon.Generation}");
         if (f?.Pid is { } pid) Fact("PID", pid.ToString("X8", CultureInfo.InvariantCulture));
         if (f?.EncryptionConstant is { } constant) Fact("Encryption", constant.ToString("X8", CultureInfo.InvariantCulture));
         if (mon.Met is { Fateful: true }) lines.Say("A fateful encounter: an event or a gift");
@@ -750,7 +750,7 @@ internal sealed partial class SaveDial
             }
         y = Numbers(a, [("In this box", $"{s.Slots.Count(x => x.Species is not null)}/{s.Slots.Count}"), ("Shiny", $"{shiny}"), .. illegal is { } wrong ? new[] { ("Illegal", $"{wrong}") } : []], y + 10, 90);
         if (check is null) return;
-        var told = illegal switch { null => "", 0 => "All legal", 1 => "One is illegal", var n => $"{n} are illegal" };
+        var told = illegal switch { null => "", 0 => "All legal", 1 => "One is illegal", var n => $"{n} son ilegales" };
         a.Button(TouchPage.Band(Lean(p, 14), v => p.Before(v, 14), y + 14, y + 68), "Check this box", "art_audit", check, small: told);
     }
 
@@ -773,7 +773,7 @@ internal sealed partial class SaveDial
     {
         var p = a.P;
         a.Panel(58);
-        a.NamePlate(title ?? (marks.Count == 0 ? "None chosen" : $"{marks.Count} chosen"), p.Card + 14, p.Before(20, 20) - p.Card);
+        a.NamePlate(title ?? (marks.Count == 0 ? "None chosen" : $"{marks.Count} elegido"), p.Card + 14, p.Before(20, 20) - p.Card);
         if (title is null) a.A.Text(TouchArt.SlideHint, p.Card + 14 + p.E(76), 76, DialTone.Current.Rim, shade: DialTone.Current.Shade);
         var foot = p.Height - 20;
         var many = MathF.Min(1.5f, (foot - 74) / 266);
@@ -812,7 +812,7 @@ internal sealed partial class SaveDial
             a.A.Text(ChipArt.Fit(trade.Name, p.Before(y, 14) - x - 48), x + 48, y - 8, t.Rim);
             a.A.Text(ChipArt.Fit(trade.To, p.Before(y, 14) - x - 48), x + 48, y + 8, TouchArt.Soft);
         }
-        if (rows < s.Trades.Count) a.A.Text($"And {s.Trades.Count - rows} more", p.Card + 62 + p.E(86 + rows * 44), 86 + rows * 44, TouchArt.Soft);
+        if (rows < s.Trades.Count) a.A.Text($"Y {s.Trades.Count - rows} más", p.Card + 62 + p.E(86 + rows * 44), 86 + rows * 44, TouchArt.Soft);
         if (swap is not null) a.Button(TouchPage.Band(Lean(p, 10), y => p.Before(y, 14), p.Height - 74, p.Height - 20), "Swap", null, swap, TouchLook.Lit, 24);
     });
 

@@ -1063,7 +1063,7 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
             a.Say(ChipArt.Fit(trade.To, at.Width - x - 60), x + 52, y + 8, t.Faint);
         }
         if (rows == s.Trades.Count) return;
-        a.Say($"And {s.Trades.Count - rows} more", at.X(172 + rows * 44, 14) + 52, 172 + rows * 44, t.Faint);
+        a.Say($"Y {s.Trades.Count - rows} más", at.X(172 + rows * 44, 14) + 52, 172 + rows * 44, t.Faint);
     }
 
     private void Tabs(ChipArt a, Dial at, SaveScene s)
@@ -1334,7 +1334,7 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
             a.Say(move.Category.ToString(), end + 6, y + 27, t.Value);
             foreach (var (x, text) in new[] { (column[0], InfoKit.Power(move.Power)), (column[1], InfoKit.Accuracy(move.Accuracy)), (column[2], move.PP.ToString(CultureInfo.InvariantCulture)) })
                 a.Say(text, x, y + 11, t.Rim, SKTextAlign.Right);
-            if (move.PP != move.MaxPP) a.Say($"of {move.MaxPP}", column[2], y + 27, t.Value, SKTextAlign.Right);
+            if (move.PP != move.MaxPP) a.Say($"de {move.MaxPP}", column[2], y + 27, t.Value, SKTextAlign.Right);
         }
     }
 
@@ -1364,7 +1364,7 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
         {
             rows.Add((met.WasEgg ? "Hatched" : "Met", met.MetLocationName.Length > 0 ? met.MetLocationName : "-"));
             var day = Day(met.MetDate);
-            if (!met.WasEgg && met.MetLevel > 0) rows.Add(("Level", day is null ? $"{met.MetLevel}" : $"{met.MetLevel}, on {day}"));
+            if (!met.WasEgg && met.MetLevel > 0) rows.Add(("Level", day is null ? $"{met.MetLevel}" : $"{met.MetLevel}, el {day}"));
             else if (day is not null) rows.Add(("Date", day));
             if (met.WasEgg && met.EggLocationName.Length > 0) rows.Add(("Egg from", met.EggLocationName));
             if (hero is null && logo is null && met.VersionName.Length > 0) rows.Add(("Game", met.VersionName));

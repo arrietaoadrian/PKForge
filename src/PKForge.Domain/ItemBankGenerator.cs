@@ -20,7 +20,7 @@ public sealed record ItemBankRecipe(string Key, string Name, string Game, int Ge
 /// </summary>
 public static class ItemBankGenerator
 {
-    public static string OriginOf(string game) => $"{game} (made)";
+    public static string OriginOf(string game) => $"{game} (hecho)";
 
     /// <summary>How many one generation can add: the game's stack cap, within the bank's room.
     /// 0 when the bank already holds the most it keeps of this item.</summary>
@@ -33,7 +33,7 @@ public static class ItemBankGenerator
 
     /// <summary>Why the recipe cannot be made at all, or null when it can.</summary>
     public static string? Refusal(ItemBank bank, ItemBankRecipe recipe) =>
-        Most(bank, recipe) <= 0 ? $"The Item Bank already holds the most it keeps of {recipe.Name} ({ItemBank.MaxPerEntry})." : null;
+        Most(bank, recipe) <= 0 ? $"El Banco de objetos ya posee la mayor cantidad de {recipe.Name} ({ItemBank.MaxPerEntry})." : null;
 
     /// <summary>
     /// Adds <paramref name="amount"/> of the item to the bank, under its family's origin.
@@ -48,7 +48,7 @@ public static class ItemBankGenerator
         if (Refusal(bank, recipe) is { } refused) throw new InvalidOperationException(refused);
         var most = Most(bank, recipe);
         if (amount < 1 || amount > most)
-            throw new InvalidOperationException($"{recipe.Name}: between 1 and {most} can be made at once.");
+            throw new InvalidOperationException($"{recipe.Name}: se pueden realizar entre 1 y {most} a la vez.");
         return bank.Deposit(recipe.Key, recipe.Name, amount, recipe.Origin, recipe.Generation);
     }
 

@@ -16,7 +16,7 @@ public static class NaturePicker
         Enumerable.Range(0, Math.Min(names.Count, NatureFacts.Count)).Where(i => names[i].Length > 0)
             .Select(i => NatureFacts.Raised(i) is { } up && NatureFacts.Lowered(i) is { } down
                 ? new PickItem(i, names[i], null, Flavors(i)) { Marks = [(true, NatureFacts.StatNames[up]), (false, NatureFacts.StatNames[down])], Keywords = NatureFacts.EffectLabel(i) }
-                : new PickItem(i, names[i], null, $"Neutral  ·  {Flavors(i)}"))
+                : new PickItem(i, names[i], null, $"Neutro · {Flavors(i)}"))
             .ToList();
 
     // "Likes Spicy · dislikes Dry", or "No flavor preference".
@@ -44,7 +44,7 @@ public static class NaturePicker
         var sprites = IPlatformApplication.Current?.Services.GetService<ISpriteService>();
         var nature = preview.CurrentNature;
         var note = preview.StatNatureLock is { } locked && locked < names.Count
-            ? $"Minted: its stats follow {names[locked]}, whatever the nature."
+            ? $"Minted: sus estadísticas siguen {names[locked]}, sea cual sea la naturaleza."
             : null;
         return new PickerPreview(null, item => { if (item is not null) nature = item.Id; })
         {

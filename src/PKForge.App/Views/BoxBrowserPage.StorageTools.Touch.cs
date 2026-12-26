@@ -79,12 +79,12 @@ public sealed partial class BoxBrowserPage
             a.Layer("ops", (string.Join(',', _on), _spread, _expert, p.Height), b =>
             {
                 Op(b, 0, 0, Level, "px_level", "Level", "100");
-                Op(b, 0, 1, Ivs, "ivs", _caps.IvMax == 15 ? "DVs" : "IVs", $"{_caps.IvMax} each");
+                Op(b, 0, 1, Ivs, "ivs", _caps.IvMax == 15 ? "DVs" : "IVs", $"{_caps.IvMax} cada uno");
                 Op(b, 2, 0, Heal, "px_heal", "Heal", "PP Max");
                 Op(b, 2, 1, Friend, "art_friendship", "Friendship", "255");
                 Op(b, 3, 0, Names, "px_rename", "Nicknames", "Take off");
                 Op(b, 3, 1, Items, "art_helditems", "Held items", "Take off");
-                Op(b, 4, 0, Expert, "px_code", "Your own lines", _expert.Count == 0 ? "None" : _expert.Count == 1 ? "1 line" : $"{_expert.Count} lines");
+                Op(b, 4, 0, Expert, "px_code", "Your own lines", _expert.Count == 0 ? "None" : _expert.Count == 1 ? "1 line" : $"{_expert.Count} líneas");
                 Op(b, 4, 1, Train, "px_train", "Hyper Training", _hyperTraining ? "If legal" : "Not in this game", !_hyperTraining);
                 PaintSpreads(b, left, right, OpsTop + pitch, tall);
             });
@@ -128,8 +128,8 @@ public sealed partial class BoxBrowserPage
                 b.Panel(48, false, left);
                 var x = left + p.E(24) + 14;
                 var room = p.Width - wide - 8 - x;
-                var title = plan.Count == 0 ? $"{_mons.Count} Pokémon" : $"{_changing} change";
-                var small = plan.Count == 0 || stay == 0 ? "" : stay == 1 ? "1 stays" : $"{stay} stay";
+                var title = plan.Count == 0 ? $"{_mons.Count} Pokémon" : $"{_changing} cambio";
+                var small = plan.Count == 0 || stay == 0 ? "" : stay == 1 ? "1 stays" : $"{stay} quedarse";
                 b.Title(title, x, room, small);
             }, new(left - 80, 0, p.Width + 1, p.Height + 1));
             a.Button(ToolPieces.Strip(p.Width - wide - 2, p.Width - 14), "Keep as preset", "art_preset", DeedNamed("Keep as a preset"), plan.Count == 0 ? TouchLook.Off : TouchLook.Cold);
@@ -161,7 +161,7 @@ public sealed partial class BoxBrowserPage
                 (_spread, _expert) = (0, []);
                 Work();
                 Build();
-            }), "Apply", _changing == 0 ? null : DeedNamed($"Change {_changing}"), wheel: false, left: left);
+            }), "Apply", _changing == 0 ? null : DeedNamed($"Cambiar {_changing}"), wheel: false, left: left);
         }
 
         private void PaintChange(TouchArt a, EditChange change, int i, float y, float left, float right)
@@ -176,7 +176,7 @@ public sealed partial class BoxBrowserPage
             if (changes)
             {
                 // The level's own word is said once.
-                var after = change.After.StartsWith("Lv. ", StringComparison.Ordinal) ? change.After[4..] : change.After;
+                var after = change.After.StartsWith("Nv. ", StringComparison.Ordinal) ? change.After[4..] : change.After;
                 var (word, size) = TouchArt.Sized(after, 84);
                 a.A.Text(word, end, m + 1, t.Rim, size, SKTextAlign.Right, t.Shade);
                 end -= MathF.Max(40, ChipArt.Measure(word, size)) + 12;

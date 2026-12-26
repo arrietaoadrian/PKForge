@@ -125,7 +125,7 @@ internal static class RadicalRedData
             {
                 if (id is >= 1 and <= 12 or >= 239 and <= 253)
                     ball.Add(id);
-                else if (name.EndsWith(" Berry", StringComparison.Ordinal))
+                else if (name.EndsWith(" Baya", StringComparison.Ordinal))
                     berry.Add(id);
                 else if (IsMachineName(name))
                     machine.Add(id);
@@ -392,7 +392,7 @@ internal static class RadicalRedData
         var map = new Dictionary<int, string>(2048);
         var assembly = Assembly.GetExecutingAssembly();
         using var stream = assembly.GetManifestResourceStream(resource)
-            ?? throw new InvalidOperationException($"Missing embedded resource {resource}.");
+            ?? throw new InvalidOperationException($"Falta el recurso integrado {resource}.");
         using var reader = new StreamReader(stream);
         while (reader.ReadLine() is { } line)
         {

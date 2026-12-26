@@ -402,7 +402,7 @@ internal static class UnboundData
     {
         var assembly = Assembly.GetExecutingAssembly();
         using var stream = assembly.GetManifestResourceStream(resource)
-            ?? throw new InvalidOperationException($"Missing embedded resource {resource}.");
+            ?? throw new InvalidOperationException($"Falta el recurso integrado {resource}.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

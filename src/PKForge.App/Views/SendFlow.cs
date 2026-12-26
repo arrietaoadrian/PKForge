@@ -50,11 +50,11 @@ internal static class SendFlow
             {
                 var place = places[known[k]];
                 var who = string.IsNullOrEmpty(place.Save!.TrainerName) ? file : $"{file}, {WhoOf(place.Save)}";
-                places[known[k]] = place with { Who = place.Backup ? $"Backup, {who}" : who };
+                places[known[k]] = place with { Who = place.Backup ? $"Copia de seguridad, {who}" : who };
             }
         // Twins, one player at one moment: their files tell them apart.
         return [.. places.Select(place => place.Save is { } save && places.Count(other => (other.Name, other.Who) == (place.Name, place.Who)) > 1
-            ? place with { Who = save.IsCopy ? $"Backup, {save.FileName}" : save.FileName } : place)];
+            ? place with { Who = save.IsCopy ? $"Copia de seguridad, {save.FileName}" : save.FileName } : place)];
     }
 
     /// <summary>Its player and time; which of a Battle Revolution file's trainers receives.</summary>
@@ -63,14 +63,14 @@ internal static class SendFlow
         var who = string.IsNullOrEmpty(save.TrainerName) ? save.FileName
             : string.IsNullOrEmpty(save.PlayTime) ? save.TrainerName : $"{save.TrainerName}, {save.PlayTime}";
         if (save.Guess?.Family != SaveLayoutFamily.BattleRevolution || save.TrainerId is not null) return who;
-        return SaveIdentityRules.TrainerNumberOf(save.EngineHint) is { } number ? $"To trainer {number} of {who}" : $"To the first of {who}";
+        return SaveIdentityRules.TrainerNumberOf(save.EngineHint) is { } number ? $"Al entrenador {number} de {who}" : $"Al primero de {who}";
     }
 
     /// <param name="here">It is the save open in PKForge.</param>
     public static SendPlace Place(TransferService transfer, DetectedSave save, string name, bool here)
     {
         var who = WhoOf(save);
-        return new(save, name, save.IsCopy ? $"Backup, {who}" : who, here, SaveTargets.Detail(save),
+        return new(save, name, save.IsCopy ? $"Copia de seguridad, {who}" : who, here, SaveTargets.Detail(save),
             here ? null : SaveCautions.Of(save, SaveDescriptions.EmulatorName(save.Emulator), DateTimeOffset.UtcNow, transfer.WrittenAt(save.DocumentId)));
     }
 
@@ -108,7 +108,7 @@ internal static class SendFlow
     public static bool OneScreen => IPlatformApplication.Current?.Services.GetService<ISecondaryDisplayHost>()?.IsAvailable != true;
 
     /// <summary>What is said once some were sent and others stayed: " Greninja stayed."</summary>
-    public static string Left(IReadOnlyList<string> names) => names.Count switch { 0 => "", 1 => $" {names[0]} stayed.", _ => $" {names.Count} stayed." };
+    public static string Left(IReadOnlyList<string> names) => names.Count switch { 0 => "", 1 => $" {names[0]} se quedó.", _ => $" {names.Count} se quedó." };
 
     /// <summary>A refused send is said in a box that waits: a notice would be gone before it is read.</summary>
     public static Task RefusedAsync(Grid host, BatchTransferOutcome outcome)

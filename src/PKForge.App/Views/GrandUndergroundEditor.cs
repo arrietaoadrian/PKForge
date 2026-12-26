@@ -29,7 +29,7 @@ public static class GrandUndergroundEditor
             {
                 var filling = choice == "Fill every stack";
                 var verb = filling ? "Fill" : "Clear";
-                var confirmed = await PadMenu.ConfirmAsync(host, $"{verb} underground items?",
+                var confirmed = await PadMenu.ConfirmAsync(host, $"¿{verb} elementos subterráneos?",
                     filling ? "" : "Restore points can undo it.",
                     filling ? "Fill" : "Clear");
                 if (!confirmed) continue;

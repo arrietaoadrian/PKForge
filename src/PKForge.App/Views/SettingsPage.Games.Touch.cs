@@ -15,7 +15,7 @@ internal sealed partial class SettingsPage
         var w = (s.End(32) - X) / (waiting > 0 ? 3 : 2);
         s.Act(X, X + w - 3, 4, 60, "px_link", "Link an emulator", Do(SettingsDeed.Link), look: TouchLook.Lit, large: true);
         s.Act(X + w, waiting > 0 ? X + 2 * w - 3 : s.Out, 4, 60, "px_file", "Open a save file", Then(SettingsDeed.OpenFile), large: true);
-        if (waiting > 0) s.Act(X + 2 * w, s.Out, 4, 60, "px_unlink", $"Folders to link again ({waiting})", Do(SettingsDeed.Relink));
+        if (waiting > 0) s.Act(X + 2 * w, s.Out, 4, 60, "px_unlink", $"Carpetas para vincular nuevamente ({waiting})", Do(SettingsDeed.Relink));
 
         var roots = _home.Roots;
         a.Text("Linked storage", LeanSheet.Q(X, 74) + 8, s.V(75), TouchArt.Soft, shade: t.Shade);
@@ -34,7 +34,7 @@ internal sealed partial class SettingsPage
         var hidden = _home.Hidden;
         w = (s.End(321) - X) / 3;
         s.Act(X, X + w * 0.86f - 3, 296, 346, "px_refresh", "Rescan games", Then(SettingsDeed.Rescan), iconScale: 2);
-        s.Act(X + w * 0.86f, X + w * 1.74f - 3, 296, 346, "px_show", hidden > 0 ? $"Hidden saves ({hidden})" : "No hidden saves", hidden > 0 ? Do(SettingsDeed.Hidden) : null, iconScale: 2);
+        s.Act(X + w * 0.86f, X + w * 1.74f - 3, 296, 346, "px_show", hidden > 0 ? $"Partidas ocultas ({hidden})" : "No hidden saves", hidden > 0 ? Do(SettingsDeed.Hidden) : null, iconScale: 2);
         s.Act(X + w * 1.74f, s.Out, 296, 346, "px_report", "Scan report", Do(SettingsDeed.Report), "To send us when a save is missing.", iconScale: 2);
     }
 

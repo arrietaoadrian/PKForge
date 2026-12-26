@@ -251,8 +251,8 @@ public sealed partial class ParkLife
             steps.Add(new Gain(ParkNeed.Fun, 10));
             if (member == lead)
                 steps.Add(new Journal(magneton
-                    ? $"{Names(cast)} drifted together and clicked into a Magneton for a moment. Then they came apart again, a little surprised."
-                    : $"{Names(cast)} popped up side by side and bobbed in time, like a Dugtrio. They left three neat little furrows behind.",
+                    ? $"{Names(cast)} se juntó e hizo clic en un Magneton por un momento. Luego se separaron de nuevo, un poco sorprendidos."
+                    : $"{Names(cast)} apareció uno al lado del otro y se balanceó en el tiempo, como un Dugtrio. Dejaron tres surcos pequeños y bien cuidados.",
                     others[0].Resident.Id, ParkSocialEventKind.Play));
             return [.. steps];
         });
@@ -304,7 +304,7 @@ public sealed partial class ParkLife
                 new Act(ParkPose.Nod, 1400, face, ParkEmote.Heart), new Gain(ParkNeed.Social, 18), new Gain(ParkNeed.Hunger, 15)]);
             if (member == lead)
                 steps.Add(new Journal(eevee is not null
-                    ? $"{Names(cast)} had a picnic together. {eevee.Resident.Name} ran from one to the next the whole time, then ate the most."
+                    ? $"{Names(cast)} hicieron un picnic juntos. {eevee.Resident.Name} corrió de uno a otro todo el tiempo y luego fue el que más comió."
                     : $"{Names(cast)} {(count == 2 ? "sat side by side" : "sat in a circle")} and shared berries. Eevee's family always finds its way back together.",
                     others[0].Resident.Id, ParkSocialEventKind.Bond));
             return [.. steps];
@@ -361,8 +361,8 @@ public sealed partial class ParkLife
         else script.Beat(1400, _ => (ParkPose.Nod, ParkEmote.Heart));
         foreach (var a in order) script.Then(a, new Gain(ParkNeed.Fun, 12), new Gain(ParkNeed.Social, 10));
         script.Then(lead, new Journal(eevee is not null
-            ? $"{Names(shows)} each showed {eevee.Resident.Name} what they can do. {eevee.Resident.Name} loved every one of them, and still cannot decide what it wants to be."
-            : $"{Names(shows)} took turns showing off their elements. Nobody won; everybody clapped.",
+            ? $"{Names(shows)} cada uno mostró {eevee.Resident.Name} lo que pueden hacer. {eevee.Resident.Name} amaba a cada uno de ellos y todavía no puede decidir qué quiere ser."
+            : $"{Names(shows)} se turnaron para mostrar sus elementos. Nadie ganó; todos aplaudieron.",
             others[0].Resident.Id, ParkSocialEventKind.Play));
         Cast(lead, order, 2, now, (member, _, troupe) =>
         [
@@ -397,7 +397,7 @@ public sealed partial class ParkLife
             new Label("Curled up with the family", "Sleepy"), new Act(ParkPose.Idle, 900, Toward(Place(stage, i), stage), ParkEmote.Heart),
             new Act(ParkPose.Sleep, 60_000 + member.Random.Next(30_000), Toward(Place(stage, i), stage), ParkEmote.Sleep),
             new Gain(ParkNeed.Energy, 25), new Gain(ParkNeed.Social, 12),
-            .. member == lead ? new Step[] { new Journal($"{Names(order)} slept in one warm heap last night{(eevee is not null ? $", {eevee.Resident.Name} right in the middle" : "")}.",
+            .. member == lead ? new Step[] { new Journal($"{Names(order)} durmió anoche en un montón cálido{(eevee is not null ? $", {eevee.Resident.Name} right in the middle" : "")}.",
                 others[0].Resident.Id, ParkSocialEventKind.Bond) } : []
         ]);
         return true;
@@ -482,17 +482,17 @@ public sealed partial class ParkLife
         foreach (var a in cast) script.Then(a, new Gain(ParkNeed.Fun, InRing(a) ? 16 : 10), new Gain(ParkNeed.Social, 10));
         script.Then(lead, new Share(ParkSocialEventKind.Play, rival.Resident.Id));
         var place = _map.RegionAt(stage.X, stage.Y);
-        var where = IsWhole(place) ? "out in the meadow" : $"in {place.Name}";
+        var where = IsWhole(place) ? "out in the meadow" : $"en {place.Name}";
         script.Then(lead, new Journal(crowd.Length > 0
-            ? $"{lead.Resident.Name} and {rival.Resident.Name} put on a sparring match {where}, with {Names(crowd)} watching. {winner.Resident.Name} won; {loser.Resident.Name} asked for a rematch straight away."
-            : $"{lead.Resident.Name} and {rival.Resident.Name} sparred {where}. {winner.Resident.Name} won, and they bowed to each other like old friends.",
+            ? $"{lead.Resident.Name} y {rival.Resident.Name} organizan un combate de sparring {where}, con {Names(crowd)} mirando. {winner.Resident.Name} ganó; {loser.Resident.Name} pidió una revancha de inmediato."
+            : $"{lead.Resident.Name} y {rival.Resident.Name} se enfrentaron a {where}. {winner.Resident.Name} ganó y se saludaron como viejos amigos.",
             rival.Resident.Id, ParkSocialEventKind.Play));
         Cast(lead, cast, 2, now, (member, _, troupe) =>
         [
-            new Label(InRing(member) ? $"Off to spar with {(member == lead ? rival : lead).Resident.Name}" : "Going to watch the sparring", "Excited"),
+            new Label(InRing(member) ? $"A entrenar con {(member == lead ? rival : lead).Resident.Name}" : "Going to watch the sparring", "Excited"),
             new GoTo(places[member], 1.2f), new Muster(troupe),
-            .. member == lead ? new Step[] { new Spotlight($"{lead.Resident.Name} and {rival.Resident.Name} are sparring{(crowd.Length > 0 ? " in front of a crowd" : "")}!", 2, 25_000) } : [],
-            new Label(InRing(member) ? $"Sparring with {(member == lead ? rival : lead).Resident.Name}" : "Cheering at the sparring", "Excited"),
+            .. member == lead ? new Step[] { new Spotlight($"¡{lead.Resident.Name} y {rival.Resident.Name} están entrenando{(crowd.Length > 0 ? " in front of a crowd" : "")}!", 2, 25_000) } : [],
+            new Label(InRing(member) ? $"Entrenando con {(member == lead ? rival : lead).Resident.Name}" : "Cheering at the sparring", "Excited"),
             .. script.For(member)
         ]);
         return true;
@@ -521,7 +521,7 @@ public sealed partial class ParkLife
         script.Beat(1000, a => (Move(a), ParkEmote.None));
         foreach (var a in cast) script.Then(a, new Spark(ParkEffectKind.Gust), new Face(cast[(Array.IndexOf(cast, a) + 1) % cast.Length].Resident.Id));
         foreach (var a in cast) script.Then(a, new Act(ParkPose.Nod, 1400, Emote: ParkEmote.Heart), new Gain(ParkNeed.Fun, 12), new Gain(ParkNeed.Social, 12));
-        script.Then(lead, new Journal($"{Names(cast)} trained together: kicks, punches, spins. At the end they bowed to each other.",
+        script.Then(lead, new Journal($"{Names(cast)} entrenaron juntos: patadas, puñetazos, giros. Al final se hicieron una reverencia.",
             others[0].Resident.Id, ParkSocialEventKind.Play));
         Cast(lead, cast, 2, now, (member, _, troupe) =>
         [
@@ -556,8 +556,8 @@ public sealed partial class ParkLife
         var name = lead.Resident.Name;
         var where = _map.RegionAt(spot.X, spot.Y).Name;
         var at = new ParkPoint(spot.X, spot.Y);
-        Add(lead, new Label($"Heading up to {where}", "Determined"), new GoTo(at), new Act(ParkPose.Idle, 1000, spot.Facing),
-            new Label($"Striking a dramatic pose at {where}", "Proud"), new Spotlight($"{name} is striking a dramatic pose at {where}", 1, 15_000), new Act(ParkPose.Pose, 2000, spot.Facing, ParkEmote.Sparkle),
+        Add(lead, new Label($"Dirigiéndose a {where}", "Determined"), new GoTo(at), new Act(ParkPose.Idle, 1000, spot.Facing),
+            new Label($"Adoptando una pose dramática en {where}", "Proud"), new Spotlight($"{name} hace una pose dramática en {where}", 1, 15_000), new Act(ParkPose.Pose, 2000, spot.Facing, ParkEmote.Sparkle),
             new Spark(ParkEffectKind.Gust), new Act(ParkPose.Idle, lead.Random.Next(7000, 12_000), spot.Facing),
             new Spark(ParkEffectKind.Gust), new Act(ParkPose.LookUp, 1800, spot.Facing));
         // Self-aware: now and then the pose ends in a stumble.
@@ -565,19 +565,19 @@ public sealed partial class ParkLife
         if (trips)
             Add(lead, new Label("Tripped right out of its pose", "Embarrassed"), new Act(ParkPose.Trip, 1100, spot.Facing, ParkEmote.Sweat),
                 new Act(ParkPose.Idle, 900, (spot.Facing + 4) % 8, ParkEmote.Ellipsis),
-                new Journal($"{name} struck a dramatic pose at {where} for a long time. Then it tripped. It hopes nobody saw."));
+                new Journal($"{name} adoptó una pose dramática ante {where} durante mucho tiempo. Luego tropezó. Espera que nadie lo haya visto."));
         // An admirer who happens to be near copies the pose, badly.
         else if (Recruit(lead, o => !AuraFarmers.Contains(o.Resident.Species) && o.Resident.Temperament is ParkTemperament.Playful or ParkTemperament.Feisty or ParkTemperament.Friendly, 1, 180) is [var fan])
         {
             Interrupt(fan);
             fan.PartnerId = lead.Resident.Id;
-            Add(fan, new Label($"Watching {name} strike a pose", "Inspired"), new Act(ParkPose.Idle, 3500, Toward(new(fan.X, fan.Y), at), ParkEmote.Sparkle),
+            Add(fan, new Label($"Ver a {name} hacer una pose", "Inspired"), new Act(ParkPose.Idle, 3500, Toward(new(fan.X, fan.Y), at), ParkEmote.Sparkle),
                 new Act(ParkPose.Pose, 1800, spot.Facing, ParkEmote.Sparkle), new Act(ParkPose.Trip, 1000, spot.Facing, ParkEmote.Sweat),
                 new Act(ParkPose.Pose, 1800, spot.Facing), new Gain(ParkNeed.Fun, 10), new Release(),
-                new Journal($"{name} posed at {where} with the wind in its face. {fan.Resident.Name} has been copying the pose ever since.", lead.Resident.Id));
+                new Journal($"{name} posó en {where} con el viento de cara. {fan.Resident.Name} ha estado copiando la pose desde entonces.", lead.Resident.Id));
         }
         else if (lead.Random.Next(2) == 0)
-            Add(lead, new Journal($"{name} stood at {where} looking dramatic for twenty minutes. Nobody was watching."));
+            Add(lead, new Journal($"{name} permaneció junto a {where} luciendo dramático durante veinte minutos. Nadie estaba mirando."));
         Add(lead, new Gain(ParkNeed.Fun, 12));
         return true;
     }
@@ -601,21 +601,21 @@ public sealed partial class ParkLife
         if (passer is not null)
         {
             foreach (var a in cast) script.Then(a, new Face(passer.Resident.Id), new Act(ParkPose.Idle, 1800, Emote: ParkEmote.Question));
-            script.Then(lead, new Journal($"{lead.Resident.Name} and {other.Resident.Name} stared each other down at {where}, the wind in their faces. " +
-                $"Nobody moved. Then {passer.Resident.Name} walked past and they both forgot what they were doing.", other.Resident.Id, ParkSocialEventKind.Rest));
+            script.Then(lead, new Journal($"{lead.Resident.Name} y {other.Resident.Name} se miraron fijamente a {where}, con el viento en la cara. " +
+                $"Nadie se movió. Entonces {passer.Resident.Name} pasó y ambos olvidaron lo que estaban haciendo.", other.Resident.Id, ParkSocialEventKind.Rest));
         }
         else
         {
             script.Beat(1400, _ => (ParkPose.Nod, ParkEmote.None));
-            script.Then(lead, new Journal($"{lead.Resident.Name} and {other.Resident.Name} stared each other down at {where}. Neither blinked. They called it a draw.",
+            script.Then(lead, new Journal($"{lead.Resident.Name} y {other.Resident.Name} se miraron fijamente a {where}. Ninguno de los dos parpadeó. Lo llamaron empate.",
                 other.Resident.Id, ParkSocialEventKind.Rest));
         }
         foreach (var a in cast) script.Then(a, new Gain(ParkNeed.Fun, 10));
         Cast(lead, cast, 2, now, (member, i, troupe) =>
         [
-            new Label($"Heading up to {where}", "Determined"), new GoTo(places[i]), new Muster(troupe),
-            .. member == lead ? new Step[] { new Spotlight($"{lead.Resident.Name} and {other.Resident.Name} are staring each other down at {where}", 2, 15_000) } : [],
-            new Label($"Staring down {(member == lead ? other : lead).Resident.Name}", "Proud"), .. script.For(member)
+            new Label($"Dirigiéndose a {where}", "Determined"), new GoTo(places[i]), new Muster(troupe),
+            .. member == lead ? new Step[] { new Spotlight($"{lead.Resident.Name} y {other.Resident.Name} se miran fijamente a {where}", 2, 15_000) } : [],
+            new Label($"Mirando hacia abajo {(member == lead ? other : lead).Resident.Name}", "Proud"), .. script.For(member)
         ]);
         return true;
     }
@@ -647,10 +647,10 @@ public sealed partial class ParkLife
         {
             Interrupt(friend);
             friend.PartnerId = actor.Resident.Id;
-            Add(friend, new Label($"Going to sit with {name}", "Calm"), new GoTo(beside, .8f), new Face(actor.Resident.Id),
-                new Label($"Sitting quietly with {name}", "Peaceful"), new Act(ParkPose.Sit, sit / 2, corner.Facing),
+            Add(friend, new Label($"Voy a sentarme con {name}", "Calm"), new GoTo(beside, .8f), new Face(actor.Resident.Id),
+                new Label($"Sentado tranquilamente con {name}", "Peaceful"), new Act(ParkPose.Sit, sit / 2, corner.Facing),
                 new Gain(ParkNeed.Social, 16), new Release(),
-                new Journal($"{name} keeps to itself, but it let {friend.Resident.Name} sit beside it. Neither said a word.", actor.Resident.Id, ParkSocialEventKind.Bond));
+                new Journal($"{name} se mantiene solo, pero deja que {friend.Resident.Name} se siente a su lado. Ninguno dijo una palabra.", actor.Resident.Id, ParkSocialEventKind.Bond));
         }
         return true;
     }

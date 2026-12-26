@@ -61,7 +61,7 @@ public static class AppLog
         var previous = Java.Lang.Thread.DefaultUncaughtExceptionHandler;
         Java.Lang.Thread.DefaultUncaughtExceptionHandler = new JavaCrashHandler(previous);
 #endif
-        Info("app", $"Started · {DeviceSummary()}");
+        Info("app", $"Iniciado · {DeviceSummary()}");
     }
 
     /// <summary>Crash reports from earlier runs that the player has not been told about yet.</summary>
@@ -139,7 +139,7 @@ public static class AppLog
             {
                 Directory.CreateDirectory(Folder);
                 var report = new StringBuilder()
-                    .AppendLine($"PKForge crash report · {DateTimeOffset.Now:O}")
+                    .AppendLine($"Informe de fallos de PKForge · {DateTimeOffset.Now:O}")
                     .AppendLine(kind)
                     .AppendLine()
                     .AppendLine(DeviceDetails())
@@ -173,17 +173,17 @@ public static class AppLog
 #if ANDROID
         try
         {
-            text.AppendLine($"Device: {Android.OS.Build.Device} · Product: {Android.OS.Build.Product} · ABIs: {string.Join(", ", Android.OS.Build.SupportedAbis ?? [])}");
+            text.AppendLine($"Dispositivo: {Android.OS.Build.Device} · Producto: {Android.OS.Build.Product} · ABI: {string.Join(", ", Android.OS.Build.SupportedAbis ?? [])}");
             var context = Android.App.Application.Context;
             if (context.GetSystemService(Android.Content.Context.DisplayService) is Android.Hardware.Display.DisplayManager displays)
             {
                 foreach (var display in displays.GetDisplays() ?? [])
-                    text.AppendLine($"Display {display.DisplayId}: {display.Name} · flags 0x{(int)display.Flags:X} · state {display.State} · valid {display.IsValid}");
+                    text.AppendLine($"Mostrar {display.DisplayId}: {display.Name} · banderas 0x{(int)display.Flags:X} · estado {display.State} · válido {display.IsValid}");
             }
         }
         catch (Exception error) when (error is Java.Lang.Exception or InvalidOperationException)
         {
-            text.AppendLine($"(device details unavailable: {error.Message})");
+            text.AppendLine($"(los detalles del dispositivo no están disponibles: {error.Message})");
         }
 #endif
         return text.ToString();
@@ -202,7 +202,7 @@ public static class AppLog
     {
         public void UncaughtException(Java.Lang.Thread thread, Java.Lang.Throwable error)
         {
-            WriteCrash($"Uncaught Java exception on thread {thread.Name}", null,
+            WriteCrash($"Excepción de Java no detectada en el subproceso {thread.Name}", null,
                 Android.Util.Log.GetStackTraceString(error));
             next?.UncaughtException(thread, error);
         }

@@ -41,11 +41,11 @@ public static class HallOfFameService
         var save = Save(session);
         var caps = Check(save, team, slot);
         if (edit.Species == 0 || edit.Species > save.MaxSpeciesID)
-            throw new ArgumentOutOfRangeException(nameof(edit), $"Species must be between 1 and {save.MaxSpeciesID}.");
+            throw new ArgumentOutOfRangeException(nameof(edit), $"Las especies deben estar entre 1 y {save.MaxSpeciesID}.");
         if (edit.Level is < 1 or > 100)
             throw new ArgumentOutOfRangeException(nameof(edit), "Level must be between 1 and 100.");
         if (edit.Nickname is { } nick && nick.Length > caps.NicknameMaxLength)
-            throw new ArgumentException($"Nicknames are limited to {caps.NicknameMaxLength} characters.", nameof(edit));
+            throw new ArgumentException($"Los apodos están limitados a {caps.NicknameMaxLength} caracteres.", nameof(edit));
         if (edit.OriginalTrainer is { Length: > 12 })
             throw new ArgumentException("Trainer names are limited to 12 characters.", nameof(edit));
         // The team is written in the save's own charset: map what can be, refuse the rest.
@@ -168,7 +168,7 @@ public static class HallOfFameService
     public static HallOfFameInfo SetTeamRecord(ISaveEngineSession session, int team, DateOnly date, int clearNumber)
     {
         if (Save(session) is not SAV6 s)
-            throw new NotSupportedException("Only X/Y and Omega Ruby/Alpha Sapphire date their Hall of Fame entries.");
+            throw new NotSupportedException("Sólo X/Y y Omega Ruby/Alpha Sapphire fechan sus entradas al Salón de la Fama.");
         Check(s, team, 0);
         if (date.Year is < 2000 or > 2255)
             throw new ArgumentOutOfRangeException(nameof(date), "Years run from 2000 to 2255.");
@@ -299,7 +299,7 @@ public static class HallOfFameService
                 members.Add(Member(i, e.Species, e.Level, e.Nickname));
             }
             if (members.Count != 0)
-                teams.Add(new HallOfFameTeam(t, $"Team {t + 1}", members, null, null));
+                teams.Add(new HallOfFameTeam(t, $"Equipo {t + 1}", members, null, null));
         }
         return teams;
     }
@@ -355,7 +355,7 @@ public static class HallOfFameService
                     pid: m.PID, shiny: m.IsShiny, form: m.DisplayForm(s.Version)));
             }
             if (members.Count != 0)
-                teams.Add(new HallOfFameTeam(t, $"Team {t + 1}", members, null, null));
+                teams.Add(new HallOfFameTeam(t, $"Equipo {t + 1}", members, null, null));
         }
         return teams;
     }
@@ -413,7 +413,7 @@ public static class HallOfFameService
                 && index.Day <= DateTime.DaysInMonth((int)index.Year + 2000, (int)index.Month)
                 ? new DateOnly((int)index.Year + 2000, (int)index.Month, (int)index.Day)
                 : null;
-            var label = t == 0 ? "First clear" : $"Clear #{index.ClearIndex}";
+            var label = t == 0 ? "First clear" : $"Borrar #{index.ClearIndex}";
             teams.Add(new HallOfFameTeam(t, label, members, date, (int)index.ClearIndex));
         }
         return teams;

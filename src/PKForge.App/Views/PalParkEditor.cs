@@ -26,7 +26,7 @@ internal sealed class PalParkEditor : SaveWindow
     {
         if (!PalParkService.IsSupported(session))
         {
-            await PadMenu.ShowAsync(host, "Pal Park", "Only Diamond, Pearl, Platinum, HeartGold and SoulSilver have a Pal Park.", "OK");
+            await PadMenu.ShowAsync(host, "Pal Park", "Sólo Diamond, Pearl, Platinum, HeartGold y SoulSilver tienen un Pal Park.", "OK");
             return;
         }
         await new PalParkEditor(host, sprites, session, viewModel, wall).Completion;
@@ -42,7 +42,7 @@ internal sealed class PalParkEditor : SaveWindow
         for (var box = 0; box < viewModel.BoxCount; box++) _sources.Add(new(NameOf(box), box, false));
         // Of the Bank, only the boxes with someone the Pal Park knows.
         foreach (var box in (_bank?.GetAll() ?? []).Where(e => e.Info.Species is > 0 and <= PalParkService.MaxSpecies).Select(e => e.Box).Distinct().Order())
-            _sources.Add(new($"Bank {box + 1}", box, true));
+            _sources.Add(new($"Banco {box + 1}", box, true));
         _source = Math.Max(0, _sources.FindIndex(s => !s.Bank && s.Box == viewModel.BoxIndex));
         _page = Math.Max(0, _state.Slots.ToList().FindIndex(s => !s.Occupied));
         Open();
@@ -53,8 +53,8 @@ internal sealed class PalParkEditor : SaveWindow
 
     private string NameOf(int box)
     {
-        try { return Session.GetBoxName(box) is { Length: > 0 } name ? name : $"BOX {box + 1}"; }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException) { return $"BOX {box + 1}"; }
+        try { return Session.GetBoxName(box) is { Length: > 0 } name ? name : $"CAJA {box + 1}"; }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException) { return $"CAJA {box + 1}"; }
     }
 
     private Choice?[] Here
@@ -76,7 +76,7 @@ internal sealed class PalParkEditor : SaveWindow
         }
     }
 
-    protected override IReadOnlyList<(string Name, string Icon)> Pages => [.. _state.Slots.Select(s => ($"Place {s.Index + 1}", ""))];
+    protected override IReadOnlyList<(string Name, string Icon)> Pages => [.. _state.Slots.Select(s => ($"Lugar {s.Index + 1}", ""))];
 
     private PalParkSlot Place => _state.Slots[_page];
 
@@ -92,7 +92,7 @@ internal sealed class PalParkEditor : SaveWindow
             var (x, y) = (Left + 6 + i % columns * wide, Dial.BoxTop + 3 + i / columns * tall);
             var cell = new EditCell($"s{i}", EditKind.Slot, x, x + wide - 2, y, y + tall - 1);
             if (here[i] is not { } on) { Add(cell, new(null)); continue; }
-            Add(cell with { Look = on.Look, Dark = !on.Fits }, new(ReadOnly ? null : () => PutInAsync(on), on.Name, on.Fits ? $"copied to place {_page + 1}." : "not from a GBA game.", Verb: "Put in"));
+            Add(cell with { Look = on.Look, Dark = !on.Fits }, new(ReadOnly ? null : () => PutInAsync(on), on.Name, on.Fits ? $"copiado al lugar {_page + 1}." : "not from a GBA game.", Verb: "Put in"));
         }
         Do("Take it out", "px_delete", TakeOutAsync, "X", off: !Place.Occupied || Blocked(SaveAction.EditMon));
         Do("Fill from this box", "px_fill", FillAsync, "+", off: ReadOnly || !here.Any(c => c is { Fits: true }) || _state.Occupied == PalParkService.SlotCount);
@@ -109,7 +109,7 @@ internal sealed class PalParkEditor : SaveWindow
             Faces = [.. _state.Slots.Select(s => s.Occupied ? ((SpriteLook, int)?)(LookOf(s), s.Level) : null)],
             Look = on.Occupied ? LookOf(on) : null, Emblem = "art_tree", Types = on.Occupied ? Session.GetSpeciesTypes(on.Species) : [],
             Legal = on.Occupied ? on.Legal : null,
-            Name = on.Occupied ? on.Nickname : $"Place {_page + 1}",
+            Name = on.Occupied ? on.Nickname : $"Lugar {_page + 1}",
             Note = on.Occupied ? "" : ReadOnly ? Refused : "Empty. Pick who goes in.",
             Facts = on.Occupied ? [("From", on.Origin), ("Level", $"{on.Level}")] : [("Lock", _state.Lock.Armed ? "One a day" : "None")],
         });
@@ -148,15 +148,15 @@ internal sealed class PalParkEditor : SaveWindow
             return;
         }
         List<string> told = [];
-        if (Place.Occupied) told.Add($"{Place.Nickname} leaves place {index + 1}.");
+        if (Place.Occupied) told.Add($"{Place.Nickname} abandona el lugar {index + 1}.");
         if (!preview.Legal) told.Add(preview.Verdict);
         told.AddRange(preview.Warnings);
         // Nothing to warn of: it goes straight in, X takes it out again.
-        if (told.Count > 0 && !await PadMenu.ConfirmAsync(_host, $"Put {preview.SpeciesName} in?", string.Join("\n", told), "Put in")) return;
+        if (told.Count > 0 && !await PadMenu.ConfirmAsync(_host, $"¿Poner {preview.SpeciesName}?", string.Join("\n", told), "Put in")) return;
         if (!await SetAsync(s =>
         {
             var done = PalParkService.Put(s, index, who.From, hax);
-            return done.Allowed ? $"{done.SpeciesName} waits in place {index + 1}." : throw new InvalidOperationException(done.Refusal);
+            return done.Allowed ? $"{done.SpeciesName} espera en el lugar {index + 1}." : throw new InvalidOperationException(done.Refusal);
         })) return;
         // The disc turns to the next free place, for the one after.
         for (var i = 1; i < PalParkService.SlotCount; i++)
@@ -166,8 +166,8 @@ internal sealed class PalParkEditor : SaveWindow
     private async Task TakeOutAsync()
     {
         var on = Place;
-        if (!await SureAsync($"Take {on.Nickname} out?", "Take it out")) return;
-        await SetAsync(s => { PalParkService.Clear(s, on.Index); return $"Place {on.Index + 1} is empty."; }, SaveAction.EditMon);
+        if (!await SureAsync($"¿Sacar a {on.Nickname}?", "Take it out")) return;
+        await SetAsync(s => { PalParkService.Clear(s, on.Index); return $"El lugar {on.Index + 1} está vacío."; }, SaveAction.EditMon);
     }
 
     private async Task FillAsync()
@@ -175,11 +175,11 @@ internal sealed class PalParkEditor : SaveWindow
         var hax = HaXMode.IsOn;
         var who = Here.Where(c => c is { Fits: true }).Select(c => c!.From).ToList();
         var free = PalParkService.SlotCount - _state.Occupied;
-        if (!await PadMenu.ConfirmAsync(_host, "Fill the Pal Park?", $"{Math.Min(free, who.Count)} of {_sources[_source].Name} copied in." + (hax ? " Those not from a GBA game won't be legal." : ""), "Fill")) return;
+        if (!await PadMenu.ConfirmAsync(_host, "Fill the Pal Park?", $"{Math.Min(free, who.Count)} de {_sources[_source].Name} copiado." + (hax ? " Those not from a GBA game won't be legal." : ""), "Fill")) return;
         await SetAsync(s =>
         {
             var (placed, skipped) = PalParkService.Fill(s, who, hax);
-            return placed > 0 ? $"{placed} Pokémon put in." : skipped.Count > 0 ? skipped[0] : "Nobody could go in.";
+            return placed > 0 ? $"{placed} Pokémon introducidos." : skipped.Count > 0 ? skipped[0] : "Nobody could go in.";
         });
     }
 
@@ -188,7 +188,7 @@ internal sealed class PalParkEditor : SaveWindow
         const string Lock = "Clear the lock", All = "Clear the history too";
         var choice = await PadMenu.ShowAsync(_host, "Transfer lock", "The game takes one migration a day from each GBA game.",
             new PadOption(Lock, IconPath: "link", Detail: "Another one can come today."),
-            new PadOption(All, IconPath: "clear", Detail: $"{_state.Lock.TrainersRecorded} GBA trainers remembered."));
+            new PadOption(All, IconPath: "clear", Detail: $"{_state.Lock.TrainersRecorded} Los entrenadores de GBA lo recuerdan."));
         if (choice is null) return;
         await SetAsync(s => PalParkService.ClearLock(s, choice == All) ? choice == All ? "Lock and history cleared." : "Lock cleared." : "There was nothing to clear.", SaveAction.EditTrainer);
     }

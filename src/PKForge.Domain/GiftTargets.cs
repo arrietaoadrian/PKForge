@@ -36,6 +36,6 @@ public static class GiftTargets
         "WC8" => "Sword and Shield",
         "WA9" => "Legends: Z-A",
         "WC9" => "Scarlet and Violet",
-        _ => $"Gen {generation} games",
+        _ => $"Juegos de la generación {generation}",
     };
 }

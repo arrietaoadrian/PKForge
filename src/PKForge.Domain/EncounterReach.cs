@@ -36,8 +36,8 @@ public static class EncounterReach
         if (card.Kind == "Egg") return new(EncounterReachKind.Now, "bred from a parent");
         if (band >= 100) return new(EncounterReachKind.Now, "every badge earned");
         return card.LevelMin <= band
-            ? new(EncounterReachKind.Now, $"Lv. {card.LevelMin}, within reach with {badges!.Earned} {Badges(badges.Earned)} (estimate)")
-            : new(EncounterReachKind.Later, $"Lv. {card.LevelMin}, usually after more than {badges!.Earned} {Badges(badges.Earned)} (estimate)");
+            ? new(EncounterReachKind.Now, $"Lv. {card.LevelMin}, al alcance de {badges!.Earned} {Badges(badges.Earned)} (estimación)")
+            : new(EncounterReachKind.Later, $"Lv. {card.LevelMin}, normalmente después de más de {badges!.Earned} {Badges(badges.Earned)} (estimación)");
     }
 
     /// <summary>Each card's verdict, in the cards' own order (indices stay those of the list).</summary>

@@ -52,7 +52,7 @@ public static class EReaderService
 
     public static EReaderInfo Get(ISaveEngineSession session)
     {
-        var save = Save(session) ?? throw new InvalidOperationException("e-Reader data is kept by Ruby, Sapphire, Emerald, FireRed and LeafGreen only.");
+        var save = Save(session) ?? throw new InvalidOperationException("Los datos del lector electrónico se conservan únicamente en Ruby, Sapphire, Emerald, FireRed y LeafGreen.");
         return new EReaderInfo(GameName(save), save.Japanese, ReadBerry(session, save), ReadTrainer(save));
     }
 
@@ -76,19 +76,19 @@ public static class EReaderService
     public static GenerationOutcome ImportBerry(ISaveEngineSession session, ReadOnlySpan<byte> file)
     {
         if (Save(session) is not { } save)
-            return new GenerationOutcome(false, "e-Reader berries belong to Ruby, Sapphire, Emerald, FireRed and LeafGreen.");
+            return new GenerationOutcome(false, "Las bayas del e-Reader pertenecen a Rubí, Zafiro, Esmeralda, Rojo Fuego y Verde Hoja.");
         var target = save.LargeBlock.EReaderBerry;
         byte[] block;
         if (file.Length == target.Length) block = file.ToArray();
         else if (FromSave(file, target.Length, out var fromSave, out var why)) block = fromSave;
-        else return new GenerationOutcome(false, why ?? $"This file isn't an e-Reader berry for {GameName(save)}.");
+        else return new GenerationOutcome(false, why ?? $"Este archivo no es una baya de e-Reader para {GameName(save)}.");
 
         if (IsEmpty(block))
             return new GenerationOutcome(false, "That file holds no e-Reader berry.");
         if (!IsBerryValid(block))
             return new GenerationOutcome(false, "This berry is damaged, so the game would ignore it.");
         block.CopyTo(target);
-        return new GenerationOutcome(true, $"e-Reader berry {BerryName(save, block)} stored. Enigma Berries in this save are now {BerryName(save, block)}.");
+        return new GenerationOutcome(true, $"Baya del lector electrónico {BerryName(save, block)} almacenada. Las Bayas Enigma en esta partida ahora son {BerryName(save, block)}.");
     }
 
     /// <summary>The stored berry block, to keep as a file; null when the slot is empty.</summary>
@@ -156,9 +156,9 @@ public static class EReaderService
         {
             (true, _, false) => "An official English e-Reader berry.",
             (_, true, true) => "An official Japanese e-Reader berry.",
-            (true, _, true) => "An English berry in a Japanese save: Pokémon holding it read as illegal.",
-            (_, true, false) => "A Japanese berry in an English save: Pokémon holding it read as illegal.",
-            _ => "Not an official distribution: Pokémon holding it read as illegal.",
+            (true, _, true) => "Una baya inglesa en una partida guardada japonesa: Pokémon que la tiene se lee como ilegal.",
+            (_, true, false) => "Una baya japonesa en una partida guardada en inglés: Pokémon que la tiene se lee como ilegal.",
+            _ => "No es una distribución oficial: los Pokémon que lo tienen se consideran ilegales.",
         };
         return new EReaderBerryInfo(true, name, IsBerryValid(block), distribution, block.Length, inBag);
     }
@@ -178,7 +178,7 @@ public static class EReaderService
         var berry = source.LargeBlock.EReaderBerry;
         if (berry.Length != size)
         {
-            why = "That save is from another game family: Ruby/Sapphire berries carry their picture and texts, and do not fit Emerald or FireRed/LeafGreen.";
+            why = "Esa partida guardada es de otra familia de juegos: las bayas Rubí/Zafiro llevan su imagen y texto, y no encajan con Esmeralda o Rojo Fuego/Verde Hoja.";
             return false;
         }
         if (IsEmpty(berry))
@@ -204,13 +204,13 @@ public static class EReaderService
     public static GenerationOutcome ImportTrainer(ISaveEngineSession session, ReadOnlySpan<byte> file)
     {
         if (Save(session) is not { } save)
-            return new GenerationOutcome(false, "e-Reader trainers belong to Ruby, Sapphire, Emerald, FireRed and LeafGreen.");
+            return new GenerationOutcome(false, "Los entrenadores de lectores electrónicos pertenecen a Ruby, Sapphire, Emerald, FireRed y LeafGreen.");
         if (file.Length != TrainerSize)
             return new GenerationOutcome(false, "This file isn't an e-Reader trainer.");
         if (IsEmpty(file) || !IsTrainerValid(file))
             return new GenerationOutcome(false, "This trainer is damaged, so the game would erase it.");
         file.CopyTo(save.SmallBlock.EReaderTrainer);
-        return new GenerationOutcome(true, $"e-Reader trainer {TrainerName(save, file)} stored.");
+        return new GenerationOutcome(true, $"Entrenador de e-Reader {TrainerName(save, file)} almacenado.");
     }
 
     /// <summary>Removes the Battle e-Reader trainer (zeros, as the game's ClearEReaderTrainer).</summary>

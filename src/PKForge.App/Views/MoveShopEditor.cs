@@ -10,7 +10,7 @@ public static class MoveShopEditor
         var info = session.GetMoveShop(box, slot);
         if (!info.Supported)
         {
-            await EditorMenu.ShowAsync(host, "Move shop", "Move Shop and move mastery are only stored by Legends: Arceus Pokémon.", "OK");
+            await EditorMenu.ShowAsync(host, "Move shop", "Move Shop y dominio de movimientos solo los almacena Legends: Arceus Pokémon.", "OK");
             return false;
         }
 
@@ -28,7 +28,7 @@ public static class MoveShopEditor
             var options = info.Entries.Select(entry => new PickItem(entry.Index,
                 $"{Name(entry.Move)} · {(entry.Purchased ? "Purchased" : "Not purchased")} · {(entry.Mastered ? "Mastered" : "Not mastered")}"))
                 .ToArray();
-            var choice = await PickerMenu.ShowAsync(host, $"Move shop · {purchased} P · {mastered} M", options);
+            var choice = await PickerMenu.ShowAsync(host, $"Mover tienda · {purchased} P · {mastered} M", options);
             if (choice is null)
                 return dirty;
 
@@ -46,7 +46,7 @@ public static class MoveShopEditor
         var purchased = entry.Purchased ? "ON" : "OFF";
         var mastered = entry.Mastered ? "ON" : "OFF";
         var choice = await EditorMenu.ShowAsync(host, getMoveName(entry.Move), null,
-            new PadOption($"Purchased · {purchased}"), new PadOption($"Mastered · {mastered}"));
+            new PadOption($"Comprado · {purchased}"), new PadOption($"Masterizado · {mastered}"));
         if (choice is null) return false;
 
         if (choice.StartsWith("Purchased", StringComparison.Ordinal))

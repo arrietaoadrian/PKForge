@@ -136,7 +136,7 @@ internal sealed partial class GameCard : DialScreen<GameCardEnd>
         catch (OperationCanceledException) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn("card", $"The restore points could not be listed: {error.Message}");
+            AppLog.Warn("card", $"No se pudieron enumerar los puntos de restauración: {error.Message}");
             _shelf ??= new RestoreShelfEntry(_save, _save.EngineHint, []);
             _unread = true;
             News();
@@ -156,7 +156,7 @@ internal sealed partial class GameCard : DialScreen<GameCardEnd>
         try { await _model.LoadAsync(); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn("card", $"The saves could not be listed again: {error.Message}");
+            AppLog.Warn("card", $"Los guardados no se pudieron volver a enumerar: {error.Message}");
             return;
         }
         if (!Closed) TakeIn();
@@ -194,7 +194,7 @@ internal sealed partial class GameCard : DialScreen<GameCardEnd>
     {
         <= 0 => null,
         1 => ("Only this save", "the other one stays as it is", false),
-        var n => ("Only this save", $"the other {n} stay as they are", false),
+        var n => ("Only this save", $"los otros {n} se quedan como están", false),
     };
 
     // ── The games next door ────────────────────────────────────────────────
@@ -349,7 +349,7 @@ internal sealed partial class GameCard : DialScreen<GameCardEnd>
         GameCardFace.Saves => SavesTold(),
         GameCardFace.WhichGame => WhichTold(),
         GameCardFace.Look => OnlyThis ?? ("On the left", "as it will stand on Home", false),
-        GameCardFace.Name => OnlyThis ?? ("Empty", $"gives {OwnName} back", false),
+        GameCardFace.Name => OnlyThis ?? ("Empty", $"devuelve {OwnName}", false),
         GameCardFace.Ask => (Plain(_save.Identity?.GameLabel ?? _save.GameLabel), _save.Identity?.GameChoiceId is null ? "read from the save" : "set by you", false),
         GameCardFace.Actions when _action < _actions.Count && _actions[_action].Told is { } told => (told.Who, told.More, false),
         _ => MainTold(),

@@ -118,7 +118,7 @@ public static class InfoPickers
             : [];
         var items = own.Select(a => new PickItem(a.Id, NameOf(data.AbilityNames, a.Id), Detail: Blank(a.Effect))
         {
-            Tag = a.Slot == "Hidden" ? "Hidden" : $"Slot {a.Slot}",
+            Tag = a.Slot == "Hidden" ? "Hidden" : $"Ranura {a.Slot}",
             TagColor = a.Slot == "Hidden" ? Color.FromArgb("#B8860B") : UiTokens.Blueprint,
             Keywords = a.Slot,
         }).ToList();
@@ -195,8 +195,8 @@ public static class InfoPickers
     public static string TeraDetail(int type, bool matchesOwnType) => type == TypeFacts.Stellar
         ? "One boost per move type: 1.2×, or 2× on its own types"
         : matchesOwnType
-            ? $"Matches its own type: {TypeFacts.Name(type)} STAB rises to 2×"
-            : $"{TypeFacts.Name(type)} moves gain 1.5× STAB; keeps its own STAB";
+            ? $"Coincide con su propio tipo: {TypeFacts.Name(type)} STAB aumenta a 2×"
+            : $"{TypeFacts.Name(type)} movimientos ganan 1,5× STAB; mantiene su propio STAB";
 
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
 }

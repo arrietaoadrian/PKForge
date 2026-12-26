@@ -24,8 +24,8 @@ public static class EntralinkEditor
         while (true)
         {
             var state = EntralinkService.GetState(session);
-            var detail = $"White Forest level {state.WhiteForestLevel} · Black City level {state.BlackCityLevel}" + Environment.NewLine +
-                $"Forest: {state.VisitorCount} Pokémon · areas 1-{state.UnlockedAreas} open{(state.NinthAreaUnlocked ? " + area 9" : "")}";
+            var detail = $"Nivel Bosque Blanco {state.WhiteForestLevel} · Nivel Ciudad Negra {state.BlackCityLevel}" + Environment.NewLine +
+                $"Bosque: {state.VisitorCount} Pokémon · áreas 1-{state.UnlockedAreas} abiertas{(state.NinthAreaUnlocked ? " + area 9" : "")}";
             var blocked = PKForge.App.Services.HardcoreMode.Blocks(SaveAction.EditWorld, out var status);
 
             var options = new List<PadOption> { new(Areas, IconPath: "tree") };
@@ -40,7 +40,7 @@ public static class EntralinkEditor
             {
                 options.Add(new PadOption(Powers, IconPath: "power", Detail: string.Join(" · ", state.PassPowers)));
                 options.Add(new PadOption(Missions, IconPath: "legal",
-                    Detail: $"{state.Missions.Count(m => m.Unlocked)}/{state.Missions.Count} unlocked"));
+                    Detail: $"{state.Missions.Count(m => m.Unlocked)}/{state.Missions.Count} desbloqueado"));
             }
             var choice = await EditorMenu.ShowAsync(host, "Entralink", blocked ? detail + Environment.NewLine + status : detail, options.ToArray());
             bool ok = true;
@@ -53,7 +53,7 @@ public static class EntralinkEditor
                     if (await EditorMenu.ConfirmAsync(host, "Refill the forest?",
                             "Replaces the Pokémon already there.", "Fill"))
                         ok = await WorldEventsMenu.WriteAsync(viewModel, s =>
-                            $"Entree Forest filled: {EntralinkService.FillForestLegally(s).VisitorCount} legal Dream World Pokémon.");
+                            $"Bosque entrante lleno: {EntralinkService.FillForestLegally(s).VisitorCount} Pokémon legales de Dream World.");
                     break;
                 case UnlockAreas:
                     ok = await WorldEventsMenu.WriteAsync(viewModel, s =>
@@ -79,7 +79,7 @@ public static class EntralinkEditor
                     ok = await WorldEventsMenu.WriteAsync(viewModel, s =>
                     {
                         var after = EntralinkService.SetLevels(s, w, b);
-                        return $"Entralink levels: White Forest {after.WhiteForestLevel}, Black City {after.BlackCityLevel}.";
+                        return $"Niveles de Entralink: Bosque Blanco {after.WhiteForestLevel}, Ciudad Negra {after.BlackCityLevel}.";
                     });
                     break;
                 }
@@ -111,16 +111,16 @@ public static class EntralinkEditor
             await EditorMenu.ShowAsync(host, "Pass Powers", detail + Environment.NewLine + string.Join(Environment.NewLine, state.PassPowers), "OK");
             return true;
         }
-        var slots = state.PassPowers.Select((p, i) => $"Slot {i + 1} · {p}").ToArray();
+        var slots = state.PassPowers.Select((p, i) => $"Ranura {i + 1} · {p}").ToArray();
         var slotChoice = await EditorMenu.ShowAsync(host, "Pass Powers", detail, slots);
         var slot = Array.IndexOf(slots, slotChoice);
         if (slot < 0) return true;
         var choices = EntralinkService.GetPassPowerChoices();
-        var picked = await PickerMenu.ShowAsync(host, $"Slot {slot + 1}",
+        var picked = await PickerMenu.ShowAsync(host, $"Ranura {slot + 1}",
             choices.Select(c => new PickItem(c.Value, c.Name)).ToArray());
         if (picked is null) return true;
         return await WorldEventsMenu.WriteAsync(viewModel, s =>
-            $"Pass Power slot {slot + 1}: {EntralinkService.SetPassPower(s, slot, picked.Id).PassPowers[slot]}.");
+            $"Pase el espacio de poder {slot + 1}: {EntralinkService.SetPassPower(s, slot, picked.Id).PassPowers[slot]}.");
     }
 
     private static async Task<bool> ShowMissionsAsync(Grid host, BoxBrowserViewModel viewModel, EntralinkState state, bool blocked)
@@ -133,10 +133,10 @@ public static class EntralinkEditor
         }
         const string unlock = "Unlock every mission";
         var choice = await EditorMenu.ShowAsync(host, "Funfest missions",
-            "Also sets the story flags each mission needs." + Environment.NewLine + lines,
+            "También establece las banderas de la historia que cada misión necesita." + Environment.NewLine + lines,
             new PadOption(unlock, IconPath: "all", Accent: UiTokens.Green));
         if (choice != unlock) return true;
         return await WorldEventsMenu.WriteAsync(viewModel, s =>
-            $"{EntralinkService.UnlockAllMissions(s).Missions.Count(m => m.Unlocked)} Funfest missions unlocked.");
+            $"{EntralinkService.UnlockAllMissions(s).Missions.Count(m => m.Unlocked)} Misiones de Funfest desbloqueadas.");
     }
 }

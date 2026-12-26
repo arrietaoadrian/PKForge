@@ -17,7 +17,7 @@ internal sealed class EliteReduxEntity : IHackRecord
     string IHackRecord.Game => Game;
     string IHackRecord.SnapshotTag => EliteReduxEngineSession.SnapshotTag;
     public bool Fits(byte[] bytes) => bytes.Length == EliteReduxMon.BoxSize;
-    public string? HomeRefusal(byte[] bytes) => "It can only go into a box: the game builds its party stats itself.";
+    public string? HomeRefusal(byte[] bytes) => "Solo puede ir dentro de una casilla: el juego construye las estadísticas de su grupo por sí mismo.";
 
     /// <summary>The record as a Pokémon (a private copy of the bytes), or null when it is not one.</summary>
     public static EliteReduxMon? Open(byte[] bytes) =>

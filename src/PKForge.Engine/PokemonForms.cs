@@ -86,7 +86,7 @@ public static class PokemonForms
         foreach (var context in Newest)
             if (ListIn(species, context) is { } list && form < list.Length && list.Length > 1 && (form == 0 || list[form].Length > 0))
                 return NameIn(list, species, form, context, usual: false);
-        return form == 0 ? "" : $"Form {form}";
+        return form == 0 ? "" : $"Formulario {form}";
     }
 
     /// <summary>The name a list of forms gives each: as <see cref="Name(int, int, EntityContext)"/>, with "Standard" for the usual one.</summary>
@@ -121,7 +121,7 @@ public static class PokemonForms
         var raw = form < list.Length ? list[form] : "";
         // PKHeX's words are translated; these are English, like the rest of the app.
         var name = GameInfo.CurrentLanguage == "en" ? Spoken((Species)species, form, raw, context) : raw;
-        if (form > 0) return name.Length > 0 ? name : $"Form {form}";
+        if (form > 0) return name.Length > 0 ? name : $"Formulario {form}";
         if (name == GameInfo.Strings.Types[0]) name = "";
         // The usual look of a Pokémon whose others only show in battle is no form to speak of.
         return !usual && Enumerable.Range(1, list.Length - 1).All(f => list[f].Length == 0 || BattleOnly(species, f, context)) ? "" : name;
@@ -225,16 +225,16 @@ public static class PokemonForms
         if (context == EntityContext.Gen8)
             foreach (var f in kept)
                 if (Gigantamax.CanToggle(species, (byte)f.Form) && ((Species)species is not (Species.Alcremie or Species.Toxtricity) || f.Form == 0))
-                    yield return new(f.Form, f.Form == 0 || kept.Count == 1 ? "Gigantamax" : $"Gigantamax ({f.Name})", f.Form, Gigantamax: true, Note: "Can Gigantamax in battle.");
+                    yield return new(f.Form, f.Form == 0 || kept.Count == 1 ? "Gigantamax" : $"Gigamax ({f.Name})", f.Form, Gigantamax: true, Note: "Can Gigantamax in battle.");
     }
 
     /// <summary>What brings a battle look out, and how to say it; null when this game has no way to it.</summary>
     private static CreatableForm? Brought(Species species, int form, string raw, EntityContext context)
     {
         var strings = GameInfo.Strings;
-        CreatableForm Holding(int item, string then) => new(0, "", 0, Item: item, Note: $"Comes with {strings.itemlist[item]} and {then} in battle.");
-        CreatableForm Able(Ability ability) => new(0, "", 0, Ability: (int)ability, Note: $"Comes with {strings.abilitylist[(int)ability]} and changes in battle.");
-        CreatableForm Knowing(Move move, string then) => new(0, "", 0, Move: (int)move, Note: $"Knows {strings.movelist[(int)move]} and {then} in battle.");
+        CreatableForm Holding(int item, string then) => new(0, "", 0, Item: item, Note: $"Viene con {strings.itemlist[item]} y {then} en batalla.");
+        CreatableForm Able(Ability ability) => new(0, "", 0, Ability: (int)ability, Note: $"Viene con {strings.abilitylist[(int)ability]} y cambios en la batalla.");
+        CreatableForm Knowing(Move move, string then) => new(0, "", 0, Move: (int)move, Note: $"Conoce {strings.movelist[(int)move]} y {then} en batalla.");
         if (FormInfo.IsPrimalForm((ushort)species, (byte)form)) return Holding(species == Species.Groudon ? 534 : 535, "changes");
         if (IsMega((ushort)species, (byte)form, context))
         {

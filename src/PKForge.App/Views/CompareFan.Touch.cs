@@ -104,7 +104,7 @@ internal sealed partial class CompareFan
         Trips.Crown(a, MonComparison.NameOf(one), (one.Look, one.IsEgg), () => one.IsEgg ? BodyOf(_chosen) : Small(one.Look), () => Choose(_order[(Array.IndexOf(_order, _chosen) + 1) % Count]));
         Trips.Named(a, true, true, new(MonComparison.NameOf(one), one.IsEgg ? 2 : one.Gender, one.IsShiny, one.IsEgg ? null : one.Level, _table.Entries[_chosen].Where, one.Legal == false), Summary,
             CryButton.Shows(one.Species, one.Form, one.Generation, one.Traits.Gigantamax, one.IsEgg) ? () => Run(() => CryButton.PlayAsync(one.Species, one.Form, one.Generation, one.Traits.Gigantamax, one.IsEgg, Tell)) : null);
-        if (_kept.Count > 0) a.Button(DialArt.Lean(p.Width - 250, p.Width - 113, 4, 46, -12, 2), $"{_kept.Count} to keep", "art_selected", () => { _byButton = false; AskDone(); }, TouchLook.Lit, size: 16);
+        if (_kept.Count > 0) a.Button(DialArt.Lean(p.Width - 250, p.Width - 113, 4, 46, -12, 2), $"{_kept.Count} para conservar", "art_selected", () => { _byButton = false; AskDone(); }, TouchLook.Lit, size: 16);
         if (More() is { Length: > 0 } said) Trips.Said(a, char.ToUpperInvariant(said[0]) + said[1..], (300 + p.Width - (_kept.Count > 0 ? 250 : 130)) / 2, 25);
         a.Back(() => { if (DeedsWheel.More) DeedsWheel.Show(false); else Leave(); });
         return true;
@@ -150,7 +150,7 @@ internal sealed partial class CompareFan
                 d.Text(value, right - 10, mid + 1, on || row.Best(_chosen) ? t.Ink : t.Value, size, SKTextAlign.Right, shade);
                 continue;
             }
-            var (top, under) = move is not null ? (move.Name, move.Power > 0 ? $"Power {move.Power}, {move.MaxPP} PP" : $"{move.MaxPP} PP")
+            var (top, under) = move is not null ? (move.Name, move.Power > 0 ? $"Potencia {move.Power}, {move.MaxPP} PP" : $"{move.MaxPP} PP")
                 : off ? (MonComparison.Missing, "") : (_model[_page].Words[i].Label, _model[_page].Words[i].Values[_chosen]);
             var (first, tall) = move is null ? (ChipArt.Fit(top, room), 12f) : TouchArt.Sized(top, room, 16);
             d.Text(first, x, mid - (under.Length > 0 ? 7 : -1), move is null ? soft : ink, tall, shade: shade);
@@ -244,7 +244,7 @@ internal sealed partial class CompareFan
             }
         }, new(0, 48, edge + 2, p.Height + 1));
         a.Back(CloseAsk);
-        a.Title($"{_kept.Count} to keep", 62, 260);
+        a.Title($"{_kept.Count} para conservar", 62, 260);
         var top = MathF.Max(70, p.Height / 2 - 40 * asking.Rows.Count);
         for (var i = 0; i < asking.Rows.Count; i++)
         {

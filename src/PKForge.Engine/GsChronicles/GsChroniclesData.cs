@@ -97,7 +97,7 @@ internal sealed class GsChroniclesData : ICfruGameData
     {
         var map = new Dictionary<int, string>(2048);
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource)
-            ?? throw new InvalidOperationException($"Missing embedded resource {resource}.");
+            ?? throw new InvalidOperationException($"Falta el recurso integrado {resource}.");
         using var reader = new StreamReader(stream);
         while (reader.ReadLine() is { } line)
         {
@@ -177,7 +177,7 @@ internal sealed class GsChroniclesData : ICfruGameData
         {
             if (name.EndsWith(" Ball", StringComparison.Ordinal) && name is not ("Smoke Ball" or "Light Ball" or "Iron Ball"))
                 ball.Add(id);
-            else if (name.EndsWith(" Berry", StringComparison.Ordinal))
+            else if (name.EndsWith(" Baya", StringComparison.Ordinal))
                 berry.Add(id);
             else if (name.Split(" / ").All(IsMachineName))
                 machine.Add(id);

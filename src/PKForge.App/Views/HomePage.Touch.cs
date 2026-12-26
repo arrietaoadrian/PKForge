@@ -172,7 +172,7 @@ public sealed partial class HomePage
     private void PaintTop(TouchArt a)
     {
         var (count, reading) = (_viewModel.Groups.Count, _viewModel.IsBusy);
-        var games = count == 0 ? "" : count == 1 ? "1 game" : $"{count} games";
+        var games = count == 0 ? "" : count == 1 ? "1 game" : $"{count} juegos";
         (string Icon, string Word, Action Act, int Card)[] plates =
         [
             ("art_achievements", _achievementsCount.Text ?? "", () => ShowAchievementsAsync().Observe("home", ReportError), -1),

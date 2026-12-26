@@ -101,7 +101,7 @@ internal static class BirthPlan
             } is { Length: > 0 } text ? text : value.Text;
     }
 
-    private static string Ribbons(int count, string? only) => count switch { 0 => "None", 1 => only is { Length: > 0 and < 22 } ? only : "1 ribbon", _ => $"{count} ribbons" };
+    private static string Ribbons(int count, string? only) => count switch { 0 => "None", 1 => only is { Length: > 0 and < 22 } ? only : "1 ribbon", _ => $"{count} cintas" };
 
     internal static string Named(IReadOnlyList<string> names, int id) => (uint)id < (uint)names.Count && names[id].Length > 0 ? names[id] : $"#{id}";
 }

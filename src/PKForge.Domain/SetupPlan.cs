@@ -58,12 +58,12 @@ public static class SetupPlan
     /// <summary>What a link found. Nothing: the folder to look for is said again.</summary>
     public static string Linked(string name, string? folder, int games) => games switch
     {
-        > 0 => $"{Games(games)}! Any other one?",
-        _ when folder is not null => $"No games there. For {name}, pick {folder}.",
+        > 0 => $"{Games(games)}! ¿Algún otro?",
+        _ when folder is not null => $"Allí no hay juegos. Para {name}, elija {folder}.",
         _ => "No games there. Any other one?",
     };
 
-    public static string Shelf(int games) => $"{Games(games)}! I'll back up every change.";
+    public static string Shelf(int games) => $"{Games(games)}! Haré una copia de seguridad de cada cambio.";
 
-    public static string Games(int count) => count == 1 ? "1 game" : $"{count.ToString(System.Globalization.CultureInfo.InvariantCulture)} games";
+    public static string Games(int count) => count == 1 ? "1 game" : $"{count.ToString(System.Globalization.CultureInfo.InvariantCulture)} juegos";
 }

@@ -81,7 +81,7 @@ public sealed class HallHistory
         get
         {
             if (Count < 2 || Teams[0].ClearNumber is not { } first || Teams[1].ClearNumber is not { } second || second - first < 2) return "";
-            return second - first == 2 ? $"{first + 1} not kept" : $"{first + 1} to {second - 1} not kept";
+            return second - first == 2 ? $"{first + 1} no guardado" : $"{first + 1} a {second - 1} no conservado";
         }
     }
 
@@ -93,8 +93,8 @@ public sealed class HallHistory
         if (info.Capabilities.StoresClearNumber)
         {
             var next = teams.Count == 0 ? 1 : teams.Max(t => t.ClearNumber ?? 0) + 1;
-            return (teams.Count == 0 ? "First clear" : $"Clear {next}", "dated today" + (full ? $"; {(teams.Count > 1 ? teams[1].Label.Replace("#", "", StringComparison.Ordinal) : "the oldest one")} makes room" : ""));
+            return (teams.Count == 0 ? "First clear" : $"Borrar {next}", "fechado hoy" + (full ? $"; {(teams.Count > 1 ? teams[1].Label.Replace("#", "", StringComparison.Ordinal) : "the oldest one")} hace espacio" : ""));
         }
-        return ($"Team {Math.Min(teams.Count + 1, info.Capabilities.TeamSlots)}", full ? "the oldest team makes room" : "");
+        return ($"Equipo {Math.Min(teams.Count + 1, info.Capabilities.TeamSlots)}", full ? "the oldest team makes room" : "");
     }
 }

@@ -44,5 +44,5 @@ public static class CompareActions
 
     /// <summary>Where one lives that isn't at home: "in the Bank", "in White 2".</summary>
     public static string Elsewhere(ComparePlace place, string? openGame) => place.Home == CompareHome.Bank ? "in the Bank"
-        : place.Game is not { Length: > 0 } game || game == openGame ? "in another save" : $"in {game}";
+        : place.Game is not { Length: > 0 } game || game == openGame ? "in another save" : $"en {game}";
 }

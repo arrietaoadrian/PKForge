@@ -29,7 +29,7 @@ internal sealed partial class GameCard
         a.Back(Did(Back));
         if (Face != GameCardFace.Ask) return true;
         a.Question("Allow changes?",
-            [("PKForge doesn't know this ROM hack. Names may be wrong, and saving could break the game.", -1), ("A restore point is kept before each change.", 1)],
+            [("PKForge no conoce este truco de ROM. Los nombres pueden estar equivocados y guardarlos podría arruinar el juego.", -1), ("A restore point is kept before each change.", 1)],
             "Stay read-only", Did(() => { _answer = 1; Answer(); }), "Allow them", Did(() => { _answer = 0; Answer(); }), "art_edit");
         return true;
     }
@@ -375,7 +375,7 @@ internal sealed partial class GameCard
             if (_journal?.Since is { } since)
             {
                 var from = x + ChipArt.Measure("What changed", 24) + 12;
-                b.A.Text(ChipArt.Fit($"since {SinceWhen(since)}", p.Before(64, 24) - from), from, 67, TouchArt.Soft, shade: T.Shade);
+                b.A.Text(ChipArt.Fit($"desde {SinceWhen(since)}", p.Before(64, 24) - from), from, 67, TouchArt.Soft, shade: T.Shade);
             }
             if (word.Length > 0) b.A.Text(word, disc + 28 + p.E(108), 108, _journal is { Read: false } ? TouchArt.DangerInk : T.Rim, shade: T.Shade);
         });

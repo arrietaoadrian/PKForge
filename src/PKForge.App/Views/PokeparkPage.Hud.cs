@@ -207,9 +207,9 @@ public sealed partial class PokeparkPage
         var taste = NatureFacts.FlavorNames[Math.Clamp(flavor, 0, 4)].ToLowerInvariant();
         var (line, emotion) = reply.Line is { } own ? (own, reply.Emotion) : reply.Taste switch
         {
-            > 0 => ($"{mon.Name} gobbles the {berry} Berry and does a little happy dance. {char.ToUpperInvariant(taste[0])}{taste[1..]} things are its favorite!", "Joyous"),
-            < 0 => ($"{mon.Name} takes one bite of the {berry} Berry and makes a face. It stays polite about it, but {taste} flavors are not for it.", "Sigh"),
-            _ => ($"{mon.Name} munches the {berry} Berry happily, down to the last crumb.", "Happy")
+            > 0 => ($"{mon.Name} devora la {berry} baya y hace un pequeño baile feliz. ¡{char.ToUpperInvariant(taste[0])}{taste[1..]} cosas son sus favoritas!", "Joyous"),
+            < 0 => ($"{mon.Name} le da un mordisco a la {berry} baya y hace una mueca. Es cortés al respecto, pero {taste} sabores no son para eso.", "Sigh"),
+            _ => ($"{mon.Name} mastica felizmente la {berry} baya, hasta la última migaja.", "Happy")
         };
         Speak(mon.Id, line, emotion);
         SaveCare();
@@ -358,7 +358,7 @@ public sealed partial class PokeparkPage
             case ParkMode.Explore:
                 switch (button)
                 {
-                    case PadButton.A: if (Subject() is { } who && _scene.Life[who] is not null) Open(who); else Speak(null, _scene.Residents.Count == 0 && _thumbs ? "The park is empty. Invite a Pokémon." : _scene.Residents.Count == 0 ? "In a box or the Bank, press X on a Pokémon and send it to the Poképark. Or press + here and invite one." : "Nobody is here.", "Normal"); break;
+                    case PadButton.A: if (Subject() is { } who && _scene.Life[who] is not null) Open(who); else Speak(null, _scene.Residents.Count == 0 && _thumbs ? "The park is empty. Invite a Pokémon." : _scene.Residents.Count == 0 ? "En una caja o en el Banco, presiona X en un Pokémon y envíalo al Poképarque. O presione + aquí e invite a uno." : "Nobody is here.", "Normal"); break;
                     case PadButton.B: _ = Navigation.PopAsync(); break;
                     case PadButton.L or PadButton.R: FlyToPlace(button == PadButton.R ? 1 : -1); break;
                     case PadButton.Left or PadButton.Right: StepAim(button == PadButton.Right ? 1 : -1); break;
@@ -411,8 +411,8 @@ public sealed partial class PokeparkPage
         switch (way)
         {
             case 0:
-                Speak(id, "Leave up to four Pokémon with Blissey. Those from Sun and Moon or earlier gain EXP every hour. Two that can breed may leave an egg. " +
-                    "With Send to saves on, the EXP goes to the real Pokémon when you pick it up, unless you changed it since, and the egg goes to your Bank.", "Normal");
+                Speak(id, "Deja hasta cuatro Pokémon con Blissey. Los del Sol y la Luna o anteriores ganan EXP cada hora. Dos que pueden reproducirse pueden dejar un huevo. " +
+                    "Con Enviar a guardado activado, la EXP va al Pokémon real cuando lo recoges, a menos que lo hayas cambiado desde entonces, y el huevo va a tu banco.", "Normal");
                 break;
             case 1: Go(ParkMode.Window, new YardWindow(this, 0)); break;
             case 2:
@@ -833,7 +833,7 @@ public sealed partial class PokeparkPage
         var words = _words is { } said && said.Id == id;
         Rose(r, items, "rose", wild || keeper ? 122 : 104, call: _mode == ParkMode.Rose && !wild && !keeper && a.Care.Get(Needs[Lowest(a)]) < 60 && _pressed < 0 ? Lowest(a) : -1, shut: _ => words || _mode == ParkMode.Games);
         if (_mode == ParkMode.Games) { DrawGames(a, r); return; }
-        if (!words) RoseName(a, r, Math.Min(1, Age / 160f), wild ? $"Wild · Lv. {target?.Level}" : keeper ? "Daycare" : a.Mood, !wild && !keeper);
+        if (!words) RoseName(a, r, Math.Min(1, Age / 160f), wild ? $"Salvaje · Nv. {target?.Level}" : keeper ? "Daycare" : a.Mood, !wild && !keeper);
         if (wild && !words && target is not null)
         {
             for (var i = 0; i < ParkCatch.Tries; i++) _pen.Glyph(ParkGlyph.Paw, r.X + r.Wide + 16 + i * 18, r.Y + r.High + 15, 2, i < target.TriesLeft ? 1 : 0.35f);

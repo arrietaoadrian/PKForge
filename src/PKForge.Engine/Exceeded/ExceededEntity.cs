@@ -32,8 +32,8 @@ internal sealed class ExceededEntity : IHackRecord
     public string? HomeRefusal(byte[] bytes) => Open(bytes) switch
     {
         null => null,
-        var (mon, _) when SameInEveryBuild(mon) => "It can only go into a box: the game works out its party stats with a formula of its own.",
-        _ => "It can only go into a box, in the version of the game it comes from: another one numbers its Pokémon differently.",
+        var (mon, _) when SameInEveryBuild(mon) => "Solo puede entrar en una casilla: el juego calcula las estadísticas de su grupo con una fórmula propia.",
+        _ => "Sólo puede ir en una caja, en la versión del juego de la que viene: otra numera sus Pokémon de forma diferente.",
     };
 
     /// <summary>The record as a Pokémon (a private copy of the bytes) and whether it follows the pack, or null when it is not one.</summary>

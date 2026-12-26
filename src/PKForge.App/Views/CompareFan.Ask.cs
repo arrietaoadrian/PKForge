@@ -206,7 +206,7 @@ internal sealed partial class CompareFan
     {
         var t = DialTone.Current;
         var mon = Mon;
-        if (asked.Done) a.Banner($"{_kept.Count} to keep", w + 11 + slide, 8, 44, DialPlate.Gloss, 36, SKTextAlign.Right, 176);
+        if (asked.Done) a.Banner($"{_kept.Count} para conservar", w + 11 + slide, 8, 44, DialPlate.Gloss, 36, SKTextAlign.Right, 176);
         else
         {
             var level = mon.IsEgg ? "" : $"Lv. {mon.Level}";

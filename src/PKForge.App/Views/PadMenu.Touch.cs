@@ -123,7 +123,7 @@ public sealed partial class PadMenu
                 Line(b, line, 16, y);
                 y += 16;
             }
-            if (pages > 1) b.Button([new(8, h - 50, 1), new(Z(h - 50) - 8, h - 50, 1), new(Z(h - 8) - 8, h - 8, 1), new(8, h - 8, 1)], $"Page {_messagePage % pages + 1} of {pages}", null, () => _messagePage = (_messagePage + 1) % pages);
+            if (pages > 1) b.Button([new(8, h - 50, 1), new(Z(h - 50) - 8, h - 50, 1), new(Z(h - 8) - 8, h - 8, 1), new(8, h - 8, 1)], $"Página {_messagePage % pages + 1} de {pages}", null, () => _messagePage = (_messagePage + 1) % pages);
         });
         _list ??= new(_host.Dispatcher);
         var rows = Rows;

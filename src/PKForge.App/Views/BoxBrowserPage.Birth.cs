@@ -26,7 +26,7 @@ public sealed partial class BoxBrowserPage
             try { return await Task.Run(() => whyNot(judge, session)) ?? new(null, none.Message); }
             catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException or IndexOutOfRangeException)
             {
-                AppLog.Warn("create", $"The reason could not be looked for: {error.Message}");
+                AppLog.Warn("create", $"No se pudo buscar el motivo: {error.Message}");
                 return new(null, none.Message);
             }
         }
@@ -93,7 +93,7 @@ public sealed partial class BoxBrowserPage
                 it.Time.Known(it.Tick);
                 scene!.Length = (int)MathF.Ceiling(it.Time.Length);
                 scene.SaidAt = (int)it.Time.Full;
-                return $"{it.Name} is in {it.Where}.";
+                return $"{it.Name} está en {it.Where}.";
             }
             return scene = new StageOverlay.Scene(int.MaxValue, static (_, _) => 1, static (_, _, _, _, _) => null, "",
                 () =>

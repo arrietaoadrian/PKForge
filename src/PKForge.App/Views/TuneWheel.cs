@@ -179,17 +179,17 @@ internal sealed partial class TuneWheel : DialScreen<bool>
         if (SideEffect() is { } effect) return (who, effect, true);
         if (_page == TunePage.Training)
         {
-            if (_target.IsEgg && _now.Training.Any(v => v > 0)) return (who, $"An egg can't have {TrainingName}.", true);
-            if (bench.Least(_now) is { } least && value < least[_stat]) return (who, $"At level {_now.Level} it has at least {least[_stat]}.", true);
+            if (_target.IsEgg && _now.Training.Any(v => v > 0)) return (who, $"Un huevo no puede tener {TrainingName}.", true);
+            if (bench.Least(_now) is { } least && value < least[_stat]) return (who, $"En el nivel {_now.Level} tiene al menos {least[_stat]}.", true);
         }
         else
         {
             if (_limits.IvChoices is not null) return (who, TuneLimits.NoIVs, false);
-            if (_now.Training[_stat] < _entry.Training[_stat] && _limits.Kind == TrainingKind.Grit) return (who, $"Its Grit goes down to {_now.Training[_stat]}.", true);
-            if (_limits.Trained[_stat]) return (who, $"trained: it counts as {_limits.IvMax}", false);
+            if (_now.Training[_stat] < _entry.Training[_stat] && _limits.Kind == TrainingKind.Grit) return (who, $"Su Grit baja a {_now.Training[_stat]}.", true);
+            if (_limits.Trained[_stat]) return (who, $"entrenado: cuenta como {_limits.IvMax}", false);
         }
-        var was = now == before ? "" : $"was {before}, ";
-        return (who, was + (now < best ? $"{best} at best" : now == before ? "at its best" : "now at its best"), false);
+        var was = now == before ? "" : $"era {before}, ";
+        return (who, was + (now < best ? $"{best} en el mejor de los casos" : now == before ? "at its best" : "now at its best"), false);
     }
 
     /// <summary>What the DVs change besides the stats in the Game Boy games.</summary>
@@ -198,15 +198,15 @@ internal sealed partial class TuneWheel : DialScreen<bool>
         if (!GameBoy || _side is not { } was || _bench?.Side(_now) is not { } now) return null;
         if (now.Shiny != was.Shiny) return now.Shiny ? "It becomes shiny." : "It stops being shiny.";
         if (now.Gender != was.Gender) return now.Gender == 1 ? "It becomes female." : "It becomes male.";
-        return now.Form != was.Form ? $"Its letter becomes {now.Form switch { 26 => "!", 27 => "?", var form => (char)('A' + form) }}." : null;
+        return now.Form != was.Form ? $"Su letra se convierte en {now.Form switch { 26 => "!", 27 => "?", var form => (char)('A' + form) }}." : null;
     }
 
     private (string, string, bool) ToldOfLevel()
     {
-        var who = $"Level {_now.Level}";
-        if (_limits.MetLevel > _now.Level) return (who, $"It was met at level {_limits.MetLevel}.", true);
+        var who = $"Nivel {_now.Level}";
+        if (_limits.MetLevel > _now.Level) return (who, $"Se cumplió en el nivel {_limits.MetLevel}.", true);
         var info = LevelInfo(_now.Level);
-        return (who, info is null ? "" : $"{Many((_now.Level == _entry.Level ? info.ExpNow : info.ExpAtLevel))} Exp", false);
+        return (who, info is null ? "" : $"{Many((_now.Level == _entry.Level ? info.ExpNow : info.ExpAtLevel))} Exp.", false);
     }
 
     private readonly Dictionary<int, LevelInfo?> _levels = [];
@@ -216,21 +216,21 @@ internal sealed partial class TuneWheel : DialScreen<bool>
 
     private (string, string, bool) ToldOfNature()
     {
-        if (_bench?.Mint is { } mint) return ("Minted", $"its stats follow {NatureName(mint)}", false);
+        if (_bench?.Mint is { } mint) return ("Minted", $"sus estadísticas siguen a {NatureName(mint)}", false);
         return NatureFacts.LikedFlavor(_nature) is { } liked && NatureFacts.DislikedFlavor(_nature) is { } not
-            ? ($"Likes {Flavor(liked)} food", $"not {Flavor(not)}", false) : ("Likes any food", "", false);
+            ? ($"Le gusta {Flavor(liked)} comida", $"no {Flavor(not)}", false) : ("Likes any food", "", false);
     }
 
     private static string Flavor(int id) => NatureFacts.FlavorNames[id].ToLowerInvariant();
 
     private (string, string, bool) ToldOf(ReadySet set)
     {
-        if (!set.Reachable) return (set.Name, $"out of reach from these {IvName}", true);
+        if (!set.Reachable) return (set.Name, $"fuera del alcance de estos {IvName}", true);
         if (set.DropsEVs) return (set.Name, "This game has none", false);
         if (_bench is not { } bench) return (set.Name, "", false);
         var (now, then) = (bench.Stats(_now), bench.Stats(With(set)));
         var moved = Enumerable.Range(0, OneSpecial ? 5 : 6).Select(i => OneSpecial && i == 4 ? 5 : i).Where(i => now[i] != then[i])
-            .OrderByDescending(i => Math.Abs(now[i] - then[i])).Take(2).Select(i => $"{StatName(i)} {now[i]} to {then[i]}").ToArray();
+            .OrderByDescending(i => Math.Abs(now[i] - then[i])).Take(2).Select(i => $"{StatName(i)} {now[i]} a {then[i]}").ToArray();
         return moved.Length == 0 ? (set.Name, "changes no stat", false) : (moved[0], moved.Length > 1 ? moved[1] : "", false);
     }
 
@@ -472,8 +472,8 @@ internal sealed partial class TuneWheel : DialScreen<bool>
         catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException)
         {
             // Refused before anything was written: the numbers stay to be changed.
-            AppLog.Warn("tune", $"A change was refused: {error.Message}");
-            await PadMenu.ShowAsync(Host, "Not changed", $"This change can't be made. {ErrorText.Plain(error)}", "OK");
+            AppLog.Warn("tune", $"Se rechazó un cambio: {error.Message}");
+            await PadMenu.ShowAsync(Host, "Not changed", $"Este cambio no se puede realizar. {ErrorText.Plain(error)}", "OK");
             return;
         }
         Leave(true);

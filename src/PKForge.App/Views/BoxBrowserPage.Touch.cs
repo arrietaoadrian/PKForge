@@ -344,7 +344,7 @@ public sealed partial class BoxBrowserPage : ISystemBackHandler
                 Of("Create", "px_create", () => Fill("Create a Pokémon"), on),
                 Of("Egg", "art_egg", () => ShowEggFactoryAsync().Observe("box", ReportScreenError), on),
                 Of("Event", "art_gift", () => Fill("From event database"), on),
-                Of("Bank", "art_bank", () => PushAsync<BankPage>().Observe("box", ReportScreenError)),
+                Of("Banco", "art_bank", () => PushAsync<BankPage>().Observe("box", ReportScreenError)),
                 Of("File", "art_folder", () => Fill("Import .pk file"), on),
                 Of("Showdown", "art_showdown", () => Fill("Paste a Showdown set"), on),
             ], "empty");
@@ -390,7 +390,7 @@ public sealed partial class BoxBrowserPage : ISystemBackHandler
     private string MenuTitle(DialMenu menu) => _menu?.Path[^1].Page switch
     {
         "send" => "Send", "copy" => "Copy", "export" => "Export", "release" => "Release", "shiny" => "Shiny", "legal" => "Legalize", "add" => "Add", "select" => "Select",
-        _ => _menu?.Many == true ? $"{menu.Count} chosen" : _shown is { } mon ? mon.IsEgg ? "Egg" : mon.DisplayName : "",
+        _ => _menu?.Many == true ? $"{menu.Count} elegido" : _shown is { } mon ? mon.IsEgg ? "Egg" : mon.DisplayName : "",
     };
 
     private void TakeTouched(int row)
@@ -513,7 +513,7 @@ public sealed partial class BoxBrowserPage : ISystemBackHandler
         var session = _sessionsFor();
         var hot = _hand?.Over is { Over: TouchOver.Box } over ? over.Index : -1;
         a.Panel(-4);
-        a.NamePlate((s.Held.Count > 0 ? TitleOver(s) : null) ?? $"{BoxTotal} boxes", p.Card + 14, p.Before(20, 20) - p.Card);
+        a.NamePlate((s.Held.Count > 0 ? TitleOver(s) : null) ?? $"{BoxTotal} cajas", p.Card + 14, p.Before(20, 20) - p.Card);
         (_mapSheet ??= new(Dispatcher)).Paint(a, "map", "map", (_viewModel.MutationGeneration, _tally.Counts, s.Style, _shownBox, hot, _wallAssets.Values.Count(x => WallNamed(x) is not null)), MapTop, p.Height + 1,
             (b, y, _) => SaveDial.TouchMap(b, _tally.Counts, box => WallOf(session, box), y, MapTop, p.Height, _shownBox, hot, GoToBox), slim: true);
     }

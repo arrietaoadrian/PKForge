@@ -29,7 +29,7 @@ public sealed partial class BankPage
             }
             catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException or IOException or UnauthorizedAccessException or IndexOutOfRangeException)
             {
-                AppLog.Warn("create", $"Not created in the Bank: {error.Message}");
+                AppLog.Warn("create", $"No creado en el Banco: {error.Message}");
                 return new(null, ErrorText.Plain(error));
             }
         }
@@ -92,7 +92,7 @@ public sealed partial class BankPage
                 it.Time.Known(it.Tick);
                 scene!.Length = (int)MathF.Ceiling(it.Time.Length);
                 scene.SaidAt = (int)it.Time.Full;
-                return $"{it.Name} is in the Bank.";
+                return $"{it.Name} está en el banco.";
             }
             return scene = new StageOverlay.Scene(int.MaxValue, static (_, _) => 1, static (_, _, _, _, _) => null, "",
                 () =>

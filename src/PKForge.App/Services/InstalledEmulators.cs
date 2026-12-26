@@ -16,8 +16,8 @@ internal sealed record EmulatorEntry(string Name, string Consoles, EmulatorKind?
     /// <summary>What to choose for it, said by the setup's voice.</summary>
     public string Hint => (Folder, Packages.Length) switch
     {
-        ({ } folder, _) => $"For {Name}, pick {folder}.",
-        (null, > 0) => $"For {Name}, pick one save file.",
+        ({ } folder, _) => $"Para {Name}, elija {folder}.",
+        (null, > 0) => $"Para {Name}, elige un archivo de partida.",
         _ => "Pick a save file of any game.",
     };
 }
@@ -71,7 +71,7 @@ internal static class InstalledEmulators
         catch (PackageManager.NameNotFoundException) { return null; }
         catch (Java.Lang.Exception error)
         {
-            AppLog.Warn("setup", $"The icon of {package} could not be read: {error.Message}");
+            AppLog.Warn("setup", $"No se pudo leer el icono de {package}: {error.Message}");
             return null;
         }
     }

@@ -39,18 +39,18 @@ public sealed partial class BoxBrowserPage
             if (_pages[_page].Name == "Card")
             {
                 var ids = _trainer.Ids;
-                _numbers["tid"] = new("ID No.", ids.ShownTid, ids.MaxShownTid, v => ids.WithShownTid((int)v).TidText, v => WriteTrainerAsync(_trainer.With(ids.WithShownTid((int)v)), $"ID No. set to {ids.WithShownTid((int)v).TidText}."));
-                _numbers["sid"] = new("Secret ID", ids.ShownSid, ids.MaxShownSid, v => ids.WithShownSid((int)v).SidText, v => WriteTrainerAsync(_trainer.With(ids.WithShownSid((int)v)), $"Secret ID set to {ids.WithShownSid((int)v).SidText}."));
-                _numbers["money"] = new("Money", _trainer.Money, 9_999_999, Grouped, v => WriteTrainerAsync(_trainer with { Money = (uint)v }, $"Money set to {Grouped(v)}."));
+                _numbers["tid"] = new("ID No.", ids.ShownTid, ids.MaxShownTid, v => ids.WithShownTid((int)v).TidText, v => WriteTrainerAsync(_trainer.With(ids.WithShownTid((int)v)), $"Número de ID establecido en {ids.WithShownTid((int)v).TidText}."));
+                _numbers["sid"] = new("Secret ID", ids.ShownSid, ids.MaxShownSid, v => ids.WithShownSid((int)v).SidText, v => WriteTrainerAsync(_trainer.With(ids.WithShownSid((int)v)), $"ID secreto establecido en {ids.WithShownSid((int)v).SidText}."));
+                _numbers["money"] = new("Money", _trainer.Money, 9_999_999, Grouped, v => WriteTrainerAsync(_trainer with { Money = (uint)v }, $"Dinero establecido en {Grouped(v)}."));
                 if (_stats.SupportsPlayTime)
                     _numbers["time"] = new("Play time", _stats.PlayTimeHours * 100L + _stats.PlayTimeMinutes, _stats.PlayTimeHoursMax * 100L + 59, v => $"{v / 100}:{v % 100:00}",
-                        v => WriteStatsAsync(new TrainerStatsEdit(PlayTimeHours: (int)(v / 100), PlayTimeMinutes: (int)Math.Min(59, v % 100)), $"Play time set to {v / 100}:{Math.Min(59, v % 100):00}."));
+                        v => WriteStatsAsync(new TrainerStatsEdit(PlayTimeHours: (int)(v / 100), PlayTimeMinutes: (int)Math.Min(59, v % 100)), $"Tiempo de reproducción establecido en {v / 100}:{Math.Min(59, v % 100):00}."));
             }
             else if (_pages[_page].Name == "Points")
                 for (var i = 0; i < _currencies.Count; i++)
                 {
                     var c = _currencies[i];
-                    _numbers[$"p{i}"] = new(c.Name, c.Value, c.Max, Grouped, v => WriteStatsAsync(c.Edit((int)v), $"{c.Name} set to {Grouped(v)}."));
+                    _numbers[$"p{i}"] = new(c.Name, c.Value, c.Max, Grouped, v => WriteStatsAsync(c.Edit((int)v), $"{c.Name} establecido en {Grouped(v)}."));
                 }
             if (_numbers.Count == 0) { _number = ""; return; }
             // What is written stays on the keys until it is kept or undone.
@@ -200,7 +200,7 @@ public sealed partial class BoxBrowserPage
             if (_details is { } d)
             {
                 if (Day(d.StartDate) is { } started) reads.Add(("Started", started));
-                if (d is { SupportsBadges: true, Badges.Count: > 0 }) reads.Add(("Badges", $"{d.BadgeCount} of {d.Badges.Count}"));
+                if (d is { SupportsBadges: true, Badges.Count: > 0 }) reads.Add(("Badges", $"{d.BadgeCount} de {d.Badges.Count}"));
                 if (Day(d.HallOfFameDate) is { } fame) reads.Add(("Hall of Fame", fame));
                 if (Day(d.LastSaved) is { } saved) reads.Add(("Last saved", saved));
             }

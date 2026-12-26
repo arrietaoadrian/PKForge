@@ -60,14 +60,14 @@ public sealed partial class ParkLife
                 var name = actor.Resident.Name;
                 var line = Chronicle.Dam switch
                 {
-                    1 => $"{name} dragged a stick to the edge of the lake and left it there, very deliberately. It seems to be building something.",
-                    4 => $"{name}'s pile of sticks by the lake is starting to look like a dam.",
-                    8 => $"{name}'s dam is coming along. Nobody asked for a dam.",
-                    DamFull => $"{name} finished its dam. Nobody asked for a dam, and everyone has been to admire it anyway.",
+                    1 => $"{name} arrastró un palo hasta el borde del lago y lo dejó allí, muy deliberadamente. Parece estar construyendo algo.",
+                    4 => $"El montón de palos de {name} junto al lago empieza a parecerse a una presa.",
+                    8 => $"La presa de {name} se acerca. Nadie pidió una represa.",
+                    DamFull => $"{name} terminó su presa. Nadie pidió una represa y, de todos modos, todos han ido a admirarla.",
                     _ => null
                 };
                 if (line is not null) _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, actor.Resident.Id, "", line));
-                if (Chronicle.Dam == DamFull) Highlight(actor, $"{name} finished its dam!", 3, 60_000, "The Great Dam");
+                if (Chronicle.Dam == DamFull) Highlight(actor, $"¡{name} terminó su presa!", 3, 60_000, "The Great Dam");
                 return true;
         }
         return false;
@@ -82,7 +82,7 @@ public sealed partial class ParkLife
         {
             // A regular: they are friends now, and the journal says so.
             _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, actor.Resident.Id, otherId,
-                $"{them} has ridden across the water on {me} three times now. It waits at the shore for {me} like an old friend."));
+                $"{them} ya ha cruzado el agua {me} tres veces. Espera en la orilla a {me} como un viejo amigo."));
         }
         else if (key.StartsWith("tricks:") && count >= 5 && other is not null)
         {
@@ -93,7 +93,7 @@ public sealed partial class ParkLife
         else if (key.StartsWith("bridge:") && count == 5)
         {
             _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, actor.Resident.Id, "",
-                $"{me} has fallen asleep across the way five times now. The others have started calling it {me}'s bridge."));
+                $"{me} se ha quedado dormido al otro lado del camino cinco veces. Los demás han empezado a llamarlo puente de {me}."));
         }
     }
 
@@ -107,12 +107,12 @@ public sealed partial class ParkLife
         Interrupt(troll);
         actor.PartnerId = trollId; troll.PartnerId = actor.Resident.Id;
         Add(troll, new Act(ParkPose.Idle, 20_000), new Release());
-        Add(actor, new Label($"Getting its own back on {them}", "Mischievous"), new GoTo(spot, 1.2f), new Face(trollId),
-            new Spotlight($"{me} is getting its own back on {them}!", 2, 15_000), new Act(ParkPose.Attack, 700), new Spark(ParkEffectKind.Scare),
-            new Engage(trollId, [new Act(ParkPose.Trip, 1100, Emote: ParkEmote.Exclaim), new Label($"Tripped by {me}, for once", "Embarrassed"),
+        Add(actor, new Label($"Recuperarse de {them}", "Mischievous"), new GoTo(spot, 1.2f), new Face(trollId),
+            new Spotlight($"¡{me} se está vengando de {them}!", 2, 15_000), new Act(ParkPose.Attack, 700), new Spark(ParkEffectKind.Scare),
+            new Engage(trollId, [new Act(ParkPose.Trip, 1100, Emote: ParkEmote.Exclaim), new Label($"Tropezado por {me}, por una vez", "Embarrassed"),
                 new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Sweat)]),
             new Act(ParkPose.Hop, 1400, Emote: ParkEmote.Note),
-            new Journal($"After the fifth time, {me} finally got its own back on {them}. {them} did not see it coming.", trollId, ParkSocialEventKind.Conflict),
+            new Journal($"Después de la quinta vez, {me} finalmente se recuperó de {them}. {them} no lo vio venir.", trollId, ParkSocialEventKind.Conflict),
             new Release());
         return true;
     }
@@ -137,6 +137,6 @@ public sealed partial class ParkLife
         if (_actors.Values.FirstOrDefault(a => a.Resident.Species is 399 or 400) is not { } bidoof) return;
         Chronicle.Dam = 0;
         _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, bidoof.Resident.Id, "",
-            $"The storm washed {bidoof.Resident.Name}'s dam away. {bidoof.Resident.Name} will start again tomorrow, without a word."));
+            $"La tormenta arrasó la presa de {bidoof.Resident.Name}. {bidoof.Resident.Name} empezará de nuevo mañana, sin decir palabra."));
     }
 }

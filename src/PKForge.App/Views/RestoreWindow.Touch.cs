@@ -36,7 +36,7 @@ internal sealed partial class RestoreWindow
             }
         }
         // async void: without it the page only says less.
-        catch (Exception error) when (error is not OutOfMemoryException) { AppLog.Warn("restore", $"The restore points could not be read: {error.Message}"); }
+        catch (Exception error) when (error is not OutOfMemoryException) { AppLog.Warn("restore", $"No se pudieron leer los puntos de restauración: {error.Message}"); }
         finally { _reading = false; }
     }
 

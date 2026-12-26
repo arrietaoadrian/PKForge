@@ -113,10 +113,10 @@ public static class AchievementCatalog
         A("frontier-50", Champion, G, C, "Frontier Streak", "Hold a battle facility record streak of 50.", 50, f => f.Playthroughs.Select(p => p.BestStreak).DefaultIfEmpty().Max(), "vs-recorder"),
         A("money-100k", Champion, B, C, "Copper Purse", "Have 100,000 money in a save PKForge has never written.", 100_000, f => f.BestPurse, "pass", since: V3),
         A("money-999k", Champion, S, C, "Silver Purse", "Have 999,999 money in a save PKForge has never written.", 999_999, f => f.BestPurse, "card-key", since: V3),
-        A("money-7m", Champion, S, C, "Ruby Purse", "Have 7,777,777 money, unedited. Gen V on, Colosseum and XD only.", 7_777_777, f => f.BestPurse, "member-card", since: V3),
-        A("money-9m", Champion, G, C, "Gold Purse", "Have 9,999,999 money, unedited. Gen V on, Colosseum and XD only.", 9_999_999, f => f.BestPurse, "member-card", since: V3),
-        A("money-77m", Champion, G, C, "Emerald Purse", "Have 77,777,777 money across your playthroughs, each read unedited.", 77_777_777, f => f.PurseTotal, "fashion-case", since: V3),
-        A("money-99m", Champion, P, C, "Diamond Purse", "Have 99,999,999 money across your playthroughs, each read unedited.", 99_999_999, f => f.PurseTotal, "fashion-case", since: V3),
+        A("money-7m", Champion, S, C, "Ruby Purse", "Tiene 7.777.777 de dinero, sin editar. Generación V en adelante, Coliseo y XD solamente.", 7_777_777, f => f.BestPurse, "member-card", since: V3),
+        A("money-9m", Champion, G, C, "Gold Purse", "Tiene 9.999.999 de dinero, sin editar. Generación V en adelante, Coliseo y XD solamente.", 9_999_999, f => f.BestPurse, "member-card", since: V3),
+        A("money-77m", Champion, G, C, "Emerald Purse", "Obtenga 77,777,777 dinero en efectivo en sus partidas, cada una leída sin editar.", 77_777_777, f => f.PurseTotal, "fashion-case", since: V3),
+        A("money-99m", Champion, P, C, "Diamond Purse", "Obtén 99,999,999 de dinero en efectivo en tus partidas, cada una leída sin editar.", 99_999_999, f => f.PurseTotal, "fashion-case", since: V3),
 
         // ── Pokéwalker ──
         A("walker-first", Walker, B, Act, "First Stroll", "Bring a Pokémon home from a Pokéwalker walk.", 1, f => f.Walks, "power-anklet"),
@@ -139,7 +139,7 @@ public static class AchievementCatalog
         A("park-befriend-1", Park, B, Act, "New Friend", "Befriend a wild visitor in the Poképark.", 1, f => f.Befriended, "oran-berry"),
         A("park-befriend-25", Park, S, Act, "Wild Whisperer", "Befriend 25 wild visitors in the Poképark.", 25, f => f.Befriended, "oran-berry"),
         A("park-archaeologist", Park, G, Act, "Archaeologist", "Dig up every treasure the park hides.", ParkLoot.Treasures.Count, f => ParkLoot.Treasures.Count(f.Treasures.Contains), "dowsing-machine"),
-        A("park-night-owl", Park, G, Act, "Night Owl", "Visit the park 3 minutes between midnight and 4 AM on 30 nights.", OwlNights, f => f.NightOwlDays, "timer-ball", since: V3),
+        A("park-night-owl", Park, G, Act, "Night Owl", "Visita el parque 3 minutos entre la medianoche y las 4 a. m. los 30 noches.", OwlNights, f => f.NightOwlDays, "timer-ball", since: V3),
         A("park-weather-watcher", Park, S, Act, "Weather Watcher", "See real sun, rain, snow and a storm over the Poképark.", 4, f => f.RealSkies.Count, "scope-lens", since: V3),
 
         // ── Explorer ──
@@ -166,7 +166,7 @@ public static class AchievementCatalog
         A("bank-tin-tower", Bank, S, C, "Tin Tower", "Keep Ho-Oh, Entei, Suicune and Raikou in the Bank.", 4, f => new[] { HoOh, Entei, Suicune, Raikou }.Count(f.BankSpecies.Contains), "ss-ticket", since: V2),
         A("bank-shadow-lugia", Bank, G, C, "Shadow Lugia", "Keep XD's Shadow Lugia, purified, in the Bank.", 1, f => f.XdShadowLugia ? 1 : 0, "card-key", since: V2),
         A("bank-cloud-pair", Bank, S, C, "Above the Clouds", "Keep an Altaria and an Enamorus in the Bank.", 2, f => new[] { Altaria, Enamorus }.Count(f.BankSpecies.Contains), "air-mail", since: V2),
-        A("bank-globetrotter", Bank, S, C, "Globetrotter", "Keep Pokémon from 10 game languages in the Bank (Gen III on).", Languages, f => f.BankLanguages.Count(BankMonFacts.IsGameLanguage), "air-mail", since: V3),
+        A("bank-globetrotter", Bank, S, C, "Globetrotter", "Mantén Pokémon de 10 idiomas de juego en el banco (Gen III en adelante).", Languages, f => f.BankLanguages.Count(BankMonFacts.IsGameLanguage), "air-mail", since: V3),
 
         // ── Secrets ──
         A("secret-legend", Secrets, G, Act, "Legends Walk Among Us", "Witness a legend in the Poképark.", 1, f => f.Legends.Count, "eon-ticket", secret: true),

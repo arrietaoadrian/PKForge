@@ -114,7 +114,7 @@ internal sealed partial class MysteryGiftPage
         var words = FilterWords(shelf);
         var received = page.Items.Skip(start).Take(count).Count(Got);
         return new Heading(page.Groups.Count == 0 ? "All gifts" : page.Groups[group].Title, Count(count, "gift"),
-            words.Length > 0 ? words : received > 0 ? $"{Number(received)} received" : "", Keys: page.Groups.Count > 1, Said: words.Length > 0 ? Pink : Gold);
+            words.Length > 0 ? words : received > 0 ? $"{Number(received)} recibido" : "", Keys: page.Groups.Count > 1, Said: words.Length > 0 ? Pink : Gold);
     }
 
     private Look Browsing()
@@ -135,8 +135,8 @@ internal sealed partial class MysteryGiftPage
         keys.Add(new("B", searching ? "Clear" : "Back", PadButton.B));
         var page = _shelf.Spool.Page;
         var says = _told ?? (_shelf.Kind == ShelfKind.Received && Current is { } got
-            ? _history.ReceivedAnywhereOn(got.Gift) is { } day ? "Received " + Day(day) : ""
-            : searching ? $"{Number(page.Items.Count)} of {Count(page.Total, "gift")}"
+            ? _history.ReceivedAnywhereOn(got.Gift) is { } day ? "Recibido " + Day(day) : ""
+            : searching ? $"{Number(page.Items.Count)} de {Count(page.Total, "gift")}"
             : _picking ? "Pick a card to keep in the save" : Current is { } e ? Landing(e) : "");
         var ask = _asking;
         return new Look { Head = HeadingOf(_shelf), Keys = ask?.Keys ?? keys, Says = ask?.Says ?? says, Front = ask is null ? null : AskBack(ask), Live = ask is null, Around = AroundDatabase };
@@ -370,7 +370,7 @@ internal sealed partial class MysteryGiftPage
         if (q.Year is { } year) words.Add($"{year}");
         if (q.Language is { } language) words.Add(GiftLanguages.DisplayName(language));
         if (q.Series is { } series) words.Add(series);
-        return words.Count == 0 ? "" : words.Count > 2 ? $"{words.Count} filters" : string.Join(", ", words) + (words.Count == 1 && words[0] is "Shiny" or "Missing" or "New" ? " only" : "");
+        return words.Count == 0 ? "" : words.Count > 2 ? $"{words.Count} filtros" : string.Join(", ", words) + (words.Count == 1 && words[0] is "Shiny" or "Missing" or "New" ? " only" : "");
     }
 
     private static string SortLabel(WonderCardSort sort) => sort switch
@@ -423,7 +423,7 @@ internal sealed partial class MysteryGiftPage
         {
             Head = HeadingOf(_shelf), Own = 0, Mon = 0, Facts = false, After = g => PaintFilters(g, open),
             Keys = [new("A", "Change", PadButton.A), new("X", "Clear all", PadButton.X), new("B", "Done", PadButton.B)],
-            Says = $"{Number(page.Items.Count)} of {Count(page.Total, "gift")}",
+            Says = $"{Number(page.Items.Count)} de {Count(page.Total, "gift")}",
         };
     }
 
@@ -514,7 +514,7 @@ internal sealed partial class MysteryGiftPage
     private async Task PickSpeciesAsync()
     {
         var items = _shelf.All.Where(e => !IsItem(e)).GroupBy(e => e.Gift.Species).OrderBy(g => g.Key)
-            .Select(g => new PickItem(g.Key, SpeciesName(g.Key), Detail: $"No. {g.Key:000} · {Count(g.Count(), "card")}"))
+            .Select(g => new PickItem(g.Key, SpeciesName(g.Key), Detail: $"Núm. {g.Key:000} · {Count(g.Count(), "card")}"))
             .Prepend(new PickItem(0, "Any Pokémon")).ToArray();
         if (await PickerMenu.ShowAsync(_host, "Pokémon", items, currentId: _shelf.Query.Species ?? 0) is { } picked)
             Ask(_shelf.Query with { Species = picked.Id == 0 ? null : picked.Id });
@@ -615,7 +615,7 @@ internal sealed partial class MysteryGiftPage
                     foreach (var o in new[] { 4, wide - 5 }) path.AddRect(SKRect.Create(X(v) + o, v, 1, 3));
             });
             g.Rect(x0 - 3, top - 34, x0 + wide + 3, top, lit ? GiftInk.Ink : Mix(cloth, Dark, 0.55f));
-            g.Text(x0 + 6, top - 17, $"Gen {generation}", White);
+            g.Text(x0 + 6, top - 17, $"Generación {generation}", White);
             g.Text(x0 + wide - 4, top - 17, $"{count}", lit ? Pink : Soft, align: SKTextAlign.Right);
             g.Text(X(foot) + wide / 2, foot + 12, GamesByGeneration[n], lit ? White : Soft, align: SKTextAlign.Center);
             g.On(GiftPlane.Flat);
@@ -632,7 +632,7 @@ internal sealed partial class MysteryGiftPage
         }
         var own = _profile?.Generation;
         Foot(g, [new("A", "Unwind", PadButton.A), new("−", "Search all", PadButton.Select), new("B", "Back", PadButton.B)],
-            own is null ? FromHome ? "To a game, or to the Bank." : "They go to the Bank." : $"Gen {own} lands in your save. The others go to the Bank.");
+            own is null ? FromHome ? "To a game, or to the Bank." : "They go to the Bank." : $"La generación {own} llega a tu partida guardada. Los demás van al banco.");
     }
 
     private Shelf ShelfOf(int generation)
@@ -724,7 +724,7 @@ internal sealed partial class MysteryGiftPage
     {
         if (_history.Count == 0) return;
         MenuSounds.Play(MenuSound.Warning);
-        _asking = new Question($"Clear {Count(_history.Count, "mark")}", "Clear", "Keep", "For all your saves. Your Pokémon stay.", () =>
+        _asking = new Question($"Borrar {Count(_history.Count, "mark")}", "Clear", "Keep", "For all your saves. Your Pokémon stay.", () =>
         {
             _history.Clear();
             Remark();

@@ -124,15 +124,15 @@ public static class MuseumService
                         clears = fame.Teams.Max(t => t.ClearNumber ?? 0) is > 0 and var n ? n : fame.Teams.Count;
                     string[] maison = ["Singles", "Doubles", "Triples", "Rotation", "Multi"];
                     for (var i = 0; i < maison.Length; i++)
-                        Add(records, "Battle Maison", $"Best {maison[i].ToLowerInvariant()} streak", s.GetRecord(MaisonStreak6 + i));
+                        Add(records, "Battle Maison", $"Mejor racha {maison[i].ToLowerInvariant()}", s.GetRecord(MaisonStreak6 + i));
                     Add(records, "League", "Title defenses", s.GetRecord(TitleDefense));
                     break;
                 case SAV7 s:
                     string[] tree = ["Singles", "Doubles", "Multi"];
                     for (var i = 0; i < tree.Length; i++)
                     {
-                        Add(records, "Battle Tree", $"Best {tree[i].ToLowerInvariant()} streak", s.BattleTree.GetTreeStreak(i, super: false, max: true));
-                        Add(records, "Battle Tree", $"Best super {tree[i].ToLowerInvariant()}", s.BattleTree.GetTreeStreak(i, super: true, max: true));
+                        Add(records, "Battle Tree", $"Mejor racha {tree[i].ToLowerInvariant()}", s.BattleTree.GetTreeStreak(i, super: false, max: true));
+                        Add(records, "Battle Tree", $"Mejor súper {tree[i].ToLowerInvariant()}", s.BattleTree.GetTreeStreak(i, super: true, max: true));
                     }
                     Add(records, "League", "Title defenses", s.GetRecord(TitleDefense));
                     break;
@@ -193,7 +193,7 @@ public static class MuseumService
                 for (var mode = 0; mode < BattleFrontier3.GetModeCount(facility); mode++)
                 for (var level = BattleFrontierRecordType3.Level50; level <= BattleFrontierRecordType3.OpenLevel; level++)
                     best = Math.Max(best, frontier.GetStat(facility, (BattleFrontierBattleMode3)mode, level, BattleFrontierStatType3.RecordStreak));
-                Add(records, $"Battle {facility}", "Best streak", best);
+                Add(records, $"Batalla {facility}", "Best streak", best);
             }
         }
         else if (s is SAV3RS)

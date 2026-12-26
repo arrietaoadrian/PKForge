@@ -111,7 +111,7 @@ internal sealed class BoundlessBlack2Data
     public int SpeciesFromNational(int national) => _speciesOfNational.GetValueOrDefault(national);
 
     public string SpeciesName(int species) =>
-        _species.TryGetValue(species, out var entry) ? entry.Name : $"Species {species}";
+        _species.TryGetValue(species, out var entry) ? entry.Name : $"Especie {species}";
 
     /// <summary>The name the game itself writes into a Pokémon's nickname field: its own spelling, at
     /// most 10 characters ("Corvknight").</summary>
@@ -212,7 +212,7 @@ internal sealed class BoundlessBlack2Data
     public bool IsKnownMove(int move) => move == 0 || _moves.ContainsKey(move);
 
     /// <summary>The game's spelling (Black 2's: "Faint Attack"); the ids are PKHeX's.</summary>
-    public string MoveName(int move) => _moves.TryGetValue(move, out var entry) ? entry.Name : $"Move {move}";
+    public string MoveName(int move) => _moves.TryGetValue(move, out var entry) ? entry.Name : $"Mover {move}";
 
     public int MoveBasePp(int move) => _moves.TryGetValue(move, out var entry) ? entry.Pp : 0;
 
@@ -222,7 +222,7 @@ internal sealed class BoundlessBlack2Data
     public int MaxItem { get; }
 
     public string ItemName(int item) =>
-        item <= 0 ? string.Empty : _items.TryGetValue(item, out var entry) ? entry.Name : $"Item {item}";
+        item <= 0 ? string.Empty : _items.TryGetValue(item, out var entry) ? entry.Name : $"Objeto {item}";
 
     public string ItemPocket(int item) => _items.TryGetValue(item, out var entry) ? entry.Pocket : string.Empty;
 
@@ -232,7 +232,7 @@ internal sealed class BoundlessBlack2Data
     public int ItemFromNational(int national) => _itemOfNational.GetValueOrDefault(national);
 
     public string AbilityName(int ability) =>
-        _abilities.TryGetValue(ability, out var entry) ? entry.Name : $"Ability {ability}";
+        _abilities.TryGetValue(ability, out var entry) ? entry.Name : $"Habilidad {ability}";
 
     /// <summary>The PKHeX ability, or 0 for the hack's own (Piercing Drill, Canopy…).</summary>
     public int AbilityToNational(int ability) => _abilities.TryGetValue(ability, out var entry) ? entry.National : 0;

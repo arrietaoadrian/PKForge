@@ -55,8 +55,8 @@ internal sealed class ContestTreatsEditor : SaveWindow
         Many("t", shown.Count, 2, 44, Foot, 38, i => (Cell("", EditKind.Line) with
         {
             Value = shown[i].Name.Replace(" Poffin", "").Replace(" Pokéblock", ""), Note = $"Lv. {shown[i].Level}", Swatch = Strongest(shown[i]) is >= 0 and var f ? FlavorInks[f] : BlockInks[5],
-        }, new Stop(null, shown[i].Name, $"slot {shown[i].Slot + 1}.")));
-        if (shown.Count == 0) _empty = _all.Count == 0 ? "The case is empty." : $"Nothing mostly {Flavors[_page - 1].ToLowerInvariant()}.";
+        }, new Stop(null, shown[i].Name, $"ranura {shown[i].Slot + 1}.")));
+        if (shown.Count == 0) _empty = _all.Count == 0 ? "The case is empty." : $"Nada principalmente {Flavors[_page - 1].ToLowerInvariant()}.";
         Do("Throw it away", "px_delete", ThrowAsync, "X", off: ReadOnly || Chosen is null);
         Do("Fill with the best", "px_fill", () => AllAsync(true), "+", off: ReadOnly || _all.Count >= TreatCaseService.Capacity(Session));
         Do("Empty the case", "px_clear", () => AllAsync(false), off: ReadOnly || _all.Count == 0);
@@ -76,8 +76,8 @@ internal sealed class ContestTreatsEditor : SaveWindow
 
     protected override EditScene Dress(EditScene scene)
     {
-        scene = scene with { Title = _case, Aside = Counted ? "" : $"{_all.Count} of {TreatCaseService.Capacity(Session)}", Note = ReadOnly ? Refused : "" };
-        if (Block is { } block) scene = scene with { Name = block.Name, Facts = [("In the case", $"{block.Count} of {block.MaxCount}")] };
+        scene = scene with { Title = _case, Aside = Counted ? "" : $"{_all.Count} de {TreatCaseService.Capacity(Session)}", Note = ReadOnly ? Refused : "" };
+        if (Block is { } block) scene = scene with { Name = block.Name, Facts = [("In the case", $"{block.Count} de {block.MaxCount}")] };
         else if (Chosen is { } on)
             scene = scene with { Name = on.Name, Flavors = FlavorsOf(on), Facts = [("Level", $"{on.Level}"), (Poffins ? "Smoothness" : "Feel", $"{on.Smoothness}")] };
         return Said(scene);
@@ -87,8 +87,8 @@ internal sealed class ContestTreatsEditor : SaveWindow
 
     private async Task ThrowAsync()
     {
-        if (Chosen is not { } on || !await SureAsync($"Throw {on.Name} away?", "Throw away")) return;
-        await WriteAsync(s => { TreatCaseService.Delete(s, on.Slot); return $"{on.Name} thrown away."; });
+        if (Chosen is not { } on || !await SureAsync($"¿Tirar {on.Name}?", "Throw away")) return;
+        await WriteAsync(s => { TreatCaseService.Delete(s, on.Slot); return $"{on.Name} desechado."; });
     }
 
     private async Task AllAsync(bool fill)

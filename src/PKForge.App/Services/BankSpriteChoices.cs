@@ -57,7 +57,7 @@ public static class BankSpriteChoices
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn("bank", $"Sprite pick not saved: {error.Message}");
+            AppLog.Warn("bank", $"Selección de sprite no guardada: {error.Message}");
         }
     }
 }

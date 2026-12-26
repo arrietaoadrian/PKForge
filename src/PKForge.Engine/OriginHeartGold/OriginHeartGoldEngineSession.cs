@@ -28,7 +28,7 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
     internal const string GameName = "Origin HeartGold";
 
     private const string StatsReason =
-        "Origin HeartGold reworked base stats, growth and learnsets and does not publish them, so PKForge cannot recompute what this would change";
+        "Origin HeartGold modificó las estadísticas base, el crecimiento y los conjuntos de aprendizaje y no los publica, por lo que PKForge no puede volver a calcular qué cambiaría esto.";
 
     private readonly byte[] _originalBytes;
     private readonly byte[] _data;
@@ -54,7 +54,7 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
 
         var flags = BinaryPrimitives.ReadUInt32LittleEndian(_storage.AsSpan(BoxChangedFlagsOffset));
         if ((flags & ~AllBoxesChanged) != 0 || BinaryPrimitives.ReadUInt32LittleEndian(_storage.AsSpan(CurrentBoxOffset)) >= BoxCount)
-            _storageRefusal = "the PC's box bookkeeping does not read as HeartGold's (current box and changed-box flags), so PKForge will not rewrite the boxes";
+            _storageRefusal = "La contabilidad de las cajas de la PC no se lee como la de HeartGold (banderas de caja actual y de caja modificada), por lo que PKForge no reescribirá las cajas.";
         if (_general[PartyCountOffset] > 6)
             _partyRefusal = "the party count is not between 0 and 6";
     }
@@ -171,21 +171,21 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
         var moves = mon.Moves;
         if (edit.Species is { } species && species != mon.Species) throw ReadOnly("The species");
         if (edit.Level is { } level && level != LevelOf(mon)) throw ReadOnly("The level", StatsReason);
-        if (edit.Nature is { } nature && nature != mon.Nature) throw ReadOnly("The nature", "in this game it is derived from the Pokémon's PID, which also sets its shininess and data order");
-        if (edit.Ability is { } ability && ability != mon.AbilityId) throw ReadOnly("The ability", "the hack keeps an ability slot and an ability id of its own, and its ability table is not public");
-        if (edit.HeldItem is { } item && item != mon.HeldItem) throw ReadOnly("The held item", "the hack's item table is not public, so PKForge cannot tell which items it has");
+        if (edit.Nature is { } nature && nature != mon.Nature) throw ReadOnly("The nature", "en este juego se deriva del PID del Pokémon, que también establece su brillo y orden de datos.");
+        if (edit.Ability is { } ability && ability != mon.AbilityId) throw ReadOnly("The ability", "el truco mantiene un espacio de habilidad y una identificación de habilidad propia, y su tabla de habilidades no es pública");
+        if (edit.HeldItem is { } item && item != mon.HeldItem) throw ReadOnly("The held item", "La tabla de elementos del hack no es pública, por lo que PKForge no puede saber qué elementos tiene.");
         int?[] wantedMoves = [edit.Move1, edit.Move2, edit.Move3, edit.Move4];
         for (var i = 0; i < 4; i++)
             if (wantedMoves[i] is { } move && move != moves[i])
                 throw ReadOnly("Moves", "the hack's move table and PP are not public");
-        if (edit.IsShiny is { } shiny && shiny != mon.IsShiny) throw ReadOnly("Shininess", "in this game it is derived from the PID, which also sets the nature and data order");
+        if (edit.IsShiny is { } shiny && shiny != mon.IsShiny) throw ReadOnly("Shininess", "en este juego se deriva del PID, que también establece la naturaleza y el orden de los datos.");
         if (edit.Ball is { } ball && ball != mon.Ball) throw ReadOnly("The ball");
         if (edit.OriginalTrainer is { Length: > 0 } ot && ot != mon.OriginalTrainerName) throw ReadOnly("The original trainer");
         if (edit.Gender is { } gender && gender != mon.Gender) throw ReadOnly("The gender");
         var ivsChanged = edit.IVs is { Count: 6 } ivs && !ivs.SequenceEqual(mon.Ivs);
         var evsChanged = edit.EVs is { Count: 6 } evs && !evs.SequenceEqual(mon.Evs);
         if ((ivsChanged || evsChanged) && mon.Party)
-            throw HackRefusal.Because("Put this Pokémon in a box to change its IVs and EVs.", "its party stats would have to be recomputed from the hack's base stats, which are not public");
+            throw HackRefusal.Because("Put this Pokémon in a box to change its IVs and EVs.", "Las estadísticas de su grupo tendrían que volver a calcularse a partir de las estadísticas base del hack, que no son públicas.");
 
         if (edit.Nickname is { Length: > 0 } typedNickname && typedNickname != mon.Nickname)
             edit = edit with { Nickname = NameCharset.FitGen4(typedNickname, 10, NameField.Nickname, mon.Language) };
@@ -219,14 +219,14 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
     {
         var refusal = box == -1 ? _partyRefusal : _storageRefusal;
         if (refusal is not null)
-            throw HackRefusal.Because($"PKForge can't change the {(box == -1 ? "party" : "boxes")} in this Origin HeartGold save.", refusal);
+            throw HackRefusal.Because($"PKForge no puede cambiar el {(box == -1 ? "party" : "boxes")} en este guardado de Origin HeartGold.", refusal);
     }
 
     private static NotSupportedException ReadOnly(string what, string why = "not supported") =>
-        HackRefusal.Because($"{what} can't be changed in Origin HeartGold yet.", why);
+        HackRefusal.Because($"{what} aún no se puede cambiar en Origin HeartGold.", why);
 
     private static NotSupportedException NotYet(string what) =>
-        HackRefusal.NotYet($"{what} is not available for Pokémon Origin HeartGold.");
+        HackRefusal.NotYet($"{what} no está disponible para Pokémon Origin HeartGold.");
 
     // ── Box slots: whole records moved verbatim, never across the party boundary ──
 
@@ -236,8 +236,8 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
         if (fromBox == toBox && fromSlot == toSlot)
             return;
         if (fromBox == -1 || toBox == -1)
-            throw new NotSupportedException("Moving Pokémon in or out of the party is not available for Pokémon Origin HeartGold: " +
-                "a party Pokémon carries stats the game computes from the hack's own base stats. Do it in the game's PC.");
+            throw new NotSupportedException("Mover Pokémon dentro o fuera del grupo no está disponible para Pokémon Origin HeartGold: " +
+                "un Pokémon del grupo lleva estadísticas que el juego calcula a partir de las estadísticas base del propio hack. Hazlo en la PC del juego.");
         RequireWritable(toBox);
         if (TryMon(fromBox, fromSlot) is not { } source || source.IsEmpty)
             throw new InvalidOperationException("The source slot is empty.");
@@ -270,7 +270,7 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (box == -1)
-            throw new NotSupportedException("Releasing a party Pokémon is not available for Pokémon Origin HeartGold. Release it in the game.");
+            throw new NotSupportedException("Liberar un Pokémon de grupo no está disponible para Pokémon Origin HeartGold. Suéltalo en el juego.");
         RequireWritable(box);
         if (TryMon(box, slot) is not { IsEmpty: false })
             return;
@@ -347,7 +347,7 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
     {
         if ((uint)box >= BoxCount) return string.Empty;
         var name = StringConverter4.GetString(_storage.AsSpan(BoxNamesOffset + box * BoxNameSize, BoxNameSize));
-        return string.IsNullOrWhiteSpace(name) ? $"BOX {box + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? $"CAJA {box + 1}" : name;
     }
 
     // ── Bag (read-only: pocket starts are known only where the sample's pockets hold items) ──
@@ -382,7 +382,7 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
 
     public IReadOnlyList<int> GetPouchLegalItems(string pouchName) => [];
     public int SetItemCount(string pouchName, int itemId, int count) =>
-        throw NotYet("The bag editor (the hack resized its pockets and its item table is not public)");
+        throw NotYet("El editor de bolsas (el truco cambió el tamaño de sus bolsillos y su tabla de objetos no es pública)");
 
     // ── Names, types, stats surface ──
 
@@ -456,7 +456,7 @@ internal sealed class OriginHeartGoldEngineSession : ISaveEngineSession
     }
 
     public GenerationOutcome MakeMine(int box, int slot, TrainerProfile? profile = null) =>
-        new(false, "Changing a Pokémon's original trainer is not available for Pokémon Origin HeartGold.");
+        new(false, "Cambiar el entrenador original de un Pokémon no está disponible para Pokémon Origin HeartGold.");
 
     // ── Import / export: the hack's own record, verbatim ──
 

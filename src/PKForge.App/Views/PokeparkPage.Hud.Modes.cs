@@ -170,7 +170,7 @@ public sealed partial class PokeparkPage
             _pen.Hit(bx - 13, y, 27, high, () => _berry = index);
         }
         _pen.Plate(x + 160, y + 6, 1, 34, _pen.T.Hi);
-        _pen.Text(x + 180, y + 15, ParkTaste.Berries[_berry] + " Berry", PaperInk);
+        _pen.Text(x + 180, y + 15, ParkTaste.Berries[_berry] + " Baya", PaperInk);
         _pen.Text(x + 176, y + 31, NatureFacts.FlavorNames[_berry], PaperSoft);
         if (_heldBerry is { } held && _touches.Count == 1) { var at = InUnits(_touches.Values.First()); _pen.Glyph(ParkGlyph.Berries[held], at.X, at.Y - 16, 3); }
         Keys(true, K(KeyA, "Give", PadButton.A), K(KeyLr, "Berry", PadButton.R), K(KeyY, "Picnic", PadButton.Y), K(KeyB, "Put away", PadButton.B));
@@ -408,7 +408,7 @@ public sealed partial class PokeparkPage
             _pen.Rect(0, _pen.MidY, _pen.W, 1, _pen.T.Low);
             var count = Age < 3100 ? Math.Clamp(10 - (int)((Age - 260) / 284), 1, 10) : 1;
             _pen.Text(_pen.MidX, _pen.MidY - 24, $"{count}", SKColors.White, 5, SKTextAlign.Center);
-            _pen.Text(_pen.MidX, _pen.MidY + 26, $"{name} is hiding", ParkTone.AirSoft, align: SKTextAlign.Center);
+            _pen.Text(_pen.MidX, _pen.MidY + 26, $"{name} se esconde", ParkTone.AirSoft, align: SKTextAlign.Center);
             return;
         }
         if (game.Stage == ParkGameStage.Over) return;
@@ -433,18 +433,18 @@ public sealed partial class PokeparkPage
             _pen.Hit(at.X - 26, at.Y - 26, 52, 52, () => { _seekCursor = index; _scene.SeekCursor = spot; Seek(game, spot); });
         }
         var e = ParkPen.Out((Age - 3400) / 200f);
-        var text = $"Find {ParkPen.Cut(name, 120)}";
+        var text = $"Encuentra {ParkPen.Cut(name, 120)}";
         var w = ParkPen.Wide(text) + 60;
         if (_thumbs)
         {
             _pen.Blade(60, 9 - (1 - e) * 40, w - 20, 26, new ParkBlade(Fill: Math.Clamp((game.Deadline - _scene.Life.Now) / (float)ParkLife.SeekMilliseconds, 0, 1)));
             _pen.Text(82, 22 - (1 - e) * 40, text, _pen.T.Text, shade: _pen.T.Halo, outline: true);
-            if (game.Tries > 0) _pen.Air(w + 66, 22 - (1 - e) * 40, game.Tries == 1 ? "1 look" : $"{game.Tries} looks");
+            if (game.Tries > 0) _pen.Air(w + 66, 22 - (1 - e) * 40, game.Tries == 1 ? "1 look" : $"{game.Tries} parece");
             return;
         }
         _pen.Blade(-20, 14 - (1 - e) * 40, w, 22, new ParkBlade(Fill: Math.Clamp((game.Deadline - _scene.Life.Now) / (float)ParkLife.SeekMilliseconds, 0, 1)));
         _pen.Text(14, 25 - (1 - e) * 40, text, _pen.T.Text, shade: _pen.T.Halo, outline: true);
-        if (game.Tries > 0) _pen.Air(w + 4, 25 - (1 - e) * 40, game.Tries == 1 ? "1 look" : $"{game.Tries} looks");
+        if (game.Tries > 0) _pen.Air(w + 4, 25 - (1 - e) * 40, game.Tries == 1 ? "1 look" : $"{game.Tries} parece");
         Keys(true, K(Sideways, "Spot"), K(KeyA, "Look here", PadButton.A), K(KeyB, "Give up", PadButton.B));
     }
 
@@ -533,7 +533,7 @@ public sealed partial class PokeparkPage
         }
         if (_sel == count - 2) { Shut(); MainThread.BeginInvokeOnMainThread(() => _ = FindInBoxAsync(mon)); }
         else if (_sel == count - 1 && _thumbs) SendItHome(mon);
-        else if (_sel == count - 1) Go(ParkMode.Window, new AskWindow(this, $"{mon.Name} goes home", "The original never left its box.", "Leave the park", "Stay", () => SendHome(mon)));
+        else if (_sel == count - 1) Go(ParkMode.Window, new AskWindow(this, $"{mon.Name} se va a casa", "The original never left its box.", "Leave the park", "Stay", () => SendHome(mon)));
     }
 
     private void SendHome(ParkPokemon mon)
@@ -541,7 +541,7 @@ public sealed partial class PokeparkPage
         _park.RemoveVisitor(mon.Id); _care.Remove(mon.Id); _daycare.Forget(mon.Id);
         _aim = null;
         Reload();
-        _scene.Notify($"{mon.Name} went back to its box.");
+        _scene.Notify($"{mon.Name} volvió a su casilla.");
     }
 
     private void DrawAbout()

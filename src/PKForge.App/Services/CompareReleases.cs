@@ -43,14 +43,14 @@ internal sealed class CompareReleases(BoxBrowserViewModel save, IBankService ban
         var released = 0;
         if (plan.FromSave.Count > 0)
         {
-            if (!await PadMenu.ConfirmAsync(host, $"Release {plan.FromSave.Count} from {game}?", "Restore points can undo it.", "Release")) return null;
+            if (!await PadMenu.ConfirmAsync(host, $"¿Liberar {plan.FromSave.Count} de {game}?", "Restore points can undo it.", "Release")) return null;
             if (!await save.BulkReleaseAsync(plan.FromSave)) return save.Status;
             released = plan.FromSave.Count;
         }
         if (plan.FromBank.Count > 0)
         {
-            if (!await PadMenu.ConfirmAsync(host, $"Release {plan.FromBank.Count} from the Bank?", "That can't be undone.", "Release"))
-                return released == 0 ? null : $"Released {released} Pokémon from {game}.";
+            if (!await PadMenu.ConfirmAsync(host, $"¿Liberar a {plan.FromBank.Count} del banco?", "That can't be undone.", "Release"))
+                return released == 0 ? null : $"Liberaste {released} Pokémon de {game}.";
             released += bank.RemoveMany(plan.FromBank);
         }
         return released == 0 ? null : CompareOthers.Told(released, plan);

@@ -81,8 +81,8 @@ public sealed class CommunityBoxService
             return await File.ReadAllTextAsync(cacheFile, cancellationToken); // rate-limited: stale beats nothing
         if (!response.IsSuccessStatusCode)
             throw new HttpRequestException(response.StatusCode == System.Net.HttpStatusCode.Forbidden
-                ? "GitHub's hourly limit was reached. Already-visited folders still work; try new ones in a while."
-                : $"GitHub answered {(int)response.StatusCode}.");
+                ? "Se alcanzó el límite por hora de GitHub. Las carpetas ya visitadas siguen funcionando; Pruebe otros nuevos en un tiempo."
+                : $"GitHub respondió {(int)response.StatusCode}.");
         var json = await response.Content.ReadAsStringAsync(cancellationToken);
         await File.WriteAllTextAsync(cacheFile, json, cancellationToken);
         return json;

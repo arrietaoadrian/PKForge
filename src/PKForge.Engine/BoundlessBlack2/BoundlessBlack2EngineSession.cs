@@ -114,7 +114,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
     {
         var bytes = mon.Encrypted();
         if (bytes.Length != RecordBytes(box, slot).Length)
-            throw new InvalidOperationException("A party record cannot go into a box slot, nor a box record into the party.");
+            throw new InvalidOperationException("Un registro de partido no puede ir a una casilla, ni un registro de casilla al partido.");
         bytes.CopyTo(RecordBytes(box, slot));
         _changed.Add(box == -1 ? PartyBlock : BoxBlock(box));
         if (box >= 0) UnlockThrough(box);
@@ -276,17 +276,17 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
         {
             ability = _tables.AbilityFromNational(wantedAbility);
             if (ability == 0)
-                throw Missing(GameInfo.GetStrings("en").abilitylist.ElementAtOrDefault(wantedAbility) ?? $"ability {wantedAbility}");
+                throw Missing(GameInfo.GetStrings("en").abilitylist.ElementAtOrDefault(wantedAbility) ?? $"habilidad {wantedAbility}");
         }
         if (edit.HeldItem is { } item && item != mon.HeldItem && !_tables.IsKnownItem(item))
-            throw Missing($"item {item}");
+            throw Missing($"objeto {item}");
         int?[] wantedMoves = [edit.Move1, edit.Move2, edit.Move3, edit.Move4];
         var moves = mon.Moves;
         foreach (var move in wantedMoves)
             if (move is { } m && !moves.Contains(m) && !_tables.IsKnownMove(m))
-                throw Missing(GameInfo.GetStrings("en").movelist.ElementAtOrDefault(m) ?? $"move {m}");
+                throw Missing(GameInfo.GetStrings("en").movelist.ElementAtOrDefault(m) ?? $"mover {m}");
         if (edit.Ball is { } ball && ball != mon.Ball && ball is < 1 or > LastBall)
-            throw Missing(GameInfo.GetStrings("en").balllist.ElementAtOrDefault(ball) ?? $"ball {ball}");
+            throw Missing(GameInfo.GetStrings("en").balllist.ElementAtOrDefault(ball) ?? $"pelota {ball}");
 
         if (species != mon.Species)
             ChangeSpecies(mon, species);
@@ -330,7 +330,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
     }
 
     private string SpeciesNameOf(int national) =>
-        GameInfo.GetStrings("en").specieslist.ElementAtOrDefault(national) is { Length: > 0 } name ? name : $"species {national}";
+        GameInfo.GetStrings("en").specieslist.ElementAtOrDefault(national) is { Length: > 0 } name ? name : $"especie {national}";
 
     private static string FitName(string wanted, int max, NameField field, int language) =>
         NameCharset.Fit(wanted, candidate =>
@@ -409,24 +409,24 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
     {
         var ratio = _tables.GenderRatio(mon.Species);
         if (ratio is 0 or 254 or 255 || gender is not (0 or 1))
-            throw new NotSupportedException($"{_tables.SpeciesName(mon.Species)} is always {(ratio == 255 ? "genderless" : ratio == 254 ? "female" : "male")}.");
+            throw new NotSupportedException($"{_tables.SpeciesName(mon.Species)} es siempre {(ratio == 255 ? "genderless" : ratio == 254 ? "female" : "male")}.");
         mon.SetGender(gender, ratio);
     }
 
     private void RequireWritable()
     {
         if (_layout.ReadOnly is { } why)
-            throw new NotSupportedException($"This Pokémon {GameName} save is read-only here: {why}.");
+            throw new NotSupportedException($"Esta partida guardada de Pokémon {GameName} es de solo lectura aquí: {why}.");
     }
 
     private NotSupportedException Missing(string what) =>
-        new($"Pokémon {GameName} doesn't have {what}.");
+        new($"Pokémon {GameName} no tiene {what}.");
 
     private static NotSupportedException ReadOnly(string what, string why) =>
         new($"{what} cannot be changed in a Pokémon {GameName} save: {why}.");
 
     private static NotSupportedException NotYet(string what) =>
-        HackRefusal.NotYet($"{what} is not available for Pokémon {GameName}.");
+        HackRefusal.NotYet($"{what} no está disponible para Pokémon {GameName}.");
 
     // ── Moving Pokémon ──
 
@@ -505,7 +505,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
 
     private static BoundlessBlack2Mon Readable(BoundlessBlack2Mon mon) => mon.LooksValid
         ? mon
-        : throw new InvalidOperationException("That Pokémon's record cannot be read, so it cannot change between the party and a box.");
+        : throw new InvalidOperationException("El registro de ese Pokémon no se puede leer, por lo que no puede cambiar entre el grupo y una caja.");
 
     private void AddToParty(BoundlessBlack2Mon mon)
     {
@@ -634,7 +634,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
     {
         if ((uint)box >= Boxes) return string.Empty;
         var name = StringConverter5.GetString(_main.AsSpan(BoxNameOffset(box), BoxNameSize));
-        return string.IsNullOrWhiteSpace(name) ? $"Box {box + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? $"Caja {box + 1}" : name;
     }
 
     /// <summary>A box name as Black 2 keeps it: 8 characters the game can show, in its own block.</summary>
@@ -757,7 +757,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
         mon.SetOriginalTrainerName(name);
         mon.OriginalTrainerGender = profile?.Gender ?? trainer.Gender;
         Store(box, slot, mon);
-        return new GenerationOutcome(true, $"{mon.Nickname} now belongs to {name}.");
+        return new GenerationOutcome(true, $"{mon.Nickname} ahora pertenece a {name}.");
     }
 
     // ── Bag ──
@@ -1319,7 +1319,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
         var notes = new List<string>();
         if (BoundlessBlack2Entity.FitMade(made, notes, out var refusal) is not { } fitted
             || BoundlessBlack2Entity.Arrive(fitted, null, out refusal, notes) is not { } mon)
-            return refusal ?? $"PKForge can't bring it into {GameName}.";
+            return refusal ?? $"PKForge no puede llevarlo a {GameName}.";
         if (box == -1)
         {
             if (PartyCount >= 6) return "The party is full.";
@@ -1566,7 +1566,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
                 {
                     var ball = Number();
                     if (ball is < 1 or > LastBall)
-                        throw Missing(GameInfo.GetStrings("en").balllist.ElementAtOrDefault(ball) is { Length: > 0 } ballName ? ballName : $"ball {ball}");
+                        throw Missing(GameInfo.GetStrings("en").balllist.ElementAtOrDefault(ball) is { Length: > 0 } ballName ? ballName : $"pelota {ball}");
                     steps.Add(mon => mon.Ball = ball);
                     break;
                 }
@@ -1574,7 +1574,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
                 {
                     var item = Number();
                     if (!_tables.IsKnownItem(item))
-                        throw Missing($"item {item}");
+                        throw Missing($"objeto {item}");
                     steps.Add(mon => { if (!mon.IsEgg) mon.HeldItem = item; });
                     break;
                 }
@@ -1583,7 +1583,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
                     var index = prop[4] - '1';
                     var move = Number();
                     if (!_tables.IsKnownMove(move) || move == 0 && index == 0)
-                        throw Missing(GameInfo.GetStrings("en").movelist.ElementAtOrDefault(move) is { Length: > 0 } moveName ? moveName : $"move {move}");
+                        throw Missing(GameInfo.GetStrings("en").movelist.ElementAtOrDefault(move) is { Length: > 0 } moveName ? moveName : $"mover {move}");
                     var wanted = new int?[4];
                     wanted[index] = move;
                     steps.Add(mon => SetMoves(mon, wanted));
@@ -1631,7 +1631,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
             }
         }
         if (unknown.Count > 0)
-            throw new NotSupportedException($"A Pokémon {GameName} save doesn't take these lines: {string.Join(", ", unknown.Distinct())}.");
+            throw new NotSupportedException($"Una partida guardada de Pokémon {GameName} no lleva estas líneas: {string.Join(", ", unknown.Distinct())}.");
         return new BatchPlan(steps, heal);
 
         void RefillPp(BoundlessBlack2Mon mon)
@@ -1746,7 +1746,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
         var free = Enumerable.Range(0, Boxes * SlotsPerBox).Select(index => (Box: index / SlotsPerBox, Slot: index % SlotsPerBox))
             .FirstOrDefault(place => TryMon(place.Box, place.Slot) is null, (Box: -1, Slot: -1));
         if (free.Box < 0)
-            throw new InvalidOperationException("Every PC box is full. Free a box slot before withdrawing this Pokémon.");
+            throw new InvalidOperationException("Cada caja de PC está llena. Libera un espacio en la caja antes de retirar este Pokémon.");
         RequireWritable();
         Store(free.Box, free.Slot, BoundlessBlack2Mon.FromPlain(mon.Plain()));
         var left = Block(DaycareBlock, write: true)[(slot * DaycareSlotSize)..];
@@ -1782,7 +1782,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
         if (edit with { Markings = null, ContestStats = null } != new CosmeticEdit())
             throw new InvalidOperationException("Black 2's record keeps only markings and contest stats.");
         if (edit.Markings is { } markings && markings.Count != 6 || edit.ContestStats is { } stats && stats.Count != 6)
-            throw new InvalidOperationException("These markings or contest stats do not match Black 2's record.");
+            throw new InvalidOperationException("Estas marcas o estadísticas del concurso no coinciden con el récord de Negro 2.");
         if (edit.Markings is null && edit.ContestStats is null) return;
         EditRecord(box, slot, e =>
         {
@@ -1838,11 +1838,11 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
         EditRecord(box, slot, e =>
         {
             var ribbon = RibbonInfo.GetRibbonInfo(e).SingleOrDefault(r => r.Name == id)
-                ?? throw new ArgumentException($"Ribbon '{id}' is not stored by Black 2's record.", nameof(id));
+                ?? throw new ArgumentException($"La cinta '{id}' no se almacena en el registro de Black 2.", nameof(id));
             var boolean = ribbon.Type == RibbonValueType.Boolean;
             value = Math.Clamp(value, 0, boolean ? 1 : ribbon.MaxCount);
             if (!ReflectUtil.SetValue(e, id, boolean ? value != 0 : (byte)value))
-                throw new InvalidOperationException($"Ribbon '{id}' cannot be written.");
+                throw new InvalidOperationException($"La cinta '{id}' no se puede escribir.");
         });
     }
 

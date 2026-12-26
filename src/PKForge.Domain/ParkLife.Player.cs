@@ -81,7 +81,7 @@ public sealed partial class ParkLife
         var asleep = actor.IsAsleep;
         // A lazy sleeper does not even open its eyes.
         if (asleep && resident.Temperament == ParkTemperament.Lazy && command != ParkCommand.Snack && actor.Random.Next(3) > 0)
-            return new(false, $"{resident.Name} does not even open its eyes.", "Sigh");
+            return new(false, $"{resident.Name} ni siquiera abre los ojos.", "Sigh");
         Interrupt(actor);
         if (asleep) Wake(actor);
         var appeal = command switch { ParkCommand.Snack => .45f, ParkCommand.Talk => .15f, ParkCommand.Relax => .1f, _ => 0 };
@@ -92,8 +92,8 @@ public sealed partial class ParkLife
                 actor.FoundBareAt = long.MinValue / 2;
                 Add(actor, new Label("Saved by your berry", "Delighted"), new Act(ParkPose.Eat, 6000, 0, Prop: ParkProp.Berry), new Gain(ParkNeed.Hunger, 25, 8),
                     new Act(ParkPose.Hop, 1400, Emote: ParkEmote.Heart), new Act(ParkPose.Dance, 1800, Emote: ParkEmote.Note),
-                    new Journal($"{resident.Name} found the berry bush stripped bare, and then you came along with a berry. It has not forgotten."));
-                return new(true, $"{resident.Name} found the bush bare, and here you are with a berry. It eats it in two bites and looks at you like you saved its day.", "Joyous");
+                    new Journal($"{resident.Name} encontró el arbusto de bayas desnudo y luego llegaste tú con una baya. No lo ha olvidado."));
+                return new(true, $"{resident.Name} encontró el arbusto desnudo y aquí estás con una baya. Se lo come en dos bocados y te mira como si le hubieras salvado el día.", "Joyous");
             case ParkCommand.Snack:
                 Add(actor, new Label("Enjoying a berry from you", "Delighted"),
                     new Act(ParkPose.Eat, 6000, 0, Prop: ParkProp.Berry), new Gain(ParkNeed.Hunger, 10, 4),
@@ -116,7 +116,7 @@ public sealed partial class ParkLife
         {
             actor.Care = actor.Care with { GiftDay = Today };
             Burst(ParkEffectKind.Egg, actor);
-            return new(true, $"{resident.Name} hands you an egg, holding it out with both hands. It looks very proud of itself.", "Joyous");
+            return new(true, $"{resident.Name} te entrega un huevo y lo sostiene con ambas manos. Parece muy orgulloso de sí mismo.", "Joyous");
         }
         // A line it has not said lately, from what it is, the time, the weather and how it feels.
         var turn = actor.LineTurn++;
@@ -138,8 +138,8 @@ public sealed partial class ParkLife
         if (FreePoint(snorlax.Navigator, snorlax.Random, snorlax, land: true) is { } away) Add(snorlax, new GoTo(away, .7f));
         foreach (var fan in stuck) fan.Say(ParkEmote.Note, Now);
         _moments.Add(new ParkMoment(ParkSocialEventKind.Help, snorlax.Resident.Id, "",
-            $"You played the Poké Flute and {name} finally woke up and moved.{(stuck.Length > 0 ? $" {Names(stuck)} cheered." : "")}"));
-        return new(true, $"You play the Poké Flute. ♪ {name} wakes up with a start, yawns enormously, and rolls out of the way.", "Joyous");
+            $"Tocaste la Poké Flauta y {name} finalmente te despertaste y te moviste.{(stuck.Length > 0 ? $" {Names(stuck)} cheered." : "")}"));
+        return new(true, $"Tocas la Poké Flauta. ♪ {name} se despierta sobresaltado, bosteza enormemente y se aparta del camino.", "Joyous");
     }
 
     // A hand for Psyduck: back to the shore, embarrassed but safe.
@@ -150,8 +150,8 @@ public sealed partial class ParkLife
         psyduck.RescueShore = null;
         Add(psyduck, new Label("Pulled out of the water by you", "Embarrassed"), new GoTo(shore, .9f), new Act(ParkPose.Pain, 1800, Emote: ParkEmote.Sweat),
             new Act(ParkPose.Nod, 1400, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 10, 6),
-            new Journal($"{name} forgot it cannot swim, again. You pulled it back to the shore before anyone else could."));
-        return new(true, $"You reach out and pull {name} back to the shore. It holds its head, very embarrassed.", "Happy");
+            new Journal($"{name} volvió a olvidar que no sabe nadar. Lo llevaste a la orilla antes de que nadie más pudiera hacerlo."));
+        return new(true, $"Extiendes la mano y tiras de {name} de regreso a la orilla. Se sostiene la cabeza, muy avergonzado.", "Happy");
     }
 
     /// <summary>A head pat from the player (a long press on the Pokémon). Some cannot help zapping,
@@ -175,7 +175,7 @@ public sealed partial class ParkLife
             Interrupt(actor);
             Burst(ParkEffectKind.Ghost, actor);
             Add(actor, new Label("Guarding its disguise", "Grumpy"), new Act(ParkPose.Cringe, 600, 0, ParkEmote.Exclaim), new Act(ParkPose.Idle, 1800, 0, ParkEmote.Anger));
-            return new(false, $"Your hand brushes the corner of {resident.Name}'s disguise. It whips round, furious. Nobody looks under there.", "Angry");
+            return new(false, $"Tu mano roza la esquina del disfraz de {resident.Name}. Se da vuelta, furioso. Nadie mira ahí abajo.", "Angry");
         }
         var (accident, chance) = ParkLore.AccidentOf(resident.Species, resident.Types, resident.Temperament, actor.Care.Bond, actor.Mood);
         if (actor.Random.NextDouble() < chance)
@@ -205,7 +205,7 @@ public sealed partial class ParkLife
             Interrupt(actor);
             var away = new ParkPoint(actor.X + (actor.Random.Next(2) == 0 ? -18 : 18), actor.Y);
             Add(actor, new Label("Out of reach", "Aloof"), new GoTo(away, 1.4f), new Act(ParkPose.Idle, 1800, 0, ParkEmote.Ellipsis));
-            return new(false, $"{resident.Name} steps out of reach before your hand gets there.", "Normal");
+            return new(false, $"{resident.Name} sale de tu alcance antes de que tu mano llegue allí.", "Normal");
         }
         Interrupt(actor);
         Burst(ParkEffectKind.Hearts, actor);
@@ -256,7 +256,7 @@ public sealed partial class ParkLife
                 Add(keener, new Act(ParkPose.Idle, 500, Emote: ParkEmote.Exclaim), new Label("Chasing a ball nobody wanted", "Playful"),
                     new GoTo(landing, 1.9f), new Pickup(), new Act(ParkPose.Hop, 800, Emote: ParkEmote.Note), new GoTo(back, 1.3f),
                     new Act(ParkPose.Hop, 1200, 0, ParkEmote.Heart), new Drop(), new Gain(ParkNeed.Fun, 18, 2));
-                line += $" {keener.Resident.Name} dashes after it instead!";
+                line += $" ¡{keener.Resident.Name} corre tras él!";
             }
             else Add(actor, new Drop());
             return new(false, line, temperament == ParkTemperament.Fierce ? "Angry" : "Normal");
@@ -286,27 +286,27 @@ public sealed partial class ParkLife
         // Too weak to be difficult: it eats from your hand, and the berry puts it back on its feet.
         if (unwell)
         {
-            Add(actor, new Label($"Eating the {berry} Berry, slowly", "Peaceful"), new Act(ParkPose.Eat, 6000, 0, Prop: ParkProp.Berry),
+            Add(actor, new Label($"Comiendo la baya {berry}, lentamente", "Peaceful"), new Act(ParkPose.Eat, 6000, 0, Prop: ParkProp.Berry),
                 new Gain(ParkNeed.Hunger, 30, 6), new Gain(ParkNeed.Energy, 25), new Act(ParkPose.Hop, 1400, Emote: ParkEmote.Sparkle),
                 new Label("Feeling better", "Joyful"), new Act(ParkPose.Idle, 3000, 0, ParkEmote.Heart));
-            return new(true, $"{name} eats the {berry} Berry slowly, nibble by nibble. A little color comes back to its face. It looks much better.", "Happy", Taste: taste);
+            return new(true, $"{name} come la baya {berry} lentamente, bocado a bocado. Un poco de color vuelve a su rostro. Se ve mucho mejor.", "Happy", Taste: taste);
         }
         if (!Willing(actor, .45f) && actor.Resident.Temperament is ParkTemperament.Fierce or ParkTemperament.Aloof or ParkTemperament.Feisty)
         {
             var spot = FreePoint(actor.Navigator, actor.Random, actor) ?? new ParkPoint(actor.X, actor.Y);
             Add(actor, new Label("Eating your berry, alone", "Aloof"), new Act(ParkPose.Idle, 400, 0, ParkEmote.Exclaim),
                 new GoTo(spot), new Act(ParkPose.Eat, 3000, Prop: ParkProp.Berry), new Gain(ParkNeed.Hunger, 10));
-            return new(false, $"{name} snatches the {berry} Berry from your hand and walks off to eat it alone.", "Normal", Taste: taste);
+            return new(false, $"{name} te arrebata la {berry} baya de la mano y se aleja para comérsela solo.", "Normal", Taste: taste);
         }
         Step[] steps = taste switch
         {
-            > 0 => [new Label($"Loving the {berry} Berry", "Joyful"),
+            > 0 => [new Label($"Amar la baya {berry}", "Joyful"),
                 new Act(ParkPose.Eat, 5000, 0, ParkEmote.Heart, ParkProp.Berry), new Gain(ParkNeed.Hunger, 15, 8),
                 new Act(ParkPose.Dance, 2200, Emote: ParkEmote.Sparkle), new Gain(ParkNeed.Fun, 6)],
-            < 0 => [new Label($"Not a fan of the {berry} Berry", "Embarrassed"),
+            < 0 => [new Label($"No soy fanático de {berry} Berry", "Embarrassed"),
                 new Act(ParkPose.Eat, 1800, 0, Prop: ParkProp.Berry), new Act(ParkPose.Cringe, 1200, 0, ParkEmote.Sweat),
                 new Gain(ParkNeed.Hunger, 5, 1), new Act(ParkPose.Idle, 1500, 0, ParkEmote.Ellipsis)],
-            _ => [new Label($"Eating the {berry} Berry", "Delighted"),
+            _ => [new Label($"Comiendo la baya {berry}", "Delighted"),
                 new Act(ParkPose.Eat, 6000, 0, Prop: ParkProp.Berry), new Gain(ParkNeed.Hunger, 10, 4),
                 new Act(ParkPose.Hop, 1400, Emote: ParkEmote.Heart)]
         };

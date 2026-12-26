@@ -98,7 +98,7 @@ public sealed partial class ParkLife
         {
             case Meeting.ShinyMirror:
             {
-                label = m => $"Puzzled by {Other(m)}";
+                label = m => $"Desconcertado por {Other(m)}";
                 script.Beat(1200, a => (ParkPose.Idle, a == plain ? ParkEmote.Exclaim : ParkEmote.None));
                 script.Beat(1600, a => (ParkPose.Idle, ParkEmote.Question));
                 // They walk round each other: each goes to where the other stood.
@@ -111,22 +111,22 @@ public sealed partial class ParkLife
                 {
                     script.Then(shiny, new Spark(ParkEffectKind.Shine));
                     script.Beat(2200, a => a == shiny ? (ParkPose.Pose, ParkEmote.Sparkle) : (ParkPose.Idle, ParkEmote.Sparkle));
-                    journal = $"{plain.Resident.Name} could not stop staring at {shiny.Resident.Name}, one of its own kind in all the wrong colors. " +
-                        $"{shiny.Resident.Name} pretended not to notice, and posed a little.";
+                    journal = $"{plain.Resident.Name} no podía dejar de mirar a {shiny.Resident.Name}, uno de su especie en todos los colores equivocados. " +
+                        $"{shiny.Resident.Name} fingió no darse cuenta y posó un poco.";
                 }
                 else
                 {
                     script.Beat(1500, _ => (ParkPose.Idle, ParkEmote.Ellipsis));
                     script.Beat(1400, _ => (ParkPose.Nod, ParkEmote.Heart));
-                    journal = $"{plain.Resident.Name} met {shiny.Resident.Name}: the same kind, different colors. " +
-                        "They walked round each other twice, very puzzled, then decided it did not matter.";
+                    journal = $"{plain.Resident.Name} conoció {shiny.Resident.Name}: el mismo tipo, diferentes colores. " +
+                        "Se dieron dos vueltas, muy desconcertados, y luego decidieron que no importaba.";
                 }
                 break;
             }
             case Meeting.Twins:
             {
                 // A mirror game: one moves, the other copies a beat later.
-                label = m => $"Copying {Other(m)}";
+                label = m => $"Copiando {Other(m)}";
                 var moves = new[] { ParkPose.Hop, ParkPose.Spin, ParkPose.Nod, ParkPose.LookUp, ParkPose.Pose }.OrderBy(_ => random.Next()).Take(4).ToArray();
                 script.Beat(1000, _ => (ParkPose.Idle, ParkEmote.Exclaim));
                 foreach (var move in moves)
@@ -136,21 +136,21 @@ public sealed partial class ParkLife
                 }
                 script.Beat(1200, _ => (ParkPose.Idle, ParkEmote.Question));
                 script.Beat(1400, _ => (ParkPose.Hop, ParkEmote.Note));
-                journal = $"{me} and {them}, two of a kind, spent a while copying each other. Nobody could tell which one started.";
+                journal = $"{me} y {them}, dos iguales, estuvieron un rato copiándose. Nadie podría decir cuál empezó.";
                 break;
             }
             case Meeting.Cousins:
-                label = m => $"Meeting {Other(m)}, from far away";
+                label = m => $"Encuentro {Other(m)}, desde muy lejos";
                 script.Beat(1500, _ => (ParkPose.Idle, ParkEmote.Question));
                 script.Beat(1800, _ => (ParkPose.LookUp, ParkEmote.None));
                 script.Beat(2500, a => a == lead ? (ParkPose.Nod, ParkEmote.Note) : (ParkPose.Idle, ParkEmote.Ellipsis));
                 script.Beat(1400, _ => (ParkPose.Nod, ParkEmote.Heart));
-                journal = $"{me} met {them}: the same kind, but from somewhere far away, and it showed. They compared notes for a long time.";
+                journal = $"{me} conoció a {them}: del mismo tipo, pero de algún lugar lejano, y se notó. Compararon notas durante mucho tiempo.";
                 break;
             case Meeting.Elder:
             {
                 var smallName = small.Resident.Name; var bigName = big.Resident.Name;
-                label = m => m == small ? $"Looking up to {bigName}" : $"Meeting little {smallName}";
+                label = m => m == small ? $"Mirando hacia {bigName}" : $"Conociendo al pequeño {smallName}";
                 if (small.Resident.Species == 25 && big.Resident.Species == 26)
                 {
                     // Pikachu has turned down the Thunder Stone before.
@@ -158,14 +158,14 @@ public sealed partial class ParkLife
                     script.Beat(1800, a => a == small ? (ParkPose.Idle, ParkEmote.None) : (ParkPose.Idle, ParkEmote.Question));
                     script.Then(small, new Act(ParkPose.Idle, 400, (small == lead ? 2 : 6) + 4 & 7));
                     script.Beat(1500, a => a == small ? (ParkPose.Hop, ParkEmote.Note) : (ParkPose.Idle, ParkEmote.Sweat));
-                    journal = $"{smallName} looked at {bigName} for a long time, then decided, once again, that it is happy as it is.";
+                    journal = $"{smallName} miró a {bigName} durante mucho tiempo y luego decidió, una vez más, que está feliz tal como está.";
                 }
                 else if (small.Resident.Species == 129 && big.Resident.Species == 130)
                 {
                     script.Then(small, new Spark(ParkEffectKind.Splash));
                     script.Beat(2200, a => a == small ? (ParkPose.Hop, ParkEmote.Exclaim) : (ParkPose.Idle, ParkEmote.Ellipsis));
                     script.Beat(1800, a => a == small ? (ParkPose.Hop, ParkEmote.Sparkle) : (ParkPose.Nod, ParkEmote.Heart));
-                    journal = $"{smallName} splashed as hard as it could to show {bigName} what it can do. {bigName} remembers what that was like.";
+                    journal = $"{smallName} salpicó tan fuerte como pudo para mostrarle a {bigName} lo que puede hacer. {bigName} recuerda cómo fue eso.";
                 }
                 else
                 {
@@ -173,8 +173,8 @@ public sealed partial class ParkLife
                     script.Beat(1800, a => a == small ? (ParkPose.Pose, ParkEmote.None) : (ParkPose.Nod, ParkEmote.Note));
                     script.Beat(1400, a => a == small ? (ParkPose.Hop, ParkEmote.Heart) : (ParkPose.Nod, ParkEmote.Heart));
                     journal = random.Next(2) == 0
-                        ? $"{smallName} looked up at {bigName} for a long time. One day, maybe."
-                        : $"{bigName} showed little {smallName} how it is done. {smallName} tried to copy it and nearly fell over.";
+                        ? $"{smallName} miró a {bigName} durante mucho tiempo. Algún día, tal vez."
+                        : $"{bigName} mostró poco {smallName} cómo se hace. {smallName} intentó copiarlo y casi se cae.";
                 }
                 break;
             }
@@ -186,7 +186,7 @@ public sealed partial class ParkLife
                 script.Beat(2500, _ => (ParkPose.Charge, ParkEmote.None));
                 script.Beat(2500, _ => (ParkPose.Idle, ParkEmote.Question));
                 script.Beat(2000, _ => (ParkPose.Idle, ParkEmote.Ellipsis));
-                journal = $"{me} and {them}, both Ditto, tried to copy each other. For a whole minute nothing happened, very hard.";
+                journal = $"{me} y {them}, ambos Ídem, intentaron copiarse entre sí. Durante un minuto entero no pasó nada, muy duro.";
                 break;
             case Meeting.Psyducks:
                 label = _ => "Sharing a headache";
@@ -195,7 +195,7 @@ public sealed partial class ParkLife
                 script.Then(other, new Spark(ParkEffectKind.Psychic));
                 script.Beat(2000, _ => (ParkPose.Pain, ParkEmote.Exclaim));
                 script.Beat(1500, _ => (ParkPose.Idle, ParkEmote.Question));
-                journal = $"{me} and {them} met and shared a headache. It was twice as bad, and the whole park felt it.";
+                journal = $"{me} y {them} se conocieron y compartieron un dolor de cabeza. Fue el doble de malo y todo el parque lo sintió.";
                 break;
             default:
                 label = _ => "Comparing sparkles";
@@ -204,25 +204,25 @@ public sealed partial class ParkLife
                 script.Then(other, new Spark(ParkEffectKind.Shine));
                 script.Beat(1800, _ => (ParkPose.Pose, ParkEmote.Sparkle));
                 script.Beat(1400, _ => (ParkPose.Nod, ParkEmote.Heart));
-                journal = $"{me} and {them}, the park's shinies, met and compared sparkles. It was a draw.";
+                journal = $"{me} y {them}, los brillos del parque, conocieron y compararon destellos. Fue un empate.";
                 break;
         }
         foreach (var a in cast) script.Then(a, new Gain(ParkNeed.Social, 12), new Gain(ParkNeed.Fun, 6));
         script.Then(lead, new Journal(journal, other.Resident.Id, ParkSocialEventKind.Bond));
         var (spotlight, priority) = meeting switch
         {
-            Meeting.ShinyMirror => ($"{shiny.Resident.Name} and {plain.Resident.Name} can't work out why they look different!", 3),
-            Meeting.Shinies => ($"{me} and {them}, two shinies, are comparing sparkles!", 3),
-            Meeting.Elder when small.Resident.Species == 25 && big.Resident.Species == 26 => ($"{small.Resident.Name} is looking at {big.Resident.Name}…", 2),
-            Meeting.Elder => ($"{small.Resident.Name} is looking up to {big.Resident.Name}", 1),
-            Meeting.Cousins => ($"{me} met {them}, a cousin from far away", 2),
+            Meeting.ShinyMirror => ($"¡{shiny.Resident.Name} y {plain.Resident.Name} no pueden entender por qué se ven diferentes!", 3),
+            Meeting.Shinies => ($"¡{me} y {them}, dos brillantes, están comparando destellos!", 3),
+            Meeting.Elder when small.Resident.Species == 25 && big.Resident.Species == 26 => ($"{small.Resident.Name} está mirando a {big.Resident.Name}...", 2),
+            Meeting.Elder => ($"{small.Resident.Name} está admirando a {big.Resident.Name}", 1),
+            Meeting.Cousins => ($"{me} conoció a {them}, un primo de muy lejos", 2),
             Meeting.Dittos => ("Two Ditto are trying to copy each other!", 2),
             Meeting.Psyducks => ("Two Psyduck are sharing a headache!", 2),
-            _ => ($"{me} and {them} are copying each other", 1)
+            _ => ($"{me} y {them} se están copiando entre sí", 1)
         };
         Cast(lead, cast, 2, now, (member, i, troupe) =>
         [
-            new Label(member == lead ? $"Going over to {them}" : $"{me} is coming over", "Curious"), new GoTo(places[i]), new Muster(troupe),
+            new Label(member == lead ? $"Pasando a {them}" : $"{me} viene", "Curious"), new GoTo(places[i]), new Muster(troupe),
             .. member == lead ? new Step[] { new Spotlight(spotlight, priority, 20_000) } : [],
             new Face(cast[1 - i].Resident.Id), new Label(label(member), "Curious"), .. script.For(member)
         ]);
@@ -248,7 +248,7 @@ public sealed partial class ParkLife
             script.Beat(2000, a => a == skitty ? (ParkPose.Hop, ParkEmote.Heart) : (ParkPose.Float, ParkEmote.Heart));
             script.Beat(4000, a => a == skitty ? (ParkPose.Sit, ParkEmote.Note) : (ParkPose.Float, ParkEmote.Note));
             foreach (var a in cast) script.Then(a, new Gain(ParkNeed.Social, 16));
-            script.Then(actor, new Journal($"{skitty.Resident.Name} and {wailord.Resident.Name} met at the water's edge and got on wonderfully. Nobody can explain it.",
+            script.Then(actor, new Journal($"{skitty.Resident.Name} y {wailord.Resident.Name} se conocieron a la orilla del agua y se llevaron de maravilla. Nadie puede explicarlo.",
                 other.Resident.Id, ParkSocialEventKind.Bond));
             var places = new[] { new ParkPoint(shore.X, shore.Y), water };
             Interrupt(wailord);
@@ -256,8 +256,8 @@ public sealed partial class ParkLife
             [
                 new Label(member == skitty ? "Going down to the water" : "Swimming toward the shore", "Curious"),
                 new GoTo(places[i], member == wailord ? .8f : 1), new Muster(troupe),
-                .. member == actor ? new Step[] { new Spotlight($"{skitty.Resident.Name} and {wailord.Resident.Name} are making friends!", 3, 25_000, "An Unlikely Friendship", Secret: true) } : [],
-                new Label(member == skitty ? $"Making friends with {wailord.Resident.Name}" : $"Making friends with {skitty.Resident.Name}", "Happy"),
+                .. member == actor ? new Step[] { new Spotlight($"¡{skitty.Resident.Name} y {wailord.Resident.Name} se están haciendo amigos!", 3, 25_000, "An Unlikely Friendship", Secret: true) } : [],
+                new Label(member == skitty ? $"Haciendo amistad con {wailord.Resident.Name}" : $"Haciendo amistad con {skitty.Resident.Name}", "Happy"),
                 .. script.For(member)
             ]);
             return true;

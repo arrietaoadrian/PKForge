@@ -142,7 +142,7 @@ internal sealed class HallFigure(Func<HallHistory> history, HallArt sprites, Fun
         if (moves.Count > 0) y += (moves.Count + 1) / 2 * 19 + 8;
         if (History.Count < 2) return;
         var times = History.TimesOf(runner);
-        g.Text(14, y, $"In {times} of {History.Count} teams" + (times > 1 ? $", since {History.TitleOf(History.FirstOf(runner))}" : ""), Soft);
+        g.Text(14, y, $"En {times} de {History.Count} equipos" + (times > 1 ? $", desde {History.TitleOf(History.FirstOf(runner))}" : ""), Soft);
     }
 
     /// <summary>The small gold star of a shiny one.</summary>

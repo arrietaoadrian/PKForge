@@ -359,7 +359,7 @@ public static class StrategyService
             if (result.Judgement == Severity.Invalid) list.Add(context.Humanize(result));
         var moves = la.Info.Moves;
         for (var i = 0; i < moves.Length; i++)
-            if (moves[i].IsParsed && !moves[i].Valid) list.Add($"Move {i + 1}: {moves[i].Summary(context)}");
+            if (moves[i].IsParsed && !moves[i].Valid) list.Add($"Mover {i + 1}: {moves[i].Summary(context)}");
         return [.. list.Distinct()];
     }
 
@@ -419,7 +419,7 @@ public static class StrategyService
                 SaveEngineSession.SetEVsFromAppOrder(pk, SaveEngineSession.ClampAll([.. evs], SaveEngineSession.TrainingCapsOf(pk).EvMax));
                 return true;
             case ApplyKind.Item when step.Item is { } item:
-                if (ItemId(engine, item) is not { } itemId) { why = $"{item} is not in this game."; return false; }
+                if (ItemId(engine, item) is not { } itemId) { why = $"{item} no está en este juego."; return false; }
                 pk.HeldItem = itemId;
                 return true;
             case ApplyKind.Mint when step.Nature is { } nature && pk.Format >= 8:

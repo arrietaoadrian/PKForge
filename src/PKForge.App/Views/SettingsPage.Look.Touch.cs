@@ -45,7 +45,7 @@ internal sealed partial class SettingsPage
         s.Values(v, s.Out, Y(3) + 1, Y(3) + tall - 1, [.. levels.Select(MotionSetting.Name)], Array.IndexOf(levels, MotionSetting.Level), i => Set(() =>
         {
             MotionSetting.Level = levels[i];
-            AppLog.Info("motion", $"Player set animations to {MotionSetting.Name(levels[i])}");
+            AppLog.Info("motion", $"El jugador estableció animaciones en {MotionSetting.Name(levels[i])}");
         }));
 
         s.Row(X, Y(4), Y(4) + tall, "UI scale", "px_compact");
@@ -60,7 +60,7 @@ internal sealed partial class SettingsPage
             var pack = _packs[i];
             s.Act(v + i * wide, i == _packs.Count - 1 ? s.Out : v + (i + 1) * wide - 3, Y(5) + 1, Y(5) + tall - 1, pack.Installed ? "art_legal" : "px_download",
                 pack.Name, Do(SettingsDeed.SpritePacks, pack.Name),
-                pack.Installed ? "Downloaded" : $"~{Math.Max(1, pack.Bytes >> 20)} MB");
+                pack.Installed ? "Downloaded" : $"~{Math.Max(1, pack.Bytes >> 20)} megabytes");
         }
     }
 
@@ -94,7 +94,7 @@ internal sealed partial class SettingsPage
     private void Style(bool pixel)
     {
         PixelLookSetting.On = pixel;
-        AppLog.Info("look", $"Player set the style to {(pixel ? "pixel" : "smooth")}");
+        AppLog.Info("look", $"El jugador estableció el estilo en {(pixel ? "pixel" : "smooth")}");
         _home.Say("Menus change when PKForge starts again.");
         Board.Free();
     }
@@ -103,7 +103,7 @@ internal sealed partial class SettingsPage
     {
         UiScaleSetting.Percent = percent;
         if (Host.Window is { } window) UiScaleSetting.ApplyToPainters(window.Width, window.Height);
-        AppLog.Info("scale", $"Player set the UI scale to {UiScaleSetting.Name(percent)}");
+        AppLog.Info("scale", $"El jugador configuró la escala de la interfaz de usuario en {UiScaleSetting.Name(percent)}");
         if (UiScaleSetting.LayoutFactor != UiScaleSetting.AppliedLayoutFactor) _home.Say("Menus change size when PKForge starts again.");
         Board.Free();
     }
@@ -140,7 +140,7 @@ internal sealed partial class SettingsPage
             s.Values(X, X + third - 3, 150, 150 + SoundTall, ["In order", "Shuffle"], (int)music.Order, i => Set(() => music.SetOrder((MusicOrder)i)));
             s.Act(X + third, X + 2 * third - 3, 150, 150 + SoundTall, null, "Autostart", () => Set(() => music.SetAutostart(!music.Autostart)), "When PKForge opens", on: music.Autostart);
             var files = music.Library.Count;
-            s.Act(X + 2 * third, s.Out, 150, 150 + SoundTall, "art_folder", files > 0 ? $"Music files ({files})" : "Add music files", Do(SettingsDeed.MusicFiles));
+            s.Act(X + 2 * third, s.Out, 150, 150 + SoundTall, "art_folder", files > 0 ? $"Archivos de música ({files})" : "Add music files", Do(SettingsDeed.MusicFiles));
         }
 
         if (_home.Cries is { } cries)

@@ -67,7 +67,7 @@ public static class BankBoxGroups
     {
         var clean = Clean(name);
         if (clean.Length == 0) throw new ArgumentException("A group needs a name.", nameof(name));
-        if (Exists(groups, clean)) throw new InvalidOperationException($"There is already a group called \"{clean}\".");
+        if (Exists(groups, clean)) throw new InvalidOperationException($"Ya existe un grupo llamado \"{clean}\".");
         var freed = groups.Select(g => g with { Boxes = [.. g.Boxes.Except(boxes)] });
         return Normalize([.. freed, new BankBoxGroup(clean, boxes)]);
     }
@@ -77,9 +77,9 @@ public static class BankBoxGroups
     {
         var clean = Clean(newName);
         if (clean.Length == 0) throw new ArgumentException("A group needs a name.", nameof(newName));
-        if (!Exists(groups, name)) throw new InvalidOperationException($"There is no group called \"{name}\".");
+        if (!Exists(groups, name)) throw new InvalidOperationException($"No existe ningún grupo llamado \"{name}\".");
         if (!Names.Equals(Clean(name), clean) && Exists(groups, clean))
-            throw new InvalidOperationException($"There is already a group called \"{clean}\".");
+            throw new InvalidOperationException($"Ya existe un grupo llamado \"{clean}\".");
         return Normalize(groups.Select(g => Names.Equals(g.Name, name) ? g with { Name = clean } : g));
     }
 
@@ -92,7 +92,7 @@ public static class BankBoxGroups
     public static IReadOnlyList<BankBoxGroup> Assign(IReadOnlyList<BankBoxGroup> groups, int box, string? name)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(box);
-        if (name is not null && !Exists(groups, name)) throw new InvalidOperationException($"There is no group called \"{name}\".");
+        if (name is not null && !Exists(groups, name)) throw new InvalidOperationException($"No existe ningún grupo llamado \"{name}\".");
         return Normalize(groups.Select(g =>
         {
             var without = g.Boxes.Where(b => b != box);

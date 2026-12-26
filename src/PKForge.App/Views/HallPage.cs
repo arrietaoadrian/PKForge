@@ -90,7 +90,7 @@ internal sealed partial class HallPage : IPadHandler
             if (TrainerCardService.Get(session) is { SupportsBadges: true } card)
             {
                 region = string.Join(", ", card.Badges.Select(b => b.Region).Where(r => !string.IsNullOrEmpty(r)).Distinct());
-                _badges = $"{card.BadgeCount} of {card.Badges.Count}";
+                _badges = $"{card.BadgeCount} de {card.Badges.Count}";
             }
         }
         catch (Exception error) when (error is not OutOfMemoryException) { /* the page does without */ }
@@ -450,7 +450,7 @@ internal sealed partial class HallPage : IPadHandler
             var done = deed switch
             {
                 Deed.Add => "Party added to the Hall of Fame.",
-                Deed.Remove => $"{_history.TitleOf(at)} removed.",
+                Deed.Remove => $"{_history.TitleOf(at)} eliminado.",
                 _ => "Hall of Fame emptied.",
             };
             var saved = await _vm.RunMutationAsync(s =>
@@ -480,7 +480,7 @@ internal sealed partial class HallPage : IPadHandler
         catch (Exception error)
         {
             AppLog.Error("hall-of-fame", "A Hall of Fame change failed", error);
-            _vm.Status = $"Not changed. {Domain.ErrorText.Plain(error)}";
+            _vm.Status = $"No cambiado. {Domain.ErrorText.Plain(error)}";
             Close();
         }
         finally
@@ -520,7 +520,7 @@ internal sealed partial class HallPage : IPadHandler
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             AppLog.Error("hall-of-fame", "The picture could not be shared", error);
-            _says = $"Not shared. {Domain.ErrorText.Plain(error)}";
+            _says = $"No compartido. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {

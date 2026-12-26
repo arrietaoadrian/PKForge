@@ -66,11 +66,11 @@ public static class EggService
         var min = EggStateLegality.GetMinimumEggHatchCycles(pk);
         var max = EggStateLegality.GetMaximumEggHatchCycles(pk);
         if (cycles < min || cycles > max)
-            return new GenerationOutcome(false, $"A {GameInfo.Strings.specieslist[pk.Species]} egg holds {min} to {max} cycles.");
+            return new GenerationOutcome(false, $"Un {GameInfo.Strings.specieslist[pk.Species]} huevo contiene de {min} a {max} ciclos.");
         pk.OriginalTrainerFriendship = (byte)cycles;
         pk.RefreshChecksum();
         engine.SetEntity(box, slot, pk);
-        return new GenerationOutcome(true, cycles <= 1 ? "The egg is about to hatch." : $"The egg hatches in {cycles} cycles.");
+        return new GenerationOutcome(true, cycles <= 1 ? "The egg is about to hatch." : $"El huevo eclosiona en {cycles} ciclos.");
     }
 
     // ── Hatch now ────────────────────────────────────────────────────────────
@@ -94,10 +94,10 @@ public static class EggService
         var legality = new LegalityAnalysis(pk);
         engine.SetEntity(box, slot, pk, registerDex: true);
         var name = GameInfo.Strings.specieslist[pk.Species];
-        var where = pk.MetLocation is var location && LocationNames.Of(pk, location, false) is { Length: > 0 } place ? $" at {place}" : "";
+        var where = pk.MetLocation is var location && LocationNames.Of(pk, location, false) is { Length: > 0 } place ? $" en {place}" : "";
         return new GenerationOutcome(true, legality.Valid
-            ? $"{name} hatched{where}."
-            : $"{name} hatched{where}, but PKHeX finds it illegal: check its met data.");
+            ? $"{name} tramado{where}."
+            : $"{name} salió del cascarón{where}, pero PKHeX lo considera ilegal: verifique sus datos encontrados.");
     }
 
     // ── Egg moves ────────────────────────────────────────────────────────────
@@ -122,7 +122,7 @@ public static class EggService
         }
         var level = EggStateLegality.GetEggLevel(pk.Generation is > 0 and var g ? g : save.Generation);
         var learnset = source.GetLearnset(pk.Species, pk.Form);
-        foreach (var move in learnset.GetMoveRange(level)) Add(move, $"Level {level}");
+        foreach (var move in learnset.GetMoveRange(level)) Add(move, $"Nivel {level}");
         foreach (var move in source.GetEggMoves(pk.Species, pk.Form)) Add(move, "Egg move");
         foreach (var move in source.GetInheritMoves(pk.Species, pk.Form)) Add(move, "From a parent");
         var current = new ushort[4];
@@ -137,7 +137,7 @@ public static class EggService
     {
         if (session is BoundlessBlack2EngineSession boundless) return boundless.SetEggMoves(box, slot, moves);
         var (engine, _, pk) = Open(session, box, slot);
-        if (!pk.IsEgg) return new GenerationOutcome(false, "Only an egg's starting moves are set here; use the move editor for a hatched Pokémon.");
+        if (!pk.IsEgg) return new GenerationOutcome(false, "Aquí sólo se establecen los movimientos iniciales de un huevo; Usa el editor de movimientos para un Pokémon eclosionado.");
         var set = moves.Where(m => m > 0).Distinct().Take(4).Select(m => (ushort)m).ToArray();
         if (set.Length == 0) return new GenerationOutcome(false, "An egg needs at least one move.");
         var candidate = pk.Clone();
@@ -151,9 +151,9 @@ public static class EggService
             if (!legality.Info.Moves[i].Valid) bad.Add(GameInfo.Strings.movelist[set[i]]);
         if (bad.Count == 0 && legality.Info.Relearn.Any(r => !r.Valid)) bad.Add("its relearn moves");
         if (bad.Count != 0)
-            return new GenerationOutcome(false, $"An egg cannot start with {string.Join(", ", bad)} here.");
+            return new GenerationOutcome(false, $"Un huevo no puede empezar con {string.Join(", ", bad)} aquí.");
         engine.SetEntity(box, slot, candidate);
-        return new GenerationOutcome(true, $"The egg starts with {string.Join(", ", set.Select(m => GameInfo.Strings.movelist[m]))}.");
+        return new GenerationOutcome(true, $"El huevo comienza con {string.Join(", ", set.Select(m => GameInfo.Strings.movelist[m]))}.");
     }
 
     // ── Make an egg ──────────────────────────────────────────────────────────
@@ -180,7 +180,7 @@ public static class EggService
             IV_SPE = (sbyte)ivs[3], IV_SPA = (sbyte)ivs[4], IV_SPD = (sbyte)ivs[5],
         };
         if (CreateEgg(save, species, form, criteria, out var kept) is not { } egg)
-            return new GenerationOutcome(false, $"No legal {GameInfo.Strings.specieslist[species]} egg can be made in this game.");
+            return new GenerationOutcome(false, $"No se puede producir ningún huevo {GameInfo.Strings.specieslist[species]} legal en este juego.");
         var ball = egg.Ball;
         egg.Ball = pk.Ball;
         egg.RefreshChecksum();
@@ -189,8 +189,8 @@ public static class EggService
         engine.SetEntity(box, slot, egg);
         var name = GameInfo.Strings.specieslist[species];
         return new GenerationOutcome(true, kept
-            ? $"{GameInfo.Strings.specieslist[pk.Species]} is now a {name} egg, with its nature, IVs and shininess."
-            : $"{GameInfo.Strings.specieslist[pk.Species]} is now a {name} egg; a legal egg could not keep all of its nature, IVs and shininess.");
+            ? $"{GameInfo.Strings.specieslist[pk.Species]} es ahora un huevo {name}, con su naturaleza, IV y brillo."
+            : $"{GameInfo.Strings.specieslist[pk.Species]} es ahora un huevo {name}; un óvulo legal no podía conservar toda su naturaleza, intravenosas y brillo.");
     }
 
     /// <summary>
@@ -270,7 +270,7 @@ public static class EggService
         if (save is SAV4BR || !HasEggs(save.Context) || save.Generation < 3) return "This game has no eggs.";
         var (species, form) = EvolutionTree.GetEvolutionTree(pk.Context).GetBaseSpeciesForm(pk.Species, pk.Form);
         if (!Breeding.CanHatchAsEgg(species) || !Breeding.CanHatchAsEgg(species, form, pk.Context))
-            return $"{GameInfo.Strings.specieslist[pk.Species]} never comes from an egg.";
+            return $"{GameInfo.Strings.specieslist[pk.Species]} nunca proviene de un huevo.";
         if (box == -1)
         {
             var others = Enumerable.Range(0, save.PartyCount).Where(i => i != slot).Select(save.GetPartySlotAtIndex);

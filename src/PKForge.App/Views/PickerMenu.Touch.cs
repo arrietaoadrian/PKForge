@@ -83,7 +83,7 @@ public sealed partial class PickerMenu
         if (_filtered.Count == 0)
         {
             var (m, y) = (h / 2, (Z(h / 2) + w - 40) / 2);
-            a.A.Say(_query.Length > 0 ? $"Nothing matches \"{_query}\"." : "Nothing to pick here.", y, m, t.Value, SKTextAlign.Center);
+            a.A.Say(_query.Length > 0 ? $"Nada coincide con \"{_query}\"." : "Nothing to pick here.", y, m, t.Value, SKTextAlign.Center);
         }
         else
         {

@@ -257,7 +257,7 @@ internal sealed partial class SendScreen
             d.Text(name, 73, 22, T.Ink, size, shade: SaveDial.Under);
             if (star) d.Glyph(DialArt.Star, end - 14, 17, Pksm.ShinyGold);
         }
-        var where = Count > MostSlices && aside ? $"{_r.Where}, {_who + 1} of {Count}" : _r.Where;
+        var where = Count > MostSlices && aside ? $"{_r.Where}, {_who + 1} de {Count}" : _r.Where;
         where = ChipArt.Fit(where, 170);
         var x = _home is null ? 9f : 26;
         d.Plate(Leaning(-9, x + ChipArt.Measure(where) + 16, 44, 63), DialPlate.Flat(T.Dark));
@@ -384,7 +384,7 @@ internal sealed partial class SendScreen
     }
 
     private static void Waits(ChipArt d, DialWheel wheel, Sight there) =>
-        d.SayAt($"Reading {there.Place.Name}", wheel.At(DiscRim + 24, 0), 0, Soft, size: 24);
+        d.SayAt($"Leyendo {there.Place.Name}", wheel.At(DiscRim + 24, 0), 0, Soft, size: 24);
 
     private static DialPlate Rimless(DialPlate look) => look with { Line = null };
 
@@ -500,7 +500,7 @@ internal sealed partial class SendScreen
         foreach (var row in rows.Where(row => row.Half))
         {
             var (at, past) = row.At == _first ? (-Half - 2.6f, row.At + 1) : (Half + 2.6f, Count - row.At);
-            a.A.SayAt($"{past} more", wheel.At(DiscRim - 16, at), at, T.Value, SKTextAlign.Right);
+            a.A.SayAt($"{past} más", wheel.At(DiscRim - 16, at), at, T.Value, SKTextAlign.Right);
         }
     }
 
@@ -581,7 +581,7 @@ internal sealed partial class SendScreen
         var shape = wheel.Slice(DiscRim + 10, w + 80, more0, more1, 2);
         d.Plate(shape, DialPlate.Cold);
         var turned = (more0 + more1) / 2;
-        d.SayAt($"{takers.Count - 3} more", wheel.At(DiscRim + 58, turned), turned, T.ColdInk);
+        d.SayAt($"{takers.Count - 3} más", wheel.At(DiscRim + 58, turned), turned, T.ColdInk);
         a.Hit(shape, () => Over(Face.Games));
     }
 
@@ -596,7 +596,7 @@ internal sealed partial class SendScreen
         var going = sight.Read!.Going.Count;
         var (name, size) = TouchArt.Sized(Short(sight.Place.Name, 180, 12), 180);
         d.SayAt(name, wheel.At(DiscRim + 58, middle), middle, T.ColdInk, size: size);
-        var who = going < Count ? $"Takes {going} of {Count}" : sight.Place.Who;
+        var who = going < Count ? $"Toma {going} de {Count}" : sight.Place.Who;
         var column = DiscRim + 70 + ChipArt.Measure(name, size);
         d.SayAt(ChipArt.Fit(who, w - 20 - column), wheel.At(column, middle), middle, Soft);
     }
@@ -641,7 +641,7 @@ internal sealed partial class SendScreen
         if (now is not null)
         {
             var changes = now.Lines.Count(line => !line.Kept);
-            a.Button(Docked(p, w - 82, y, y + 42), now.Goes ? changes switch { 0 => "All kept", 1 => "1 change", _ => $"{changes} changes" } : "Why not", null, () => Over(Face.Changes));
+            a.Button(Docked(p, w - 82, y, y + 42), now.Goes ? changes switch { 0 => "All kept", 1 => "1 change", _ => $"{changes} cambios" } : "Why not", null, () => Over(Face.Changes));
         }
 
         // How they go and where they land, then off they go.
@@ -675,7 +675,7 @@ internal sealed partial class SendScreen
     {
         if (!One || _copy) return GoText() ?? "";
         if (Anyway && !Asks) return "Send anyway";
-        var whole = Here.Place.Backup ? "Send to the backup" : $"Send to {Here.Place.Name}";
+        var whole = Here.Place.Backup ? "Send to the backup" : $"Enviar a {Here.Place.Name}";
         return ChipArt.Measure(whole, 24) > 226 ? "Send it" : whole;
     }
 
@@ -700,12 +700,12 @@ internal sealed partial class SendScreen
         var more = MathF.Max(0, h - 360);
         var y = 34 + more * 0.12f;
         var going = read.Going;
-        var name = One ? NameOf(0) : going.Count == Count ? Count == 2 ? "both" : $"all {Count}" : $"{going.Count} of {Count}";
-        var (title, large) = TouchArt.Sized($"Send {name} to {(Here.Place.Backup ? $"the {Here.Place.Name} backup" : Here.Place.Name)}?", w - 14 - X(y, 34), 36);
+        var name = One ? NameOf(0) : going.Count == Count ? Count == 2 ? "both" : $"todos {Count}" : $"{going.Count} de {Count}";
+        var (title, large) = TouchArt.Sized($"¿Enviar {name} a {(Here.Place.Backup ? $"the {Here.Place.Name} backup" : Here.Place.Name)}?", w - 14 - X(y, 34), 36);
         d.Text(title, X(y, 34), y, T.Rim, large, shade: T.Shade);
         var illegal = going.Count(one => one.After?.Legal == false && _before[one.Index]?.Legal != false);
-        var under = illegal > 0 ? One ? "It won't be legal there." : illegal == going.Count ? "They won't be legal there." : $"{illegal} won't be legal there." : "";
-        if (Count > going.Count) under = $"{Count - going.Count} can't go. {under}".Trim();
+        var under = illegal > 0 ? One ? "It won't be legal there." : illegal == going.Count ? "They won't be legal there." : $"{illegal} no será legal allí." : "";
+        if (Count > going.Count) under = $"{Count - going.Count} no puede ir. {under}".Trim();
         y += 38;
         if (under.Length > 0)
         {
@@ -717,13 +717,13 @@ internal sealed partial class SendScreen
         var top = under.Length > 0 ? y + 26 : y - 6;
         var bottom = foot - 92 - (may ? 50 : 8);
         d.Plate(Beside(1, w + 2, top, bottom), DialPlate.Flat(T.Dark));
-        if (One) TouchLosses(a, X, $"{NameOf(0)} loses", Losses(going[0]), top, bottom);
+        if (One) TouchLosses(a, X, $"{NameOf(0)} pierde", Losses(going[0]), top, bottom);
         else TouchLosers(a, X, going, top, bottom);
 
         if (may)
         {
             var (y0, y1) = (foot - 92 - 46, foot - 92 - 4);
-            var said = One ? $"Copy instead, and {NameOf(0)} stays in {_r.From} as it is." : $"Copy instead, and they stay in {_r.From} as they are.";
+            var said = One ? $"Copie en su lugar y {NameOf(0)} permanecerá en {_r.From} tal como está." : $"Copie en su lugar y permanecerán en {_r.From} tal como están.";
             var room = w - 20 - X((y0 + y1) / 2, 44);
             if (ChipArt.Measure(said) > room) said = "Copy instead";
             var shape = TouchPage.Band(v => X(v, 14), v => X(v, 14) + 46 + ChipArt.Measure(said), y0, y1);
@@ -794,7 +794,7 @@ internal sealed partial class SendScreen
     {
         var (d, w) = (a.A, a.P.Width);
         var losers = going.Select(one => (one.Index, Losses: Losses(one))).Where(one => one.Losses.Count > 0).ToList();
-        d.Text(losers.Count == going.Count ? going.Count == 2 ? "Both lose something" : "All of them lose something" : losers.Count == 1 ? "1 loses something" : $"{losers.Count} lose something",
+        d.Text(losers.Count == going.Count ? going.Count == 2 ? "Both lose something" : "All of them lose something" : losers.Count == 1 ? "1 loses something" : $"{losers.Count} perder algo",
             x(top + 13, 18), top + 13, TouchArt.Soft, shade: T.Shade);
         // Everything each one loses is told whole, on as many lines as that takes.
         var (left, right) = (DiscX + DiscRim + 3 + 14, w - 6);

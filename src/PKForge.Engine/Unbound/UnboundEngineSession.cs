@@ -398,7 +398,7 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
         var species = UnboundData.SpeciesFromNational(nationalSpecies);
         if (species <= 0)
             return new GenerationOutcome(false,
-                $"{(speciesName.Length == 0 ? "That Pokémon" : speciesName)} isn't in Unbound.");
+                $"{(speciesName.Length == 0 ? "That Pokémon" : speciesName)} no está en Unbound.");
 
         var scratch = new byte[PcMonSize];
         var mon = new UnboundMon(scratch, 0, party: false);
@@ -524,7 +524,7 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
         // level-1 Pokémon stores, and one taken for empty would be overwritten.
         var occupied = !destination.IsEmpty;
         if (source.Party && occupied && !destination.CanEnterParty)
-            throw new InvalidOperationException("The Pokémon in that box slot cannot be read, so it cannot swap into the party.");
+            throw new InvalidOperationException("El Pokémon en esa ranura de la caja no se puede leer, por lo que no puede intercambiarse con el grupo.");
 
         // The source lands in the destination (converting formats when crossing the
         // party/PC boundary); the previous occupant, if any, lands back in the source.
@@ -931,7 +931,7 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
         throw NotYet("Unbound box sorting");
 
     public int PlaceLivingDex(byte[] compressedBundle) =>
-        throw NotYet("The Unbound living dex (its species table needs Unbound-legal templates)");
+        throw NotYet("The Unbound living dex (su tabla de especies necesita plantillas legales Unbound)");
 
     public int BatchApply(IReadOnlyList<string> instructions, IReadOnlyList<int>? boxes = null) =>
         throw NotYet("The Unbound batch editor");
@@ -939,7 +939,7 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
     public int BatchApplySlots(IReadOnlyList<(int Box, int Slot)> slots, IReadOnlyList<string> instructions) =>
         throw NotYet("The Unbound batch editor");
 
-    public string GetBoxName(int box) => $"BOX {box + 1}";
+    public string GetBoxName(int box) => $"CAJA {box + 1}";
 
     public bool CanArrangeBoxes => false;
     public void SwapBoxes(int a, int b) => throw NotYet("Unbound box swapping");
@@ -982,7 +982,7 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
         WriteOtName(mon, name);
         if (box == -1) CommitParty();
         else CommitPc(location);
-        return new GenerationOutcome(true, $"{mon.Nickname} now belongs to {name}.");
+        return new GenerationOutcome(true, $"{mon.Nickname} ahora pertenece a {name}.");
     }
 
     // ── Bag (ground truth: PUSE's pocket map plus a real save) ──
@@ -1062,7 +1062,7 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
             if (BinaryPrimitives.ReadUInt16LittleEndian(_data.AsSpan(offset)) != 0
                 && BinaryPrimitives.ReadUInt16LittleEndian(_data.AsSpan(offset + 2)) != 0)
                 throw new InvalidOperationException(
-                    $"The {layout.Name} pocket holds an entry PKForge cannot read; editing it would erase the entries after it.");
+                    $"El bolsillo {layout.Name} contiene una entrada que PKForge no puede leer; editarlo borraría las entradas posteriores.");
         }
         var index = items.FindIndex(item => item.Id == itemId);
         if (count <= 0)
@@ -1214,7 +1214,7 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
         var mon = TryMon(box, slot);
         if (mon is null or { LooksValid: false }) return;
         if (!mon.Party)
-            throw NotYet("current-PP editing outside the party (the compact box format stores none)");
+            throw NotYet("edición de PP actual fuera del grupo (el formato de caja compacta no almacena ninguno)");
         if (edit.PP is { Count: 4 } pp)
             for (var i = 0; i < 4; i++)
                 mon.Buffer[mon.Offset + 0x34 + i] = (byte)Math.Clamp(pp[i], 0, 255);
@@ -1253,5 +1253,5 @@ internal sealed class UnboundEngineSession : ISaveEngineSession
     public void Dispose() => _disposed = true;
 
     private static NotSupportedException NotYet(string what) =>
-        HackRefusal.NotYet($"{what} is not available for Pokémon Unbound yet.");
+        HackRefusal.NotYet($"{what} aún no está disponible para Pokémon Unbound.");
 }

@@ -181,7 +181,7 @@ public sealed partial class BoxBrowserPage
     private string? TitleOver(SaveScene s)
     {
         var count = _viewModel.MarkedCount;
-        var resting = _groupHeld ? $"Place {count}" : _viewModel.CarriedSummary is { } carried ? $"Place {NameOf(carried)}" : null;
+        var resting = _groupHeld ? $"Lugar {count}" : _viewModel.CarriedSummary is { } carried ? $"Lugar {NameOf(carried)}" : null;
         if (_hand is not { } hand) return resting;
         if (hand.Over is not { } over) return "Put back";
         var home = _groupHeld ? default : _viewModel.CarrySource ?? default;
@@ -197,18 +197,18 @@ public sealed partial class BoxBrowserPage
             };
             case TouchOver.Box when _groupHeld:
                 var free = FreeIn(over.Index);
-                return free >= count ? $"To box {over.Index + 1}" : free == 0 ? $"Box {over.Index + 1} is full" : $"Only {free} free there";
-            case TouchOver.Box: return over.Index == home.Box ? "Put back" : FreeIn(over.Index) == 0 ? $"Box {over.Index + 1} is full" : $"To box {over.Index + 1}";
+                return free >= count ? $"Al cuadro {over.Index + 1}" : free == 0 ? $"La casilla {over.Index + 1} está llena" : $"Sólo {free} gratis allí";
+            case TouchOver.Box: return over.Index == home.Box ? "Put back" : FreeIn(over.Index) == 0 ? $"La casilla {over.Index + 1} está llena" : $"Al cuadro {over.Index + 1}";
             case TouchOver.Team when _groupHeld: return "Only one at a time";
             case TouchOver.Slot when _groupHeld:
-                return hand.Looked && s.Trades.Count > 0 ? s.Trades.Count == 1 ? $"Swap with {s.Trades[0].Name}" : $"Swap with {s.Trades.Count}" : $"Place {count} here";
+                return hand.Looked && s.Trades.Count > 0 ? s.Trades.Count == 1 ? $"Intercambiar con {s.Trades[0].Name}" : $"Intercambiar con {s.Trades.Count}" : $"Coloque {count} aquí";
         }
         var to = (Box: over.Over == TouchOver.Team ? -1 : _shownBox, Slot: over.Index);
         if (to == home) return "Put back";
         if (LastOfParty(home, to.Box, to.Slot)) return "Your party needs one";
         var there = At(to.Box, to.Slot);
-        if (there is not null) return $"Swap with {NameOf(there)}";
-        return to.Box == -1 ? home.Box >= 0 ? "Into your party" : "Last in your party" : $"Row {to.Slot / Dial.ColumnsOf(s.Slots.Count) + 1}, slot {to.Slot % Dial.ColumnsOf(s.Slots.Count) + 1}";
+        if (there is not null) return $"Intercambiar con {NameOf(there)}";
+        return to.Box == -1 ? home.Box >= 0 ? "Into your party" : "Last in your party" : $"Fila {to.Slot / Dial.ColumnsOf(s.Slots.Count) + 1}, espacio {to.Slot % Dial.ColumnsOf(s.Slots.Count) + 1}";
     }
 
     private void HeldCard(TouchArt a, SaveScene s)
@@ -247,7 +247,7 @@ public sealed partial class BoxBrowserPage
         return
         [
             Of("Release", "art_release", "release", TouchLook.Red),
-            Of("Bank", "art_bank", "bank"), Of("Game", "px_game", "game"),
+            Of("Banco", "art_bank", "bank"), Of("Game", "px_game", "game"),
             visits ? Of("Call back", "art_park", "call") : Of("Park", "art_park", "park"),
             Of("Copy", "px_copy", "copy", Guard.Allows(SaveAction.Duplicate) ? TouchLook.Cold : TouchLook.Off),
             Of("Put back", "art_undo", "back"),
@@ -332,7 +332,7 @@ public sealed partial class BoxBrowserPage
         var free = SlotsOf(box).FirstOrDefault(x => x.Species is null);
         if (_groupHeld)
         {
-            if (free is null || FreeIn(box) < count) { back($"{SafeBoxName(box)} has no room for {count}."); return; }
+            if (free is null || FreeIn(box) < count) { back($"{SafeBoxName(box)} no tiene espacio para {count}."); return; }
             if (_viewModel.MarksEmptyTheParty(moving: true)) { back(PartyNeedsOne); return; }
             if (!_viewModel.OneList) TurnBox(box - _shownBox);
             (_map, _groupHeld) = (false, false);
@@ -343,7 +343,7 @@ public sealed partial class BoxBrowserPage
         }
         if (_viewModel.CarrySource is not { } home) return;
         if (box == home.Box) { back(null); return; }
-        if (free is null) { back($"{SafeBoxName(box)} is full."); return; }
+        if (free is null) { back($"{SafeBoxName(box)} está lleno."); return; }
         if (LastOfParty(home, box, free.Slot)) { back("Your party needs at least one Pokémon."); return; }
         _viewModel.JumpTo(box, free.Slot);
         await PlaceAsync(false, free.Slot, () => back(null));

@@ -13,9 +13,9 @@ public sealed class AndroidDocumentPicker : Java.Lang.Object, IDocumentPicker
     public ValueTask<PickedDocument?> PickSaveAsync(CancellationToken cancellationToken = default)
     {
         if (_pending is not null)
-            throw new InvalidOperationException("A save picker is already open.");
+            throw new InvalidOperationException("Ya hay un selector de guardado abierto.");
 
-        var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("PKForge has to be on screen to pick a file.");
+        var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("PKForge tiene que estar en la pantalla para seleccionar un archivo.");
         _pending = new TaskCompletionSource<PickedDocument?>(TaskCreationOptions.RunContinuationsAsynchronously);
         _cancellationRegistration = cancellationToken.Register(() =>
         {
@@ -45,9 +45,9 @@ public sealed class AndroidDocumentPicker : Java.Lang.Object, IDocumentPicker
     public ValueTask<IReadOnlyList<PickedDocument>> PickManyAsync(CancellationToken cancellationToken = default)
     {
         if (_pendingMany is not null)
-            throw new InvalidOperationException("A file picker is already open.");
+            throw new InvalidOperationException("Ya hay un selector de archivos abierto.");
 
-        var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("PKForge has to be on screen to pick a file.");
+        var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("PKForge tiene que estar en la pantalla para seleccionar un archivo.");
         _pendingMany = new TaskCompletionSource<IReadOnlyList<PickedDocument>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var intent = new Intent(Intent.ActionOpenDocument);
         intent.AddCategory(Intent.CategoryOpenable);
@@ -119,8 +119,8 @@ public sealed class AndroidDocumentPicker : Java.Lang.Object, IDocumentPicker
         try
         {
             AndroidSafFileAccess.PersistPermission(uri, data);
-            var documentId = uri.ToString() ?? throw new InvalidOperationException("Android didn't give PKForge this file. Choose it again.");
-            pending.TrySetResult(new PickedDocument(documentId, QueryDisplayName(uri) ?? "Pokémon save"));
+            var documentId = uri.ToString() ?? throw new InvalidOperationException("Android no le dio a PKForge este archivo. Elígelo de nuevo.");
+            pending.TrySetResult(new PickedDocument(documentId, QueryDisplayName(uri) ?? "Pokémon guardados"));
         }
         catch (Exception error)
         {

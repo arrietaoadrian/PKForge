@@ -25,7 +25,7 @@ internal static class LumiData
         if (names.Count >= count) return names;
         return [.. names, .. Enumerable.Range(names.Count, count - names.Count)
             // The slots past the usual ones are the Megas and Primals of the older games, where that game has one there.
-            .Select(form => PokemonForms.Name(species, form) is { Length: > 0 } name ? name : $"Form {form}")];
+            .Select(form => PokemonForms.Name(species, form) is { Length: > 0 } name ? name : $"Formulario {form}")];
     }
 
     /// <summary>

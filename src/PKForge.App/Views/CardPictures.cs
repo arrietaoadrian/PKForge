@@ -93,7 +93,7 @@ internal static class CardPictures
         try { made = await Task.Run(() => ReadAsync(wanted)); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            AppLog.Warn("card", $"A picture of {wanted.Game.Label} could not be read: {error.Message}");
+            AppLog.Warn("card", $"No se pudo leer una imagen de {wanted.Game.Label}: {error.Message}");
         }
         lock (Gate)
         {

@@ -512,7 +512,7 @@ public sealed partial class ParkLife
                 var routeStarted = SlowChoice is null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
                 actor.Route = actor.Navigator.Route(new(actor.X, actor.Y), go.Target);
                 if (SlowChoice is { } trace && System.Diagnostics.Stopwatch.GetElapsedTime(routeStarted).TotalMilliseconds is > 3 and var routeMs)
-                    trace($"{routeMs:0.0} ms: route for {actor.Resident.Name} from {actor.X:0},{actor.Y:0} to {go.Target.X:0},{go.Target.Y:0} ({actor.Route?.Count ?? 0} legs)");
+                    trace($"{routeMs:0.0} ms: ruta para {actor.Resident.Name} de {actor.X:0},{actor.Y:0} a {go.Target.X:0},{go.Target.Y:0} ({actor.Route?.Count ?? 0} tramos)");
                 actor.RouteLeg = 0;
                 actor.Destination = actor.Route is null ? null : go.Target;
                 break;
@@ -603,8 +603,8 @@ public sealed partial class ParkLife
                 if (actor.Submerged && !submerge.Under && actor.Resident is { Species: 130, Shiny: true } && actor.Random.Next(3) == 0)
                 {
                     _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, actor.Resident.Id, "",
-                        $"{actor.Resident.Name}, the red Gyarados, rose out of the sea. Everyone on the shore went quiet."));
-                    Highlight(actor, $"The red Gyarados rose out of the sea!", 3, 20_000, "The Red Gyarados", secret: true);
+                        $"{actor.Resident.Name}, el Gyarados rojo, surgió del mar. Todos en la orilla se quedaron en silencio."));
+                    Highlight(actor, $"¡Los Gyarados rojos surgieron del mar!", 3, 20_000, "The Red Gyarados", secret: true);
                 }
                 actor.Submerged = submerge.Under;
                 return true;
@@ -647,7 +647,7 @@ public sealed partial class ParkLife
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         ChooseCore(actor, now);
         var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-        if (ms > 3) trace($"{ms:0.0} ms: {actor.Resident.Name} chose {actor.LastActivity} ({actor.Plan.Count} steps, first: {actor.Plan.FirstOrDefault()?.GetType().Name})");
+        if (ms > 3) trace($"{ms:0.0} ms: {actor.Resident.Name} eligió {actor.LastActivity} ({actor.Plan.Count} pasos, primero: {actor.Plan.FirstOrDefault()?.GetType().Name})");
     }
 
     private void ChooseCore(ParkActor actor, long now)
@@ -807,7 +807,7 @@ public sealed partial class ParkLife
                 if (actor.Resident.Has(ParkQuirk.Glutton))
                 {
                     Add(new Label("Eating every last berry", "Delighted"), new Act(ParkPose.Eat, Pause(8000, 12_000), spot.Facing, Prop: ParkProp.Berry), new Strip(spot));
-                    if (random.Next(3) == 0) Add(new Journal($"{actor.Resident.Name} ate every last berry on the bush. Again."));
+                    if (random.Next(3) == 0) Add(new Journal($"{actor.Resident.Name} se comió hasta la última baya del arbusto. De nuevo."));
                 }
                 return true;
             }
@@ -1009,21 +1009,21 @@ public sealed partial class ParkLife
         void Add(params Step[] steps) { foreach (var step in steps) actor.Plan.Enqueue(step); }
         if (makeUp)
         {
-            Add(new Label($"Going to make up with {them}", "Nervous"), new GoTo(meet.Value, .8f), new Face(theirId),
-                new Label($"Making up with {them}", "Nervous"),
-                new Engage(theirId, [new Face(myId), new Label($"Making up with {me}", "Nervous"), new Act(ParkPose.Idle, 1200, Emote: ParkEmote.Ellipsis),
+            Add(new Label($"Voy a hacer las paces con {them}", "Nervous"), new GoTo(meet.Value, .8f), new Face(theirId),
+                new Label($"Hacer las paces con {them}", "Nervous"),
+                new Engage(theirId, [new Face(myId), new Label($"Hacer las paces con {me}", "Nervous"), new Act(ParkPose.Idle, 1200, Emote: ParkEmote.Ellipsis),
                     new Act(ParkPose.Nod, 1400, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 12)]),
                 new Act(ParkPose.Cringe, 1200, Emote: ParkEmote.Sweat), new Act(ParkPose.Nod, 1400, Emote: ParkEmote.Heart),
                 new Gain(ParkNeed.Social, 12),
-                new Journal($"{me} walked up to {them}, looked at its feet for a while, and said sorry. They are friends again.", theirId, ParkSocialEventKind.Deescalation),
+                new Journal($"{me} caminó hacia {them}, miró sus pies por un momento y pidió perdón. Son amigos otra vez.", theirId, ParkSocialEventKind.Deescalation),
                 new Release());
         }
         else if (quarrel)
         {
             // A spat: glares, a shove, then both turn their backs. They will make up another day.
-            Add(new Label($"Walking up to {them}", "Grumpy"), new GoTo(meet.Value), new Face(theirId),
-                new Label($"Arguing with {them}", "Grumpy"),
-                new Engage(theirId, [new Face(myId), new Label($"Arguing with {me}", "Grumpy"),
+            Add(new Label($"Caminando hasta {them}", "Grumpy"), new GoTo(meet.Value), new Face(theirId),
+                new Label($"Discutiendo con {them}", "Grumpy"),
+                new Engage(theirId, [new Face(myId), new Label($"Discutiendo con {me}", "Grumpy"),
                     new Act(ParkPose.Idle, 900, Emote: ParkEmote.Anger), new Act(ParkPose.Cringe, 900),
                     new Act(ParkPose.Idle, 1200, Emote: ParkEmote.Anger), new Gain(ParkNeed.Social, -4), new Act(ParkPose.Idle, 2500, random.Next(8))]),
                 new Act(ParkPose.Idle, 900, Emote: ParkEmote.Anger), new Act(ParkPose.Attack, 900),
@@ -1032,13 +1032,13 @@ public sealed partial class ParkLife
         }
         else if (activity == Activity.Greet)
         {
-            Add([new Label($"Going to say hello to {them}", "Friendly"), new GoTo(meet.Value, 1.2f), new Face(theirId),
-                new Label($"Saying hello to {them}", "Friendly"),
-                new Engage(theirId, [new Face(myId), new Label($"Saying hello to {me}", "Friendly"),
+            Add([new Label($"Voy a saludar a {them}", "Friendly"), new GoTo(meet.Value, 1.2f), new Face(theirId),
+                new Label($"Saludando a {them}", "Friendly"),
+                new Engage(theirId, [new Face(myId), new Label($"Saludando a {me}", "Friendly"),
                     new Act(ParkPose.Idle, 400), new Act(ParkPose.Nod, 1600, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 14), new Act(ParkPose.Idle, 1500)]),
                 new Act(ParkPose.Nod, 1600, Emote: ParkEmote.Note), new Gain(ParkNeed.Social, 14),
                 .. actor.Resident.Has(ParkQuirk.Copycat)
-                    ? new Step[] { new Spark(ParkEffectKind.Psychic), new Copy(theirId), new Journal($"{me} said hello to {them}, then turned into a second {them}. {them} did not find it funny.", theirId) }
+                    ? new Step[] { new Spark(ParkEffectKind.Psychic), new Copy(theirId), new Journal($"{me} saludó a {them} y luego se convirtió en un segundo {them}. A {them} no le pareció gracioso.", theirId) }
                     : [],
                 new Share(relation.Friendship > 50 ? ParkSocialEventKind.Bond : ParkSocialEventKind.Rest, theirId),
                 new Act(ParkPose.Idle, 1900), new Release()]);
@@ -1046,9 +1046,9 @@ public sealed partial class ParkLife
         else
         {
             // Two beats of sparring, then both bounce: nobody really gets hurt.
-            Add(new Label($"Challenging {them} to a play fight", "Playful"), new GoTo(meet.Value, 1.2f), new Face(theirId),
-                new Label($"Play-fighting with {them}", "Playful"),
-                new Engage(theirId, [new Face(myId), new Label($"Play-fighting with {me}", "Playful"),
+            Add(new Label($"Desafiando a {them} a una pelea de juego", "Playful"), new GoTo(meet.Value, 1.2f), new Face(theirId),
+                new Label($"Jugar a pelear con {them}", "Playful"),
+                new Engage(theirId, [new Face(myId), new Label($"Jugar a pelear con {me}", "Playful"),
                     new Act(ParkPose.Idle, 500), new Act(ParkPose.Hurt, 900, Emote: ParkEmote.Sweat), new Act(ParkPose.Attack, 800),
                     new Act(ParkPose.Hop, 1600, Emote: ParkEmote.Note), new Gain(ParkNeed.Social, 10)]),
                 new Act(ParkPose.Attack, 900, Emote: ParkEmote.Exclaim), new Act(ParkPose.Idle, 500), new Act(ParkPose.Hurt, 800),

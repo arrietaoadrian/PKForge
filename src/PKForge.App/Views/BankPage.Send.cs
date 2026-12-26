@@ -52,7 +52,7 @@ public sealed partial class BankPage
             : BankSpriteChoices.Applied(entry.Id, default)?.Game ?? VersionSprites.Own(entry.Info.SourceName, entry.Info.Generation)).ToArray();
         var answer = await SendFlow.AskAsync(_hostGrid, _sprites, new SendRequest(group, places, SendFlow.First(places, null, bank: true))
         {
-            From = "the Bank", Where = boxes.Count > 1 ? $"Bank, {boxes.Count} boxes" : $"Bank, Box {boxes[0] + 1}",
+            From = "the Bank", Where = boxes.Count > 1 ? $"Banco, {boxes.Count} cajas" : $"Banco, caja {boxes[0] + 1}",
             Art = entries[0].Info.SourceName, Drawn = i => drawn[i], Copy = copy, MayCopy = mayCopy, WhyNotMove = locked, OneScreen = SendFlow.OneScreen,
             Check = SendFlow.Checks(transfer, group),
             Judge = i => SummaryLoaders.FromBank(_bank, engine, summaries, entries[i], analyzeLegality: true),
@@ -93,12 +93,12 @@ public sealed partial class BankPage
         return await BankTransfers.WithdrawAsync(_bank, [.. going.Select(entry => entry.Id)], label,
             async () =>
             {
-                (var refusal, landed) = await transfer.SendManyToGameAsync(items, target, $"{subject} arrived from the Bank", rooms, cancel);
+                (var refusal, landed) = await transfer.SendManyToGameAsync(items, target, $"{subject} llegó del banco", rooms, cancel);
                 return refusal;
             },
             async () =>
             {
-                await transfer.ReleaseFromGameAsync(target, landed, $"{subject} went back to the Bank");
+                await transfer.ReleaseFromGameAsync(target, landed, $"{subject} volvió al banco");
                 return null;
             }, who, copy);
     }
@@ -115,8 +115,8 @@ public sealed partial class BankPage
                     BankTransfers.ImportAll(session, items, rooms, out var refusal) is var failed and >= 0
                         ? new GenerationOutcome(false, refusal is null
                             ? TransferService.Refusal(items[failed].Data, items[failed].Nickname, session.Snapshot, label, items[failed].Format)
-                            : $"{items[failed].Nickname} can't go to {label}. {refusal}")
-                        : new GenerationOutcome(true, $"{subject} joined the game."),
+                            : $"{items[failed].Nickname} no puede ir a {label}. {refusal}")
+                        : new GenerationOutcome(true, $"{subject} se unió al juego."),
                     rooms[0].Slot, refreshSlot: items.Length == 1, action: action, lands: rooms[0]);
                 if (!joined) return _boxViewModel.Status;
                 landed = [.. rooms.Select(_boxViewModel.Now)];
@@ -125,7 +125,7 @@ public sealed partial class BankPage
             async () => await _boxViewModel.RunMutationAsync(session =>
             {
                 SlotReleases.ReleaseAll(session, [.. landed.Select(place => (place.Box, place.Slot))]);
-                return new GenerationOutcome(true, $"{subject} went back to the Bank.");
+                return new GenerationOutcome(true, $"{subject} volvió al banco.");
             }, landed[0].Slot, refreshSlot: false, action: action) ? null : _boxViewModel.Status,
             who, copy);
     }

@@ -31,11 +31,11 @@ public sealed partial class BoxBrowserPage
             }
             if (made.Count == 0) { _viewModel.Status = "PKForge couldn't make this team legal."; return; }
             // Said after the write: the player saw six and must know which ones are not there.
-            var shortfall = missed.Count == 0 ? "" : $" Could not be built for this game: {string.Join(", ", missed)}.";
+            var shortfall = missed.Count == 0 ? "" : $" No se pudo crear para este juego: {string.Join(", ", missed)}.";
             var empties = party ? [] : SlotPlanning.FreeSlotsFrom(_viewModel.LiveSlots, null).Take(made.Count).ToArray();
             if (!party && empties.Length < made.Count)
             {
-                _viewModel.Status = $"Not enough empty box slots ({made.Count} needed).";
+                _viewModel.Status = $"No hay suficientes espacios para cajas vacías (se necesitan {made.Count}).";
                 return;
             }
             var ok = await _viewModel.RunMutationAsync(s =>
@@ -46,13 +46,13 @@ public sealed partial class BoxBrowserPage
                     var joined = 0;
                     while (joined < made.Count && s.ImportSlot(-1, joined, made[joined].Data, made[joined].Format)) joined++;
                     return joined == 0
-                        ? new GenerationOutcome(false, "The party is full. Move a Pokémon to a box first, or roll into the boxes.")
-                        : new GenerationOutcome(true, (joined < made.Count ? $"{joined} of {made.Count} joined the party, then it was full." : $"Random team of {joined} now in the party.") + shortfall);
+                        ? new GenerationOutcome(false, "La fiesta está llena. Primero mueve un Pokémon a una caja o rueda hacia las cajas.")
+                        : new GenerationOutcome(true, (joined < made.Count ? $"{joined} de {made.Count} se unió a la fiesta y luego se llenó." : $"Random team of {joined} now in the party.") + shortfall);
                 }
                 // Checked again on the save itself: a roll never replaces a stored Pokémon.
-                if (empties.Any(room => !s.ReadEntity(room.Box, room.Slot).IsEmpty)) return new GenerationOutcome(false, "The boxes changed while the team was being built. Roll again.");
+                if (empties.Any(room => !s.ReadEntity(room.Box, room.Slot).IsEmpty)) return new GenerationOutcome(false, "Las cajas cambiaron mientras se construía el equipo. Rueda de nuevo.");
                 for (var i = 0; i < made.Count; i++) s.ImportSlot(empties[i].Box, empties[i].Slot, made[i].Data, made[i].Format);
-                return new GenerationOutcome(true, $"Random team of {made.Count} placed in the boxes." + shortfall);
+                return new GenerationOutcome(true, $"Equipo aleatorio de {made.Count} colocado en las cajas." + shortfall);
             }, Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.CreateMon);
             if (!ok) return;
             _viewModel.RefreshAllSlots(includeEmptyPartySlots: party);

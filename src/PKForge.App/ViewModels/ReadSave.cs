@@ -20,7 +20,7 @@ public sealed class ReadSave(DetectedSave save, ISaveEngineSession session, IRea
 
     /// <summary>A box as the player named it, or null when it only has its number.</summary>
     public string? OwnNameOf(int box) =>
-        box >= 0 && box < boxes.Count && boxes[box] is { Length: > 0 } name && !string.Equals(name, $"Box {box + 1}", StringComparison.OrdinalIgnoreCase) ? name : null;
+        box >= 0 && box < boxes.Count && boxes[box] is { Length: > 0 } name && !string.Equals(name, $"Caja {box + 1}", StringComparison.OrdinalIgnoreCase) ? name : null;
 
     /// <exception cref="OperationCanceledException">The save was let go meanwhile.</exception>
     public async Task<T> AskAsync<T>(Func<ISaveEngineSession, T> question)

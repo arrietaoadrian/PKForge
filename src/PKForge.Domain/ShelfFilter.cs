@@ -33,7 +33,7 @@ public static class ShelfFilter
         "ds" => "DS",
         "3ds" => "3DS",
         "switch" => "Switch",
-        var k when k.StartsWith("gen", StringComparison.Ordinal) => $"Gen {Roman(k[3] - '0')}",
+        var k when k.StartsWith("gen", StringComparison.Ordinal) => $"Generación {Roman(k[3] - '0')}",
         _ => "All",
     };
 

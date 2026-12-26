@@ -13,7 +13,7 @@ public static class MusicMenu
         (MusicPlace.Menus, "Menus", "Everywhere without its own music."),
         (MusicPlace.Home, "Home", ""),
         (MusicPlace.Boxes, "Boxes", ""),
-        (MusicPlace.Bank, "Bank", ""),
+        (MusicPlace.Bank, "Banco", ""),
         (MusicPlace.ParkDay, "Park by day", "Morning and afternoon."),
         (MusicPlace.ParkNight, "Park by night", "Evening and night."),
     ];
@@ -28,16 +28,16 @@ public static class MusicMenu
         {
             var order = music.Order == MusicOrder.Shuffle ? "Shuffle" : "In order";
             var auto = music.Autostart ? "ON" : "OFF";
-            var message = music.IsPlaying && music.Current is { } track ? $"Playing: {track.Title}"
-                : music.IsOn && music.IsSilent ? $"Silence here ({PlaceName(music.Place)})."
+            var message = music.IsPlaying && music.Current is { } track ? $"Jugando: {track.Title}"
+                : music.IsOn && music.IsSilent ? $"Silencio aquí ({PlaceName(music.Place)})."
                 : "";
             if (music is Platforms.Android.MusicPlayer { LastError: { } error })
-                message = $"{message}\nLast error: {error}".Trim();
+                message = $"{message}\nÚltimo error: {error}".Trim();
             PadOption[] options =
             [
                 new(music.IsOn ? "Pause" : "Play", IconPath: music.IsOn ? "pause" : "play"),
                 .. music.CanSkip ? new PadOption[] { new("Skip to next track", IconPath: "skip") } : [],
-                new($"Volume: {music.Volume}%", IconPath: "music"),
+                new($"Volumen: {music.Volume}%", IconPath: "music"),
                 .. Places.Select(p => new PadOption($"{p.Name}: {MusicPlaces.Describe(p.Place, music.SourceFor(p.Place), music.Library)}",
                     IconPath: p.Place switch
                     {
@@ -46,12 +46,12 @@ public static class MusicMenu
                         MusicPlace.Bank => "bank",
                         _ => "music",
                     }, Detail: p.Detail)),
-                new($"Add music files ({music.Library.Count})", IconPath: "folder"),
+                new($"Agregar archivos de música ({music.Library.Count})", IconPath: "folder"),
                 .. music.Library.Count > 0
                     ? new PadOption[] { new("Clear library", IconPath: "delete", Detail: "Your audio files stay on the device.") }
                     : [],
-                new($"Order: {order}", IconPath: "shuffle"),
-                new($"Autostart: {auto}", IconPath: "settings", Detail: "When PKForge opens."),
+                new($"Orden: {order}", IconPath: "shuffle"),
+                new($"Inicio automático: {auto}", IconPath: "settings", Detail: "When PKForge opens."),
             ];
             // Rows come and go and their values change: the cursor goes back to the same one by its name.
             var start = Math.Max(0, Array.FindIndex(options, o => Row(o.Label) == last));
@@ -93,7 +93,7 @@ public static class MusicMenu
         var documents = await picker.PickManyAsync();
         if (documents.Count == 0) return;
         var added = music.Add(documents);
-        status(added > 0 ? $"Added {Words.Count(added, "track")} to the music library." : "Those files are already in the library.");
+        status(added > 0 ? $"Se agregó {Words.Count(added, "track")} a la biblioteca de música." : "Those files are already in the library.");
     }
 
     private static async Task ClearAsync(Grid host, IMusicPlayer music)
@@ -176,8 +176,8 @@ public static class MusicMenu
             options.Add(Option("Silence", source.Kind == MusicSourceKind.Silence, "close", "No music here."));
             for (var i = 0; i < tracks.Length; i++)
                 options.Add(Option(titles[i], ticked.Contains(tracks[i].DocumentId), "music"));
-            var message = $"{detail} Tick one or more tracks.".Trim();
-            var choice = await PadMenu.ShowAtAsync(host, $"Music: {name}", message, start, options.ToArray());
+            var message = $"{detail} Marca una o más pistas.".Trim();
+            var choice = await PadMenu.ShowAtAsync(host, $"Música: {name}", message, start, options.ToArray());
             if (choice is null) return;
             start = Math.Max(0, options.FindIndex(o => o.Label == choice));
             var track = Array.IndexOf(titles, choice);

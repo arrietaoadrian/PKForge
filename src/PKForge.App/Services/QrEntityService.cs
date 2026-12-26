@@ -76,7 +76,7 @@ public static class QrEntityService
 
         var name = info.Nickname.Length > 0 ? info.Nickname : parsed.SpeciesName;
         var message =
-            $"{name} · {parsed.SpeciesName}\nLv. {info.Level} · OT {OriginalTrainerOf(engine, parsed.EntityBytes, info.Format)} · Gen {parsed.Generation}";
+            $"{name} · {parsed.SpeciesName}\nLv. {info.Level} · OT {OriginalTrainerOf(engine, parsed.EntityBytes, info.Format)} · Generación {parsed.Generation}";
         if (contextNote is not null) message += $"\n\n{contextNote}";
         var confirmed = await PadMenu.ConfirmAsync(host, "Pokémon found", message, "Receive");
         return confirmed ? new QrReceivedEntity(parsed.EntityBytes, info) : null;

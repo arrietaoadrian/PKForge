@@ -184,7 +184,7 @@ public sealed partial class LivingDexAutopilotPage
         if (place >= places.Count) return;
         if (places[place].IsExcluded)
         {
-            _ = DoAsync(() => PadMenu.ShowAsync(_host, $"{places[place].Label} is left out", places[place].ExclusionReason ?? LivingDexPlanner.Describe(places[place].Exclusion), "OK"));
+            _ = DoAsync(() => PadMenu.ShowAsync(_host, $"{places[place].Label} queda fuera", places[place].ExclusionReason ?? LivingDexPlanner.Describe(places[place].Exclusion), "OK"));
             return;
         }
         _place = place;
@@ -366,8 +366,8 @@ public sealed partial class LivingDexAutopilotPage
             AutopilotChip.Game(a, place, Mid(s, xs[2], xs[3], 140), s.V(140), 40);
             if (place.Dex is var (before, after, target))
             {
-                a.Text(before == after ? $"{before}" : $"{before} to {after}", Mid(s, xs[2], xs[3], 192), s.V(196), t.Rim, 24, SKTextAlign.Center, t.Shade);
-                a.Text($"of {target}", Mid(s, xs[2], xs[3], 217), s.V(220), TouchArt.Soft, align: SKTextAlign.Center, shade: t.Shade);
+                a.Text(before == after ? $"{before}" : $"{before} a {after}", Mid(s, xs[2], xs[3], 192), s.V(196), t.Rim, 24, SKTextAlign.Center, t.Shade);
+                a.Text($"de {target}", Mid(s, xs[2], xs[3], 217), s.V(220), TouchArt.Soft, align: SKTextAlign.Center, shade: t.Shade);
             }
         }
         if (_plan is not null) OnTouched(s, xs[2] + 8, "Next", Do(ContinueAsync));
@@ -438,7 +438,7 @@ public sealed partial class LivingDexAutopilotPage
             var (from, to) = s.Seen(x + 10, x + 190, 317);
             a.Text("Stop", (from + to) / 2, s.V(317) + 1, t.ColdInk, 24, SKTextAlign.Center, t.Shade);
         }
-        else if (scene.End == AutoEnd.None) OnTouched(s, cut, scene.Moving > 0 ? $"Move {scene.Moving} Pokémon" : "Sort the Bank", () => { _pad?.Hide(); _ = ApplyAsync(); }, false);
+        else if (scene.End == AutoEnd.None) OnTouched(s, cut, scene.Moving > 0 ? $"Mover {scene.Moving} Pokémon" : "Sort the Bank", () => { _pad?.Hide(); _ = ApplyAsync(); }, false);
         else OnTouched(s, cut, "What's left", Do(FinishAsync));
         var y = 288f;
         foreach (var (text, warn) in scene.Notes)
@@ -551,5 +551,5 @@ public sealed partial class LivingDexAutopilotPage
     }
 
     private static string TourText(int stop) => stop == Tour.Length - 1
-        ? "This saves the changes to every game at once. Each one gets a restore point first." : Tour[stop].Text;
+        ? "Esto guarda los cambios en cada juego a la vez. Cada uno obtiene primero un punto de restauración." : Tour[stop].Text;
 }

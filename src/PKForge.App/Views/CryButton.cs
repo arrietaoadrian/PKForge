@@ -65,7 +65,7 @@ internal static class CryButton
     /// <summary>A short line for a cry that stayed silent; null when there is nothing to say.</summary>
     internal static string? Explain(CryOutcome outcome) => outcome switch
     {
-        CryOutcome.Unavailable => "Couldn't download this cry. Check the connection and try again.",
+        CryOutcome.Unavailable => "No se pudo descargar este grito. Verifique la conexión y vuelva a intentarlo.",
         CryOutcome.Muted => "No cry: the media volume is at zero.",
         CryOutcome.Silent => "No cry: the cries' volume is at 0 in Settings.",
         CryOutcome.Broken => "This cry couldn't be played. Try again.",

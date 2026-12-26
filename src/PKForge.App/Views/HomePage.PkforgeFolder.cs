@@ -16,7 +16,7 @@ public sealed partial class HomePage
         return folder is null
             ? (new PadOption("PKForge folder: Choose…", IconPath: "sdcard",
                 Detail: "A synced copy of your Bank, photos and saves."), Stay(ChoosePkforgeFolderAsync))
-            : (new PadOption($"PKForge folder: {folder.DisplayName}", IconPath: "sdcard", Detail: LastSyncLine()), Stay(ShowPkforgeFolderAsync));
+            : (new PadOption($"Carpeta PKForge: {folder.DisplayName}", IconPath: "sdcard", Detail: LastSyncLine()), Stay(ShowPkforgeFolderAsync));
     }
 
     private static string LastSyncLine()
@@ -32,9 +32,9 @@ public sealed partial class HomePage
     {
         if (Mirror is not { } mirror) return;
         var go = await PadMenu.ShowAsync(_hostGrid, FolderTitle,
-            "PKForge keeps a copy of its data there, synced both ways:\n"
-            + "• Bank: a folder per box. Drop a .pk file in one to deposit it.\n"
-            + "• Album: your Poképark photos.\n• Saves: your pinned restore points as .sav files.\n• Items: your item presets.\n• Exports: where .pk exports and data archives go.",
+            "PKForge guarda una copia de sus datos allí, sincronizada en ambos sentidos:\n"
+            + "• Banco: una carpeta por caja. Coloque un archivo .pk en uno para depositarlo.\n"
+            + "• Álbum: tus fotos del Poképarque.\n• Guarda: sus puntos de restauración anclados como archivos .sav.\n• Elementos: sus elementos preestablecidos.\n• Exportaciones: adónde van las exportaciones .pk y los archivos de datos.",
             "Choose a folder", "Not now");
         if (go != "Choose a folder") return;
         await PickPkforgeFolderAsync(mirror);
@@ -54,7 +54,7 @@ public sealed partial class HomePage
         }
         if (picked is null) return;
         mirror.Use(picked);
-        AppLog.Info("folder", $"Player set the PKForge folder to {picked.DisplayName}");
+        AppLog.Info("folder", $"El jugador configuró la carpeta PKForge en {picked.DisplayName}");
         await SyncPkforgeFolderAsync(mirror);
     }
 
@@ -70,17 +70,17 @@ public sealed partial class HomePage
             (new("Sync now", IconPath: "refresh", Detail: LastSyncLine()), Stay(() => SyncPkforgeFolderAsync(mirror))),
         };
         if (last is { } report && (report.Conflicts.Count > 0 || report.LeftAlone.Count > 0 || report.Error is not null))
-            rows.Add((new("Last sync details", IconPath: "report", Detail: $"{Words.Count(report.Conflicts.Count, "conflict")}, {Words.Count(report.LeftAlone.Count, "file")} left alone"),
+            rows.Add((new("Last sync details", IconPath: "report", Detail: $"{Words.Count(report.Conflicts.Count, "conflict")}, {Words.Count(report.LeftAlone.Count, "file")} se queda solo"),
                 Stay(() => ShowSyncDetailsAsync(report))));
         if (held > 0)
-            rows.Add((new($"Recently removed ({held})", IconPath: "history", Detail: "Kept 30 days."),
+            rows.Add((new($"Eliminado recientemente ({held})", IconPath: "history", Detail: "Kept 30 days."),
                 Stay(ShowRecentlyRemovedAsync)));
-        rows.Add((new("Change folder", IconPath: "sdcard", Detail: $"Now: {folder.DisplayName}"),
+        rows.Add((new("Change folder", IconPath: "sdcard", Detail: $"Ahora: {folder.DisplayName}"),
             Leave(() => PickPkforgeFolderAsync(mirror))));
         rows.Add((new("Stop syncing", IconPath: "unlink", Detail: "Both copies stay."), Leave(async () =>
         {
             if (await PadMenu.ConfirmAsync(_hostGrid, "Stop syncing?",
-                    $"{folder.DisplayName} is no longer updated. Both copies stay.", "Stop syncing"))
+                    $"{folder.DisplayName} ya no está actualizado. Ambas copias se quedan.", "Stop syncing"))
                 mirror.Stop();
         })));
         return [.. rows];
@@ -105,14 +105,14 @@ public sealed partial class HomePage
             lines.Add("Choose the folder again from Change folder.");
         if (report.Conflicts.Count > 0)
         {
-            lines.Add("\nChanged in both places (the folder's version was kept as \"(conflict …)\"):");
+            lines.Add("\nModificado en ambos lugares (la versión de la carpeta se mantuvo como \"(conflicto...)\"):");
             lines.AddRange(report.Conflicts.Take(8).Select(c => "• " + c));
         }
         if (report.LeftAlone.Count > 0)
         {
-            lines.Add("\nLeft as they are in the folder:");
+            lines.Add("\nDejados como están en la carpeta:");
             lines.AddRange(report.LeftAlone.Take(8).Select(c => "• " + c));
-            if (report.LeftAlone.Count > 8) lines.Add($"…and {report.LeftAlone.Count - 8} more (in Share logs).");
+            if (report.LeftAlone.Count > 8) lines.Add($"…y {report.LeftAlone.Count - 8} más (en registros compartidos).");
         }
         await PadMenu.ShowAsync(_hostGrid, "PKForge folder sync", string.Join("\n", lines), "OK");
     }
@@ -127,8 +127,8 @@ public sealed partial class HomePage
             if (items.Count == 0) return;
             var options = items.Take(40).Select(item => new PadOption(
                 Path.GetFileName(item.FolderPath), IconPath: item.Info is null ? "file" : "box",
-                Detail: $"Removed {item.RemovedUtc.ToLocalTime():MMM d, HH:mm} from {Path.GetDirectoryName(item.FolderPath)?.Replace('\\', '/')}")).ToList();
-            options.Insert(0, new PadOption($"Put all {items.Count} back", IconPath: "import"));
+                Detail: $"Se eliminó {item.RemovedUtc.ToLocalTime():MMM d, HH:mm} de {Path.GetDirectoryName(item.FolderPath)?.Replace('\\', '/')}")).ToList();
+            options.Insert(0, new PadOption($"Devolver todo {items.Count}", IconPath: "import"));
             var choice = await PadMenu.ShowAsync(_hostGrid, "Recently removed", "Each is kept 30 days.", [.. options]);
             if (choice is null) return;
             var picked = choice.StartsWith("Put all ") ? items : items.Where(i => Path.GetFileName(i.FolderPath) == choice).Take(1).ToList();
@@ -142,10 +142,10 @@ public sealed partial class HomePage
                 }
                 catch (Exception error) when (error is IOException or InvalidOperationException)
                 {
-                    AppLog.Error("folder", $"Restoring {item.FolderPath} failed", error);
+                    AppLog.Error("folder", $"Error al restaurar {item.FolderPath}", error);
                 }
             }
-            _viewModel.Status = $"{restored} put back.";
+            _viewModel.Status = $"{restored} volver a colocar.";
             Mirror?.RequestSync(TimeSpan.FromSeconds(1));
         }
     }

@@ -149,14 +149,14 @@ public sealed partial class BankPage
 
     private int FreeIn(int box) => IBankService.SlotsPerBox - ((uint)box < (uint)_boxes.Count ? _boxes[box].Count : 0);
 
-    private static string BoxWord(int box) => $"box {box + 1:00}";
+    private static string BoxWord(int box) => $"cuadro {box + 1:00}";
     private static string Capital(string word) => char.ToUpperInvariant(word[0]) + word[1..];
 
     /// <summary>What letting go here does, in place of a name.</summary>
     private BankSaid TitleOver(BankScene s)
     {
         var count = _hand.Count;
-        var resting = Say(_manyHeld ? $"Place {count}" : count > 0 ? $"Place {NameOf(_hand[0])}" : "");
+        var resting = Say(_manyHeld ? $"Lugar {count}" : count > 0 ? $"Lugar {NameOf(_hand[0])}" : "");
         if (_grasp is not { } hand) return resting;
         if (hand.Over is not { } over) return Say("Put back");
         switch (over.Over)
@@ -171,14 +171,14 @@ public sealed partial class BankPage
             case TouchOver.Box:
                 var moving = _hand.Count(e => e.Box != over.Index);
                 var free = FreeIn(over.Index);
-                return Say(moving == 0 ? "Put back" : IsLocked(over.Index) ? $"{Capital(BoxWord(over.Index))} is locked" : free >= moving ? $"To {BoxWord(over.Index)}"
-                    : free == 0 ? $"{Capital(BoxWord(over.Index))} is full" : $"Only {free} free there");
+                return Say(moving == 0 ? "Put back" : IsLocked(over.Index) ? $"{Capital(BoxWord(over.Index))} está bloqueado" : free >= moving ? $"A {BoxWord(over.Index)}"
+                    : free == 0 ? $"{Capital(BoxWord(over.Index))} está lleno" : $"Sólo {free} gratis allí");
             case TouchOver.Slot when IsLocked(_boxIndex): return Say("This box is locked");
             case TouchOver.Slot when _manyHeld:
-                return hand.Looked && s.Trading.Count > 0 ? new("Swap with", s.Trading.Count == 1 ? s.Trading[0].Name : $"{s.Trading.Count}") : Say($"Place {count} here");
+                return hand.Looked && s.Trading.Count > 0 ? new("Swap with", s.Trading.Count == 1 ? s.Trading[0].Name : $"{s.Trading.Count}") : Say($"Coloque {count} aquí");
             case TouchOver.Slot:
                 if (_boxIndex == _hand[0].Box && over.Index == _hand[0].Slot) return Say("Put back");
-                return EntryAt(over.Index) is { } there ? new("Swap with", NameOf(there)) : Say($"Row {over.Index / Columns + 1}, slot {over.Index % Columns + 1}");
+                return EntryAt(over.Index) is { } there ? new("Swap with", NameOf(there)) : Say($"Fila {over.Index / Columns + 1}, espacio {over.Index % Columns + 1}");
             default: return Say("Put back");
         }
 
@@ -281,7 +281,7 @@ public sealed partial class BankPage
         try
         {
             var places = BankPlacement.FromCursor(ids, box, 0, _bank.GetAll());
-            if (places.Count < ids.Count) { PutBack(ids.Count == 1 ? $"{Capital(BoxWord(box))} is full." : $"{Capital(BoxWord(box))} has no room for {ids.Count}."); return; }
+            if (places.Count < ids.Count) { PutBack(ids.Count == 1 ? $"{Capital(BoxWord(box))} está lleno." : $"{Capital(BoxWord(box))} no tiene espacio para {ids.Count}."); return; }
             _bank.Place(places);
             _selectedSlot = places[0].Slot;
         }

@@ -123,8 +123,8 @@ public sealed partial class PokewalkerEditor : IPadHandler
         var course = _state.Courses[_cursor - PokewalkerPaint.FirstCourseItem];
         var catches = course.Encounters.Count > 0 ? string.Join(", ", course.Encounters) : "No catches listed";
         if (!course.AvailableForLanguage && !course.Unlocked)
-            return $"{course.Name}: your game's language never received this course. {catches}.";
-        return $"{course.Name}{(course.IsSpecial ? " (event course)" : "")}: {catches}. A {(course.Unlocked ? "locks" : "opens")} it.";
+            return $"{course.Name}: el idioma de tu juego nunca recibió este curso. {catches}.";
+        return $"{course.Name}{(course.IsSpecial ? " (event course)" : "")}: {catches}. Un {(course.Unlocked ? "locks" : "opens")} eso.";
     }
 
     private SKImage? Art(PokewalkerPokemon mon)
@@ -219,20 +219,20 @@ public sealed partial class PokewalkerEditor : IPadHandler
                     await WriteAsync(s =>
                     {
                         var after = PokewalkerService.SetCounters(s, isSteps ? (uint)v : steps, isSteps ? watts : (uint)v);
-                        return $"Pokéwalker: {Number(after.Steps)} steps, {Number(after.Watts)} watts.";
+                        return $"Pokéwalker: {Number(after.Steps)} pasos, {Number(after.Watts)} vatios.";
                     });
                     break;
                 }
                 case PokewalkerPaint.UnlockAllItem:
                     await WriteAsync(s =>
-                        $"{PokewalkerService.UnlockAll(s).Courses.Count(c => c.Unlocked)} courses open.");
+                        $"{PokewalkerService.UnlockAll(s).Courses.Count(c => c.Unlocked)} cursos abiertos.");
                     break;
                 default:
                 {
                     var course = _state.Courses[_cursor - PokewalkerPaint.FirstCourseItem];
                     if (!course.AvailableForLanguage && !course.Unlocked)
                     {
-                        _status = $"{course.Name} never reached your game's language, so it stays locked.";
+                        _status = $"{course.Name} nunca alcanzó el idioma de tu juego, por lo que permanece bloqueado.";
                         Invalidate();
                         return;
                     }

@@ -47,7 +47,7 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
         if (_data.Length < ExpansionFormat.FileSize)
             throw new InvalidDataException("The save is smaller than a GBA flash dump.");
         _profile = profile ?? ExpansionFormat.LooksLike(_data)
-            ?? throw new InvalidDataException("These bytes are not a pokeemerald-expansion save the engine can prove.");
+            ?? throw new InvalidDataException("Estos bytes no son una expansión de Pokémon Esmeralda, salvo que el motor pueda demostrarlo.");
         _tables = _profile.TableData;
         _sections = ExpansionFormat.SectionOffsets(_data);
         _saveBlock1 = ExpansionFormat.ReadBlock(
@@ -71,10 +71,10 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
     {
         // Only the game's own ROM has its base stats and growth.
         if (!_tables.IsNamedSpecies(mon.Species))
-            throw ExpansionMon.Unproven($"{_tables.SpeciesName(mon.Species)}'s level, EVs and IVs");
+            throw ExpansionMon.Unproven($"Nivel de {_tables.SpeciesName(mon.Species)}, EV y IV");
         // Its base stats are the game's own, so its party stats can't be computed here.
         if (TeamRocket && !mon.StoredStatsMatchTables)
-            throw new NotSupportedException($"This game changed {_tables.SpeciesName(mon.Species)}'s stats. Move it to a box, then edit it there.");
+            throw new NotSupportedException($"Este juego cambió las estadísticas de {_tables.SpeciesName(mon.Species)}. Muévalo a un cuadro y luego edítelo allí.");
     }
 
     /// <summary>A boxed Team Rocket Edition record entering the party would need stats from base
@@ -82,11 +82,11 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
     private void RequireWithdrawProof(ExpansionMon? boxed, int fromBox, int toBox)
     {
         if (boxed is { IsEmpty: false } && fromBox >= 0 && toBox == -1 && !_tables.IsNamedSpecies(boxed.Species))
-            throw HackRefusal.Because("PKForge can't take this Pokémon out of its box. Do it in the game.",
-                $"Only the game's own ROM has the base stats of {_tables.SpeciesName(boxed.Species)}.");
+            throw HackRefusal.Because("PKForge no puede sacar este Pokémon de su caja. Hazlo en el juego.",
+                $"Sólo la ROM propia del juego tiene las estadísticas base de {_tables.SpeciesName(boxed.Species)}.");
         if (TeamRocket && fromBox >= 0 && toBox == -1)
-            throw HackRefusal.Because("PKForge can't take this Pokémon out of its box. Do it in the game.",
-                "This game changed some species' base stats, so its party stats cannot be computed.");
+            throw HackRefusal.Because("PKForge no puede sacar este Pokémon de su caja. Hazlo en el juego.",
+                "Este juego cambió las estadísticas base de algunas especies, por lo que las estadísticas de su grupo no se pueden calcular.");
     }
 
     public SaveSnapshot Snapshot => BuildSnapshot(_displayName);
@@ -195,7 +195,7 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
                 throw new InvalidOperationException("An empty slot needs a species before it can be edited.");
             var romSpecies = _tables.SpeciesFromNational(requested);
             if (romSpecies <= 0)
-                throw HackRefusal.Because("This Pokémon isn't in this game.", $"Species {requested} is not in the expansion species table.");
+                throw HackRefusal.Because("This Pokémon isn't in this game.", $"La especie {requested} no está en la tabla de especies de expansión.");
             mon.SetSpecies(romSpecies);
             var trainer = GetTrainer();
             mon.InitializeHeader((uint)((trainer.SID << 16) | (trainer.TID & 0xFFFF)), trainer.Name);
@@ -670,7 +670,7 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
         mon.Commit();
         if (box == -1) CommitPartySection();
         else CommitStorageRange(RecordOffset(box, slot), _profile.BoxMonSize);
-        return new GenerationOutcome(true, $"{mon.Nickname} now belongs to {name}.");
+        return new GenerationOutcome(true, $"{mon.Nickname} ahora pertenece a {name}.");
     }
 
     public IReadOnlyList<int> GetMissingSpecies() => [];
@@ -680,7 +680,7 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
     public bool IsDexSpecies(int species) => false;
     public DexProgress GetDexProgress() => new(0, 0, 0);
     public void SetDexEntry(int species, bool seen, bool caught) =>
-        throw NotYet("The Pokédex editor (the expansion's dex arrays are build-dependent and not proven for this save)");
+        throw NotYet("El editor Pokédex (las matrices dex de la expansión dependen de la compilación y no están probadas para este guardado)");
 
     // ── Unsupported bulk / bank surfaces ──
 
@@ -734,7 +734,7 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
     public IReadOnlyList<BagPouch> GetBag() => [];
     public IReadOnlyList<int> GetPouchLegalItems(string pouchName) => [];
     public int SetItemCount(string pouchName, int itemId, int count) =>
-        throw NotYet("The bag editor (the expansion's pocket layout is not proven for this save)");
+        throw NotYet("El editor de bolsas (el diseño de los bolsillos de la expansión no se muestra para este guardado)");
 
     public IReadOnlyList<CountedEntry> GetPokeBeans() => [];
     public int SetPokeBeanCount(int index, int count) => 0;
@@ -866,7 +866,7 @@ internal sealed class ExpansionEngineSession : ISaveEngineSession
     public void Dispose() => _disposed = true;
 
     private static NotSupportedException NotYet(string what) =>
-        HackRefusal.NotYet($"{what} is not available for pokeemerald-expansion saves.");
+        HackRefusal.NotYet($"{what} no está disponible para guardar en la expansión Pokeemerald.");
 
     private static string NatureName(int nature) => nature switch
     {

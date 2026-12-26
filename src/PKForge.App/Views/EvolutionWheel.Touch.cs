@@ -114,7 +114,7 @@ internal sealed partial class EvolutionWheel
         var (y0, y1) = (p.Height - 48, p.Height - 6);
         static float Lean(float x, float y, float top) => x - (y - top) * 0.17f;
         var split = 575 + MathF.Round(a.P.Width - TouchPage.Wide) * 0.5f;
-        a.Button(TouchPage.Band(y => Lean(352, y, y0), y => Lean(split - 2, y, y0), y0, y1), _ways.Count > 1 ? $"All {_ways.Count} ways" : "What hits it", _ways.Count > 1 ? "art_stats" : "art_battleprep", () => Meant(() => ShowAll(true)), size: 24);
+        a.Button(TouchPage.Band(y => Lean(352, y, y0), y => Lean(split - 2, y, y0), y0, y1), _ways.Count > 1 ? $"Todas las {_ways.Count} formas" : "What hits it", _ways.Count > 1 ? "art_stats" : "art_battleprep", () => Meant(() => ShowAll(true)), size: 24);
         var can = way.Best.CanGo;
         a.Button(TouchPage.Band(y => Lean(split + 3, y, y0), _ => p.Width + 1, y0, y1), "Evolve", "px_evolve", can ? () => Meant(Evolve) : null, can ? TouchLook.Lit : TouchLook.Off, 24);
         return true;
@@ -424,7 +424,7 @@ internal sealed partial class EvolutionWheel
             d.Text(ChipArt.Fit(move.Name, end - x - 6), x, y + 10, On(look.Top!.Value), shade: ShadeOn(look.Top!.Value));
             y += 21;
         }
-        if (shown < way.Moves.Count) d.Text($"and {way.Moves.Count - shown} more", Strip(y, 18, dark), y + 10, Soft, shade: t.Shade);
+        if (shown < way.Moves.Count) d.Text($"y {way.Moves.Count - shown} más", Strip(y, 18, dark), y + 10, Soft, shade: t.Shade);
     }
 
     private void TouchNumbers(TouchArt a, EvolutionOption way)
@@ -470,7 +470,7 @@ internal sealed partial class EvolutionWheel
             });
             return;
         }
-        a.Title($"{_ways.Count} ways", 66, 130);
+        a.Title($"{_ways.Count} formas", 66, 130);
         var numbers = Numbers();
         var (left, right) = (70f, p.Width - 6);
         var last = right - TouchList.ThumbRoom - 28;
@@ -554,7 +554,7 @@ internal sealed partial class EvolutionWheel
         }
         a.Back(() => Meant(Undo));
         var (y0, y1) = (p.Height - 48, p.Height - 6);
-        var word = _place == Without ? lesson.Full ? "Keep all four" : "Go without it" : Under is { } known ? $"Forget {known.Name}" : $"Learn {offer.Name}";
+        var word = _place == Without ? lesson.Full ? "Keep all four" : "Go without it" : Under is { } known ? $"Olvídate de {known.Name}" : $"Aprende {offer.Name}";
         var left = Edge(Near, NearRows, MathF.Min(y0, 331)) + 12;
         var (_, size) = TouchArt.Sized(word, p.Width - left - 60);
         a.Button(TouchPage.Band(y => left - (y - y0) * 0.35f, _ => p.Width - 5, y0, y1), word, null, () => Meant(Settle), TouchLook.Lit, size);

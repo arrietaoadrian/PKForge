@@ -32,7 +32,7 @@ public static class PokeBeansEditor
             {
                 var filling = choice.StartsWith("Fill", StringComparison.Ordinal);
                 var verb = filling ? "Fill" : "Clear";
-                var confirmed = await PadMenu.ConfirmAsync(host, $"{verb} all beans?",
+                var confirmed = await PadMenu.ConfirmAsync(host, $"¿{verb} todos los frijoles?",
                     filling ? "255 of each." : "Restore points can undo it.",
                     filling ? "Fill" : "Clear");
                 if (!confirmed) continue;

@@ -22,8 +22,8 @@ public static class HardcoreMode
 
     /// <summary>The settings-screen explanation; the HaX-mode relationship is stated, not implied.</summary>
     public const string SettingExplanation =
-        "You can move Pokémon, restore points and export. " +
-        "You can't edit, create or copy a Pokémon.";
+        "Puedes mover Pokémon, restaurar puntos y exportar. " +
+        "No puedes editar, crear ni copiar un Pokémon.";
 
     public static bool IsOn => Preferences.Default.Get(Key, false);
 
@@ -33,7 +33,7 @@ public static class HardcoreMode
     public static SaveGuard Guard => SaveGuard.For(IsOn);
 
     /// <summary>The status a blocked action shows, e.g. "Hardcore mode blocks duplication."</summary>
-    public static string StatusFor(SaveAction action) => $"Hardcore mode blocks {Describe(action)}.";
+    public static string StatusFor(SaveAction action) => $"El modo extremo bloquea {Describe(action)}.";
 
     /// <summary>
     /// True when Hardcore mode forbids <paramref name="action"/>; <paramref name="status"/>

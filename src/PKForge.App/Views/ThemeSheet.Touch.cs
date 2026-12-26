@@ -43,7 +43,7 @@ internal sealed class ThemeSheet : TouchOverlay
     {
         var theme = _themes[index];
         if (RewardGate.IsUnlocked(theme)) { End(theme); return; }
-        _told = "Locked · " + (RewardGate.Requirement(theme.RewardKey) ?? "an achievement opens it.");
+        _told = "Bloqueado · " + (RewardGate.Requirement(theme.RewardKey) ?? "an achievement opens it.");
         Refresh();
     }
 

@@ -166,7 +166,7 @@ public static class EntralinkService
     public static EntralinkState UnlockAllMissions(ISaveEngineSession session)
     {
         if (Require(session) is not SAV5B2W2 b2w2)
-            throw new NotSupportedException("Funfest missions to unlock exist only in Black 2 and White 2.");
+            throw new NotSupportedException("Las misiones Funfest para desbloquear solo existen en Black 2 y White 2.");
         b2w2.Festa.UnlockAllFunfestMissions();
         return GetState(session);
     }
@@ -176,7 +176,7 @@ public static class EntralinkService
     {
         var power = (PassPower5)value;
         if (!Enum.IsDefined(power))
-            return $"Unknown ({value})";
+            return $"Desconocido ({value})";
         if (power == PassPower5.None)
             return "None";
         var name = power.ToString();
@@ -196,7 +196,7 @@ public static class EntralinkService
             "PP" => "PP Restoring",
             var other => other,
         };
-        return $"{words} Power {suffix}".TrimEnd();
+        return $"{words} Energía {suffix}".TrimEnd();
     }
 
     private static string Pretty(string pascal) =>
@@ -208,5 +208,5 @@ public static class EntralinkService
         session is SaveEngineSession engine ? engine.SaveFile as SAV5 : null;
 
     private static SAV5 Require(ISaveEngineSession session) =>
-        TryGetSave(session) ?? throw new NotSupportedException("The Entralink exists only in Black, White, Black 2 and White 2.");
+        TryGetSave(session) ?? throw new NotSupportedException("El Entralink existe sólo en Negro, Blanco, Negro 2 y Blanco 2.");
 }

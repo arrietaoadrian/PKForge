@@ -56,8 +56,8 @@ public sealed partial class SaveCard(IReadOnlyList<DetectedSave> saves) : Observ
                 var trainers = Saves.Select(s => s.TrainerName).Where(t => !string.IsNullOrEmpty(t)).Distinct().ToArray();
                 return trainers.Length switch
                 {
-                    0 => $"{Saves.Count} saves",
-                    1 => $"{trainers[0]} · {Saves.Count} saves",
+                    0 => $"{Saves.Count} guarda",
+                    1 => $"{trainers[0]} · {Saves.Count} guardados",
                     2 => $"{trainers[0]}, {trainers[1]}",
                     _ => $"{trainers[0]}, {trainers[1]} +{trainers.Length - 2}",
                 };
@@ -108,7 +108,7 @@ public static class SaveDescriptions
     public static string GroupDetail(IReadOnlyList<DetectedSave> saves)
     {
         var emulators = saves.Select(s => EmulatorName(s.Emulator)).Distinct().ToArray();
-        var parts = new List<string> { emulators.Length <= 2 ? string.Join(", ", emulators) : $"{emulators.Length} emulators" };
+        var parts = new List<string> { emulators.Length <= 2 ? string.Join(", ", emulators) : $"{emulators.Length} emuladores" };
         if (saves.Max(s => s.LastModified) is { } latest) parts.Add(Day(latest));
         return string.Join(" · ", parts);
     }
@@ -222,7 +222,7 @@ public partial class SavePickerViewModel : ObservableObject
 
     /// <summary>Copyable evidence for folder grants, traversal, candidate bytes and parser outcomes.</summary>
     public string ScanReport => _scanDiagnostics.Count == 0
-        ? "No diagnostic scan has run yet. Use Rescan games, then open Scan report again."
+        ? "Aún no se ha realizado ningún análisis de diagnóstico. Utilice Volver a escanear juegos y luego abra nuevamente el informe de escaneo."
         : string.Join("\n", _scanDiagnostics);
 
     [ObservableProperty] private string _status = "Link an emulator's storage to begin.";
@@ -254,7 +254,7 @@ public partial class SavePickerViewModel : ObservableObject
     public bool ReleaseIfStuck()
     {
         if (!IsBusy || DateTimeOffset.Now - _busySince < StuckAfter) return false;
-        _scanDiagnostics.Add($"RELEASED a busy state left by {_busyWith} since {_busySince:O}");
+        _scanDiagnostics.Add($"LIBERADO un estado ocupado dejado por {_busyWith} desde {_busySince:O}");
         IsBusy = false;
         return true;
     }
@@ -341,8 +341,8 @@ public partial class SavePickerViewModel : ObservableObject
             _rejectedCandidates.Clear();
             _savesPerRoot.Clear();
             _scanDiagnostics.Clear();
-            _scanDiagnostics.Add($"PKForge scan report · {DateTimeOffset.Now:O}");
-            _scanDiagnostics.Add($"Linked roots: {roots.Count}");
+            _scanDiagnostics.Add($"Informe de escaneo de PKForge · {DateTimeOffset.Now:O}");
+            _scanDiagnostics.Add($"Raíces vinculadas: {roots.Count}");
             // Off the screen's thread from one folder to the next: the tiles of the last shelf are being made on it.
             var told = new Progress<string>(text =>
             {
@@ -358,11 +358,11 @@ public partial class SavePickerViewModel : ObservableObject
             foreach (var (root, result, error) in read)
             {
                 _scanDiagnostics.Add(string.Empty);
-                _scanDiagnostics.Add($"ROOT kind={root.Kind} name={root.DisplayName}");
-                _scanDiagnostics.Add($"TREE URI {root.TreeId}");
+                _scanDiagnostics.Add($"Tipo RAÍZ={root.Kind} nombre={root.DisplayName}");
+                _scanDiagnostics.Add($"URI del ÁRBOL {root.TreeId}");
                 if (result is null)
                 {
-                    _scanDiagnostics.Add($"ROOT FAILED {error}");
+                    _scanDiagnostics.Add($"ERROR DE RAÍZ {error}");
                     continue;
                 }
                 filesSeen += result.FilesSeen;
@@ -370,7 +370,7 @@ public partial class SavePickerViewModel : ObservableObject
                     _scanDiagnostics.AddRange(diagnostics);
                 foreach (var rejected in result.RejectedCandidates)
                     _rejectedCandidates.Add($"{root.Kind}: {rejected}");
-                _scanDiagnostics.Add($"RESULT files={result.FilesSeen} saves={result.Saves.Count} rejected={result.RejectedCandidates.Count}");
+                _scanDiagnostics.Add($"Archivos RESULTADO={result.FilesSeen} guardados={result.Saves.Count} rechazados={result.RejectedCandidates.Count}");
                 foreach (var save in result.Saves)
                     AddSave(save, root.TreeId);
             }
@@ -380,26 +380,26 @@ public partial class SavePickerViewModel : ObservableObject
             ShowFound(found);
             _lastShelfKept = _lastShelfKept.ContinueWith(_ => LastShelf.Save(LastShelfPath, AndroidEmulatorScanner.InstallEpoch, found),
                 CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
-            AppLog.Info("scan", $"{roots.Count} linked folder(s): {Saves.Count} save(s), {filesSeen} file(s) scanned, {_rejectedCandidates.Count} rejected");
+            AppLog.Info("scan", $"{roots.Count} carpeta(s) vinculada(s): {Saves.Count} guardado(s), {filesSeen} archivo(s) escaneado(s), {_rejectedCandidates.Count} rechazado");
             // The National Pokédex takes in every game on the shelf: each dex was read by the scan
             // itself (and is cached with it), so this is a merge in the background, nothing reopened.
             IPlatformApplication.Current?.Services.GetService<NationalDexService>()?.ObserveScan([.. Saves]);
             AchievementService.Current?.ObserveShelf([.. Saves]);
             // Copies set aside are said every time, with where they went: nothing found is ever silently dropped.
             var copies = HiddenSaves.Count(save => save.IsCopy);
-            var aside = copies == 0 ? "" : $" {copies} backup {(copies == 1 ? "copy is" : "copies are")} set aside in Saves.";
+            var aside = copies == 0 ? "" : $" {copies} copia de seguridad {(copies == 1 ? "copy is" : "copies are")} reservada en Guardados.";
             // Said as a notice only when the number changed: at every launch it would be noise.
             if (copies != Preferences.Default.Get(CopiesNoticedKey, 0))
             {
                 Preferences.Default.Set(CopiesNoticedKey, copies);
-                if (copies > 0) NoticeRaised?.Invoke($"{copies} backup {(copies == 1 ? "copy" : "copies")} set aside in Saves.");
+                if (copies > 0) NoticeRaised?.Invoke($"{copies} copia de seguridad {(copies == 1 ? "copy" : "copies")} reservada en Guardados.");
             }
             PerfTrace.Log("scan.total", scanWatch);
             if (!_shelfReadyLogged) { _shelfReadyLogged = true; PerfTrace.SinceProcessStart("start.shelf-ready"); }
             Status = (Saves.Count == 0
-                ? (filesSeen == 0 ? "No games found." : $"No games found in {Words.Count(filesSeen, "file")}.") + (_rejectedCandidates.Count == 0 ? ""
-                    : $" {_rejectedCandidates.Count} looked like {(_rejectedCandidates.Count == 1 ? "a save" : "saves")} but couldn't be read.")
-                : $"{Words.Count(Saves.Count, "save")} on the shelf, from {Words.Count(filesSeen, "file")}.") + aside;
+                ? (filesSeen == 0 ? "No games found." : $"No se encontraron juegos en {Words.Count(filesSeen, "file")}.") + (_rejectedCandidates.Count == 0 ? ""
+                    : $" {_rejectedCandidates.Count} se parecía a {(_rejectedCandidates.Count == 1 ? "a save" : "saves")} pero no se podía leer.")
+                : $"{Words.Count(Saves.Count, "save")} en el estante, de {Words.Count(filesSeen, "file")}.") + aside;
         }
         finally
         {
@@ -428,12 +428,12 @@ public partial class SavePickerViewModel : ObservableObject
         foreach (var root in roots)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            told.Report($"Scanning {SaveDescriptions.EmulatorName(root.Kind)} · {root.DisplayName}…");
+            told.Report($"Escaneando {SaveDescriptions.EmulatorName(root.Kind)} · {root.DisplayName}…");
             try { read.Add((root, await _detection.ScanAsync(root.TreeId, root.Kind).ConfigureAwait(false), null)); }
             catch (Exception error)
             {
                 read.Add((root, null, error));
-                told.Report($"Scan of {SaveDescriptions.EmulatorName(root.Kind)} failed. {Domain.ErrorText.Plain(error)}");
+                told.Report($"Error en el análisis de {SaveDescriptions.EmulatorName(root.Kind)}. {Domain.ErrorText.Plain(error)}");
             }
             PerfTrace.Log($"scan.root[{root.Kind}]", watch);
         }
@@ -461,7 +461,7 @@ public partial class SavePickerViewModel : ObservableObject
             ShowFound(last);
             PerfTrace.SinceProcessStart("start.last-shelf");
         }
-        catch (Exception error) when (error is not OutOfMemoryException) { AppLog.Warn("scan", $"The last shelf could not be shown: {error.Message}"); }
+        catch (Exception error) when (error is not OutOfMemoryException) { AppLog.Warn("scan", $"No se pudo mostrar el último estante: {error.Message}"); }
     }
 
     /// <summary>Puts what a scan found on the shelf, all at once, with the cursor where it was.</summary>
@@ -605,7 +605,7 @@ public partial class SavePickerViewModel : ObservableObject
             if (document is null) { Status = "Canceled."; return; }
             var (go, trainer) = await whichTrainer(document.DocumentId);
             if (!go) { Status = "Canceled."; return; }
-            Status = $"Linking {document.DisplayName}…";
+            Status = $"Vinculando {document.DisplayName}…";
             await WritesDoneAsync();
             var chosen = trainer is { } number ? document with { DisplayName = SaveIdentityRules.TrainerChoice(number).Label } : document;
             await Task.Run(async () => await _sessions.OpenAsync(chosen));
@@ -620,9 +620,9 @@ public partial class SavePickerViewModel : ObservableObject
         {
             // Release builds shorten framework messages to resource keys; the full error goes
             // to the copyable scan report so a player can send it.
-            _scanDiagnostics.Add($"OPEN FAILED (single file) {error}");
+            _scanDiagnostics.Add($"FALLO DE APERTURA (archivo único) {error}");
             AppLog.Error("open", "Linking a single save file failed", error);
-            Status = $"Could not link this save. {Domain.ErrorText.Plain(error)}";
+            Status = $"No se pudo vincular este guardado. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {
@@ -696,7 +696,7 @@ public partial class SavePickerViewModel : ObservableObject
         try { folder = await PickRootAsync(kind); }
         catch (InvalidOperationException error)
         {
-            AppLog.Error("link", $"The folder of {kind} could not be asked for", error);
+            AppLog.Error("link", $"No se pudo solicitar la carpeta de {kind}", error);
             NoticeRaised?.Invoke(Domain.ErrorText.Plain(error));
             return;
         }
@@ -712,21 +712,21 @@ public partial class SavePickerViewModel : ObservableObject
             var copies = _detected.Count(kept => kept.Save.IsCopy && kept.Save.DocumentId.StartsWith(folder.TreeId, StringComparison.Ordinal));
             // How many of those the shelf set aside, said as a number: the shelf shows fewer cartridges than "found".
             var aside = HiddenSaves.Count(save => save.IsCopy && save.DocumentId.StartsWith(folder.TreeId, StringComparison.Ordinal));
-            LinkReported?.Invoke($"{emulator} linked",
-                $"Found {found} Pokémon save{(found == 1 ? "" : "s")} in {folder.DisplayName}."
+            LinkReported?.Invoke($"{emulator} vinculado",
+                $"Encontré {found} Pokémon guardados{(found == 1 ? "" : "s")} en {folder.DisplayName}."
                 + (aside == 0 ? ""
-                    : $" {aside} backup {(aside == 1 ? "copy is" : "copies are")} not on Home"
-                        + ": find them in Saves."));
+                    : $" {aside} copia de seguridad {(aside == 1 ? "copy is" : "copies are")} no está en Inicio"
+                        + ": encuéntralos en Guardados."));
             return;
         }
         var rejected = _rejectedCandidates.Count(r => r.StartsWith($"{kind}:", StringComparison.Ordinal));
-        LinkReported?.Invoke($"No saves found in {folder.DisplayName}",
-            (rejected > 0 ? $"{Words.Count(rejected, "file")} looked like {(rejected == 1 ? "a save" : "saves")} but couldn't be read. " : "")
+        LinkReported?.Invoke($"No se encontraron partidas guardadas en {folder.DisplayName}",
+            (rejected > 0 ? $"{Words.Count(rejected, "file")} se parecía a {(rejected == 1 ? "a save" : "saves")} pero no se podía leer. " : "")
             + WhereToPoint(kind));
     }
 
     /// <summary>Which folder to pick, per emulator, for the "nothing found" message.</summary>
-    private static string WhereToPoint(EmulatorKind kind) => $"Folder to choose: {Views.AddGamesPage.FolderOf(kind)}";
+    private static string WhereToPoint(EmulatorKind kind) => $"Carpeta a elegir: {Views.AddGamesPage.FolderOf(kind)}";
 
     /// <summary>
     /// The last edit of the open save is written before its file is read again or another save takes its place.
@@ -741,9 +741,9 @@ public partial class SavePickerViewModel : ObservableObject
         if (IsBusy) return;
         try
         {
-            _busyWith = $"opening {save.GameLabel}";
+            _busyWith = $"abriendo {save.GameLabel}";
             IsBusy = true;
-            Status = $"Opening {save.GameLabel}…";
+            Status = $"Abriendo {save.GameLabel}…";
             // EngineHint carries the chosen game (FireRed vs LeafGreen), never the custom
             // name; the session service reads the chosen engine route from the store.
             await WritesDoneAsync();
@@ -757,14 +757,14 @@ public partial class SavePickerViewModel : ObservableObject
             _boxBrowser.RefreshFromCurrentSession();
             PerfTrace.Log("open.refresh-snapshot", syncWatch);
             OpenedSave = true;
-            AppLog.Info("open", $"Opened {save.GameLabel} ({save.Emulator}, gen {save.Generation})");
+            AppLog.Info("open", $"Abierto {save.GameLabel} ({save.Emulator}, generación {save.Generation})");
             Status = "Opened.";
         }
         catch (Exception error)
         {
-            _scanDiagnostics.Add($"OPEN FAILED {save.FileName} {error}");
-            AppLog.Error("open", $"Opening {save.GameLabel} ({save.Emulator}, {save.FileName}) failed", error);
-            Status = $"Could not open this save. {Domain.ErrorText.Plain(error)}";
+            _scanDiagnostics.Add($"ERROR DE APERTURA {save.FileName} {error}");
+            AppLog.Error("open", $"Error al abrir {save.GameLabel} ({save.Emulator}, {save.FileName})", error);
+            Status = $"No se pudo abrir este guardado. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {

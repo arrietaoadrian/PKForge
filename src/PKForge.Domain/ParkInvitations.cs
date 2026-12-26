@@ -47,8 +47,8 @@ public static class ParkInvitations
     public static string? Arrival<T>(ParkInvitation<T> invitation, Func<T, string> name) => invitation.Joined.Count switch
     {
         0 => null,
-        1 => $"{name(invitation.Joined[0])} now lives in the Poképark.",
-        var count => $"{count} Pokémon now live in the Poképark.",
+        1 => $"{name(invitation.Joined[0])} ahora vive en el Poképarque.",
+        var count => $"{count} Pokémon ahora viven en el Poképarque.",
     };
 
     /// <summary>Who did not, and why; null when everybody sent moved in.</summary>
@@ -56,13 +56,13 @@ public static class ParkInvitations
     {
         var lines = new List<string>();
         if (invitation.AlreadyThere > 0)
-            lines.Add(invitation.AlreadyThere == 1 ? "1 was already in the Poképark." : $"{invitation.AlreadyThere} were already in the Poképark.");
+            lines.Add(invitation.AlreadyThere == 1 ? "1 was already in the Poképark." : $"{invitation.AlreadyThere} ya estaban en el Poképarque.");
         if (invitation.Eggs > 0)
-            lines.Add(invitation.Eggs == 1 ? "1 Egg can go once it hatches." : $"{invitation.Eggs} Eggs can go once they hatch.");
+            lines.Add(invitation.Eggs == 1 ? "1 Egg can go once it hatches." : $"{invitation.Eggs} Los huevos pueden desaparecer una vez que eclosionan.");
         if (invitation.NoRoom > 0)
-            lines.Add(invitation.NoRoom == 1 ? "The park is full: 1 found no room." : $"The park is full: {invitation.NoRoom} found no room.");
+            lines.Add(invitation.NoRoom == 1 ? "The park is full: 1 found no room." : $"El parque está lleno: {invitation.NoRoom} no encontró sitio.");
         if (invitation.Unreadable > 0)
-            lines.Add(invitation.Unreadable == 1 ? "1 could not be read." : $"{invitation.Unreadable} could not be read.");
+            lines.Add(invitation.Unreadable == 1 ? "1 could not be read." : $"{invitation.Unreadable} no se pudo leer.");
         return lines.Count == 0 ? null : string.Join(' ', lines);
     }
 }

@@ -51,7 +51,7 @@ public sealed class TransferService(
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
-            AppLog.Error("transfer", $"{game} could not be read", error);
+            AppLog.Error("transfer", $"{game} no se pudo leer", error);
             return new TransferCheck(null, ErrorText.Plain(error), null);
         }
         finally { _reading.Release(); }
@@ -71,14 +71,14 @@ public sealed class TransferService(
         ArgumentNullException.ThrowIfNull(target);
         using var session = await copier.OpenAsync(target, cancellationToken).ConfigureAwait(false);
         var snapshot = session.Snapshot;
-        if (rooms.Count < items.Count) return ($"{target.GameLabel} has room for {rooms.Count} of {items.Count} Pokémon.", []);
+        if (rooms.Count < items.Count) return ($"{target.GameLabel} tiene espacio para {rooms.Count} de {items.Count} Pokémon.", []);
         var failed = BankTransfers.ImportAll(session, items, rooms, out var refusal);
         if (failed >= 0)
         {
             var item = items[failed];
             return (refusal is null
                 ? Refusal(item.Data, item.Nickname, snapshot, target.GameLabel, item.Format)
-                : $"{item.Nickname} can't go to {target.GameLabel}. {refusal}", []);
+                : $"{item.Nickname} no puede ir a {target.GameLabel}. {refusal}", []);
         }
         var packing = session.PackListBoxes();
         cancellationToken.ThrowIfCancellationRequested();
@@ -123,6 +123,6 @@ public sealed class TransferService(
     /// <summary>Why the entity cannot enter the target (the species or file names itself), else the generic refusal.</summary>
     internal static string Refusal(ReadOnlyMemory<byte> entityBytes, string nickname, SaveSnapshot snapshot, string targetLabel, string? format = null) =>
         TransferCompatibility.ExplainRefusal(entityBytes.ToArray(), nickname, snapshot.Format, snapshot.Generation, targetLabel, format)
-            ?? $"{nickname} can't go to {targetLabel}: PKForge can't convert it for that game.";
+            ?? $"{nickname} no puede ir a {targetLabel}: PKForge no puede convertirlo para ese juego.";
 
 }

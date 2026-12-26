@@ -98,7 +98,7 @@ internal sealed partial class HallTour
         var (history, reading) = (stop.History, stop.Hall.Reading);
         if (!stop.Parted)
         {
-            var parts = new[] { history.DayOf(won), history.Count > 1 ? $"{won + 1} of {history.Count}" : "" };
+            var parts = new[] { history.DayOf(won), history.Count > 1 ? $"{won + 1} de {history.Count}" : "" };
             return (history.TitleOf(won), string.Join(" · ", parts.Where(p => p.Length > 0)));
         }
         if (reading.Unknown) return (stop.Hall.Party.Count > 0 ? "Party today" : "", "");
@@ -108,7 +108,7 @@ internal sealed partial class HallTour
         return ("Champion", detail == party && party.Length > 0 ? "Party today" : detail);
     }
 
-    private static string FirstClear(MuseumReading reading) => reading.FirstClearDate is { } day ? Day(day) : reading.FirstClearPlayTime is { } time ? $"{time} played" : "";
+    private static string FirstClear(MuseumReading reading) => reading.FirstClearDate is { } day ? Day(day) : reading.FirstClearPlayTime is { } time ? $"{time} jugado" : "";
 
     private void Words(GiftCloth g, int at, int won, int chosen, float alpha = 1)
     {
@@ -157,7 +157,7 @@ internal sealed partial class HallTour
         for (var k = 0; k < Math.Min(list.Count, most); k++)
         {
             var (left, line) = (14 + k % columns * wide, y + 16 + k / columns * 12.5f);
-            if (k == most - 1 && list.Count > most) { g.Text(left, line, $"and {list.Count - most + 1} more", Label); break; }
+            if (k == most - 1 && list.Count > most) { g.Text(left, line, $"y {list.Count - most + 1} más", Label); break; }
             var value = Museum.Count(list[k].Value);
             g.Text(left, line, GiftCloth.Cut($"{list[k].Facility} · {list[k].Label}", wide - 26 - GiftCloth.Wide(value)), Label);
             g.Text(left + wide - 16, line, value, White, align: SKTextAlign.Right);
@@ -177,7 +177,7 @@ internal sealed partial class HallTour
         return facts;
     }
 
-    private static string Crowned(MuseumHall hall) => hall.Champions > 1 ? $"{Museum.Count(hall.Champions)} times" : hall.IsChampion ? "Yes" : "Not yet";
+    private static string Crowned(MuseumHall hall) => hall.Champions > 1 ? $"{Museum.Count(hall.Champions)} veces" : hall.IsChampion ? "Yes" : "Not yet";
 
     private static void Sex(GiftCloth g, MuseumHall hall, float x, float y)
     {
@@ -569,7 +569,7 @@ internal sealed partial class HallTour
         var chosen = (int)MathF.Round(pos);
         var stopNow = _stops[chosen];
         g.Text(Math.Clamp(PeakAt(g, chosen, pos), 26, g.W - 26), foot - HighOf(chosen) - 11, stopNow.Time, White, align: SKTextAlign.Center, shade: stopNow.Country.Hour.Top);
-        var end = g.Text(14, 17, _stops.Count == 1 ? "1 save" : $"{_stops.Count} saves", White, 6);
+        var end = g.Text(14, 17, _stops.Count == 1 ? "1 save" : $"{_stops.Count} guarda", White, 6);
         var totals = _totals;
         var gap = Math.Min(60, (g.W - 14 - end - totals.Sum(t => GiftCloth.Wide(t.What) + 6 + GiftCloth.Wide(t.Value))) / totals.Count);
         for (var k = totals.Count - 1; k >= 0; k--)

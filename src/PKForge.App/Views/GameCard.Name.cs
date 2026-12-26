@@ -71,11 +71,11 @@ internal sealed partial class GameCard
         var up = Up(a);
         var y = 22.5f + up;
         PaintHead(a, k, "", doors: false);
-        var count = $"{typed.Length} of {LongestName}";
+        var count = $"{typed.Length} de {LongestName}";
         var width = a.Page.Width;
         a.Say(count, width - 12, y, Mix(T.Ink, T.GlossTop, .1f), SKTextAlign.Right, 16, Under);
         var x = k - 10 + Dial.E(23 + up) + 55;
-        var room = width - 24 - ChipArt.Measure($"{LongestName} of {LongestName}", 16) - x;
+        var room = width - 24 - ChipArt.Measure($"{LongestName} de {LongestName}", 16) - x;
         var size = DialShapes.SizeFor(typed, room, 28);
         typed = ChipArt.Fit(typed, room, size);
         if (_typing is { } field && _nameRow == 0)

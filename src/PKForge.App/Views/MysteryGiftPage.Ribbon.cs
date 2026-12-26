@@ -348,7 +348,7 @@ internal sealed partial class MysteryGiftPage
         var facts = new (string Icon, string Text)[]
         {
             ("px_calendar", open ? "" : Given(e)), ("px_ball", d.BallName), ("px_ability", d.FixedAbility), ("px_nature", d.FixedNature),
-            ("px_item", d.HeldItemName), ("art_stats", d.PerfectIvs == 0 ? "" : d.PerfectIvs == 1 ? "1 max IV" : $"{d.PerfectIvs} max IVs"),
+            ("px_item", d.HeldItemName), ("art_stats", d.PerfectIvs == 0 ? "" : d.PerfectIvs == 1 ? "1 max IV" : $"{d.PerfectIvs} IV máx."),
         }.Where(f => f.Text.Length > 0).Take(open ? 6 : 4).ToArray();
         // Its own title comes under the one shown, or in its place when the facts leave no room for both.
         var (printed, full) = (open ? Printed(e) : "", facts.Length > 4);

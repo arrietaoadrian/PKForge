@@ -51,7 +51,7 @@ public static class PokemonHistoryService
     /// does not cover the Pokémon. Reads <paramref name="store"/> only: nothing is written here.
     /// </summary>
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "PKM subclasses are preserved: PKHeX.Core is consumed whole; ribbons are read by reflection like the transfer preview does.")]
+        Justification = "Las subclases de PKM se conservan: PKHeX.Core se consume entero; Las cintas se leen por reflexión como lo hace la vista previa de la transferencia.")]
     public static (TransferConversion Conversion, HistoryTripPlan? Trip) Apply(
         IPokemonHistoryStore store, PKM incoming, TransferConversion conversion, SaveFile target)
     {
@@ -68,7 +68,7 @@ public static class PokemonHistoryService
         var fromFormat = EntityBytes.FormatOf(incoming);
         var fromGame = record?.ArrivalFor(fromFormat)?.Game ?? GameOf(incoming);
         var toGame = GameInfo.GetVersionName(target.Version);
-        if (string.IsNullOrEmpty(toGame)) toGame = $"a Gen {target.Generation} game";
+        if (string.IsNullOrEmpty(toGame)) toGame = $"un juego de generación {target.Generation}";
         var departed = HistoryCopy.Of(fromFormat, fromGame, default, incoming.Data.ToArray());
 
         var saved = record?.DepartureFor(EntityBytes.FormatOf(plain));
@@ -100,7 +100,7 @@ public static class PokemonHistoryService
     public static string GameOf(PKM pk)
     {
         var name = pk.Generation == pk.Format ? GameInfo.GetVersionName(pk.Version) : null;
-        return string.IsNullOrEmpty(name) ? $"a Gen {pk.Format} game" : name;
+        return string.IsNullOrEmpty(name) ? $"un juego de generación {pk.Format}" : name;
     }
 
     /// <summary>The saved copy and the arrival are one Pokémon: same family and, from Gen 3, same IVs.</summary>
@@ -131,14 +131,14 @@ public static class PokemonHistoryService
             restored.Form = plain.Form;
             restored.RefreshAbility(slot);
             if (!restored.IsNicknamed) restored.ClearNickname();
-            kept.Add($"evolved into {Name(plain.Species)}");
+            kept.Add($"evolucionó a {Name(plain.Species)}");
         }
 
         // Level and experience never go down.
         if (plain.CurrentLevel > restored.CurrentLevel)
         {
             restored.CurrentLevel = plain.CurrentLevel;
-            kept.Add($"level {plain.CurrentLevel}");
+            kept.Add($"nivel {plain.CurrentLevel}");
         }
         if (plain.CurrentLevel == restored.CurrentLevel && plain.EXP > restored.EXP)
             restored.EXP = plain.EXP;
@@ -160,7 +160,7 @@ public static class PokemonHistoryService
             restored.IsNicknamed = plain.IsNicknamed;
             restored.Nickname = plain.Nickname;
             if (!restored.IsNicknamed) restored.ClearNickname();
-            kept.Add(plain.IsNicknamed ? $"nickname {plain.Nickname}" : "nickname cleared");
+            kept.Add(plain.IsNicknamed ? $"apodo {plain.Nickname}" : "nickname cleared");
         }
         if (plain.OriginalTrainerFriendship > restored.OriginalTrainerFriendship)
             restored.OriginalTrainerFriendship = plain.OriginalTrainerFriendship;
@@ -173,7 +173,7 @@ public static class PokemonHistoryService
         }
 
         var gained = GainRibbons(restored, plain);
-        if (gained > 0) kept.Add(gained == 1 ? "1 new ribbon" : $"{gained} new ribbons");
+        if (gained > 0) kept.Add(gained == 1 ? "1 new ribbon" : $"{gained} cintas nuevas");
 
         // The copy saved back then names the handler of that save; the one taking it in now holds it.
         CrossFormatConverter.ReceivedBy(restored, receiver);
@@ -196,11 +196,11 @@ public static class PokemonHistoryService
             }
         }
 
-        var lines = new List<string> { $"Restored from your {oldGame} data: {string.Join(", ", WhatCameBack(old, plain))}." };
-        if (kept.Count > 0) lines.Add($"Kept from {nowGame}: {string.Join(", ", kept)}.");
+        var lines = new List<string> { $"Restaurado a partir de tus {oldGame} datos: {string.Join(", ", WhatCameBack(old, plain))}." };
+        if (kept.Count > 0) lines.Add($"Guardado de {nowGame}: {string.Join(", ", kept)}.");
         lines.Add(new LegalityAnalysis(restored).Valid
             ? "Legality re-checked: legal."
-            : "Legality re-checked: it would be flagged (the copy saved back then may already have been).");
+            : "Se volvió a verificar la legalidad: se marcaría (es posible que la copia guardada en ese momento ya lo haya sido).");
         notes = lines;
         return restored;
     }
@@ -216,11 +216,11 @@ public static class PokemonHistoryService
         if (old.MetLocation != plain.MetLocation || old.Version != plain.Version)
         {
             var met = LocationNames.Of(old, old.MetLocation, false);
-            back.Add(string.IsNullOrEmpty(met) ? "where it was met" : $"met in {met}");
+            back.Add(string.IsNullOrEmpty(met) ? "where it was met" : $"se reunió en {met}");
         }
         if (old.Ball != plain.Ball) back.Add($"{Label(Strings.Value.balllist, old.Ball)}");
         var ribbons = RibbonNames(old).Except(RibbonNames(plain)).Count();
-        if (ribbons > 0) back.Add(ribbons == 1 ? "1 ribbon" : $"{ribbons} ribbons");
+        if (ribbons > 0) back.Add(ribbons == 1 ? "1 ribbon" : $"{ribbons} cintas");
         back.Add("everything else it had there");
         return back;
     }

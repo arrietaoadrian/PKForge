@@ -8,7 +8,7 @@ namespace PKForge.App;
 public sealed class AndroidSafFileAccess : ISaveFileAccess
 {
     private static ContentResolver Resolver => Platform.AppContext.ContentResolver
-        ?? throw new InvalidOperationException("Android ContentResolver is unavailable.");
+        ?? throw new InvalidOperationException("Android ContentResolver no está disponible.");
 
     public async ValueTask<ReadOnlyMemory<byte>> ReadAsync(string documentId, CancellationToken cancellationToken = default)
     {
@@ -16,7 +16,7 @@ public sealed class AndroidSafFileAccess : ISaveFileAccess
         try
         {
             await using var input = Resolver.OpenInputStream(uri)
-                ?? throw new IOException($"The document provider could not open {uri} for reading.");
+                ?? throw new IOException($"El proveedor del documento no pudo abrir {uri} para leer.");
             using var buffer = new MemoryStream();
             await input.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
             return buffer.ToArray();
@@ -37,7 +37,7 @@ public sealed class AndroidSafFileAccess : ISaveFileAccess
         try
         {
             descriptor = Resolver.OpenFileDescriptor(uri, "rwt")
-                ?? throw new IOException($"The document provider does not support safe truncate/write access for {uri}.");
+                ?? throw new IOException($"El proveedor de documentos no admite el acceso seguro de truncamiento/escritura para {uri}.");
         }
         catch (Exception error) when (SafErrors.Translate(error) is { } said) { throw said; }
 
@@ -57,7 +57,7 @@ public sealed class AndroidSafFileAccess : ISaveFileAccess
             {
                 try { descriptor.Close(); }
                 catch (Java.IO.IOException) { }
-                throw new SaveWriteInterruptedException("The save could not be written.", error);
+                throw new SaveWriteInterruptedException("No se pudo escribir el guardado.", error);
             }
         }
         return ValueTask.CompletedTask;
@@ -67,10 +67,10 @@ public sealed class AndroidSafFileAccess : ISaveFileAccess
     {
         var grants = intent.Flags & (ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantWriteUriPermission);
         if (grants == 0)
-            throw new InvalidOperationException("Android didn't let PKForge open it. Choose it again.");
+            throw new InvalidOperationException("Android no dejó que PKForge lo abriera. Elígelo de nuevo.");
         Resolver.TakePersistableUriPermission(uri, grants);
     }
 
     private static Android.Net.Uri Parse(string documentId) => Android.Net.Uri.Parse(documentId)
-        ?? throw new ArgumentException("The document identifier is not a valid content URI.", nameof(documentId));
+        ?? throw new ArgumentException("El identificador del documento no es un URI de contenido válido.", nameof(documentId));
 }

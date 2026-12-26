@@ -185,7 +185,7 @@ internal static class PadMenuCard
     /// <summary>Which page of a long message, and that there is more: a slanted tag with carets.</summary>
     private static void PageTag(SKCanvas c, SKRect card, float top, int page, int pages)
     {
-        var tag = $"Page {page + 1} / {pages}";
+        var tag = $"Página {page + 1}/{pages}";
         var width = SummaryInk.Width(tag, DetailSize) + 120;
         var box = SKRect.Create(card.Right - Pad - width, top, width, 38);
         using (var path = MenuPaint.Quad(new(box.Left + 10, box.Top), new(box.Right, box.Top), new(box.Right - 10, box.Bottom), new(box.Left, box.Bottom)))

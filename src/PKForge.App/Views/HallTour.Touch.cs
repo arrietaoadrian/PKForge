@@ -193,7 +193,7 @@ internal sealed partial class HallTour
         g.Text(PeakAt(g, chosen, pos), foot - HighOf(chosen) - 11, stop.Time, White, align: SKTextAlign.Center, shade: stop.Country.Hour.Top);
 
         var alone = _stops.Count == 1;
-        var end = g.Text(alone ? HallPlates.Beside : HallPlates.After, 21, alone ? "1 save" : $"{_stops.Count} saves", White, 6, shade: _light.Top);
+        var end = g.Text(alone ? HallPlates.Beside : HallPlates.After, 21, alone ? "1 save" : $"{_stops.Count} guarda", White, 6, shade: _light.Top);
         var totals = _totals.ToList();
         static float Wide((string What, string Value) t) => GiftCloth.Wide(t.What) + 6 + GiftCloth.Wide(t.Value);
         var left = g.W - (alone ? 14 : 62) - end;
@@ -233,7 +233,7 @@ internal sealed partial class HallTour
         for (var k = 0; k < Math.Min(list.Count, most); k++)
         {
             var (x, line) = (14 + k % 2 * wide, y + 41 + k / 2 * 14);
-            if (k == most - 1 && list.Count > most) { g.Text(x, line, $"and {list.Count - most + 1} more", Label); break; }
+            if (k == most - 1 && list.Count > most) { g.Text(x, line, $"y {list.Count - most + 1} más", Label); break; }
             var value = Museum.Count(list[k].Value);
             g.Text(x, line, GiftCloth.Cut($"{list[k].Facility} · {list[k].Label}", wide - 36 - GiftCloth.Wide(value)), Label);
             g.Text(x + wide - 26, line, value, White, align: SKTextAlign.Right);

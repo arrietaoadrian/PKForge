@@ -32,7 +32,7 @@ public static class WalkerHomecomings
         var notes = new List<string>();
         foreach (var slot in home.Catches)
         {
-            if (WalkerService.Catch(walk.Course, slot, trainer, out var why) is not { } caught) { notes.Add($"A catch could not be made legal ({why})."); continue; }
+            if (WalkerService.Catch(walk.Course, slot, trainer, out var why) is not { } caught) { notes.Add($"No se pudo legalizar una captura ({why})."); continue; }
             catches.Add(new WalkerPendingCatch(Convert.ToBase64String(caught.Data), caught.Format, caught.Name, caught.Level));
         }
         return state with { Homecoming = new WalkerPendingHome(WalkerRules.HomeKey(walk), walk, home, catches, notes) };
@@ -59,7 +59,7 @@ public static class WalkerHomecomings
                 var box = AlreadyBanked(bank, bytes);
                 if (box is null)
                 {
-                    if (describe(bytes, caught.Format) is not { } info) { lines.Add($"{caught.Name} could not be read back, so it stays with the walk."); continue; }
+                    if (describe(bytes, caught.Format) is not { } info) { lines.Add($"{caught.Name} no se pudo volver a leer, por lo que permanece en el recorrido."); continue; }
                     box = bank.Add(bytes, info).Box;
                 }
                 caught = caught with { Banked = true, Box = box.Value };
@@ -67,7 +67,7 @@ public static class WalkerHomecomings
                 state = state with { Homecoming = pending };
                 save(state);
             }
-            lines.Add($"{caught.Name} (Lv. {caught.Level}) is in your Bank, box {caught.Box + 1}.");
+            lines.Add($"{caught.Name} (Nv. {caught.Level}) está en tu Banco, casilla {caught.Box + 1}.");
         }
 
         var finds = pending.Home.Items;
@@ -85,7 +85,7 @@ public static class WalkerHomecomings
                 state = state with { Homecoming = pending };
                 save(state);
             }
-            lines.Add($"{string.Join(", ", finds)} {(finds.Count == 1 ? "is" : "are")} in your Item Bank.");
+            lines.Add($"{string.Join(", ", finds)} {(finds.Count == 1 ? "is" : "are")} en tu banco de objetos.");
         }
         return (state, lines);
     }

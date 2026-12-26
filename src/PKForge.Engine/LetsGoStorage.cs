@@ -239,7 +239,7 @@ internal static class LetsGoStorage
         var known = had.Select(index => Id(before, index)).ToHashSet();
         foreach (var index in has)
             if (!after.GetBoxSlotAtIndex(index).ChecksumValid && !known.Contains(Id(after, index)))
-                return $"{Name(after, index)} would hold a Pokémon that can't be read.";
+                return $"{Name(after, index)} contendría un Pokémon que no se puede leer.";
         if (Sound(before) && !Sound(after)) return "the party would point at an empty slot.";
         if (Team(before).ToArray().Any(at => at < Places && IsPresent(before, at)) && after.PartyCount == 0) return "the party would be empty.";
         var (partner, partnerNow) = (PartnerIndex(before), PartnerIndex(after));
@@ -253,7 +253,7 @@ internal static class LetsGoStorage
         foreach (var index in had.Where(index => !targeted.Contains(index)))
         {
             var id = Id(before, index);
-            if (left.GetValueOrDefault(id) == 0) return $"{Name(before, index)} would have changed too.";
+            if (left.GetValueOrDefault(id) == 0) return $"{Name(before, index)} también habría cambiado.";
             left[id]--;
         }
         if (left.Values.Sum() > scope.Slots.Count) return "more Pokémon would appear than this edit places.";
@@ -276,5 +276,5 @@ internal static class LetsGoStorage
             ? "the partner would have changed too." : null;
     }
 
-    private static string Name(SAV7b save, int index) => PlaceOf(save, index) is var at ? $"Box {at.Box + 1}, slot {at.Slot + 1}" : "";
+    private static string Name(SAV7b save, int index) => PlaceOf(save, index) is var at ? $"Caja {at.Box + 1}, ranura {at.Slot + 1}" : "";
 }

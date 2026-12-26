@@ -27,7 +27,7 @@ public sealed partial class LegalizerService
         why = "";
         if (!save.Personal.IsPresentInGame(current.Species, 0) && !save.Personal.IsPresentInGame(current.Species, current.Form))
         {
-            why = $"{NameOf(current)} doesn't exist in this game.";
+            why = $"{NameOf(current)} no existe en este juego.";
             return null;
         }
 
@@ -298,7 +298,7 @@ public sealed partial class LegalizerService
 
     private static string WhyStuck(SaveFile save, PKM current, PKM possible, bool late)
     {
-        if (late) return $"No legal {NameOf(current)} like this one was found in this game.";
+        if (late) return $"No se encontró ningún {NameOf(current)} legal como este en este juego.";
         if (current.IsShiny && !current.IsEgg)
         {
             var plain = possible.Clone();
@@ -306,9 +306,9 @@ public sealed partial class LegalizerService
             plain.RefreshChecksum();
             var made = LegalizeKeepingOrigin(save, plain);
             if (made.Species == current.Species && !made.IsEgg && new LegalityAnalysis(made).Valid)
-                return $"{NameOf(current)} can't be shiny here. Turn shiny off, then legalize it again.";
+                return $"{NameOf(current)} no puede brillar aquí. Apague el variocolor y luego legalícelo nuevamente.";
         }
-        return $"{NameOf(current)} can't be made legal in this game.";
+        return $"{NameOf(current)} no se puede hacer legal en este juego.";
     }
 
     /// <summary>What a repair had to change, in one or two sentences; null when nothing the player would look for.</summary>
@@ -316,12 +316,12 @@ public sealed partial class LegalizerService
     {
         var said = new List<string>();
         if (OriginNote(before, after) is { } origin) said.Add(origin);
-        if (before.CurrentLevel != after.CurrentLevel) said.Add($"It is now level {after.CurrentLevel}.");
+        if (before.CurrentLevel != after.CurrentLevel) said.Add($"Ahora es el nivel {after.CurrentLevel}.");
 
         ushort[] MovesOf(PKM pk) => [.. new[] { pk.Move1, pk.Move2, pk.Move3, pk.Move4 }.Where(move => move != 0)];
         var names = Names.movelist;
         var lost = MovesOf(before).Except(MovesOf(after)).Where(move => move < names.Length).Select(move => names[move]).ToList();
-        if (lost.Count > 0) said.Add($"{And(lost)} {(lost.Count == 1 ? "was" : "were")} replaced.");
+        if (lost.Count > 0) said.Add($"{And(lost)} {(lost.Count == 1 ? "was" : "were")} reemplazado.");
 
         var other = new List<string>();
         if (before.Format >= 3 && before.Ability != after.Ability) other.Add("ability");
@@ -336,8 +336,8 @@ public sealed partial class LegalizerService
         if (before is IHyperTrain trained && after is IHyperTrain still && trained.HyperTrainFlags != still.HyperTrainFlags) other.Add("hyper training");
         if (before.Language != after.Language) other.Add("language");
         if (before.ID32 != after.ID32 && before.OriginalTrainerName == after.OriginalTrainerName) other.Add("trainer ID");
-        if (other.Count > 0) said.Add($"Its {And(other)} changed too.");
-        if (before.OriginalTrainerName != after.OriginalTrainerName) said.Add($"Its Trainer is now {after.OriginalTrainerName}.");
+        if (other.Count > 0) said.Add($"Su {And(other)} también cambió.");
+        if (before.OriginalTrainerName != after.OriginalTrainerName) said.Add($"Su entrenador ahora es {after.OriginalTrainerName}.");
         return said.Count == 0 ? null : string.Join(" ", said);
     }
 
@@ -350,5 +350,5 @@ public sealed partial class LegalizerService
     private static string NameOf(PKM pk) => pk.Species < Names.specieslist.Length ? Names.specieslist[pk.Species] : "This Pokémon";
 
     private static string And(IReadOnlyList<string> words) =>
-        words.Count == 1 ? words[0] : $"{string.Join(", ", words.Take(words.Count - 1))} and {words[^1]}";
+        words.Count == 1 ? words[0] : $"{string.Join(", ", words.Take(words.Count - 1))} y {words[^1]}";
 }

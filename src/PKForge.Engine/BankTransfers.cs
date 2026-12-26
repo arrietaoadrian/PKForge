@@ -33,14 +33,14 @@ public static class BankTransfers
         refusal = null;
         if (rooms.Count < items.Count)
         {
-            refusal = $"there {(rooms.Count == 1 ? "is 1 empty slot" : $"are {rooms.Count} empty slots")} for {items.Count} Pokémon.";
+            refusal = $"allí {(rooms.Count == 1 ? "is 1 empty slot" : $"are {rooms.Count} empty slots")} para {items.Count} Pokémon.";
             return rooms.Count;
         }
         for (var i = 0; i < items.Count; i++)
         {
             if (rooms[i].Box >= 0 && !session.ReadEntity(rooms[i].Box, rooms[i].Slot).IsEmpty)
             {
-                refusal = $"box {rooms[i].Box + 1}, slot {rooms[i].Slot + 1} is no longer empty.";
+                refusal = $"casilla {rooms[i].Box + 1}, la ranura {rooms[i].Slot + 1} ya no está vacía.";
                 return i;
             }
             if (!TryImport(session, rooms[i].Box, rooms[i].Slot, items[i].Data, out refusal, items[i].Format))
@@ -76,17 +76,17 @@ public static class BankTransfers
         ArgumentNullException.ThrowIfNull(undoDestination);
         if (count == 0) return new BatchTransferOutcome(false, "Nothing to send.");
         if (await Step(writeDestination) is { } refused)
-            return new BatchTransferOutcome(false, $"Nothing was sent: {refused}");
+            return new BatchTransferOutcome(false, $"No se envió nada: {refused}");
         if (releaseSource is null)
-            return new BatchTransferOutcome(true, who is null ? $"Copied {Count(count)} to {destination}." : $"{who} was copied to {destination}.");
+            return new BatchTransferOutcome(true, who is null ? $"Copiado {Count(count)} en {destination}." : $"{who} se copió en {destination}.");
         if (await Step(releaseSource) is not { } stuck)
-            return new BatchTransferOutcome(true, who is null ? $"Moved {Count(count)} to {destination}." : $"{who} moved to {destination}.");
+            return new BatchTransferOutcome(true, who is null ? $"Se movió {Count(count)} a {destination}." : $"{who} se movió a {destination}.");
         var (subject, it, itself) = who is null ? ("they", "them", "where they were") : (who, "it", "where it was");
         return await Step(undoDestination) is { } kept
             ? new BatchTransferOutcome(false,
-                $"Nothing is lost: {(who is null ? $"{Count(count)} are" : $"{who} is")} now in both places. {(who is null ? "They" : "It")} reached {destination} but couldn't leave {itself}. " +
+                $"No se pierde nada: {(who is null ? $"{Count(count)} are" : $"{who} is")} ahora en ambos lugares. {(who is null ? "They" : "It")} llegó a {destination} pero no pudo salir de {itself}. " +
                 $"{Sentence(stuck)} {Sentence($"{destination} couldn't give {it} back")} {Sentence(kept)}", Duplicated: true)
-            : new BatchTransferOutcome(false, $"Nothing was sent: {subject} couldn't leave {itself}, so {destination} gave {it} back. {Sentence(stuck)}");
+            : new BatchTransferOutcome(false, $"No se envió nada: {subject} no pudo abandonar {itself}, por lo que {destination} devolvió {it}. {Sentence(stuck)}");
     }
 
     /// <summary>Save → Bank: the Bank takes the batch in one index write before

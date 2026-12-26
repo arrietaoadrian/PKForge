@@ -198,7 +198,7 @@ internal sealed partial class GameCard
 
     private SaveAccess Access => _model.AccessOf(_save, _reading);
 
-    private string SavedAt() => ViewModels.GameCardModel.WrittenAt(_save, _shelf?.Points ?? []) is { } at ? $"Saved {RestorePoints.When(at, DateTimeOffset.Now)}" : "";
+    private string SavedAt() => ViewModels.GameCardModel.WrittenAt(_save, _shelf?.Points ?? []) is { } at ? $"Guardado {RestorePoints.When(at, DateTimeOffset.Now)}" : "";
 
     private string GameValue()
     {
@@ -247,7 +247,7 @@ internal sealed partial class GameCard
             case SavesRow when _ofGame.Count > 1: OpenSaves(); break;
             case SavesRow when Files.Count > 1: OpenVersions([.. Files.Where(file => file.DocumentId != _save.DocumentId)]); break;
             case SavesRow: Tell("This game has no other save."); break;
-            case GameRow when Choices() is { Count: <= 1 }: Tell($"PKForge recognized {Plain(_save.Identity?.GameLabel ?? _save.GameLabel)}."); break;
+            case GameRow when Choices() is { Count: <= 1 }: Tell($"PKForge reconoció {Plain(_save.Identity?.GameLabel ?? _save.GameLabel)}."); break;
             case GameRow: OpenWhich(); break;
             case NameRow: OpenName(); break;
             case LookRow: OpenLook(); break;
@@ -261,7 +261,7 @@ internal sealed partial class GameCard
     {
         if (_model.Picker is { IsBusy: true, IsScanning: false } && !_model.Picker.ReleaseIfStuck())
         {
-            Tell($"PKForge is busy with {_model.Picker.BusyWith}.");
+            Tell($"PKForge está ocupado con {_model.Picker.BusyWith}.");
             return;
         }
         Leave(new GameCardEnd(save, _path[0].Id));
@@ -286,21 +286,21 @@ internal sealed partial class GameCard
                 Follow();
                 // The player's own lock was over the other one.
                 if (Access.Kind == SaveAccessKind.SuspectedHack) { _answer = 1; Go(GameCardFace.Ask); }
-                else Tell($"{TitleOf(_save)} can be changed again.");
+                else Tell($"{TitleOf(_save)} se puede cambiar nuevamente.");
                 return;
             default:
                 // A suspected hack is only open because the player said yes to it: that yes is taken back.
                 if (_reading?.Risk is { Kind: LayoutRiskKind.SuspectedHack }) _model.Withdraw(_save);
                 else _model.Tell(_save, said => said with { Locked = true });
                 Follow();
-                Tell($"{TitleOf(_save)} can't be changed now.");
+                Tell($"{TitleOf(_save)} no se puede cambiar ahora.");
                 return;
         }
     }
 
     private async Task SnapshotAsync()
     {
-        var name = await TextPopup.ShowLineAsync(Host, $"Snapshot of {TitleOf(_save)}", "A name, like: before the League", "", maxLength: 32);
+        var name = await TextPopup.ShowLineAsync(Host, $"Instantánea de {TitleOf(_save)}", "A name, like: before the League", "", maxLength: 32);
         if (name is null || _model.Library.RowOf(_save.DocumentId) is not { } row) return;
         await _model.Library.SnapshotAsync(row, name);
         _shelf = await _model.PointsOfAsync(_save);

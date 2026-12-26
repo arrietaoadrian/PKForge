@@ -47,7 +47,7 @@ internal sealed partial class BoundlessBlack2EngineSession
                 if (FormConverter.GetFormList(national, strings.Types, strings.forms, context) is var names
                     && pkhex < names.Length && names[pkhex].Length > 0)
                     return (names[pkhex], battleOnly);
-        return (form == 0 ? "Standard" : $"Form {form}", battleOnly);
+        return (form == 0 ? "Standard" : $"Formulario {form}", battleOnly);
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ internal sealed partial class BoundlessBlack2EngineSession
         var oldAbility = mon.Ability;
         mon.Form = form;
         mon.Ability = AbilityIn(_tables.Abilities(mon.Species, form), slotOfAbility);
-        if (mon.Ability != oldAbility) notes.Add($"Ability now {_tables.AbilityName(mon.Ability)}.");
+        if (mon.Ability != oldAbility) notes.Add($"Habilidad ahora {_tables.AbilityName(mon.Ability)}.");
         if (_tables.NationalIdOf(mon.Species) == (int)Species.Rotom && RotomMove(mon, form) is { } moved)
             notes.Add(moved);
         RefreshPartyTail(mon);
@@ -92,11 +92,11 @@ internal sealed partial class BoundlessBlack2EngineSession
         if (newMove == 0)
         {
             if (at < 0) return null;
-            note = $"Forgot {_tables.MoveName(moves[at])}.";
+            note = $"Olvidé {_tables.MoveName(moves[at])}.";
             if (moves.Count(move => move != 0) == 1)
             {
                 wanted[at] = ThunderShock;
-                note += $" Learned {_tables.MoveName(ThunderShock)}.";
+                note += $" Aprendido {_tables.MoveName(ThunderShock)}.";
             }
             else
             {
@@ -111,7 +111,7 @@ internal sealed partial class BoundlessBlack2EngineSession
         else if (at >= 0)
         {
             if (moves[at] == newMove) return null;
-            note = $"{_tables.MoveName(moves[at])} became {_tables.MoveName(newMove)}.";
+            note = $"{_tables.MoveName(moves[at])} se convirtió en {_tables.MoveName(newMove)}.";
             wanted[at] = newMove;
         }
         else if (moves.Contains(newMove))
@@ -121,7 +121,7 @@ internal sealed partial class BoundlessBlack2EngineSession
         else
         {
             var free = Array.IndexOf(moves, 0);
-            note = free < 0 ? $"Learned {_tables.MoveName(newMove)} in place of {_tables.MoveName(moves[3])}." : $"Learned {_tables.MoveName(newMove)}.";
+            note = free < 0 ? $"Aprendido {_tables.MoveName(newMove)} en lugar de {_tables.MoveName(moves[3])}." : $"Aprendido {_tables.MoveName(newMove)}.";
             wanted[free < 0 ? 3 : free] = newMove;
         }
         SetMoves(mon, wanted);
@@ -167,8 +167,8 @@ internal sealed partial class BoundlessBlack2EngineSession
             mon.Ability = AbilityIn(_tables.Abilities(mon.Species, mon.Form), (int)(pid >> 16 & 1));
         var changes = new List<string>();
         if (mon.IsShiny != shiny) changes.Add(mon.IsShiny ? "Now shiny." : "No longer shiny.");
-        if (mon.Gender != gender) changes.Add($"Gender now {(mon.Gender switch { 0 => "male", 1 => "female", _ => "genderless" })}.");
-        if (mon.Ability != ability) changes.Add($"Ability now {_tables.AbilityName(mon.Ability)}.");
+        if (mon.Gender != gender) changes.Add($"Género ahora {(mon.Gender switch { 0 => "male", 1 => "female", _ => "genderless" })}.");
+        if (mon.Ability != ability) changes.Add($"Habilidad ahora {_tables.AbilityName(mon.Ability)}.");
         RefreshPartyTail(mon);
         Store(box, slot, mon);
         return new PersonalityEditResult(true, changes);

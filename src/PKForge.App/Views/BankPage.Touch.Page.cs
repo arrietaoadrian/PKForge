@@ -147,7 +147,7 @@ public sealed partial class BankPage : ISystemBackHandler
         if (Many)
         {
             var who = _markedWho ??= [.. Selection().Take(40).Select(e => Slot(e, e.Slot))];
-            _chip.TouchMany(a, l, _marked.Count == 0 ? [] : who, _marked.Count, $"{_marked.Count} chosen", (s.Slots.Any(x => x is not null) ? MarkWhole : null, s.Total > 0 ? MarkWholeBank : null, s.Slots.Any(x => x is not null) ? InvertThisBox : null, LeaveAll), BoxAllMarked);
+            _chip.TouchMany(a, l, _marked.Count == 0 ? [] : who, _marked.Count, $"{_marked.Count} elegido", (s.Slots.Any(x => x is not null) ? MarkWhole : null, s.Total > 0 ? MarkWholeBank : null, s.Slots.Any(x => x is not null) ? InvertThisBox : null, LeaveAll), BoxAllMarked);
             return;
         }
         if (s.Shown is not { } shown) { BankChip.TouchEmpty(a, l, s); return; }
@@ -601,7 +601,7 @@ public sealed partial class BankPage : ISystemBackHandler
         if (_anchor is not null && _anchor != (_boxIndex, _selectedSlot)) items.Add(new("Mark range to here", "Up to here"));
         items.Add(new("Mark by filter…", "By filter"));
         items.Add(new("Release from bank…", "Release"));
-        if (await PickAsync($"{_marked.Count} chosen", new ChipColumn("", items)) is { } choice) await ShowBankActionsAsync(taken: choice);
+        if (await PickAsync($"{_marked.Count} elegido", new ChipColumn("", items)) is { } choice) await ShowBankActionsAsync(taken: choice);
     }
 
     // ── The map of the boxes ───────────────────────────────────────────────
@@ -655,8 +655,8 @@ public sealed partial class BankPage : ISystemBackHandler
         var whole = carries || _reorder;
         var hot = _grasp?.Over is { Over: TouchOver.Box } over ? over.Index : _boxHeld?.Over ?? -1;
         var title = carries ? TitleOver(s) is var said && said.Small.Length > 0 ? $"{said.Small} {said.Big}" : said.Big
-            : _boxHeld is { } held ? hot < 0 || hot == held.Box ? "Put back" : _swapping ? $"Swap {held.Box + 1:00} and {hot + 1:00}" : $"To place {hot + 1:00}"
-            : _reorder ? "Reorder" : _groupScope ?? $"{_bank.BoxCount} box{(_bank.BoxCount == 1 ? "" : "es")}";
+            : _boxHeld is { } held ? hot < 0 || hot == held.Box ? "Put back" : _swapping ? $"Intercambiar {held.Box + 1:00} y {hot + 1:00}" : $"Para colocar {hot + 1:00}"
+            : _reorder ? "Reorder" : _groupScope ?? $"{_bank.BoxCount} casilla{(_bank.BoxCount == 1 ? "" : "es")}";
         // Beside its name: out of the group's boxes, or whether a box dropped on another one trades places with it.
         TouchSlice? side = carries || _boxHeld is not null ? null
             : _reorder ? new("Swap", null, () => { _swapping = !_swapping; RepaintGrid(); }, _swapping ? TouchLook.Lit : TouchLook.Cold)
@@ -744,7 +744,7 @@ public sealed partial class BankPage : ISystemBackHandler
             see.Add(new("group:rename", "Rename"));
             see.Add(new("group:delete", "Delete group"));
         }
-        var choice = await PickAsync($"Box {box + 1:00}", new ChipColumn("Put it in", put), new ChipColumn(mine ?? "Groups", see));
+        var choice = await PickAsync($"Caja {box + 1:00}", new ChipColumn("Put it in", put), new ChipColumn(mine ?? "Groups", see));
         // The box it was asked for.
         if (choice is null || box != _boxIndex) return;
         switch (choice)
@@ -769,7 +769,7 @@ public sealed partial class BankPage : ISystemBackHandler
                 if (ChangeGroups(groups => BankBoxGroups.Rename(groups, mine, called), null) && scoped) { _groupScope = called; UpdatePageLabel(); }
                 return;
             case "group:delete" when mine is not null:
-                if (await PadMenu.ConfirmAsync(_hostGrid, $"Delete the group {mine}?", "The boxes and their Pokémon stay.", "Delete group"))
+                if (await PadMenu.ConfirmAsync(_hostGrid, $"¿Eliminar el grupo {mine}?", "The boxes and their Pokémon stay.", "Delete group"))
                     ChangeGroups(groups => BankBoxGroups.Delete(groups, mine), null);
                 return;
             default:

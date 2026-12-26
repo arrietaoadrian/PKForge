@@ -31,7 +31,7 @@ public static class EventArchive
                 }
                 catch (Exception error)
                 {
-                    AppLog.Error("events", $"The Generation {generation} event archive could not be read", error);
+                    AppLog.Error("events", $"No se pudo leer el archivo de eventos de la Generación {generation}", error);
                     // A missing or corrupt archive must never break the wonder card menu;
                     // the embedded database still works.
                 }

@@ -54,7 +54,7 @@ public static class NatureFacts
     public static string FlavorLabel(int nature) =>
         !IsValid(nature) ? ""
         : IsNeutral(nature) ? "no flavor preference"
-        : $"likes {Flavors[nature / 5]} · dislikes {Flavors[nature % 5]}";
+        : $"Me gusta {Flavors[nature / 5]} · No me gusta {Flavors[nature % 5]}";
 }
 
 /// <summary>

@@ -51,34 +51,34 @@ public static class ParkSocialSimulation
         {
             ParkSocialEventKind.Conflict => Event(moment.Kind, at, turn switch
             {
-                0 => $"{first} and {second} had a spat in the middle of the park, then turned their backs on each other.",
-                1 => $"{first} and {second} argued about something nobody else understood.",
-                2 => $"{first} glared at {second}. {second} glared back. That went on for a while.",
-                _ => $"{first} and {second} got on each other's nerves today."
+                0 => $"{first} y {second} tuvieron una pelea en medio del parque y luego se dieron la espalda.",
+                1 => $"{first} y {second} discutieron sobre algo que nadie más entendió.",
+                2 => $"{first} miró a {second}. {second} le devolvió la mirada. Eso continuó por un tiempo.",
+                _ => $"{first} y {second} se pusieron de los nervios hoy."
             }, [moment.FirstId, moment.SecondId], -2, 0, 6),
             ParkSocialEventKind.Play => Event(moment.Kind, at, turn switch
             {
-                0 => $"{first} challenged {second} to a play fight. Nobody won, and both looked very pleased about it.",
-                1 => $"{first} and {second} tussled in the grass until they were both out of breath.",
-                2 => $"{second} let {first} win a play fight. Probably.",
-                _ => $"{first} and {second} play-fought, then lay in the grass, laughing."
+                0 => $"{first} retó a {second} a una pelea de juego. Nadie ganó y ambos parecían muy contentos por ello.",
+                1 => $"{first} y {second} pelearon en el césped hasta que ambos se quedaron sin aliento.",
+                2 => $"{second} deja que {first} gane una pelea de juego. Probablemente.",
+                _ => $"{first} y {second} jugaron a pelear y luego se tumbaron en el césped, riéndose."
             }, [moment.FirstId, moment.SecondId], 3, 0, -2),
             ParkSocialEventKind.Deescalation => Event(moment.Kind, at,
-                $"{first} and {second} made up.",
+                $"{first} y {second} se reconciliaron.",
                 [moment.FirstId, moment.SecondId], 5, 1, -12),
             ParkSocialEventKind.Bond => Event(moment.Kind, at, turn switch
             {
-                0 => $"{first} and {second} greeted each other like old friends.",
-                1 => $"{first} ran over the moment it saw {second}.",
-                2 => $"{first} and {second} spent a while side by side, saying nothing, perfectly happy.",
-                _ => $"{second} always seems to cheer up when {first} comes by."
+                0 => $"{first} y {second} se saludaron como viejos amigos.",
+                1 => $"{first} atropelló en el momento en que vio a {second}.",
+                2 => $"{first} y {second} estuvieron un rato uno al lado del otro, sin decir nada, perfectamente felices.",
+                _ => $"{second} siempre parece animarse cuando pasa {first}."
             }, [moment.FirstId, moment.SecondId], 3, 2, -1),
             _ => Event(ParkSocialEventKind.Rest, at, turn switch
             {
-                0 => $"{first} walked over to say hello to {second}.",
-                1 => $"{first} stopped by to see how {second} was doing.",
-                2 => $"{first} and {second} said hello in passing.",
-                _ => $"{first} nodded at {second} on its way past."
+                0 => $"{first} se acercó a saludar a {second}.",
+                1 => $"{first} pasó por aquí para ver cómo le estaba yendo a {second}.",
+                2 => $"{first} y {second} saludaron de pasada.",
+                _ => $"{first} asintió con la cabeza a {second} mientras pasaba."
             }, [moment.FirstId, moment.SecondId], 2, 0, -1)
         };
         if (moment.Text is { } text) socialEvent = socialEvent with { Text = text };

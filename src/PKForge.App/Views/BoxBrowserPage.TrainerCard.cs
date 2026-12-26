@@ -89,11 +89,11 @@ public sealed partial class BoxBrowserPage
                 (Cell("sex") with { Label = "Trainer", Value = girl ? "Girl" : "Boy", Icon = girl ? "art_female" : "art_male" },
                     Stops(() => WriteTrainerAsync(_trainer with { Gender = girl ? 0 : 1 }, "Trainer switched."), "Trainer", "", "Switch")!),
                 (Cell("tid") with { Label = "ID No.", Value = ids.TidText }, Stops(() => EditNumberAsync("ID No.", ids.ShownTid, ids.MaxShownTid,
-                    v => IdsAsync(ids.WithShownTid(v), to => $"ID No. set to {to.TidText}.")), "ID No.", $"0 to {ids.MaxShownTid}.")!),
+                    v => IdsAsync(ids.WithShownTid(v), to => $"Número de ID establecido en {to.TidText}.")), "ID No.", $"0 a {ids.MaxShownTid}.")!),
                 (Cell("sid") with { Label = "Secret ID", Value = ids.SidText }, Stops(() => EditNumberAsync("Secret ID", ids.ShownSid, ids.MaxShownSid,
-                    v => IdsAsync(ids.WithShownSid(v), to => $"Secret ID set to {to.SidText}.")), "Secret ID", "it decides which Pokémon are shiny.")!),
+                    v => IdsAsync(ids.WithShownSid(v), to => $"ID secreto establecido en {to.SidText}.")), "Secret ID", "it decides which Pokémon are shiny.")!),
                 (Cell("money") with { Label = "Money", Value = _trainer.Money.ToString("N0", Inv) }, Stops(() => EditNumberAsync("Money", (int)Math.Min(_trainer.Money, int.MaxValue), 9_999_999,
-                    v => WriteTrainerAsync(_trainer with { Money = (uint)v }, $"Money set to {v.ToString("N0", Inv)}.")), "Money", "up to 9,999,999.")!),
+                    v => WriteTrainerAsync(_trainer with { Money = (uint)v }, $"Dinero establecido en {v.ToString("N0", Inv)}.")), "Money", "up to 9,999,999.")!),
             ];
             if (_stats.SupportsPlayTime)
                 cells.Add((Cell("time") with { Label = "Play time", Value = $"{_stats.PlayTimeHours}:{_stats.PlayTimeMinutes:00}" }, Stops(() => EditPlayTimeAsync(_stats), "Play time", "hours and minutes, like 12:30.")!));
@@ -131,7 +131,7 @@ public sealed partial class BoxBrowserPage
         {
             var c = _currencies[i];
             return (Cell("", EditKind.Field) with { Label = c.Name, Value = c.Value.ToString("N0", Inv) },
-                Stops(() => EditNumberAsync(c.Name, c.Value, c.Max, v => WriteStatsAsync(c.Edit(v), $"{c.Name} set to {v.ToString("N0", Inv)}.")), c.Name, $"up to {c.Max.ToString("N0", Inv)}."));
+                Stops(() => EditNumberAsync(c.Name, c.Value, c.Max, v => WriteStatsAsync(c.Edit(v), $"{c.Name} establecido en {v.ToString("N0", Inv)}.")), c.Name, $"hasta {c.Max.ToString("N0", Inv)}."));
         });
 
         // What each one counts changes from game to game, so they are shown and never written.
@@ -139,20 +139,20 @@ public sealed partial class BoxBrowserPage
         {
             var record = _records[i];
             return (Cell("", EditKind.Line) with { Value = $"No. {record.Index + 1:000}", End = record.Value.ToString("N0", Inv) },
-                new Stop(null, $"No. {record.Index + 1:000}", record.Maximum == int.MaxValue ? "the game counts these itself." : $"of {record.Maximum.ToString("N0", Inv)}, the game counts it itself."));
+                new Stop(null, $"No. {record.Index + 1:000}", record.Maximum == int.MaxValue ? "the game counts these itself." : $"de {record.Maximum.ToString("N0", Inv)}, el juego lo cuenta solo."));
         });
 
         protected override EditScene Dress(EditScene scene)
         {
             // Only what the open page doesn't already show.
             List<(string, string)> facts = [];
-            if (_pages[_page].Name != "Badges" && _details is { SupportsBadges: true, Badges.Count: > 0 } d) facts.Add(("Badges", $"{d.BadgeCount} of {d.Badges.Count}"));
+            if (_pages[_page].Name != "Badges" && _details is { SupportsBadges: true, Badges.Count: > 0 } d) facts.Add(("Badges", $"{d.BadgeCount} de {d.Badges.Count}"));
             if (_page != 0) facts.Add(("Money", _trainer.Money.ToString("N0", Inv)));
             if (_page == 0) facts.AddRange(_currencies.Take(4).Select(c => (c.Name, c.Value.ToString("N0", Inv))));
             return scene with
             {
                 Title = _page == 0 ? "Trainer card" : null,
-                Aside = _pages[_page].Name == "Badges" ? $"{_details!.BadgeCount} of {_details.Badges.Count}" : _pages[_page].Name == "Records" ? $"{_records.Count} of them" : "", Emblem = _pages[_page].Icon, Name = _trainer.Name,
+                Aside = _pages[_page].Name == "Badges" ? $"{_details!.BadgeCount} de {_details.Badges.Count}" : _pages[_page].Name == "Records" ? $"{_records.Count} de ellos" : "", Emblem = _pages[_page].Icon, Name = _trainer.Name,
                 Note = _pageHost._viewModel.ConnectedName ?? "", Facts = facts,
                 Told = _status.Length > 0 ? _status : scene.Told, More = _status.Length > 0 ? "" : scene.More,
             };
@@ -172,7 +172,7 @@ public sealed partial class BoxBrowserPage
         }
 
         private Task BadgesAsync(bool[] owned) =>
-            MutateAsync(s => Engine.TrainerCardService.Apply(s, new TrainerCardEdit(Badges: owned)), $"Badges: {owned.Count(o => o)} of {owned.Length}.");
+            MutateAsync(s => Engine.TrainerCardService.Apply(s, new TrainerCardEdit(Badges: owned)), $"Insignias: {owned.Count(o => o)} de {owned.Length}.");
 
         private async Task EditRivalAsync(TrainerCardDetails details)
         {
@@ -180,14 +180,14 @@ public sealed partial class BoxBrowserPage
             if (string.IsNullOrWhiteSpace(typed) || typed.Trim() == details.RivalName) return;
             var name = typed.Trim();
             if (name.Length > details.RivalNameMaxLength) name = name[..details.RivalNameMaxLength];
-            await MutateAsync(s => Engine.TrainerCardService.Apply(s, new TrainerCardEdit(RivalName: name)), $"Rival named {name}.");
+            await MutateAsync(s => Engine.TrainerCardService.Apply(s, new TrainerCardEdit(RivalName: name)), $"Rival llamado {name}.");
         }
 
         private async Task EditNameAsync(TrainerInfo trainer)
         {
             var typed = await TextPopup.ShowLineAsync(_host, "Name", "The trainer's name", trainer.Name, confirm: "Set");
             if (string.IsNullOrWhiteSpace(typed) || typed == trainer.Name) return;
-            await WriteTrainerAsync(trainer with { Name = typed.Trim() }, $"Name set to {typed.Trim()}.");
+            await WriteTrainerAsync(trainer with { Name = typed.Trim() }, $"Nombre establecido en {typed.Trim()}.");
         }
 
         private async Task EditNumberAsync(string label, int current, int max, Func<int, Task> write)
@@ -196,7 +196,7 @@ public sealed partial class BoxBrowserPage
             if (typed is null) return;
             if (!long.TryParse(typed.Trim().Replace(",", "", StringComparison.Ordinal), NumberStyles.Integer, Inv, out var number))
             {
-                _status = $"{label}: \"{typed.Trim()}\" is not a number.";
+                _status = $"{label}: \"{typed.Trim()}\" no es un número.";
                 return;
             }
             var value = (int)Math.Clamp(number, 0, max);
@@ -206,17 +206,17 @@ public sealed partial class BoxBrowserPage
         private async Task EditPlayTimeAsync(TrainerStats stats)
         {
             var current = $"{stats.PlayTimeHours}:{stats.PlayTimeMinutes:00}";
-            var typed = await TextPopup.ShowLineAsync(_host, "Play time", $"Hours:minutes, hours up to {stats.PlayTimeHoursMax}", current, confirm: "Set");
+            var typed = await TextPopup.ShowLineAsync(_host, "Play time", $"Horas: minutos, horas hasta {stats.PlayTimeHoursMax}", current, confirm: "Set");
             if (typed is null || typed.Trim() == current) return;
             var parts = typed.Trim().Split(':');
             if (parts.Length != 2 || !int.TryParse(parts[0], NumberStyles.Integer, Inv, out var hours) || !int.TryParse(parts[1], NumberStyles.Integer, Inv, out var minutes))
             {
-                _status = $"Play time: \"{typed.Trim()}\" is not hours:minutes.";
+                _status = $"Tiempo de reproducción: \"{typed.Trim()}\" no es horas:minutos.";
                 return;
             }
             hours = Math.Clamp(hours, 0, stats.PlayTimeHoursMax);
             minutes = Math.Clamp(minutes, 0, 59);
-            await WriteStatsAsync(new TrainerStatsEdit(PlayTimeHours: hours, PlayTimeMinutes: minutes), $"Play time set to {hours}:{minutes:00}.");
+            await WriteStatsAsync(new TrainerStatsEdit(PlayTimeHours: hours, PlayTimeMinutes: minutes), $"Tiempo de reproducción establecido en {hours}:{minutes:00}.");
         }
 
         private Task WriteTrainerAsync(TrainerInfo updated, string done) => MutateAsync(s => s.SetTrainer(updated), done);

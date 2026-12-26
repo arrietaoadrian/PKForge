@@ -548,7 +548,7 @@ internal sealed partial class DialEditor
         if (!could) b.A.Canvas.Restore();
         if (!inside)
         {
-            var words = egg is null ? s.Empty ?? "" : egg.MakeEggRefusal ?? $"{egg.Species} could be in there";
+            var words = egg is null ? s.Empty ?? "" : egg.MakeEggRefusal ?? $"{egg.Species} podría estar ahí";
             // Two lines of about the same length.
             var lines = TouchArt.Words(words, could ? ChipArt.Measure(words) / 2 + 12 : 250, 4);
             var size = could && lines.All(l => ChipArt.Measure(l, 24) < 260) ? 24f : 12;
@@ -565,7 +565,7 @@ internal sealed partial class DialEditor
         b.A.Text($"{left}", x, m, on ? t.Ink : t.Rim, 48, shade: on ? SaveDial.Under : t.Shade);
         x += ChipArt.Measure($"{left}", 48) + 14;
         b.A.Text(left == 1 ? "cycle left" : "cycles left", x, m - 9, on ? t.Ink : t.Rim, 24, shade: on ? SaveDial.Under : t.Shade);
-        if (left == egg!.HatchCounter) b.A.Text(string.Create(CultureInfo.InvariantCulture, $"about {egg.StepsLeft:N0} steps"), x, m + 12, on ? t.Ink : TouchArt.Soft);
+        if (left == egg!.HatchCounter) b.A.Text(string.Create(CultureInfo.InvariantCulture, $"alrededor de {egg.StepsLeft:N0} pasos"), x, m + 12, on ? t.Ink : TouchArt.Soft);
         var y = y1 - 20;
         var (l, r) = TouchArt.Across(shape, y);
         var most = Math.Max(1, Math.Max(egg.MaxHatchCounter, left));

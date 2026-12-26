@@ -192,7 +192,7 @@ internal sealed partial class SettingsPage : TouchOverlay
         [
             ("px_hardcore", "Hardcore", "mode", HardcoreMode.IsOn, "No edits, new Pokémon or copies.", SettingsDeed.Hardcore),
             ("px_hax", "HaX", "mode", HaXMode.IsOn, "Allows illegal options.", SettingsDeed.HaX),
-            ("px_generation", "Pokémon", "History", PokemonHistorySetting.IsOn, "A Pokémon back from an older game regains what it lost there.", SettingsDeed.History),
+            ("px_generation", "Pokémon", "History", PokemonHistorySetting.IsOn, "Un Pokémon que regresa de un juego anterior recupera lo que perdió allí.", SettingsDeed.History),
         ];
         const float y0 = 50, y1 = 172;
         var wide = (s.End((y0 + y1) / 2) - X) / 3;

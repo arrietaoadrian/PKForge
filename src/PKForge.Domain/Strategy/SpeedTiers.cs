@@ -66,11 +66,11 @@ public static class SpeedTiers
             var ev = spread?.EVs[Spe] ?? (format.Generation <= 2 ? 252 : 0);
             var tenths = format.Generation <= 2 || spread is null ? 10 : NatureTenths(spread.Nature);
             var speed = Stat(format.Generation, stats.Spe, 31, ev, format.Level, tenths);
-            var basis = format.Generation <= 2 ? "max" : $"{NatureWord(tenths)}{ev} EVs";
+            var basis = format.Generation <= 2 ? "max" : $"{NatureWord(tenths)}{ev} vehículos eléctricos";
             list.Add(new SpeedBenchmark(entry.Mon, basis, speed, entry.Usage));
             var scarf = entry.Items.FirstOrDefault(i => i.Value == "Choice Scarf");
             if (scarf.Value is not null && scarf.Part >= 0.1)
-                list.Add(new SpeedBenchmark(entry.Mon, $"Choice Scarf, {NatureWord(tenths)}{ev} EVs", speed * 3 / 2, entry.Usage * scarf.Part, Scarf: true));
+                list.Add(new SpeedBenchmark(entry.Mon, $"Bufanda elegida, {NatureWord(tenths)}{ev} vehículos eléctricos", speed * 3 / 2, entry.Usage * scarf.Part, Scarf: true));
         }
         list.Sort((a, b) => b.Speed != a.Speed ? b.Speed.CompareTo(a.Speed) : b.Usage.CompareTo(a.Usage));
         return list;
@@ -102,7 +102,7 @@ public static class SpeedTiers
         var now = Stat(generation, baseSpeed, iv, before[Spe], level, natureTenths);
         if (now > target)
             return new OutspeedPlan(true, target, before[Spe], now, before, before, false,
-                $"It already outspeeds {targetName}: {now} vs {target}. Nothing to change.");
+                $"Ya supera a {targetName}: {now} frente a {target}. Nada que cambiar.");
         var needsMint = false;
         var need = Need(natureTenths);
         if (need < 0 && mintAllowed && natureTenths < 11)
@@ -114,7 +114,7 @@ public static class SpeedTiers
         {
             var best = Stat(generation, baseSpeed, iv, evMax, level, natureTenths);
             return new OutspeedPlan(false, target, evMax, best, before, before, false,
-                $"Even {evMax} Speed EVs reach only {best}, not more than {targetName}'s {target}.");
+                $"Incluso los EV de velocidad de {evMax} alcanzan solo {best}, no más que el {target} de {targetName}.");
         }
 
         need = Math.Max(need, before[Spe]); // never takes Speed EVs away
@@ -134,7 +134,7 @@ public static class SpeedTiers
             .Select(i => $"{NatureFacts.StatNames[i]} {before[i]} → {after[i]}");
         var parts = changes.ToList();
         if (needsMint) parts.Add("a Speed-raising mint");
-        var summary = $"{Capitalize(string.Join(", ", parts))}: {speed} Speed vs {targetName}'s {target}.";
+        var summary = $"{Capitalize(string.Join(", ", parts))}: Velocidad de {speed} frente a {target} de {targetName}.";
         return new OutspeedPlan(true, target, need, speed, after, before, needsMint, summary);
 
         int Need(int tenths)

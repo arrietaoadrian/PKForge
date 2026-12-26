@@ -22,9 +22,9 @@ public static class MoveDetailsEditor
         var facts = InfoPickers.Info?.GetMove(session, detail.Move);
         var summary = facts is null ? null
             : $"{TypeFacts.Name(facts.Type)} · {TypeFacts.CategoryName(facts.Category)} · {InfoKit.MoveNumbers(facts with { PP = detail.MaxPP })}";
-        var choice = await EditorMenu.ShowAsync(host, $"Move {index + 1} · {MoveName(data, detail.Move)}", summary,
+        var choice = await EditorMenu.ShowAsync(host, $"Mover {index + 1} · {MoveName(data, detail.Move)}", summary,
             new PadOption($"PP · {detail.PP}/{detail.MaxPP}"),
-            new PadOption($"PP Ups · {detail.PPUps}/3", Detail: $"Max PP {detail.MaxPP}"),
+            new PadOption($"PP-Ups · {detail.PPUps}/3", Detail: $"PP máx. {detail.MaxPP}"),
             new PadOption("Restore PP", Detail: detail.PP == detail.MaxPP ? "Already full" : $"{detail.PP} → {detail.MaxPP}"));
         if (choice is null) return false;
         if (choice == "Restore PP")
@@ -40,9 +40,9 @@ public static class MoveDetailsEditor
             && InfoPickers.Info?.GetMaxPPByUps(session, box, slot, detail.Move) is { Count: 4 } byUps)
         {
             // Each option previews the max PP it gives: "PP Ups 3" over "Max PP 15 → 24".
-            var upOptions = Enumerable.Range(0, 4).Select(ups => new PadOption($"PP Ups {ups}",
+            var upOptions = Enumerable.Range(0, 4).Select(ups => new PadOption($"PP aumenta {ups}",
                 Glyph: ups == detail.PPUps ? "●" : null, Accent: UiTokens.Blueprint,
-                Detail: ups == detail.PPUps ? $"Max PP {byUps[ups]} (current)" : $"Max PP {detail.MaxPP} → {byUps[ups]}")).ToArray();
+                Detail: ups == detail.PPUps ? $"PP máx. {byUps[ups]} (actual)" : $"PP máx. {detail.MaxPP} → {byUps[ups]}")).ToArray();
             var upChoice = await EditorMenu.ShowAsync(host, "PP Ups", null, upOptions);
             if (upChoice is null || !int.TryParse(upChoice[^1..], out var chosen) || chosen == detail.PPUps) return false;
             var upsNow = session.GetMoveDetails(box, slot).Moves.Select(move => move.PPUps).ToArray();

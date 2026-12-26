@@ -65,11 +65,11 @@ public static class EvolutionWords
 
     private static string Already(EvolutionOption option) => option.Trigger switch
     {
-        EvolutionTrigger.UseItem when option.Ask.InBag > 1 => $"It takes one of the {option.Ask.InBag} in your bag",
+        EvolutionTrigger.UseItem when option.Ask.InBag > 1 => $"Se necesita uno de los {option.Ask.InBag} en tu bolso",
         EvolutionTrigger.UseItem => option.Ask.InBag == 1 ? "It takes the last one in your bag" : "",
         EvolutionTrigger.Friendship => "It likes you enough already",
-        EvolutionTrigger.LevelUpHoldingItem => $"It's holding the {Short(option.Ask.Name)} already",
-        EvolutionTrigger.LevelUpKnowingMove => $"It knows {option.Ask.Name} already",
+        EvolutionTrigger.LevelUpHoldingItem => $"Ya tiene el {Short(option.Ask.Name)}",
+        EvolutionTrigger.LevelUpKnowingMove => $"Ya sabe {option.Ask.Name}",
         EvolutionTrigger.LevelUp => "It's there already",
         _ => "It has all it needs already",
     };
@@ -81,11 +81,11 @@ public static class EvolutionWords
         foreach (var step in option.Steps)
             done.Add(step.Kind switch
             {
-                EvolutionStepKind.Level => $"raises it to Lv. {step.Value}",
+                EvolutionStepKind.Level => $"lo eleva a Lv. {step.Value}",
                 EvolutionStepKind.Friendship => "raises its friendship",
-                EvolutionStepKind.TakeItem => $"takes its {step.Name} off for the trade",
-                EvolutionStepKind.Teach => $"teaches it {step.Name}",
-                _ => $"gives it the {Short(step.Name)}",
+                EvolutionStepKind.TakeItem => $"quita su {step.Name} para el intercambio",
+                EvolutionStepKind.Teach => $"lo enseña {step.Name}",
+                _ => $"le da el {Short(step.Name)}",
             });
         return "PKForge " + string.Join(" and ", done.Take(2));
     }

@@ -148,8 +148,8 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         var read = info.GetAbilityAtIndex(slot);
         if (read > byte.MaxValue) return null;
         var strings = GameInfo.GetStrings("en");
-        notes.Add($"Its ability {Data.AbilityName(Data.AbilityFromNational(ability))} becomes {Label(strings.abilitylist, read)}: "
-            + $"{Label(strings.specieslist, pk.Species)} cannot have it in {Label(strings.gamelist, (int)origin)}.");
+        notes.Add($"Su habilidad {Data.AbilityName(Data.AbilityFromNational(ability))} se convierte en {Label(strings.abilitylist, read)}: "
+            + $"{Label(strings.specieslist, pk.Species)} no puede tenerlo en {Label(strings.gamelist, (int)origin)}.");
         return read;
     }
 
@@ -198,7 +198,7 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
     /// <paramref name="hack"/> names the ROM hack a reading came from: its origin was never an official game's.
     /// </summary>
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "PKM subclasses are preserved: PKHeX.Core is consumed whole and every entity type is referenced by EntityBlank.")]
+        Justification = "Las subclases de PKM se conservan: PKHeX.Core se consume completo y EntityBlank hace referencia a cada tipo de entidad.")]
     internal static BoundlessBlack2Mon? Arrive(PKM entity, string? hack, out string? refusal, List<string>? adjustments = null)
     {
         refusal = null;
@@ -212,19 +212,19 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         var species = Data.SpeciesFromNational(entity.Species);
         if (species == 0)
         {
-            refusal = $"{name} does not exist in {Game}.";
+            refusal = $"{name} no existe en {Game}.";
             return null;
         }
         // Generation 6's cosplay Pikachu carry the form numbers later games gave its caps.
         if (entity is { Context: EntityContext.Gen6, Species: (ushort)Species.Pikachu, Form: not 0 } || Data.GameForm(species, entity.Form) < 0)
         {
-            refusal = $"{name} is in a form {Game} does not have.";
+            refusal = $"{name} tiene una forma que {Game} no tiene.";
             return null;
         }
         // Poké Transfer and the Virtual Console's Poké Transporter take no eggs, and Generation 5 cannot hold a later one.
         if (entity.IsEgg && entity.Format != 5)
         {
-            refusal = $"Only an egg of a Generation 5 game can go to {Game}: hatch it first.";
+            refusal = $"Solo un huevo de un juego de Generación 5 puede ir a {Game}: eclosiona primero.";
             return null;
         }
         var source = entity.Format switch
@@ -236,19 +236,19 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         var form = source is null ? -1 : Data.GameForm(species, source.Form); // Poké Transfer takes Arceus's plate
         if (source is null || form < 0)
         {
-            refusal = $"PKForge can't bring {name} into {Game}.";
+            refusal = $"PKForge no puede llevar {name} a {Game}.";
             return null;
         }
         int[] moves = [source.Move1, source.Move2, source.Move3, source.Move4];
         if (moves.FirstOrDefault(move => move != 0 && !Data.IsKnownMove(move)) is var missing and not 0)
         {
-            refusal = $"{name} knows {Label(strings.movelist, missing)}, a move {Game} does not have.";
+            refusal = $"{name} sabe {Label(strings.movelist, missing)}, un movimiento {Game} no tiene.";
             return null;
         }
         var item = source.HeldItem == 0 ? 0 : Data.ItemFromNational(source.HeldItem);
         if (source.HeldItem != 0 && item == 0)
         {
-            refusal = $"{name} holds {ItemLabel(source)}, which {Game} does not have.";
+            refusal = $"{name} tiene {ItemLabel(source)}, que {Game} no tiene.";
             return null;
         }
 
@@ -264,15 +264,15 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
             at = slot == 2 && abilities[2] != 0 ? 2 : slot == 1 && abilities[1] != 0 ? 1 : 0;
             if (abilities[at] == 0)
             {
-                refusal = $"{name} has no ability in {Game}'s data.";
+                refusal = $"{name} no tiene habilidad en los datos de {Game}.";
                 return null;
             }
-            adjustments?.Add($"Its ability {Label(strings.abilitylist, source.Ability)} becomes {Data.AbilityName(abilities[at])}: {name} cannot have it in {Game}.");
+            adjustments?.Add($"Su habilidad {Label(strings.abilitylist, source.Ability)} pasa a ser {Data.AbilityName(abilities[at])}: {name} no puede tenerla en {Game}.");
         }
 
         var pk5 = source is PK5 official ? (PK5)official.Clone() : Fitted(source, hack, species, adjustments);
         if (entity.Format is 3 or 4 && pk5.MetLocation == Locations.Transfer4)
-            adjustments?.Add($"It comes through Poké Transfer, as into Black 2: its met location becomes {LocationNames.Of(pk5, Locations.Transfer4, false)}.");
+            adjustments?.Add($"Viene a través de Poké Transfer, como en Negro 2: su ubicación de encuentro se convierte en {LocationNames.Of(pk5, Locations.Transfer4, false)}.");
         var mon = BoundlessBlack2Mon.FromPlain(pk5.Data[..BoundlessBlack2Mon.StoredSize]);
         mon.Species = species;
         mon.Form = form;
@@ -286,20 +286,20 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         if (source.Ball is < 1 or > LastBall5)
         {
             mon.Ball = (int)Ball.Poke;
-            adjustments?.Add($"Its {Label(strings.balllist, source.Ball)} becomes a Poké Ball: Generation 5 does not have it.");
+            adjustments?.Add($"Su {Label(strings.balllist, source.Ball)} se convierte en Poké Ball: la Generación 5 no la tiene.");
         }
         int[] ups = [source.Move1_PPUps, source.Move2_PPUps, source.Move3_PPUps, source.Move4_PPUps];
         mon.Moves = moves;
         mon.PpUps = [.. ups.Select((up, i) => moves[i] == 0 ? 0 : Math.Clamp(up, 0, 3))];
         mon.Pp = [.. moves.Select((move, i) => move == 0 ? 0 : Data.MoveBasePp(move) * (5 + mon.PpUps[i]) / 5)];
         if (source.Nature != source.StatAlignment)
-            adjustments?.Add($"Its nature becomes {source.StatAlignment}, the one its mint gives: Generation 5 has no mints.");
+            adjustments?.Add($"Su naturaleza pasa a ser {source.StatAlignment}, la que da su menta: la Generación 5 no tiene mentas.");
         mon.Nature = (int)source.StatAlignment;
         // The hack's growth curve can differ: the level stays, not the EXP.
         if (!source.IsEgg && LevelOf(mon) != source.CurrentLevel)
         {
             mon.Experience = Experience.GetEXP(source.CurrentLevel, (byte)Data.GrowthRate(species));
-            adjustments?.Add($"Its EXP becomes {mon.Experience}: {Game} gives {name} another growth rate, and the level stays {source.CurrentLevel}.");
+            adjustments?.Add($"Su EXP pasa a ser {mon.Experience}: {Game} da a {name} otra tasa de crecimiento y el nivel se mantiene en {source.CurrentLevel}.");
         }
         if (mon.IsShiny != source.IsShiny)
             mon.SetShiny(source.IsShiny);
@@ -311,9 +311,9 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         else
             mon.Gender = source.Gender;
         if (mon.Gender != source.Gender)
-            adjustments?.Add($"{name} is {(mon.Gender == 2 ? "genderless" : mon.Gender == 1 ? "always female" : "always male")} in {Game}.");
+            adjustments?.Add($"{name} es {(mon.Gender == 2 ? "genderless" : mon.Gender == 1 ? "always female" : "always male")} en {Game}.");
         if (mon.Pid != source.PID)
-            adjustments?.Add($"Its PID becomes {mon.Pid:X8}, so that Generation 5 reads the same ability slot, gender and shininess from it.");
+            adjustments?.Add($"Su PID se convierte en {mon.Pid:X8}, de modo que la Generación 5 lee el mismo espacio de habilidad, género y brillo.");
         mon.RefreshChecksum();
         return mon;
     }
@@ -337,14 +337,14 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         else
         {
             if (hack is null)
-                notes.Add($"Origin game {GameInfo.GetVersionName(source.Version)} did not exist yet in Generation 5: recorded as Black 2.");
+                notes.Add($"El juego de origen {GameInfo.GetVersionName(source.Version)} aún no existía en la Generación 5: registrado como Negro 2.");
             pk5.Version = GameVersion.B2;
             pk5.MetLocation = Locations.LinkTrade5;
-            notes.Add("Met location has no equivalent in Generation 5: recorded as a link trade.");
+            notes.Add("La ubicación de Met no tiene equivalente en la Generación 5: se registra como un comercio de enlace.");
             if (pk5.EggLocation != 0)
             {
                 pk5.EggLocation = 0;
-                notes.Add("Egg location has no equivalent in Generation 5 and is cleared.");
+                notes.Add("La ubicación de los huevos no tiene equivalente en la Generación 5 y está borrada.");
             }
         }
         pk5.MetLevel = Math.Min(pk5.MetLevel, source.CurrentLevel);
@@ -356,15 +356,15 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         else
         {
             pk5.Language = (int)LanguageID.English;
-            notes.Add($"Language {(LanguageID)source.Language} did not exist in Generation 5: recorded as English.");
+            notes.Add($"El idioma {(LanguageID)source.Language} no existía en la generación 5: registrado como inglés.");
         }
         pk5.OriginalTrainerName = source.OriginalTrainerName;
         if (pk5.OriginalTrainerName != source.OriginalTrainerName)
-            notes.Add($"Trainer name '{source.OriginalTrainerName}' does not fit Generation 5's characters or length: stored as '{pk5.OriginalTrainerName}'.");
+            notes.Add($"El nombre del entrenador '{source.OriginalTrainerName}' no se ajusta a los caracteres ni a la longitud de la Generación 5: almacenado como '{pk5.OriginalTrainerName}'.");
         pk5.IsNicknamed = source.IsNicknamed;
         pk5.Nickname = source.IsNicknamed ? source.Nickname : DefaultName(species, source.Species, pk5.Language);
         if (source.IsNicknamed && pk5.Nickname != source.Nickname)
-            notes.Add($"Nickname '{source.Nickname}' does not fit Generation 5's characters or length: stored as '{pk5.Nickname}'.");
+            notes.Add($"El apodo '{source.Nickname}' no se ajusta a los caracteres ni a la longitud de la Generación 5: almacenado como '{pk5.Nickname}'.");
         pk5.CurrentFriendship = source.CurrentFriendship;
         if (source is IAppliedMarkings7 colored)
             for (var i = 0; i < pk5.MarkingCount; i++)
@@ -374,9 +374,9 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         var kept = RibbonInfo.GetRibbonInfo(pk5).Where(Owned).Select(r => r.Name).ToHashSet();
         var dropped = RibbonInfo.GetRibbonInfo(source).Count(r => Owned(r) && !kept.Contains(r.Name));
         if (dropped > 0)
-            notes.Add($"{(dropped == 1 ? "1 ribbon" : $"{dropped} ribbons")} of later games {(dropped == 1 ? "is" : "are")} dropped: Generation 5 does not store {(dropped == 1 ? "it" : "them")}.");
+            notes.Add($"{(dropped == 1 ? "1 ribbon" : $"{dropped} ribbons")} de juegos posteriores {(dropped == 1 ? "is" : "are")} eliminados: la generación 5 no almacena {(dropped == 1 ? "it" : "them")}.");
         if (source is IHyperTrain { HyperTrainFlags: not 0 })
-            notes.Add("Hyper Training does not exist in Generation 5: the stats fall back to the real IVs.");
+            notes.Add("Hyper Training no existe en la Generación 5: las estadísticas vuelven a los IV reales.");
         if (source is ITeraTypeReadOnly)
             notes.Add("Tera Type is dropped: Generation 5 has no Terastallization.");
         if (source is IGigantamax { CanGigantamax: true })
@@ -384,7 +384,7 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         if (source is IAlphaReadOnly { IsAlpha: true })
             notes.Add("Alpha status is dropped: Generation 5 has no Alphas.");
         if ((source.RelearnMove1 | source.RelearnMove2 | source.RelearnMove3 | source.RelearnMove4) != 0)
-            notes.Add("Relearnable moves are dropped: Generation 5 does not store them.");
+            notes.Add("Los movimientos reaprendibles se eliminan: la Generación 5 no los almacena.");
         if (source is IMemoryOT { OriginalTrainerMemory: not 0 })
             notes.Add("Memories are dropped: Generation 5 does not store them.");
         return pk5;
@@ -423,7 +423,7 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
         var kept = known.Where(m => m.Move != 0 && Data.IsKnownMove(m.Move)).ToList();
         if (kept.Count == 0)
         {
-            refusal = $"{name} knows no move {Game} has.";
+            refusal = $"{name} no conoce ningún movimiento que haya hecho {Game}.";
             return null;
         }
         var pk = made.Clone();
@@ -432,11 +432,11 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
             while (kept.Count < 4) kept.Add((0, 0));
             pk.SetMoves([.. kept.Select(m => (ushort)m.Move)]);
             (pk.Move1_PPUps, pk.Move2_PPUps, pk.Move3_PPUps, pk.Move4_PPUps) = ((byte)kept[0].Ups, (byte)kept[1].Ups, (byte)kept[2].Ups, (byte)kept[3].Ups);
-            notes.Add($"{name} does not know {string.Join(", ", missing)}: {Game} does not have {(missing.Count == 1 ? "it" : "them")}.");
+            notes.Add($"{name} no sabe {string.Join(", ", missing)}: {Game} no tiene {(missing.Count == 1 ? "it" : "them")}.");
         }
         if (lacksItem)
         {
-            notes.Add($"{name} holds nothing: {Game} does not have {ItemLabel(made)}.");
+            notes.Add($"{name} no contiene nada: {Game} no tiene {ItemLabel(made)}.");
             pk.HeldItem = 0;
         }
         pk.RefreshChecksum();
@@ -448,7 +448,7 @@ internal sealed class BoundlessBlack2Entity : IHackRecord, IHackArrivals
     private static string ItemLabel(PKM entity)
     {
         var items = GameInfo.Strings.GetItemStrings(entity.Context, entity.Version);
-        return entity.HeldItem < items.Length && items[entity.HeldItem].Length > 0 ? items[entity.HeldItem] : $"item #{entity.HeldItem}";
+        return entity.HeldItem < items.Length && items[entity.HeldItem].Length > 0 ? items[entity.HeldItem] : $"objeto n.º {entity.HeldItem}";
     }
 
     private static HackMon Whole(BoundlessBlack2Mon mon)

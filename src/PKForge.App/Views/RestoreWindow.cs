@@ -82,7 +82,7 @@ internal sealed partial class RestoreWindow : DialWindow
             return (Cell("", EditKind.Line) with { Value = row.Title, Small = true, Note = RestorePoints.When(row.Info.CreatedUtc, now), Icon = IconOf(row.Kind), End = row.Pinned ? "Kept" : "" },
                 new Stop(() => GoBackAsync(row.Info), row.Title, "", Verb: Back));
         });
-        if (rows.Count == 0) _empty = "Nothing to go back to yet. PKForge keeps a point before every change.";
+        if (rows.Count == 0) _empty = "No hay nada a lo que volver todavía. PKForge mantiene un punto antes de cada cambio.";
         if (Chosen is not { } on) return;
         Do(Back, "art_reset", () => GoBackAsync(on.Info));
         Do(on.Pinned ? "Don't keep it" : "Keep this point", "px_preset", () => _points.TogglePinAsync(on), "Y", on.Pinned ? "Don't keep" : "Keep");
@@ -94,7 +94,7 @@ internal sealed partial class RestoreWindow : DialWindow
         if (Chosen is { } on)
         {
             var undone = _points.Since(on);
-            note = undone.Count == 1 ? $"Undoes:\n{Cut(on.Title)}" : $"Undoes {undone.Count} changes:\n{string.Join('\n', undone.Take(undone.Count > 5 ? 4 : 5).Select(r => Cut(r.Title)))}{(undone.Count > 5 ? $"\nand {undone.Count - 4} more" : "")}";
+            note = undone.Count == 1 ? $"Undoes:\n{Cut(on.Title)}" : $"Deshace {undone.Count} cambios:\n{string.Join('\n', undone.Take(undone.Count > 5 ? 4 : 5).Select(r => Cut(r.Title)))}{(undone.Count > 5 ? $"\nand {undone.Count - 4} more" : "")}";
         }
         var count = _points.Backups.Count;
         return scene with

@@ -448,7 +448,7 @@ internal sealed partial class BankChip(ISpriteService sprites, Action redraw)
         {
             a.Icon("search", x0 + 12, y0 + 7, t.Ink);
             a.Text(ChipArt.Fit(query.Text, x1 - x0 - 38), x0 + 33, y0 + 10, query.Text == "Search" ? t.Soft : t.Ink);
-            a.Text($"{query.Found} found", x0 + 30, y0 + 23, t.Soft);
+            a.Text($"{query.Found} encontrado", x0 + 30, y0 + 23, t.Soft);
             return;
         }
         var number = $"{s.Box + 1:00}";
@@ -488,7 +488,7 @@ internal sealed partial class BankChip(ISpriteService sprites, Action redraw)
     internal static void SectionTabs(ChipArt a, int here, int pokemon, int items)
     {
         var (page, t) = (a.Page, a.T);
-        a.Text("Bank", 12, 26, size: 24);
+        a.Text("Banco", 12, 26, size: 24);
         for (var i = 0; i < Sections.Length; i++)
         {
             var y = 62f + i * 24;
@@ -1051,9 +1051,9 @@ internal sealed partial class BankChip(ISpriteService sprites, Action redraw)
         if (s.Stats.Count < 6) return;
         var (page, t) = (a.Page, a.T);
         var y = FileTop + 13;
-        a.Text($"Total {s.Stats.Take(6).Sum()}", page.File(y) + 16, y);
+        a.Text($"Totales {s.Stats.Take(6).Sum()}", page.File(y) + 16, y);
         var known = s.EVs.Count >= 6 && s.IVs.Count >= 6;
-        var told = page.File(y) + 16 + ChipArt.Measure($"Total {s.Stats.Take(6).Sum()}") + 10;
+        var told = page.File(y) + 16 + ChipArt.Measure($"Totales {s.Stats.Take(6).Sum()}") + 10;
         if (known && !s.ClassicTraining)
         {
             a.Stars(told, y - 5, IvRank.Stars(s.IVs));
@@ -1065,7 +1065,7 @@ internal sealed partial class BankChip(ISpriteService sprites, Action redraw)
             told = a.TypeTag(hidden, told + ChipArt.Measure("Hidden") + 5, y - 8) + 10;
         }
         var sums = $"EV {s.EVs.Take(6).Sum()} / 510";
-        if (known && told + ChipArt.Measure($"IV {s.IvTotal}   {sums}") <= page.Width - 10) sums = $"IV {s.IvTotal}   {sums}";
+        if (known && told + ChipArt.Measure($"IV {s.IvTotal} {sums}") <= page.Width - 10) sums = $"IV {s.IvTotal} {sums}";
         if (known) a.Text(s.ClassicTraining ? "DV / Exp" : sums, page.Width - 10, y, t.Soft, align: SKTextAlign.Right);
         const float foot = FileTop + 76, most = 36;
         var x = page.File(foot) + 20;
@@ -1202,8 +1202,8 @@ internal sealed partial class BankChip(ISpriteService sprites, Action redraw)
             var tall = alone ? 47 : 54;
             a.Slab(x, right, y, y + tall, t.On);
             a.Slab(x, right, y, y + 1, t.OnLight);
-            if (alone) a.Text(ChipArt.Fit($"Swaps with {s.TradeName}", right - x - 72), x + 52, y + 24, t.OnInk);
-            else a.Text($"Swaps with these {s.Trades.Count}", x + 8, y + 10, t.OnInk);
+            if (alone) a.Text(ChipArt.Fit($"Intercambios con {s.TradeName}", right - x - 72), x + 52, y + 24, t.OnInk);
+            else a.Text($"Intercambios con estos {s.Trades.Count}", x + 8, y + 10, t.OnInk);
             for (var j = 0; j < Math.Min(fits, s.Trades.Count); j++)
                 _missing |= !Icon(a, s.Trades[j].Look, s.Trades[j].Nickname, s.Trades[j].IsEgg, x + 28 + j * 44, y + (alone ? 40 : 52), 4, sprites, Redraw);
             if (s.Trades.Count > fits) a.Text($"+{s.Trades.Count - fits}", right - 14, y + 36, t.OnInk, align: SKTextAlign.Right);

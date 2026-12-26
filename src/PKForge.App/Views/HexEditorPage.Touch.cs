@@ -175,7 +175,7 @@ public sealed partial class HexEditorPage
         var end = a.NamePlate("Bytes", 98 - p.E(6), 120);
         var t = DialTone.Current;
         var pages = (LastTop + _rows - 1) / _rows + 1;
-        a.A.Text($"Page {(_top == LastTop ? pages : _top / _rows + 1).ToString("N0", CultureInfo.InvariantCulture)} of {pages.ToString("N0", CultureInfo.InvariantCulture)}", end + 10, 15, t.Value, shade: t.Shade);
+        a.A.Text($"Página {(_top == LastTop ? pages : _top / _rows + 1).ToString("N0", CultureInfo.InvariantCulture)} de {pages.ToString("N0", CultureInfo.InvariantCulture)}", end + 10, 15, t.Value, shade: t.Shade);
         a.A.Text($"{_bytes.Length.ToString("N0", CultureInfo.InvariantCulture)} bytes", end + 10, 30, TouchArt.Soft, shade: t.Shade);
     }
 
@@ -257,7 +257,7 @@ public sealed partial class HexEditorPage
         }, new(left + p.E(p.Height) - 4, 0, p.Width + 1, p.Height + 1));
 
         if (_edits.Count > 0)
-            a.Button(DialArt.Lean(p.Width - 72, p.Width - 5, 3, 45, 0, 2), $"{_edits.Count} changed", null, () => Once(ShowActionsAsync));
+            a.Button(DialArt.Lean(p.Width - 72, p.Width - 5, 3, 45, 0, 2), $"{_edits.Count} cambiado", null, () => Once(ShowActionsAsync));
         for (var i = 0; i < 16; i++)
         {
             var digit = i;

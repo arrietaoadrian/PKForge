@@ -66,7 +66,7 @@ public static class SaveDataMenu
                 Row(can.HoneyTrees, SaveDataEntry.HoneyTrees, "Honey trees", "What is in each tree, and the Munchlax trees.", "honey", "Honey"),
                 Row(can.Pokewalker, SaveDataEntry.Pokewalker, "Pokéwalker", "Steps, watts, courses and the Pokémon on a stroll.", "power-anklet", "Pokéwalker"),
                 Row(can.PalPark, SaveDataEntry.PalPark, "Pal Park", "The six Pokémon from a GBA game, and the once-a-day lock.", "park-ball", "Pal Park"),
-                Row(can.Raids, SaveDataEntry.Raids, "Raids", "Max Raid dens and Tera raids: activate, clear, catch 7-stars again.", "poke-ball", "Raids"),
+                Row(can.Raids, SaveDataEntry.Raids, "Raids", "Max Raid dens y Tera raids: activa, limpia, captura 7 estrellas nuevamente.", "poke-ball", "Raids"),
                 Row(can.ZygardeCells, SaveDataEntry.ZygardeCells, "Zygarde Cells", "Which are picked up; collect all or put them back.", "dowsing-machine", "Cells"),
                 Row(can.EventFlags, SaveDataEntry.EventFlags, "Story flags", "Turn story and event switches on or off.", "journal", "Flags")),
             Group("Gifts", "gift",

@@ -39,6 +39,6 @@ public static class PaintGuard
         try { surface.Canvas.Clear(); } catch (Exception) { /* the frame stays as Skia left it */ }
         bool first;
         lock (Reported) first = Reported.Add(area);
-        if (first) AppLog.Error("paint", $"{area} could not be drawn; the frame was left blank", error);
+        if (first) AppLog.Error("paint", $"{area} no se pudo dibujar; el marco quedó en blanco", error);
     }
 }

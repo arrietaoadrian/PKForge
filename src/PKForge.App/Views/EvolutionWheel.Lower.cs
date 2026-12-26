@@ -272,8 +272,8 @@ internal sealed partial class EvolutionWheel
         var look = Tinted(c, 0.45f, 0.68f, 0.2f);
         a.Plate(DialArt.Lean(40, right + 11, 316, 353, 37 * DialShapes.BannerLean, 4), look);
         var ink = On(look.Top!.Value);
-        var numbers = fact.Category == MoveCategory.Status ? $"No damage   {fact.PP} PP" : $"Power {(fact.Power > 1 ? fact.Power : "varies")}   {fact.PP} PP";
-        var how = _lesson is null ? "Can learn" : offer.EvolutionMove ? "On evolving" : $"At Lv. {way.LevelThen}";
+        var numbers = fact.Category == MoveCategory.Status ? $"Sin daños {fact.PP} PP" : $"Energía {(fact.Power > 1 ? fact.Power : "varies")} {fact.PP} PP";
+        var how = _lesson is null ? "Can learn" : offer.EvolutionMove ? "On evolving" : $"En Lv. {way.LevelThen}";
         var does = Wrapped(fact.Effect, right - 59 - 8 - Beside(how, offer.Name), 2);
         // The window tells its numbers once it is asked about; here they come after what it does.
         if (does.Count < 2) does.Add(numbers);

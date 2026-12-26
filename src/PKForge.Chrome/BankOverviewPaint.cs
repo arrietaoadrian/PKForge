@@ -290,7 +290,7 @@ public static class BankOverviewPaint
         var count = run.Boxes.Sum(b => (uint)b < (uint)cards.Count ? cards[b].Count : 0);
         var boxes = run.Boxes.Count;
         var about = boxes == 0 ? "Add boxes from a box's menu (X)"
-            : $"{boxes} box{(boxes == 1 ? "" : "es")} · {count} Pokémon";
+            : $"{boxes} caja{(boxes == 1 ? "" : "es")} · {count} Pokémon";
         Text(c, about, tab.Right + 18f, tab.MidY, small, T.SubInk, r.Right - tab.Right - 30f);
         using var rule = new SKPaint { Color = T.Rim.WithAlpha(70), IsAntialias = true, StrokeWidth = 2f };
         c.DrawLinePx(tab.Right + 18f, tab.Bottom - 1f, r.Right, tab.Bottom - 1f, rule);

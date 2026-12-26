@@ -93,7 +93,7 @@ public sealed partial class PokeparkPage
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
-                AppLog.Error("pokepark", $"{GetType().Name} could not finish", error);
+                AppLog.Error("pokepark", $"{GetType().Name} no pudo terminar", error);
                 lock (page._renderGate) failed?.Invoke();
                 page.Failed(error);
             }
@@ -274,19 +274,19 @@ public sealed partial class PokeparkPage
         public override void Press(PadButton button, int way)
         {
             if (_done is not null) { if (button is PadButton.A or PadButton.B) { P.Shut(); P._scene.Viewport.Resume(); } return; }
-            if (_blocked) { if (button is PadButton.A or PadButton.B) Keepsake($"Hardcore mode makes no new Pokémon. The {_caught.Name} leaves you a keepsake."); return; }
+            if (_blocked) { if (button is PadButton.A or PadButton.B) Keepsake($"El modo extremo no crea nuevos Pokémon. El {_caught.Name} te deja un recuerdo."); return; }
             if (way is 1 or 3)
             {
                 int[] all = [.. _open is null ? Array.Empty<int>() : [0], .. Enumerable.Range(Oldest, 10 - Oldest)];
                 Sel = all[(Array.IndexOf(all, Math.Max(Sel, First)) + (way == 1 ? 1 : all.Length - 1)) % all.Length];
             }
-            else if (button == PadButton.B) Keepsake($"The {_caught.Name} waves goodbye and leaves you a keepsake.");
+            else if (button == PadButton.B) Keepsake($"El {_caught.Name} se despide y te deja un recuerdo.");
             else if (button == PadButton.A) Bring(Math.Max(Sel, First));
         }
 
         private void Keepsake(string line)
         {
-            P._treasures.Add(new ParkTreasure($"a feather from a wild {_caught.Name} that came along", 2));
+            P._treasures.Add(new ParkTreasure($"una pluma de un {_caught.Name} salvaje que apareció", 2));
             _done = line;
             P._modeAt = Clock;
         }
@@ -301,7 +301,7 @@ public sealed partial class PokeparkPage
                 try { line = await P.SendCaughtAsync(_caught, game == 0 ? null : game); }
                 catch (Exception error) when (error is not OutOfMemoryException)
                 {
-                    AppLog.Error("pokepark", $"The wild {_caught.Name} could not go to the Bank", error);
+                    AppLog.Error("pokepark", $"El salvaje {_caught.Name} no pudo ir al banco", error);
                     // The choice of a game is there again.
                     lock (P._renderGate) _done = null;
                     P.Failed(error);
@@ -343,7 +343,7 @@ public sealed partial class PokeparkPage
                 x += w + (i == 0 ? 12 : 4);
             }
             Pen.Air(_open is null ? 36 : 180, y - 12, "Generation", a: Come(2));
-            Pen.Air(26, y + 60, sel == 0 ? $"A {_caught.Name} from {_open}, with your own trainer's name." : $"A {_caught.Name} from Generation {Numerals[sel - 1]}. Trainer PKForge, yours to edit.", a: Come(4));
+            Pen.Air(26, y + 60, sel == 0 ? $"Un {_caught.Name} de {_open}, con el nombre de tu propio entrenador." : $"Un {_caught.Name} de la Generación {Numerals[sel - 1]}. Entrenador PKForge, tuyo para editar.", a: Come(4));
             P.Keys(true, Key(KeyA, "To the Bank", PadButton.A), Key(KeyB, "Keepsake only", PadButton.B));
         }
     }
@@ -483,12 +483,12 @@ public sealed partial class PokeparkPage
             if (_hand) DrawHand();
             else if (_at == Egg)
                 Plate(Math.Max(P._modeAt, _atSince), [P.Portrait(Keeper(Life), Laid is null ? "Normal" : "Joyous")], Laid is null ? "Blissey" : "An egg",
-                    Laid is { } egg ? $"From {egg.First.Name} and {egg.Second.Name}. {(Writes ? "It goes to your Bank." : "It becomes a keepsake.")}" : "No egg yet.", w: 340);
+                    Laid is { } egg ? $"De {egg.First.Name} y {egg.Second.Name}. {(Writes ? "It goes to your Bank." : "It becomes a keepsake.")}" : "No egg yet.", w: 340);
             else if (_at < guests.Count)
             {
                 var (time, growth) = _grown.GetValueOrDefault(guests[_at].Id);
                 Plate(Math.Max(P._modeAt, _atSince), [P.Portrait(guests[_at].Id, "Normal")], guests[_at].Name,
-                    $"Here {Stayed(time)}" + (growth is { } g ? g.LevelAfter > g.LevelBefore ? $" · Level {g.LevelBefore}, now {g.LevelAfter}" : $" · Level {g.LevelBefore}" : ""), w: 340);
+                    $"Aquí {Stayed(time)}" + (growth is { } g ? g.LevelAfter > g.LevelBefore ? $" · Nivel {g.LevelBefore}, ahora {g.LevelAfter}" : $" · Nivel {g.LevelBefore}" : ""), w: 340);
             }
             if (_hand) P.Keys(true, K(Sideways, "Pokémon"), Key(KeyA, "Leave it here", PadButton.A), Key(KeyB, "Back", PadButton.B));
             else
@@ -540,12 +540,12 @@ public sealed partial class PokeparkPage
                 if (i >= guests.Count) { pen.Text(80, y + 29, "Free place", on ? pen.T.Low : pen.T.Soft); continue; }
                 P.LowerIcon(pen, guests[i], 44, y + 27, 2);
                 pen.Text(90, y + 18, ParkPen.Cut(guests[i].Name, 180, 2), ink, 2, shade: shade);
-                pen.Text(88, y + 41, $"Here {Stayed(grown.Time)}", ink, shade: shade, outline: true);
+                pen.Text(88, y + 41, $"Aquí {Stayed(grown.Time)}", ink, shade: shade, outline: true);
                 if (grown.Growth is not { } level) continue;
                 pen.Text(pen.W - 40, y + 20, $"Lv. {level.LevelAfter}", ink, 2, SKTextAlign.Right, shade);
                 if (level.LevelAfter > level.LevelBefore) pen.Text(pen.W - 46, y + 41, $"+{level.LevelAfter - level.LevelBefore}", ink, align: SKTextAlign.Right, shade: shade, outline: true);
             }
-            pen.Text(20, 298, Laid is { } egg ? $"{egg.First.Name} and {egg.Second.Name} left an egg" : "No egg yet", pen.T.Text);
+            pen.Text(20, 298, Laid is { } egg ? $"{egg.First.Name} y {egg.Second.Name} dejaron un huevo" : "No egg yet", pen.T.Text);
             pen.Text(20, 342, Writes ? "Levels and eggs go to your saves and Bank" : "Everything stays in the park", pen.T.Soft);
             return true;
         }
@@ -593,7 +593,7 @@ public sealed partial class PokeparkPage
                 Pen.Glyph(_bye > 0 ? ParkGlyph.Heart : ParkGlyph.Huh, box.MidX, box.Top - 10 - (_bye > 0 ? Math.Min(20, (Pen.Now - _bye) / 40f) : 0));
             }
             if (_bye > 0) return;
-            Plate(P._modeAt, [], _count == 1 ? "Send it home" : $"Send all {_count} home", "They go back to their boxes. Nothing happens to the originals.", y: 268);
+            Plate(P._modeAt, [], _count == 1 ? "Send it home" : $"Enviar todos los {_count} a casa", "Vuelven a sus cajas. A los originales no les pasa nada.", y: 268);
             P.Keys(true, Key(KeyA, "Empty the park", PadButton.A), Key(KeyB, "Let them stay", PadButton.B));
         }
     }
@@ -667,7 +667,7 @@ public sealed partial class PokeparkPage
         {
             if (Age < Shown)
             {
-                var say = _wild ? $"What? The wild {_from} is evolving!" : $"What? {_from} is evolving!";
+                var say = _wild ? $"¿Qué? ¡El salvaje {_from} está evolucionando!" : $"¿Qué? ¡{_from} está evolucionando!";
                 Pen.Air(Pen.MidX - ParkPen.Wide(say, 2) / 2, Pen.H - 60, say[..Math.Clamp((int)(Age / 26), 0, say.Length)], 2);
                 P.Keys(true, Key(KeyB, "Skip", PadButton.B));
                 return;
@@ -677,7 +677,7 @@ public sealed partial class PokeparkPage
             Pen.Plate(x, 274, Pen.W + 80, 46, T.Deep, 0.5f);
             Pen.Plate(x, 270, Pen.W + 80, 46, Paper);
             Pen.Plate(x, 311, Pen.W + 80, 3, T.Mid);
-            Pen.Text(Pen.MidX - (1 - q) * Pen.W, 291, _what.StopsEvolving ? $"Huh? {_from} stopped evolving!" : $"{_from} evolved into {_into}!", PaperInk, 2, SKTextAlign.Center);
+            Pen.Text(Pen.MidX - (1 - q) * Pen.W, 291, _what.StopsEvolving ? $"¿Eh? ¡{_from} dejó de evolucionar!" : $"¡{_from} evolucionó a {_into}!", PaperInk, 2, SKTextAlign.Center);
             P.Keys(true, Key(KeyB, "Close", PadButton.B));
         }
     }

@@ -105,7 +105,7 @@ public static class MenuSounds
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or Java.Lang.Exception or InvalidOperationException)
         {
-            AppLog.Warn("sound", $"The menu sounds could not be read: {error.Message}");
+            AppLog.Warn("sound", $"No se pudieron leer los sonidos del menú: {error.Message}");
         }
     }
 

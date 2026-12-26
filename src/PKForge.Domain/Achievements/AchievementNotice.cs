@@ -13,7 +13,7 @@ public sealed record AchievementNoticeLine(
     {
         0 => null,
         1 => Rewards[0].Name,
-        _ => $"{Rewards.Count} rewards",
+        _ => $"{Rewards.Count} recompensas",
     };
 }
 
@@ -37,12 +37,12 @@ public static class AchievementNotice
         AchievementNoticeLine Summary(string text, string title) => new(text + Rewards(evaluation.Rewards), top, "ACHIEVEMENTS", title,
             earned.FirstOrDefault(u => u.Definition.Tier == top)?.Definition.Icon ?? AchievementCatalog.FallbackIcon, evaluation.Rewards);
         if (evaluation.FirstRun)
-            return earned.Count == 0 ? [] : [Summary(Count(earned.Count, "achievement") + " already earned", $"{earned.Count} already earned")];
+            return earned.Count == 0 ? [] : [Summary(Count(earned.Count, "achievement") + " ya ganado", $"{earned.Count} ya ganado")];
         if (evaluation.NewInCatalog > 0)
-            return [Summary($"{Count(evaluation.NewInCatalog, "new achievement")}, {evaluation.NewAlreadyEarned} already earned",
-                evaluation.NewAlreadyEarned > 0 ? $"{evaluation.NewInCatalog} new, {evaluation.NewAlreadyEarned} earned" : $"{evaluation.NewInCatalog} new")];
+            return [Summary($"{Count(evaluation.NewInCatalog, "new achievement")}, {evaluation.NewAlreadyEarned} ya ganado",
+                evaluation.NewAlreadyEarned > 0 ? $"{evaluation.NewInCatalog} nuevo, {evaluation.NewAlreadyEarned} ganado" : $"{evaluation.NewInCatalog} nuevo")];
         if (earned.Count > MaxSingles)
-            return [Summary(Count(earned.Count, "achievement") + " unlocked", $"{earned.Count} unlocked")];
+            return [Summary(Count(earned.Count, "achievement") + " unlocked", $"{earned.Count} desbloqueado")];
         // Each reward on the line of the last unlock it asked for.
         var lines = new List<AchievementNoticeLine>();
         for (var i = 0; i < earned.Count; i++)
@@ -51,8 +51,8 @@ public static class AchievementNotice
             var id = definition.Id;
             var mine = evaluation.Rewards.Where(r => r.Requires.Contains(id, StringComparer.Ordinal)
                 && !earned.Skip(i + 1).Any(later => r.Requires.Contains(later.Definition.Id, StringComparer.Ordinal))).ToList();
-            lines.Add(new("Achievement: " + definition.Title + Rewards(mine), definition.Tier,
-                definition.Tier.ToString().ToUpperInvariant() + " ACHIEVEMENT", definition.Title, definition.Icon, mine));
+            lines.Add(new("Logro: " + definition.Title + Rewards(mine), definition.Tier,
+                definition.Tier.ToString().ToUpperInvariant() + " LOGRO", definition.Title, definition.Icon, mine));
         }
         return lines;
     }
@@ -61,8 +61,8 @@ public static class AchievementNotice
     private static string Rewards(IReadOnlyList<AchievementReward> rewards) => rewards.Count switch
     {
         0 => "",
-        1 => $" · {rewards[0].Name} unlocked",
-        _ => $" · {rewards.Count} rewards unlocked",
+        1 => $" · {rewards[0].Name} desbloqueado",
+        _ => $" · {rewards.Count} recompensas desbloqueadas",
     };
 
     private static string Count(int n, string noun) => Words.Count(n, noun);

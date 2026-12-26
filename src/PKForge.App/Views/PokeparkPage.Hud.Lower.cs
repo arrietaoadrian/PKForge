@@ -116,11 +116,11 @@ public sealed partial class PokeparkPage
         static string Of(string name, Times t, double seconds)
         {
             var n = Math.Max(1, t.Frames);
-            var line = $"{name} {t.Frames / seconds:0} fps wait {t.Wait / n:0.0}/{t.WaitMax:0.0} draw {t.Draw / n:0.0}/{t.DrawMax:0.0}";
+            var line = $"{name} {t.Frames / seconds:0} fps esperar {t.Wait / n:0.0}/{t.WaitMax:0.0} dibujar {t.Draw / n:0.0}/{t.DrawMax:0.0}";
             (t.Frames, t.Wait, t.WaitMax, t.Draw, t.DrawMax) = (0, 0, 0, 0, 0);
             return line;
         }
-        PerfTrace.Park($"screens (avg/max ms): {Of("top", _topTimes, seconds)} · {Of("lower", _lowTimes, seconds)}");
+        PerfTrace.Park($"pantallas (promedio/máx. ms): {Of("top", _topTimes, seconds)} · {Of("lower", _lowTimes, seconds)}");
     }
 
     // ── The park around you ────────────────────────────────────────────────
