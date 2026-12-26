@@ -66,11 +66,11 @@ public static class SpeedTiers
             var ev = spread?.EVs[Spe] ?? (format.Generation <= 2 ? 252 : 0);
             var tenths = format.Generation <= 2 || spread is null ? 10 : NatureTenths(spread.Nature);
             var speed = Stat(format.Generation, stats.Spe, 31, ev, format.Level, tenths);
-            var basis = format.Generation <= 2 ? "max" : $"{NatureWord(tenths)}{ev} vehículos eléctricos";
+            var basis = format.Generation <= 2 ? "max" : $"{NatureWord(tenths)}{ev} EVs";
             list.Add(new SpeedBenchmark(entry.Mon, basis, speed, entry.Usage));
             var scarf = entry.Items.FirstOrDefault(i => i.Value == "Choice Scarf");
             if (scarf.Value is not null && scarf.Part >= 0.1)
-                list.Add(new SpeedBenchmark(entry.Mon, $"Bufanda elegida, {NatureWord(tenths)}{ev} vehículos eléctricos", speed * 3 / 2, entry.Usage * scarf.Part, Scarf: true));
+                list.Add(new SpeedBenchmark(entry.Mon, $"Bufanda elegida, {NatureWord(tenths)}{ev} EVs", speed * 3 / 2, entry.Usage * scarf.Part, Scarf: true));
         }
         list.Sort((a, b) => b.Speed != a.Speed ? b.Speed.CompareTo(a.Speed) : b.Usage.CompareTo(a.Usage));
         return list;

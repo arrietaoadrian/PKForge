@@ -28,7 +28,7 @@ public static class Loc
         if (string.IsNullOrEmpty(text)) return text ?? string.Empty;
         var map = Map;
         if (map.TryGetValue(text, out var es) && es.Length > 0) return es;
-        // Labels made of a translated prefix and a dynamic caption ("Filtrar · All").
+        // Labels made of a translated prefix and a dynamic caption ("Filtrar · All", "Tema: Default").
         if (text.Contains(" · ", StringComparison.Ordinal))
         {
             var pieces = text.Split(" · ");
@@ -40,6 +40,13 @@ public static class Loc
                 changed = true;
             }
             if (changed) return string.Join(" · ", pieces);
+        }
+        var colon = text.IndexOf(": ", StringComparison.Ordinal);
+        if (colon > 0 && colon < text.Length - 2)
+        {
+            var head = text[..(colon + 2)];
+            var tail = text[(colon + 2)..];
+            if (map.TryGetValue(tail, out var tailEs) && tailEs.Length > 0) return head + tailEs;
         }
         return text;
     }

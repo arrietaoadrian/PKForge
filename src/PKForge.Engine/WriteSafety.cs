@@ -438,5 +438,5 @@ internal static class WriteSafety
     }
 
     private static string Label(SlotRef slot) =>
-        slot.Box == -1 ? $"Espacio para fiestas {slot.Slot + 1}" : $"Caja {slot.Box + 1}, ranura {slot.Slot + 1}";
+        slot.Box == -1 ? $"Ranura del equipo {slot.Slot + 1}" : $"Caja {slot.Box + 1}, ranura {slot.Slot + 1}";
 }

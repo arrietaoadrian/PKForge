@@ -59,7 +59,7 @@ public static class SetupPlan
     public static string Linked(string name, string? folder, int games) => games switch
     {
         > 0 => $"{Games(games)}! ¿Algún otro?",
-        _ when folder is not null => $"Allí no hay juegos. Para {name}, elija {folder}.",
+        _ when folder is not null => $"Allí no hay juegos. Para {name}, elige {folder}.",
         _ => "No games there. Any other one?",
     };
 

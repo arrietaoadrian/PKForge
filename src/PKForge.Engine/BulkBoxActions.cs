@@ -142,7 +142,7 @@ public static class BulkBoxActions
             int? tid;
             try { tid = session.GetMetInfo(box, slot).TID; }
             catch (NotSupportedException) { tid = null; } // a ROM hack
-            var label = box == -1 ? $"Fiesta {slot + 1}" : $"B{box + 1}-{slot + 1}";
+            var label = box == -1 ? $"Equipo {slot + 1}" : $"B{box + 1}-{slot + 1}";
             bySlot[label] = (box, slot);
             var name = detail.Nickname is { Length: > 0 } ? detail.Nickname : detail.SpeciesName;
             // Gen 1/2 have no PID: every Pokémon of a trainer would share one fingerprint. A ROM hack's

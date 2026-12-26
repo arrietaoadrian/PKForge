@@ -26,7 +26,7 @@ internal sealed partial class MysteryGiftPage
     private float TurnAt(float j) => Sel + j * Pitch + (ChosenTall - TurnTall) / 2 * Math.Clamp(j, -1, 1);
     private static SKPoint P(float x, float y) => new(x, y);
     private static string Number(int n) => n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
-    private static string Count(int n, string one) => n == 1 ? $"1 {one}" : $"{Number(n)} {one}s";
+    private static string Count(int n, string one) { one = Loc.T(one); return n == 1 ? $"1 {one}" : $"{Number(n)} {one}s"; }
 
     // ── The ground ─────────────────────────────────────────────────────────
 
@@ -401,8 +401,9 @@ internal sealed partial class MysteryGiftPage
     private static void Named(GiftCloth g)
     {
         g.On(GiftPlane.Flat);
-        g.Text(14, 15, "WONDER CARDS", Soft);
-        g.Text(14, 33, "Mystery Gift", White, g.Pixel ? 6 : 5);
+        var title = Loc.T("Mystery Gift");
+        g.Text(14, 15, Loc.T("WONDER CARDS"), Soft);
+        g.Text(14, 33, title, White, title.Length > 12 ? (g.Pixel ? 4f : 3.5f) : (g.Pixel ? 6f : 5f));
     }
 
     /// <summary>What a page is about, beside its title: a year between L and R, or an icon and a word.</summary>

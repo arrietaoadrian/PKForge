@@ -10,11 +10,36 @@ public static class Words
     public static string Count(int n, string one)
     {
         ArgumentException.ThrowIfNullOrEmpty(one);
+        one = Translate(one);
         return Count(n, one, Array.Exists(Alike, word => one.EndsWith(word, StringComparison.Ordinal)) ? one : Plural(one));
     }
 
     /// <summary>Cuando el plural no es solo añadir una s: "1 copia", "2 copias".</summary>
-    public static string Count(int n, string one, string many) => $"{n} {(n == 1 ? one : many)}";
+    public static string Count(int n, string one, string many) => $"{n} {(n == 1 ? Translate(one) : Translate(many))}";
+
+    private static readonly Dictionary<string, string> Nouns = new(StringComparer.Ordinal)
+    {
+        ["file"] = "archivo", ["files"] = "archivos", ["save"] = "partida", ["saves"] = "partidas",
+        ["gift"] = "regalo", ["gifts"] = "regalos", ["event"] = "evento", ["events"] = "eventos",
+        ["card"] = "tarjeta", ["cards"] = "tarjetas", ["point"] = "punto", ["points"] = "puntos",
+        ["copy"] = "copia", ["copies"] = "copias", ["box"] = "caja", ["boxes"] = "cajas",
+        ["item"] = "objeto", ["items"] = "objetos", ["set"] = "conjunto", ["sets"] = "conjuntos",
+        ["ribbon"] = "cinta", ["ribbons"] = "cintas", ["move"] = "movimiento", ["moves"] = "movimientos",
+        ["slot"] = "ranura", ["slots"] = "ranuras", ["step"] = "paso", ["steps"] = "pasos",
+        ["day"] = "día", ["days"] = "días", ["hour"] = "hora", ["hours"] = "horas",
+        ["byte"] = "byte", ["bytes"] = "bytes", ["change"] = "cambio", ["changes"] = "cambios",
+        ["achievement"] = "logro", ["achievements"] = "logros", ["badge"] = "medalla", ["badges"] = "medallas",
+        ["cycle"] = "ciclo", ["cycles"] = "ciclos", ["kind"] = "tipo", ["kinds"] = "tipos",
+        ["group"] = "grupo", ["groups"] = "grupos", ["face"] = "cara", ["faces"] = "caras",
+        ["egg"] = "huevo", ["eggs"] = "huevos", ["photo"] = "foto", ["photos"] = "fotos",
+        ["preset"] = "preajuste", ["presets"] = "preajustes", ["duplicate"] = "duplicado", ["duplicates"] = "duplicados",
+        ["restore point"] = "punto de restauración", ["restore points"] = "puntos de restauración",
+        ["Showdown set"] = "set de Showdown", ["Showdown sets"] = "sets de Showdown",
+        ["unread line"] = "línea sin leer", ["unread lines"] = "líneas sin leer",
+        ["new problem"] = "problema nuevo", ["new problems"] = "problemas nuevos",
+    };
+
+    private static string Translate(string word) => Nouns.TryGetValue(word, out var es) ? es : word;
 
     private static string Plural(string one) => one switch
     {

@@ -112,7 +112,7 @@ internal sealed partial class CheckWindow
             var shape = ToolPieces.Column(v => Parts.Left + name + p.E(v), v => right + p.E(v), j, across, y, bottom);
             a.A.Plate(shape, i == on ? DialPlate.Gloss : DialPlate.Cold, shadow: i == on);
             _dial.Small(a, copy.On.Slot.Look, ToolPieces.MiddleAt(shape, y + 22), y + 22);
-            var place = copy.On.Slot.Box < 0 ? $"Fiesta {copy.On.Slot.Slot + 1}" : $"B{copy.On.Slot.Box + 1}-{copy.On.Slot.Slot + 1}";
+            var place = copy.On.Slot.Box < 0 ? $"Equipo {copy.On.Slot.Slot + 1}" : $"B{copy.On.Slot.Box + 1}-{copy.On.Slot.Slot + 1}";
             a.A.Text(place, ToolPieces.MiddleAt(shape, y + 48), y + 48, i == on ? t.Ink : t.ColdInk, align: SKTextAlign.Center, shade: i == on ? SaveDial.Under : null);
             a.Hit(shape, () => Safely(() => Pick($"c{i}", i < _clones!.Count && ReferenceEquals(_clones[i], copy))));
         }

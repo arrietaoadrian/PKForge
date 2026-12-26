@@ -11,9 +11,9 @@ public static class CryMenu
 {
     public static string Describe(CryService cries) => !cries.Enabled ? "Off" : cries.Style switch
     {
-        CryStyle.Latest => "Latest",
-        CryStyle.Legacy => "Legacy",
-        _ => "By game",
+        CryStyle.Latest => "Recientes",
+        CryStyle.Legacy => "Clásicos",
+        _ => "Por juego",
     };
 
     public static async Task ShowAsync(Grid host, Action<string> status)
@@ -30,7 +30,7 @@ public static class CryMenu
             var legacyTotal = PokemonCries.All(true).Count();
             PadOption[] options =
             [
-                new(cries.Enabled ? "Cries: ON" : "Cries: OFF", IconPath: "music"),
+                new(cries.Enabled ? "Gritos: ACTIVADOS" : "Gritos: DESACTIVADOS", IconPath: "music"),
                 new($"Que llora: {StyleName(cries.Style)}", IconPath: "generation", Detail: StyleDetail(cries.Style)),
                 new($"Volumen: {cries.Volume}%", IconPath: "music"),
                 new(cries.WhileBrowsing ? "While browsing: ON" : "While browsing: OFF", IconPath: "pokedex",
@@ -64,7 +64,7 @@ public static class CryMenu
                     cries.WhileBrowsing = !cries.WhileBrowsing;
                     break;
                 case "Hear a cry":
-                    if (!cries.Enabled) { status("Cries are off."); break; }
+                    if (!cries.Enabled) { status("Los gritos están desactivados."); break; }
                     cries.Play(Random.Shared.Next(1, PokemonCries.LatestSpecies + 1), 0, 0);
                     break;
                 case var c when c.StartsWith("Download all ", StringComparison.Ordinal):
@@ -107,16 +107,16 @@ public static class CryMenu
 
     private static string StyleName(CryStyle style) => style switch
     {
-        CryStyle.Latest => "Latest",
-        CryStyle.Legacy => "Legacy",
-        _ => "By game",
+        CryStyle.Latest => "Recientes",
+        CryStyle.Legacy => "Clásicos",
+        _ => "Por juego",
     };
 
     private static string StyleDetail(CryStyle style) => style switch
     {
-        CryStyle.Latest => "X and Y onward.",
-        CryStyle.Legacy => "Generations 1 to 5.",
-        _ => "Legacy in Generation 1 to 5 saves, latest elsewhere.",
+        CryStyle.Latest => "Desde X e Y.",
+        CryStyle.Legacy => "Generaciones 1 a 5.",
+        _ => "Clásicos en partidas de generación 1 a 5 y recientes en el resto.",
     };
 
     private static async Task PickStyleAsync(Grid host, CryService cries)

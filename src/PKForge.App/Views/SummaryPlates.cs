@@ -246,8 +246,10 @@ internal static class SummaryChrome
         Fill.Color = SKColors.White.WithAlpha(0x16);
         c.DrawRoundRectPx(new SKRect(inner.Left + 1, inner.Top + 1, inner.Right - 1, inner.MidY), StripRadius - 2, StripRadius - 2, Fill);
         var baseline = SummaryInk.Center(r.MidY, size);
-        SummaryInk.Draw(c, title, r.Left + 10 + 1, baseline + 1, size, Pksm.LogoVoid.WithAlpha(0x90), bold: true);
-        SummaryInk.Draw(c, title, r.Left + 10, baseline, size, SKColors.White, bold: true);
+        var trailW = trailing is null ? 0 : SummaryInk.Width(trailing, size - 1) + 8;
+        var fitted = SummaryInk.Fit(title, size, r.Width - 20 - trailW, bold: true);
+        SummaryInk.Draw(c, fitted, r.Left + 10 + 1, baseline + 1, size, Pksm.LogoVoid.WithAlpha(0x90), bold: true);
+        SummaryInk.Draw(c, fitted, r.Left + 10, baseline, size, SKColors.White, bold: true);
         if (trailing is not null)
             SummaryInk.Draw(c, trailing, r.Right - 10, baseline, size - 1, trailingColor ?? Pksm.Ink, align: SKTextAlign.Right);
     }
@@ -258,6 +260,7 @@ internal static class SummaryChrome
     /// </summary>
     public static void Tab(SKCanvas c, SKRect r, string title, bool active, SKColor accent, float size = 13f)
     {
+        title = SummaryInk.Fit(title, size, r.Width - 10);
         if (active)
         {
             Fill.Color = Pksm.ButtonBlueDeep;

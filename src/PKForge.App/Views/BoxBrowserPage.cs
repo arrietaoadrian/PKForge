@@ -2218,9 +2218,9 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                         joined++;
                     }
                     return joined == 0
-                        ? new GenerationOutcome(false, "La fiesta está llena. Primero mueve un Pokémon a una caja o rueda hacia las cajas.")
+                        ? new GenerationOutcome(false, "El equipo está lleno. Primero mueve un Pokémon a una caja o rueda hacia las cajas.")
                         : new GenerationOutcome(true, (joined < generated.Count
-                            ? $"{joined} de {generated.Count} se unió a la fiesta y luego se llenó."
+                            ? $"{joined} de {generated.Count} se unió al equipo y luego se llenó."
                             : $"Random team of {joined} now in the party.") + shortfall);
                 }, Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.CreateMon);
                 if (!ok) return;

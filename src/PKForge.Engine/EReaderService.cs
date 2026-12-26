@@ -115,10 +115,10 @@ public static class EReaderService
     {
         if (Save(session) is null)
             return new GenerationOutcome(false, "This save keeps no e-Reader berry.");
-        if (CountInBag(session) > 0) return new GenerationOutcome(false, "The bag already holds an Enigma Berry.");
+        if (CountInBag(session) > 0) return new GenerationOutcome(false, "La bolsa ya contiene una Baya Enigma.");
         return session.SetItemCount(BerryPouch, EnigmaBerryItem, 1) >= 1
-            ? new GenerationOutcome(true, "One Enigma Berry added to the Berries pouch.")
-            : new GenerationOutcome(false, "The Berries pouch has no room for an Enigma Berry.");
+            ? new GenerationOutcome(true, "Se añadió una Baya Enigma a la bolsa de Bayas.")
+            : new GenerationOutcome(false, "La bolsa de Bayas no tiene espacio para una Baya Enigma.");
     }
 
     /// <summary>The game's IsEnigmaBerryValid: growth time, max yield and checksum.</summary>
@@ -150,7 +150,7 @@ public static class EReaderService
         var block = save.LargeBlock.EReaderBerry;
         var inBag = CountInBag(session);
         if (save.IsEBerryEngima)
-            return new EReaderBerryInfo(false, "", false, "No e-Reader berry: Enigma Berries stay plain.", block.Length, inBag);
+            return new EReaderBerryInfo(false, "", false, "Sin baya de e-Reader: las Bayas Enigma se mantienen normales.", block.Length, inBag);
         var name = save.EBerryName;
         var distribution = (EReaderBerrySettings.IsEReaderBerriesNameUSA(name), EReaderBerrySettings.IsEReaderBerriesNameJPN(name), save.Japanese) switch
         {

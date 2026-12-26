@@ -138,13 +138,13 @@ public static class TypeFacts
 
     public static readonly IReadOnlyList<string> Names =
     [
-        "Normal", "Fighting", "Flying", "Poison", "Ground", "Rock", "Bug", "Ghost", "Steel",
-        "Fire", "Water", "Grass", "Electric", "Psychic", "Ice", "Dragon", "Dark", "Fairy",
+        "Normal", "Pelea", "Volador", "Veneno", "Tierra", "Roca", "Bicho", "Fantasma", "Acero",
+        "Fuego", "Agua", "Planta", "Eléctrico", "Psíquico", "Hielo", "Dragón", "Siniestro", "Hada",
     ];
 
     public static bool IsValid(int type) => type is >= 0 and < Count || type == Stellar;
 
-    public static string Name(int type) => type == Stellar ? "Stellar" : (uint)type < Count ? Names[type] : "???";
+    public static string Name(int type) => type == Stellar ? "Astral" : (uint)type < Count ? Names[type] : "???";
 
     /// <summary>Gen 1-3: Fire, Water, Grass, Electric, Psychic, Ice, Dragon and Dark were special.</summary>
     public static bool IsSpecialBeforeSplit(int type) => type is >= 9 and <= 16;
@@ -158,9 +158,9 @@ public static class TypeFacts
 
     public static string CategoryName(MoveCategory category) => category switch
     {
-        MoveCategory.Physical => "Physical",
-        MoveCategory.Special => "Special",
-        _ => "Status",
+        MoveCategory.Physical => "Físico",
+        MoveCategory.Special => "Especial",
+        _ => "Estado",
     };
 }
 

@@ -124,10 +124,10 @@ public static class SaveLibrary
 
     public static string Label(SaveLibraryFilter filter) => filter switch
     {
-        SaveLibraryFilter.OnShelf => "On Home",
-        SaveLibraryFilter.Hidden => "Hidden",
-        SaveLibraryFilter.Copies => "Backup copies",
-        _ => "All",
+        SaveLibraryFilter.OnShelf => "En inicio",
+        SaveLibraryFilter.Hidden => "Ocultas",
+        SaveLibraryFilter.Copies => "Copias",
+        _ => "Todo",
     };
 
     private static string Who(DetectedSave save, Func<EmulatorKind, string> emulatorName)

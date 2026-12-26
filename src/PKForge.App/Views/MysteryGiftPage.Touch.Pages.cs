@@ -142,7 +142,7 @@ internal sealed partial class MysteryGiftPage
         if (_picking) About(g, "Pick a card to keep in the save", room: second - 236);
         else About(g, _shelf.Kind switch
         {
-            ShelfKind.Received => "Received", ShelfKind.Generation => $"Generación {_shelf.Generation}", ShelfKind.Everything => "All gifts", _ => "",
+            ShelfKind.Received => "Received", ShelfKind.Generation => $"Gen {_shelf.Generation}", ShelfKind.Everything => "All gifts", _ => "",
         }, room: 200);
     }
 

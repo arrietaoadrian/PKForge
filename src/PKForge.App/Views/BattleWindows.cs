@@ -287,7 +287,7 @@ internal sealed class SpeedWindow : BattleWindow
         if (Target is not { } target || _plan is not { } plan || !Gives) return;
         var name = NameOf(target);
         if (!await PadMenu.ConfirmAsync(_host, $"¿Superar en velocidad a {name}?", plan.Summary, "Give them")) return;
-        var done = await _apply(plan, $"Acelera los vehículos eléctricos para superar a {name}");
+        var done = await _apply(plan, $"Aumenta los EVs para superar a {name}");
         if (done) Changed = true;
         Load(false);
         _status = done ? $"{NameOf(_mon)} ahora supera a {name}." : "Nothing was changed.";

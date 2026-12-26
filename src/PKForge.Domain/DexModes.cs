@@ -10,7 +10,7 @@ public sealed record DexHolder(string SourceId, string SourceLabel, int Box, int
 
     /// <summary>"Bank · box 03 slot 12", "Emerald · party 2".</summary>
     public string Describe() => Box < 0
-        ? $"{SourceLabel} · fiesta {Slot + 1}"
+        ? $"{SourceLabel} · equipo {Slot + 1}"
         : $"{SourceLabel} · caja {Box + 1:00} ranura {Slot + 1:00}";
 }
 

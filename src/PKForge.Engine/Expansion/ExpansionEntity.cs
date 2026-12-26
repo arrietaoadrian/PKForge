@@ -41,7 +41,7 @@ internal sealed class ExpansionEntity : IHackRecord
 
     public string? HomeRefusal(byte[] bytes) =>
         Open(bytes) is { } mon && (_profile.Codec == ExpansionMonCodec.TeamRocketEdition || !Data.IsNamedSpecies(mon.Species))
-            ? "Sólo puede ir dentro de una caja: las estadísticas del partido provienen de la propia ROM del juego." : null;
+            ? "Sólo puede ir dentro de una caja: las estadísticas del equipo provienen de la propia ROM del juego." : null;
 
     /// <summary>What to know before a record goes into a save of its format, or null. The standard one is
     /// shared by several hacks, which only agree on the ids every release has.</summary>

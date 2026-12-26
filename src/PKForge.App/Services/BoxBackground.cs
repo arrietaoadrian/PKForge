@@ -25,10 +25,10 @@ public static class BoxBackground
 
     public static string Name(StoragePaint.WallpaperStyle style) => style switch
     {
-        StoragePaint.WallpaperStyle.Duotone => "Duotone",
-        StoragePaint.WallpaperStyle.Horizon => "Horizon",
-        StoragePaint.WallpaperStyle.Veiled => "Veiled",
-        StoragePaint.WallpaperStyle.Blue => "Color scheme",
-        _ => "Real colors",
+        StoragePaint.WallpaperStyle.Duotone => "Dos tonos",
+        StoragePaint.WallpaperStyle.Horizon => "Horizonte",
+        StoragePaint.WallpaperStyle.Veiled => "Velado",
+        StoragePaint.WallpaperStyle.Blue => "Como el tema",
+        _ => "Colores reales",
     };
 }

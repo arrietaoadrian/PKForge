@@ -19,7 +19,7 @@ internal sealed partial class GameCard
         public bool Takes(BackupInfo point) => Kept ? point.Pinned : Kind is not { } kind || RestorePoints.KindOf(point.ChangeDescription) == kind;
     }
 
-    private static readonly Sift AllPoints = new("All");
+    private static readonly Sift AllPoints = new("Todo");
 
     private int _point, _pointFrom = -1;
     private Sift _sift = AllPoints, _siftBefore = AllPoints;

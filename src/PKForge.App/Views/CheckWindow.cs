@@ -83,7 +83,7 @@ internal sealed partial class CheckWindow : SaveWindow
     private Found Of(SlotSummary s)
     {
         var species = PokemonForms.Called(SpeciesOf(s.Species ?? 0), s.Species ?? 0, s.Form);
-        return new(s, s.Nickname is { Length: > 0 } nick ? nick : species, (s.Box < 0 ? s.Slot : s.Also?.Slot) is { } place ? $"Fiesta, lugar {place + 1}" : $"{BoxOf(s.Box)}, espacio {s.Slot + 1}");
+        return new(s, s.Nickname is { Length: > 0 } nick ? nick : species, (s.Box < 0 ? s.Slot : s.Also?.Slot) is { } place ? $"Equipo, lugar {place + 1}" : $"{BoxOf(s.Box)}, espacio {s.Slot + 1}");
     }
 
     /// <summary>A box by the name the game gives it.</summary>
@@ -180,7 +180,7 @@ internal sealed partial class CheckWindow : SaveWindow
             var name = detail.Nickname is { Length: > 0 } ? detail.Nickname : detail.SpeciesName;
             // Gen 1/2 have no PID: every Pokémon of a trainer would share one fingerprint.
             found.Add((new(rng.Pid, rng.EncryptionConstant, detail.OriginalTrainer, session.GetMetInfo(s.Box, s.Slot).TID,
-                s.Box == -1 ? $"Fiesta {s.Slot + 1}" : $"B{s.Box + 1}-{s.Slot + 1}", name,
+                s.Box == -1 ? $"Equipo {s.Slot + 1}" : $"B{s.Box + 1}-{s.Slot + 1}", name,
                 session.Generation <= 2 ? MonFingerprint.GameBoy(detail.Species, detail.Level, rng.IVs, name) : null), (s.Box, s.Slot)));
         }
         return found;

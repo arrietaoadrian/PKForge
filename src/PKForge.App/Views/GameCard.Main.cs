@@ -190,7 +190,7 @@ internal sealed partial class GameCard
             : [new(cut + 3 - come + slant, bottom, 4), new(cut + 3 - come, top, 4), new(width + 20, top), new(width + 20, bottom)];
         a.Plate(shape, on ? DialPlate.Gloss : DialPlate.Cold, shadow: on);
         Icon(a, home ? "show" : "padlock", left + 23, y, on ? T.Ink : Idle);
-        a.Say(home ? "On Home" : "Read-only", left + 40, y, on ? T.Ink : T.ColdInk, size: 16, shade: on ? Under : null);
+        a.Say(home ? "En inicio" : "Sólo lectura", left + 40, y, on ? T.Ink : T.ColdInk, size: 16, shade: on ? Under : null);
         var access = Access;
         Switch(a, (home ? cut + slant / 2 : width - 4) - 52, y, home ? _save.Identity?.IsHidden != true : access.Kind != SaveAccessKind.Open, !home && access.ForGood);
         Tap(shape, () => Choose(row));

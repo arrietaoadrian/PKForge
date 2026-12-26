@@ -1255,7 +1255,7 @@ public partial class BoxBrowserViewModel : ObservableObject, IBoxPager
         if (SelectMode) AnnounceMarks(null);
     }
 
-    internal static string SlotLabel(int box, int slot) => box == -1 ? $"Fiesta {slot + 1}" : $"Caja {box + 1}, ranura {slot + 1}";
+    internal static string SlotLabel(int box, int slot) => box == -1 ? $"Equipo {slot + 1}" : $"Caja {box + 1}, ranura {slot + 1}";
 
     private static string EditorSubject(Domain.EntityDetail detail) =>
         string.IsNullOrWhiteSpace(detail.Nickname) ? "Pokémon" : detail.Nickname;

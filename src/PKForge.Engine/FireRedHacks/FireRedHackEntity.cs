@@ -40,7 +40,7 @@ internal sealed class FireRedHackEntity : IHackRecord
         Open(bytes) is not { } mon ? null
         : !Knows(FireRedHackGame.CrystalAdvanceRedux, mon) && _game != FireRedHackGame.FireRedExtended
             ? "La primera versión del juego no lo tiene todo, y en una posterior solo puede ir en una caja."
-        : !Tables.CanJoinParty(mon) ? "Sólo puede ir dentro de una caja: las estadísticas del partido provienen de la propia ROM del juego."
+        : !Tables.CanJoinParty(mon) ? "Sólo puede ir dentro de una caja: las estadísticas del equipo provienen de la propia ROM del juego."
         : null;
 
     /// <summary>The level a boxed Pokémon shows, 0 when only the ROM can tell.</summary>

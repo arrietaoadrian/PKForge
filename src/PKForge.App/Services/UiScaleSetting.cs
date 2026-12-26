@@ -33,14 +33,14 @@ public static class UiScaleSetting
     /// <summary>The scale MAUI started with this run (the density is read once, at launch).</summary>
     public static float AppliedLayoutFactor { get; set; } = 1f;
 
-    public static string Name(int percent) => percent == 0 ? "Auto" : $"{percent}%";
+    public static string Name(int percent) => percent == 0 ? "Automático" : $"{percent}%";
 
     public static string Describe(int percent) => percent switch
     {
         0 => "",
-        < 100 => "Menus change on next start.",
-        100 => "Menus change on next start.",
-        _ => "Menus change on next start.",
+        < 100 => "Los menús cambian al reiniciar.",
+        100 => "Los menús cambian al reiniciar.",
+        _ => "Los menús cambian al reiniciar.",
     };
 
     /// <summary>Sets the painted screens' factor for a window of this size.</summary>

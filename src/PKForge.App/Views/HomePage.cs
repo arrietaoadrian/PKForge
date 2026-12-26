@@ -960,9 +960,9 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                 new(WidgetsSection, IconPath: "park", Detail: "Park, Pokéwalker, partner, egg"),
                 new(EditingSection, IconPath: "history", Detail: "Restore points and modes"),
                 new(HelpSection, IconPath: "info", Detail: "About, updates, logs"),
-                new("Quit PKForge", IconPath: "quit"),
+                new("Salir de PKForge", IconPath: "quit"),
             ];
-            var choice = await PadMenu.ShowAtAsync(_hostGrid, "Settings", null, at, sections);
+            var choice = await PadMenu.ShowAtAsync(_hostGrid, "Ajustes", null, at, sections);
             if (choice is null) return;
             at = Math.Max(0, Array.FindIndex(sections, section => section.Label == choice));
             var stay = choice switch
@@ -980,7 +980,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
 
     private async Task<bool> QuitAsync()
     {
-        if (await PadMenu.ConfirmAsync(_hostGrid, "Quit PKForge?", null, "Quit"))
+        if (await PadMenu.ConfirmAsync(_hostGrid, "¿Salir de PKForge?", null, "Salir"))
             Microsoft.Maui.Controls.Application.Current?.Quit();
         return true;
     }
@@ -1009,9 +1009,9 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         var hidden = _viewModel.HiddenSaves.Count;
         var rows = new List<(PadOption, Func<Task<bool>>)>
         {
-            (new("Link an emulator", IconPath: "link"), Leave(ShowLinkMenuAsync)),
-            (new("Manage linked storage", IconPath: "sdcard"), Stay(ShowManageLinkedStorageAsync)),
-            (new("Open a save file", IconPath: "file"), Leave(LinkFileAsync)),
+            (new("Vincular un emulador", IconPath: "link"), Leave(ShowLinkMenuAsync)),
+            (new("Gestionar almacenamiento vinculado", IconPath: "sdcard"), Stay(ShowManageLinkedStorageAsync)),
+            (new("Abrir un archivo de partida", IconPath: "file"), Leave(LinkFileAsync)),
         };
         if (hidden > 0)
             rows.Add((new($"Partidas ocultas ({hidden})", IconPath: "show"), Stay(ShowHiddenSavesAsync)));
@@ -1026,20 +1026,20 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
 
     private Task<bool> ShowLookSettingsAsync() => ShowSectionAsync(LookSection, () =>
     [
-        (new($"Esquema de colores: {PKForge.Chrome.ColorTheme.Current.Name}", IconPath: "palette"), ShowColorSchemeAsync),
-        (new($"Fondo del cuadro: {BoxBackground.Name(BoxBackground.Style)}", IconPath: "box"), Stay(ShowBoxBackgroundAsync)),
+        (new($"Tema: {PKForge.Chrome.ColorTheme.Current.Name}", IconPath: "palette"), ShowColorSchemeAsync),
+        (new($"Fondo de caja: {BoxBackground.Name(BoxBackground.Style)}", IconPath: "box"), Stay(ShowBoxBackgroundAsync)),
         (new($"Estilo: {(PixelLookSetting.On ? "Píxel" : "Suave")}", IconPath: "blocks"), Stay(TogglePixelLookAsync)),
         (new($"Animaciones: {MotionSetting.Name(MotionSetting.Level)}", IconPath: "gears", Detail: MotionSetting.Describe(MotionSetting.Level)), Stay(CycleMotionAsync)),
-        (new($"Escala de interfaz de usuario: {UiScaleSetting.Name(UiScaleSetting.Percent)}", IconPath: "compact", Detail: UiScaleSetting.Describe(UiScaleSetting.Percent)), Stay(CycleUiScaleAsync)),
+        (new($"Escala UI: {UiScaleSetting.Name(UiScaleSetting.Percent)}", IconPath: "compact", Detail: UiScaleSetting.Describe(UiScaleSetting.Percent)), Stay(CycleUiScaleAsync)),
         (new("How do you play?", IconPath: "platform-gba", Detail: PlayStyleName), Stay(AskPlayStyleAsync)),
-        (new(SecondScreenMode.UserOff ? "Second screen: OFF" : "Second screen: ON", IconPath: "compact", Detail: "OFF leaves it free for an emulator."), Stay(ToggleSecondScreenAsync)),
-        (new("Sprite packs", IconPath: "download"), Leave(ShowSpritePacksAsync)),
-        (new("Music", IconPath: "music", Detail: "PKForge's, or your own files."), Stay(ShowMusicAsync)),
-        (new($"Pokémon llora: {CryMenu.Describe(IPlatformApplication.Current!.Services.GetRequiredService<CryService>())}", IconPath: "pokedex"), Stay(() => CryMenu.ShowAsync(_hostGrid, text => _viewModel.Status = text))),
+        (new(SecondScreenMode.UserOff ? "2.ª pantalla: DESACTIVADA" : "2.ª pantalla: ACTIVADA", IconPath: "compact", Detail: SecondScreenMode.UserOff ? "Desactivada la deja libre para un emulador." : "Se usa como segunda pantalla."), Stay(ToggleSecondScreenAsync)),
+        (new("Paquetes de sprites", IconPath: "download"), Leave(ShowSpritePacksAsync)),
+        (new("Música", IconPath: "music", Detail: "Los de PKForge o los tuyos."), Stay(ShowMusicAsync)),
+        (new($"Gritos: {CryMenu.Describe(IPlatformApplication.Current!.Services.GetRequiredService<CryService>())}", IconPath: "pokedex"), Stay(() => CryMenu.ShowAsync(_hostGrid, text => _viewModel.Status = text))),
         (new($"Sonidos del menú: {(MenuSounds.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "music"), Stay(ToggleMenuSoundsAsync)),
         (new($"Sonido de logro: {(GameSound.Achievement.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "achievements"), Stay(() => ToggleSoundAsync(GameSound.Achievement))),
         (new($"Sonido de evolución: {(GameSound.Evolution.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "evolve"), Stay(() => ToggleSoundAsync(GameSound.Evolution))),
-        (new("Home-screen widgets", IconPath: "park"), () => WidgetMenu.ShowAsync(_hostGrid, HomeWidgetTab.Pokepark)),
+        (new("Widgets de inicio", IconPath: "park"), () => WidgetMenu.ShowAsync(_hostGrid, HomeWidgetTab.Pokepark)),
     ]);
 
     /// <summary>
@@ -1076,7 +1076,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         var trainerProfiles = IPlatformApplication.Current!.Services.GetRequiredService<TrainerProfileStore>();
         return
         [
-            (new("Restore points", IconPath: "history", Detail: "Undo a change to a save."), Leave(PushRestorePointsAsync)),
+            (new("Puntos de restauración", IconPath: "history", Detail: "Deshace un cambio en una partida."), Leave(PushRestorePointsAsync)),
             (new(Services.HardcoreMode.IsOn ? "Hardcore mode: ON" : "Hardcore mode: OFF", IconPath: "hardcore", Detail: "No edits, new Pokémon or copies."), Stay(ToggleHardcoreAsync)),
             (new(Services.HaXMode.IsOn ? "HaX mode: ON" : "HaX mode: OFF", IconPath: "hax", Detail: "Allows illegal options."), Stay(ToggleHaXAsync)),
             (new(Services.PokemonHistorySetting.IsOn ? "Pokémon History: ON" : "Pokémon History: OFF", IconPath: "history",

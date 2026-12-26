@@ -39,14 +39,14 @@ public static class MotionSetting
 
     public static string Name(MotionLevel level) => level switch
     {
-        MotionLevel.Reduced => "Reduced",
-        MotionLevel.Off => "Off",
-        _ => "Full",
+        MotionLevel.Reduced => "Reducido",
+        MotionLevel.Off => "Desactivado",
+        _ => "Completo",
     };
 
     public static string Describe(MotionLevel level) => level switch
     {
-        MotionLevel.Reduced => "Fades only.",
+        MotionLevel.Reduced => "Solo fundidos.",
         MotionLevel.Off => "",
         _ => "",
     };

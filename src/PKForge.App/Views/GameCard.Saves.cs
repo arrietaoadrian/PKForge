@@ -73,7 +73,7 @@ internal sealed partial class GameCard
         return save.Language is { Length: > 0 } tag && twins.All(twin => twin.Language != tag) ? SaveLanguages.NameOf(tag) ?? save.FileName : save.FileName;
     }
 
-    private static string TagOf(DetectedSave save) => save.Identity?.IsHidden == true ? save.IsCopy ? "Backup copy" : "Hidden" : save.IsCopy ? "Copy on Home" : "On Home";
+    private static string TagOf(DetectedSave save) => save.Identity?.IsHidden == true ? save.IsCopy ? "Copia de seguridad" : "Oculta" : save.IsCopy ? "Copia en inicio" : "En inicio";
     private static string DayOf(DetectedSave save) => save.LastModified is { } at ? RestorePoints.Day(at, DateTimeOffset.Now) : "";
     private static string SeenAt(DetectedSave save) => save.LastModified is { } at
         ? (DateTimeOffset.Now.Date - at.ToLocalTime().Date).Days <= 1 ? $"{DayOf(save)}, {at.ToLocalTime():HH:mm}" : DayOf(save) : "";

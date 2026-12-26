@@ -114,7 +114,7 @@ internal sealed partial class BoundlessBlack2EngineSession : ISaveEngineSession
     {
         var bytes = mon.Encrypted();
         if (bytes.Length != RecordBytes(box, slot).Length)
-            throw new InvalidOperationException("Un registro de partido no puede ir a una casilla, ni un registro de casilla al partido.");
+            throw new InvalidOperationException("Un registro del equipo no puede ir a una ranura de caja, ni uno de caja al equipo.");
         bytes.CopyTo(RecordBytes(box, slot));
         _changed.Add(box == -1 ? PartyBlock : BoxBlock(box));
         if (box >= 0) UnlockThrough(box);

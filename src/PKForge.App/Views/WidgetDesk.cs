@@ -261,7 +261,7 @@ internal sealed class WidgetDesk(Grid host, Action redraw, Action<TimeSpan> pace
         var shelf = IPlatformApplication.Current?.Services.GetService<ViewModels.SavePickerViewModel>()?.Saves;
         var games = await Services.GameIcons.OfAllAsync(eggs.Select(s => shelf?.FirstOrDefault(d => d.DocumentId == s.DocumentId)));
         options.AddRange(eggs.Select((s, i) => new PadOption(s.SaveName, IconPath: "game", Game: games[i],
-            Detail: s.Eggs.Length > 0 ? $"{s.Eggs.Length} huevo{(s.Eggs.Length == 1 ? "" : "s")} en la fiesta" : s.EggWaiting ? "An egg is waiting at the Day Care" : "No egg yet")));
+            Detail: s.Eggs.Length > 0 ? $"{s.Eggs.Length} huevo{(s.Eggs.Length == 1 ? "" : "s")} en el equipo" : s.EggWaiting ? "An egg is waiting at the Day Care" : "No egg yet")));
         if (eggs.Count == 0)
             options.Add(new("Open a save first", IconPath: "info"));
         var pick = await PadMenu.ShowAsync(host, "Which save?", null, [.. options]);

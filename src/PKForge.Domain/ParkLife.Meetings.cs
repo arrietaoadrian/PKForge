@@ -212,7 +212,7 @@ public sealed partial class ParkLife
         var (spotlight, priority) = meeting switch
         {
             Meeting.ShinyMirror => ($"¡{shiny.Resident.Name} y {plain.Resident.Name} no pueden entender por qué se ven diferentes!", 3),
-            Meeting.Shinies => ($"¡{me} y {them}, dos brillantes, están comparando destellos!", 3),
+            Meeting.Shinies => ($"¡{me} y {them}, dos variocolor, están comparando destellos!", 3),
             Meeting.Elder when small.Resident.Species == 25 && big.Resident.Species == 26 => ($"{small.Resident.Name} está mirando a {big.Resident.Name}...", 2),
             Meeting.Elder => ($"{small.Resident.Name} está admirando a {big.Resident.Name}", 1),
             Meeting.Cousins => ($"{me} conoció a {them}, un primo de muy lejos", 2),

@@ -794,7 +794,7 @@ public sealed partial class PokeparkPage : ContentPage, IPadHandler, IPadStickHa
             var saves = services.GetRequiredService<ISaveSessionService>();
             var document = saves.Current?.Document;
             var hash = document is null ? "" : ParkIds.DocumentKey(document.DocumentId);
-            var where = box < 0 ? $"fiesta, espacio {slot + 1}" : $"casilla {box + 1}, ranura {slot + 1}";
+            var where = box < 0 ? $"equipo, espacio {slot + 1}" : $"casilla {box + 1}, ranura {slot + 1}";
             if (hash != parts[1])
             {
                 await ParkDialogue.ShowAsync(_host, mon.Name,

@@ -615,7 +615,7 @@ internal sealed partial class MysteryGiftPage
                     foreach (var o in new[] { 4, wide - 5 }) path.AddRect(SKRect.Create(X(v) + o, v, 1, 3));
             });
             g.Rect(x0 - 3, top - 34, x0 + wide + 3, top, lit ? GiftInk.Ink : Mix(cloth, Dark, 0.55f));
-            g.Text(x0 + 6, top - 17, $"Generación {generation}", White);
+            g.Text(x0 + 6, top - 17, $"Gen {generation}", White);
             g.Text(x0 + wide - 4, top - 17, $"{count}", lit ? Pink : Soft, align: SKTextAlign.Right);
             g.Text(X(foot) + wide / 2, foot + 12, GamesByGeneration[n], lit ? White : Soft, align: SKTextAlign.Center);
             g.On(GiftPlane.Flat);

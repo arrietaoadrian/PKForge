@@ -206,7 +206,7 @@ internal sealed partial class GameCard
         var (t0, t1) = (top + 5 * pitch, p.Height - 10);
         var cut = MathF.Round((DiscOf(p) + 14 + p.E((t0 + t1) / 2) + p.Before((t0 + t1) / 2, 10)) / 2);
         float Slant(float y) => cut + (y - (t0 + t1) / 2) * .2f;
-        Half(HomeRow, TouchPage.Band(y => DiscOf(p) + 14 + p.E(y), y => Slant(y) - 1.5f, t0, t1), "On Home", "px_show", _save.Identity?.IsHidden != true);
+        Half(HomeRow, TouchPage.Band(y => DiscOf(p) + 14 + p.E(y), y => Slant(y) - 1.5f, t0, t1), "En inicio", "px_show", _save.Identity?.IsHidden != true);
         Half(LockRow, TouchPage.Band(y => Slant(y) + 1.5f, y => p.Before(y, 10), t0, t1), "Read-only", "art_lock", Access.Kind != SaveAccessKind.Open);
 
         void Half(int row, DialPoint[] shape, string word, string icon, bool on)
