@@ -17,12 +17,14 @@
     <AndroidStoreUncompressedFileExtensions>.ogg;$(AndroidStoreUncompressedFileExtensions)</AndroidStoreUncompressedFileExtensions>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-    <!-- Fork build: keep the managed assemblies as plain files in the APK so they can be
-         localized after compiling, and let Mono JIT them so no AOT image shadows them. -->
+    <!-- El CI compila la configuración Debug: activamos AOT y optimización para que la
+         interfaz vaya tan fluida como en Release, conservando las traducciones compiladas. -->
+    <Optimize>true</Optimize>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
-    <AndroidUseAssemblyStore>false</AndroidUseAssemblyStore>
-    <RunAOTCompilation>false</RunAOTCompilation>
-    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <!-- Build Release con AOT para que la interfaz vaya mucho más fluida en el teléfono. -->
