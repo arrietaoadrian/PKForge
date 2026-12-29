@@ -175,10 +175,10 @@ public sealed class BankLower(ISpriteService sprites, IBankService bank, Action<
         if (Page != BoxesPage) return;
         if (_hand.Count == 0)
         {
-            a.Text($"{bank.BoxCount * IBankService.SlotsPerBox - bank.Count} free", right, 19 + top, t.Soft, align: SKTextAlign.Right);
+            a.Text($"{bank.BoxCount * IBankService.SlotsPerBox - bank.Count} gratis", right, 19 + top, t.Soft, align: SKTextAlign.Right);
             return;
         }
-        var text = $"Carrying {_hand.Count}";
+        var text = $"Llevando {_hand.Count}";
         a.Text(text, right, 19 + top, align: SKTextAlign.Right);
         var room = right - ChipArt.Measure(text) - 8 - x - 12;
         var icons = Math.Min(_hand.Count, Math.Max(0, (int)(room / 25)));
@@ -237,7 +237,7 @@ public sealed class BankLower(ISpriteService sprites, IBankService bank, Action<
                 a.Text($"{(s.ClassicTraining ? "DV" : "IV")} {s.IVs[i]}", x + width / 2 - 7, floor + 25, s.IVs[i] >= s.Caps.IvMax ? t.Ink : t.Soft, align: SKTextAlign.Center);
                 a.Text(s.ClassicTraining ? $"{s.EVs[i]}" : $"EV {s.EVs[i]}", x + width / 2 - 11, floor + 40, s.EVs[i] > 0 ? t.Ink : t.Soft, align: SKTextAlign.Center);
             }
-            a.Text($"Total {s.Stats.Take(6).Sum()}", page.Width - 9, 13, align: SKTextAlign.Right);
+            a.Text($"Totales {s.Stats.Take(6).Sum()}", page.Width - 9, 13, align: SKTextAlign.Right);
             if (known && !s.ClassicTraining) a.Text($"EV {s.EVs.Take(6).Sum()} / 510", page.Width - 9, 27, t.Soft, align: SKTextAlign.Right);
         }
         for (var i = 0; i < 4; i++)
@@ -247,7 +247,7 @@ public sealed class BankLower(ISpriteService sprites, IBankService bank, Action<
             var x = 25 + wide + i % 2 * 197;
             a.Cut(x, x + w, y, y + h, 8, t.Plate);
             if (i >= s.Moves.Count || s.Moves[i] is not { Id: > 0 } move) { a.Slab(x, x + w, y, y + 1, t.Mid); continue; }
-            BankChip.MoveHead(a, x, w, y, move.Type, move.Power > 1 ? $"Power {move.Power}" : null, $"PP {move.PP}/{move.MaxPP}");
+            BankChip.MoveHead(a, x, w, y, move.Type, move.Power > 1 ? $"Poder {move.Power}" : null, $"PP {move.PP}/{move.MaxPP}");
             var large = ChipArt.Measure(move.Name, 24) <= w - 16;
             a.Text(ChipArt.Fit(move.Name, w - 16, large ? 24 : 12), x - 3, y + 32, size: large ? 24 : 12);
         }

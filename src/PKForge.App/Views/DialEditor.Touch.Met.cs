@@ -27,7 +27,7 @@ internal sealed partial class DialEditor
         var m = _met = Session.GetMetInfo(_box, _slot);
         if (_place is null || !_stops.ContainsKey(_place)) _place = _stops.ContainsKey("met") ? "met" : _stops.ContainsKey("egg") ? "egg" : null;
         _places = _place is null ? [] : Ask(() => Session.GetLocationChoices(_box, _slot, _place == "egg")) ?? [];
-        if (_stops.ContainsKey("met")) _stops["metlv"] = new(null, $"Met level {m.MetLevel}", Turn: Reeled(m.MetLevel, 0, 100, v => ApplyMet(new MetEdit(MetLevel: v))));
+        if (_stops.ContainsKey("met")) _stops["metlv"] = new(null, $"Nivel alcanzado {m.MetLevel}", Turn: Reeled(m.MetLevel, 0, 100, v => ApplyMet(new MetEdit(MetLevel: v))));
         if (_sight != Sight.Date) return;
         var egg = _date == "egg";
         var text = egg ? m.EggDate : m.MetDate;
@@ -37,7 +37,7 @@ internal sealed partial class DialEditor
         var (now, least, most) = _part switch { 0 => (_day.Month, 1, 12), 1 => (_day.Day, 1, DateTime.DaysInMonth(_day.Year, _day.Month)), _ => (_day.Year, Math.Min(2000, _day.Year), Math.Max(2099, _day.Year)) };
         // Each date by its own key, and put back as itself: the other one may be open by then.
         _stops[OpenDate] = new(null, $"{_date} {text}", Turn: Reeled(now, least, most, v => PutDate(With(v)), () => PutDate(text, egg)));
-        _stops[egg ? "date-met" : "date-egg"] = new(null, egg ? $"met {m.MetDate}" : $"egg {m.EggDate}");
+        _stops[egg ? "date-met" : "date-egg"] = new(null, egg ? $"conoció {m.MetDate}" : $"huevo {m.EggDate}");
     }
 
     /// <summary>The open date with the part under the thumb at a value.</summary>

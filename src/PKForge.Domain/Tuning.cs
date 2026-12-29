@@ -404,7 +404,7 @@ public static class ReadySets
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(now);
         var best = Enumerable.Range(0, 6).Select(stat => limits.Most(TunePart.IVs, stat, now)).ToArray();
-        List<ReadySet> sets = [new(limits.IvChoices is null ? $"All {limits.IvMax}" : "Full Speed", best)];
+        List<ReadySet> sets = [new(limits.IvChoices is null ? $"Todo {limits.IvMax}" : "Full Speed", best)];
         if (limits.IvChoices is not null) sets.Add(new("No Speed", Without(best, 5)));
         else if (!limits.GameBoy) sets.AddRange([new("No Attack", Without(best, 1)), new("No Speed", Without(best, 5))]);
         if (hiddenPower is null || limits.IvChoices is not null) return sets;

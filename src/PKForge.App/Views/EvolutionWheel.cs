@@ -9,7 +9,7 @@ namespace PKForge.App.Views;
 public sealed record EvolutionChoice(EvolutionRequest Request, EvolutionPlan Plan, EvolutionOption Option)
 {
     /// <summary>The line the scene ends on, in the games' words: "Charmeleon evolved into Charizard!".</summary>
-    public string Line => $"{Plan.Called} evolved into {Option.Called}!";
+    public string Line => $"¡{Plan.Called} evolucionó a {Option.Called}!";
 }
 
 /// <summary>

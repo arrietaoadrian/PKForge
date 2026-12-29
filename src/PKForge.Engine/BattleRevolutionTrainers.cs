@@ -32,10 +32,10 @@ internal static class BattleRevolutionTrainers
     {
         var trainers = In(save);
         if (trainers.Count == 0)
-            throw new InvalidDataException("There's no trainer in this Battle Revolution save yet. Start the game, save once, then open it again.");
+            throw new InvalidDataException("Aún no hay ningún entrenador en esta partida guardada de Battle Revolution. Inicie el juego, guárdelo una vez y luego ábralo nuevamente.");
         var number = SaveIdentityRules.TrainerNumberOf(chosenGame) ?? trainers[0].Number;
         if (trainers.All(trainer => trainer.Number != number))
-            throw new InvalidDataException($"Trainer {number} isn't in this Battle Revolution save anymore. Open it again from Home to choose another.");
+            throw new InvalidDataException($"El entrenador {number} ya no está en esta partida guardada de Battle Revolution. Ábrelo nuevamente desde Inicio para elegir otro.");
         save.CurrentSlot = number - 1;
         ReadOwner(save);
     }
@@ -82,7 +82,7 @@ internal static class BattleRevolutionTrainers
     /// age: Rotom's appliances, Origin Giratina, Sky Shaymin and the Spiky-eared Pichu came after it.
     /// </summary>
     public static string? FormRefusal(SaveFile save, ushort species, byte form) => LacksForm(save, species, form)
-        ? $"{GameInfo.GetStrings("en").specieslist[species]} ({PokemonForms.Name(species, form, save.Context)}) isn't in Battle Revolution."
+        ? $"{GameInfo.GetStrings("en").specieslist[species]} ({PokemonForms.Name(species, form, save.Context)}) no está en Battle Revolution."
         : null;
 
     public static bool LacksForm(SaveFile save, ushort species, byte form) => save is SAV4BR && IsLater(species, form);

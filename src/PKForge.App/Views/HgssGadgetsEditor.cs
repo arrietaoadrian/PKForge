@@ -25,7 +25,7 @@ public static class HgssGadgetsEditor
                     SaveAction.EditInventory))
                 return;
 
-            var options = apricorns.Select(a => new PadOption($"{a.Name} × {a.Count}", IconPath: "ball", Detail: $"Makes a {a.BallMade}"))
+            var options = apricorns.Select(a => new PadOption($"{a.Name} × {a.Count}", IconPath: "ball", Detail: $"Hace un {a.BallMade}"))
                 .Append(new PadOption(AllApricorns, IconPath: "fill", Accent: UiTokens.Green))
                 .Append(new PadOption(NoApricorns, IconPath: "clear"))
                 .ToArray();

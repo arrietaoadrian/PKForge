@@ -38,7 +38,7 @@ public static class ApricornService
         return Enumerable.Range(0, Count).Select(i =>
         {
             var item = (ushort)(ItemNameBase + ItemNameOffset[i]);
-            var name = item < names.Count && names[item].Length != 0 ? names[item] : $"Apricorn {i + 1}";
+            var name = item < names.Count && names[item].Length != 0 ? names[item] : $"Albaricornio {i + 1}";
             return new ApricornCount(i, item, name, save.GetApricornCount(i), Balls[i]);
         }).ToArray();
     }

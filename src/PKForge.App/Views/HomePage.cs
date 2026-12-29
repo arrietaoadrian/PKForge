@@ -49,7 +49,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             TextColor = UiTokens.Ink0, VerticalOptions = LayoutOptions.Center,
         };
         filterCaption.SetBinding(Label.TextProperty, new Binding("Caption",
-            source: _viewModel.Filter, stringFormat: "Filter · {0}"));
+            source: _viewModel.Filter, stringFormat: "Filtrar · {0}"));
         // A menu button (the summary's resting tab), not an outlined pill.
         var filterChip = Kit.Tab("Filter");
         filterChip.Content = filterCaption;
@@ -140,7 +140,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         _shelf.SizeChanged += (_, _) => CenterShelf();
         _viewModel.Groups.CollectionChanged += OnShelfChanged;
         // The destinations as PKSM tiles with bundled pixel icons.
-        var bank = new DsCard("bank", "Bank") { Tapped = () => PushAsync<BankPage>().Observe("home", ReportError) };
+        var bank = new DsCard("bank", "Banco") { Tapped = () => PushAsync<BankPage>().Observe("home", ReportError) };
         var saves = new DsCard("sdcard", "Saves") { Tapped = () => PushSavesAsync().Observe("home", ReportError) };
         var autopilot = new DsCard("pokedex", "Dex Autopilot") { Tapped = () => OpenAutopilotAsync().Observe("home", ReportError) };
         var park = new DsCard("park", "Poképark") { Tapped = () => PushParkAsync().Observe("home", ReportError) };
@@ -459,7 +459,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         if (IPlatformApplication.Current?.Services.GetService<ISpriteService>() is not { } sprites) return;
         var lit = !TouchMode.Asked ? TouchMode.Guess() : TouchMode.On ? PlayStyle.Touch : PlayStyle.Handheld;
         if (await PlayStyleScreen.ShowAsync(_hostGrid, sprites, lit) is not { } style) return;
-        AppLog.Info("touch", $"Player set how they play to {style}");
+        AppLog.Info("touch", $"El jugador establece cómo juega en {style}");
         TouchMode.Choose(style);
     }
 
@@ -748,7 +748,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
 
     private Task<DetectedSave?> ChooseSaveAsync(SaveCard card, string message) =>
         SavePickerSheet.ChooseFromTileAsync(_hostGrid, card.Saves,
-            $"{card.DisplayName} · {card.SaveCount} saves", message);
+            $"{card.DisplayName} · {card.SaveCount} guardados", message);
 
     /// <summary>
     /// First open of a save whose editions share one format (FireRed/LeafGreen, Ruby/Sapphire,
@@ -770,15 +770,15 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             .Append(new PadOption(later, IconPath: "close")).ToArray();
         // The file's own name ("… Blue Version (USA).sav") puts the cursor on its edition.
         var named = SaveIdentityRules.EditionFromFileName(editions, save.FileName);
-        var message = "These versions write the same save file. " +
+        var message = "Estas versiones escriben el mismo archivo de partida. " +
             "You can change it later on its card.";
         if (named >= 0)
-            message = $"The file name says {editions[named].Label}. " + message;
+            message = $"El nombre del archivo dice {editions[named].Label}. " + message;
         else if (guess.Family == SaveLayoutFamily.RedBlue && SaveIdentityRules.FileNameSaysYellow(save.FileName))
             // A real Yellow save is told by its bytes (its starter Pikachu) and never asks; this
             // one's data has no Yellow marks, so it is read as Red/Blue whatever the name says.
-            message = "The file name says Yellow, but this save holds no Yellow data (no starter Pikachu yet), " +
-                "so PKForge reads it as Red/Blue. " + message;
+            message = "El nombre del archivo dice Amarillo, pero este guardado no contiene datos de Amarillo (aún no hay Pikachu inicial). " +
+                "entonces PKForge lo lee como Rojo/Azul. " + message;
         var choice = await PadMenu.ShowAtAsync(_hostGrid, "Which version is this?", message, Math.Max(0, named), options);
         if (choice is null) return false;
         if (choice == later)
@@ -880,15 +880,20 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                     new PadOption("Azahar / Lime3DS", IconPath: "azahar"),
                     new PadOption("Citra MMJ", IconPath: "azahar"),
                 },
-                _ => new[] { new PadOption("Eden", IconPath: "eden") },
+                _ => new[]
+                {
+                    new PadOption("Eden", IconPath: "eden"),
+                    new PadOption("Peanuts Native", IconPath: "storage"),
+                },
             };
             var choice = await PadMenu.ShowAsync(_hostGrid, platform, null, options);
             if (choice is null) continue;
             var guidance = choice == "Afterplay"
-                ? "Export the game's own save from Afterplay, not a save state, then choose it. After editing, import it back."
-                : $"Save in the game and close it first.\n\nFolder: {AddGamesPage.FolderOf(choice)}\n\nAfter editing, start the game normally: loading an old save state would undo your edits.";
-            var proceed = await PadMenu.ShowAsync(_hostGrid, $"Link {choice}",
-                guidance + (choice == "Afterplay" ? "" : " If Android hides the folder, export the save and pick it with Single save file."),
+                ? "Exporta la partida guardada del juego desde Afterplay, no un estado guardado, y luego selecciónala. Después de editarlo, impórtelo nuevamente."
+                : choice == "Peanuts Native" ? $"Guarda en el juego y ciérralo primero.\n\nCarpeta: {AddGamesPage.FolderOf(choice)}"
+                : $"Guarda el juego y ciérralo primero.\n\nCarpeta: {AddGamesPage.FolderOf(choice)}\n\nDespués de editar, inicia el juego normalmente: cargar un estado guardado anterior desharía tus ediciones.";
+            var proceed = await PadMenu.ShowAsync(_hostGrid, $"Enlace {choice}",
+                guidance + (choice is "Afterplay" or "Peanuts Native" ? "" : " Si Android oculta la carpeta, exporte el archivo de partida y selecciónelo con un archivo de partida único."),
                 choice == "Afterplay" ? new PadOption("Choose file", IconPath: "file") : new PadOption("Choose folder", IconPath: "folder"),
                 new PadOption("Back", IconPath: "back"));
             if (proceed == "Choose file") { await LinkFileAsync(); return; }
@@ -902,6 +907,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                 case "Azahar / Lime3DS": await _viewModel.AddAzaharCommand.ExecuteAsync(null); break;
                 case "Citra MMJ": await _viewModel.AddCitraMmjCommand.ExecuteAsync(null); break;
                 case "Eden": await _viewModel.AddEdenCommand.ExecuteAsync(null); break;
+                case "Peanuts Native": await _viewModel.AddPeanutsNativeCommand.ExecuteAsync(null); break;
                 case "Dolphin": await _viewModel.AddDolphinCommand.ExecuteAsync(null); break;
                 case "DraStic": await _viewModel.AddDraSticCommand.ExecuteAsync(null); break;
                 case "Pizza Boy A (GBA)": await _viewModel.AddPizzaBoyGbaCommand.ExecuteAsync(null); break;
@@ -953,16 +959,16 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             [
                 // One short line each: a row is narrow, and a line that scrolls is a line nobody reads.
                 new(GamesSection, IconPath: "link", Detail: hidden > 0
-                    ? $"Emulators, files, {hidden} hidden {(hidden == 1 ? "save" : "saves")}"
+                    ? $"Emuladores, archivos, {hidden} ocultos {(hidden == 1 ? "partida" : "partidas")}"
                     : "Emulators, files, rescan"),
                 new(LookSection, IconPath: "palette", Detail: "Colors, animations, music, cries"),
                 // Its own row, one press from Home: the widgets live outside PKForge, so nothing inside points at them.
                 new(WidgetsSection, IconPath: "park", Detail: "Park, Pokéwalker, partner, egg"),
                 new(EditingSection, IconPath: "history", Detail: "Restore points and modes"),
                 new(HelpSection, IconPath: "info", Detail: "About, updates, logs"),
-                new("Quit PKForge", IconPath: "quit"),
+                new("Salir de PKForge", IconPath: "quit"),
             ];
-            var choice = await PadMenu.ShowAtAsync(_hostGrid, "Settings", null, at, sections);
+            var choice = await PadMenu.ShowAtAsync(_hostGrid, "Ajustes", null, at, sections);
             if (choice is null) return;
             at = Math.Max(0, Array.FindIndex(sections, section => section.Label == choice));
             var stay = choice switch
@@ -980,7 +986,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
 
     private async Task<bool> QuitAsync()
     {
-        if (await PadMenu.ConfirmAsync(_hostGrid, "Quit PKForge?", null, "Quit"))
+        if (await PadMenu.ConfirmAsync(_hostGrid, "¿Salir de PKForge?", null, "Salir"))
             Microsoft.Maui.Controls.Application.Current?.Quit();
         return true;
     }
@@ -1009,15 +1015,15 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         var hidden = _viewModel.HiddenSaves.Count;
         var rows = new List<(PadOption, Func<Task<bool>>)>
         {
-            (new("Link an emulator", IconPath: "link"), Leave(ShowLinkMenuAsync)),
-            (new("Manage linked storage", IconPath: "sdcard"), Stay(ShowManageLinkedStorageAsync)),
-            (new("Open a save file", IconPath: "file"), Leave(LinkFileAsync)),
+            (new("Vincular un emulador", IconPath: "link"), Leave(ShowLinkMenuAsync)),
+            (new("Gestionar almacenamiento vinculado", IconPath: "sdcard"), Stay(ShowManageLinkedStorageAsync)),
+            (new("Abrir un archivo de partida", IconPath: "file"), Leave(LinkFileAsync)),
         };
         if (hidden > 0)
-            rows.Add((new($"Hidden saves ({hidden})", IconPath: "show"), Stay(ShowHiddenSavesAsync)));
+            rows.Add((new($"Partidas ocultas ({hidden})", IconPath: "show"), Stay(ShowHiddenSavesAsync)));
         var relink = AppDataTransfer.ToRelink.Count;
         if (relink > 0)
-            rows.Insert(1, (new($"Folders to link again ({relink})", IconPath: "unlink"), Stay(ShowFoldersToRelinkAsync)));
+            rows.Insert(1, (new($"Carpetas para vincular nuevamente ({relink})", IconPath: "unlink"), Stay(ShowFoldersToRelinkAsync)));
         rows.Add(PkforgeFolderRow());
         rows.Add((new("Rescan games", IconPath: "refresh"), Leave(RescanFromSettingsAsync)));
         rows.Add((new("Scan report", IconPath: "report", Detail: "To send us when a save is missing."), Stay(ShowScanReportAsync)));
@@ -1026,20 +1032,20 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
 
     private Task<bool> ShowLookSettingsAsync() => ShowSectionAsync(LookSection, () =>
     [
-        (new($"Color scheme: {PKForge.Chrome.ColorTheme.Current.Name}", IconPath: "palette"), ShowColorSchemeAsync),
-        (new($"Box background: {BoxBackground.Name(BoxBackground.Style)}", IconPath: "box"), Stay(ShowBoxBackgroundAsync)),
-        (new($"Style: {(PixelLookSetting.On ? "Pixel" : "Smooth")}", IconPath: "blocks"), Stay(TogglePixelLookAsync)),
-        (new($"Animations: {MotionSetting.Name(MotionSetting.Level)}", IconPath: "gears", Detail: MotionSetting.Describe(MotionSetting.Level)), Stay(CycleMotionAsync)),
-        (new($"UI scale: {UiScaleSetting.Name(UiScaleSetting.Percent)}", IconPath: "compact", Detail: UiScaleSetting.Describe(UiScaleSetting.Percent)), Stay(CycleUiScaleAsync)),
+        (new($"Tema: {PKForge.Chrome.ColorTheme.Current.Name}", IconPath: "palette"), ShowColorSchemeAsync),
+        (new($"Fondo de caja: {BoxBackground.Name(BoxBackground.Style)}", IconPath: "box"), Stay(ShowBoxBackgroundAsync)),
+        (new($"Estilo: {(PixelLookSetting.On ? "Píxel" : "Suave")}", IconPath: "blocks"), Stay(TogglePixelLookAsync)),
+        (new($"Animaciones: {MotionSetting.Name(MotionSetting.Level)}", IconPath: "gears", Detail: MotionSetting.Describe(MotionSetting.Level)), Stay(CycleMotionAsync)),
+        (new($"Escala UI: {UiScaleSetting.Name(UiScaleSetting.Percent)}", IconPath: "compact", Detail: UiScaleSetting.Describe(UiScaleSetting.Percent)), Stay(CycleUiScaleAsync)),
         (new("How do you play?", IconPath: "platform-gba", Detail: PlayStyleName), Stay(AskPlayStyleAsync)),
-        (new(SecondScreenMode.UserOff ? "Second screen: OFF" : "Second screen: ON", IconPath: "compact", Detail: "OFF leaves it free for an emulator."), Stay(ToggleSecondScreenAsync)),
-        (new("Sprite packs", IconPath: "download"), Leave(ShowSpritePacksAsync)),
-        (new("Music", IconPath: "music", Detail: "PKForge's, or your own files."), Stay(ShowMusicAsync)),
-        (new($"Pokémon cries: {CryMenu.Describe(IPlatformApplication.Current!.Services.GetRequiredService<CryService>())}", IconPath: "pokedex"), Stay(() => CryMenu.ShowAsync(_hostGrid, text => _viewModel.Status = text))),
-        (new($"Menu sounds: {(MenuSounds.IsOn ? "ON" : "OFF")}", IconPath: "music"), Stay(ToggleMenuSoundsAsync)),
-        (new($"Achievement sound: {(GameSound.Achievement.IsOn ? "ON" : "OFF")}", IconPath: "achievements"), Stay(() => ToggleSoundAsync(GameSound.Achievement))),
-        (new($"Evolution sound: {(GameSound.Evolution.IsOn ? "ON" : "OFF")}", IconPath: "evolve"), Stay(() => ToggleSoundAsync(GameSound.Evolution))),
-        (new("Home-screen widgets", IconPath: "park"), () => WidgetMenu.ShowAsync(_hostGrid, HomeWidgetTab.Pokepark)),
+        (new(SecondScreenMode.UserOff ? "2.ª pantalla: DESACTIVADA" : "2.ª pantalla: ACTIVADA", IconPath: "compact", Detail: SecondScreenMode.UserOff ? "Desactivada la deja libre para un emulador." : "Se usa como segunda pantalla."), Stay(ToggleSecondScreenAsync)),
+        (new("Paquetes de sprites", IconPath: "download"), Leave(ShowSpritePacksAsync)),
+        (new("Música", IconPath: "music", Detail: "Los de PKForge o los tuyos."), Stay(ShowMusicAsync)),
+        (new($"Gritos: {CryMenu.Describe(IPlatformApplication.Current!.Services.GetRequiredService<CryService>())}", IconPath: "pokedex"), Stay(() => CryMenu.ShowAsync(_hostGrid, text => _viewModel.Status = text))),
+        (new($"Sonidos del menú: {(MenuSounds.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "music"), Stay(ToggleMenuSoundsAsync)),
+        (new($"Sonido de logro: {(GameSound.Achievement.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "achievements"), Stay(() => ToggleSoundAsync(GameSound.Achievement))),
+        (new($"Sonido de evolución: {(GameSound.Evolution.IsOn ? "ACTIVADO" : "DESACTIVADO")}", IconPath: "evolve"), Stay(() => ToggleSoundAsync(GameSound.Evolution))),
+        (new("Widgets de inicio", IconPath: "park"), () => WidgetMenu.ShowAsync(_hostGrid, HomeWidgetTab.Pokepark)),
     ]);
 
     /// <summary>
@@ -1069,18 +1075,18 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     }
 
     private Task TellNotFoundAsync() =>
-        PadMenu.ShowAsync(_hostGrid, "Save not found", "PKForge can't see this save right now. Is its folder still linked?", "OK");
+        PadMenu.ShowAsync(_hostGrid, "Save not found", "PKForge no puede ver este guardado en este momento. ¿Su carpeta todavía está vinculada?", "OK");
 
     private Task<bool> ShowEditingSettingsAsync() => ShowSectionAsync(EditingSection, () =>
     {
         var trainerProfiles = IPlatformApplication.Current!.Services.GetRequiredService<TrainerProfileStore>();
         return
         [
-            (new("Restore points", IconPath: "history", Detail: "Undo a change to a save."), Leave(PushRestorePointsAsync)),
+            (new("Puntos de restauración", IconPath: "history", Detail: "Deshace un cambio en una partida."), Leave(PushRestorePointsAsync)),
             (new(Services.HardcoreMode.IsOn ? "Hardcore mode: ON" : "Hardcore mode: OFF", IconPath: "hardcore", Detail: "No edits, new Pokémon or copies."), Stay(ToggleHardcoreAsync)),
             (new(Services.HaXMode.IsOn ? "HaX mode: ON" : "HaX mode: OFF", IconPath: "hax", Detail: "Allows illegal options."), Stay(ToggleHaXAsync)),
             (new(Services.PokemonHistorySetting.IsOn ? "Pokémon History: ON" : "Pokémon History: OFF", IconPath: "history",
-                Detail: "A Pokémon back from an older game regains what it lost there."), Stay(TogglePokemonHistoryAsync)),
+                Detail: "Un Pokémon que regresa de un juego anterior recupera lo que perdió allí."), Stay(TogglePokemonHistoryAsync)),
             (new(trainerProfiles.UseCurrentTrainerForGeneration ? "Generated Pokémon obey trainer: ON" : "Generated Pokémon obey trainer: OFF", IconPath: "profile",
                 Detail: "New Pokémon belong to the open save's trainer."), Stay(() =>
             {
@@ -1093,7 +1099,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                 trainerProfiles.SetAddRibbonsToGenerated(!trainerProfiles.AddRibbonsToGenerated);
                 return Task.CompletedTask;
             })),
-            (new($"Generated IVs: {TrainerProfileStore.IvLabel(trainerProfiles.GeneratedIvs)}", IconPath: "stats"), Stay(() =>
+            (new($"IV generados: {TrainerProfileStore.IvLabel(trainerProfiles.GeneratedIvs)}", IconPath: "stats"), Stay(() =>
             {
                 trainerProfiles.SetGeneratedIvs(trainerProfiles.GeneratedIvs switch
                 {
@@ -1121,14 +1127,14 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             {
                 var bytes = await File.ReadAllBytesAsync(path);
                 await mirror.ExportAsync([new PkFile(System.IO.Path.GetFileName(path), bytes)]);
-                _viewModel.Status = $"Archive saved to {mirror.Folder!.DisplayName} › Exports.";
+                _viewModel.Status = $"Archivo guardado en {mirror.Folder!.DisplayName} › Exportaciones.";
             }
             await Share.Default.RequestAsync(new ShareFileRequest("PKForge data", new ShareFile(path, "application/zip")));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             AppLog.Error("transfer", "Exporting PKForge data failed", error);
-            await PadMenu.ShowAsync(_hostGrid, "Export all PKForge data", $"The data couldn't be packed. {Domain.ErrorText.Plain(error)}", "OK");
+            await PadMenu.ShowAsync(_hostGrid, "Export all PKForge data", $"Los datos no se pudieron empaquetar. {Domain.ErrorText.Plain(error)}", "OK");
         }
     }
 
@@ -1148,23 +1154,23 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             var preview = await Task.Run(() => PKForge.Infrastructure.DataArchive.Preview(archive, FileSystem.AppDataDirectory, bank, AppDataTransfer.ToRelink));
             var made = preview.Manifest;
             var bankLine = preview.BankDuplicates > 0
-                ? $"Bank: {preview.BankNew} Pokémon added, {preview.BankDuplicates} already here skipped"
-                : $"Bank: {preview.BankNew} Pokémon added";
+                ? $"Banco: {preview.BankNew} Pokémon agregados, {preview.BankDuplicates} ya está aquí omitido"
+                : $"Banco: {preview.BankNew} Pokémon agregados";
             if (preview.BankKeepsLayout && preview.BankNew > 0) bankLine += " (in their boxes, with box names)";
-            var message = $"Made by PKForge {made.AppVersion} on {made.CreatedUtc.ToLocalTime():d}.\n\n"
-                + "Added to what is here (nothing is overwritten):\n"
+            var message = $"Realizado por PKForge {made.AppVersion} el {made.CreatedUtc.ToLocalTime():d}.\n\n"
+                + "Agregado a lo que hay aquí (no se sobrescribe nada):\n"
                 + $"• {bankLine}\n"
-                + $"• Restore points: {preview.RestorePointsNew}\n"
-                + $"• Poképark photos: {preview.AlbumPhotosNew}\n"
-                + $"• Item presets: {preview.ItemPresetsNew}\n"
-                + $"• Item Bank items: {preview.ItemBankNew}\n"
-                + $"• Pokémon presets: {preview.MonPresetsNew}\n"
-                + $"• Save names and colors: {preview.SaveIdentitiesNew}\n"
-                + $"• Received gifts: {preview.GiftsNew}\n"
-                + $"• Pokémon History: {preview.HistoryNew}\n\n"
-                + $"Replaced: {preview.Preferences} settings (themes, modes, trainer profiles, Poképark journal).\n"
-                + (preview.ToRelink.Count > 0 ? $"To link again: {string.Join(", ", preview.ToRelink.Select(r => r.DisplayName))}.\n" : "")
-                + "\nYour current data is saved to a safety copy first.";
+                + $"• Puntos de restauración: {preview.RestorePointsNew}\n"
+                + $"• Fotos del Poképark: {preview.AlbumPhotosNew}\n"
+                + $"• Valores preestablecidos de elementos: {preview.ItemPresetsNew}\n"
+                + $"• Objetos del banco de objetos: {preview.ItemBankNew}\n"
+                + $"• Preajustes de Pokémon: {preview.MonPresetsNew}\n"
+                + $"• Guardar nombres y colores: {preview.SaveIdentitiesNew}\n"
+                + $"• Regalos recibidos: {preview.GiftsNew}\n"
+                + $"• Historia de Pokémon: {preview.HistoryNew}\n\n"
+                + $"Reemplazado: {preview.Preferences} configuración (temas, modos, perfiles de entrenador, diario de Poképark).\n"
+                + (preview.ToRelink.Count > 0 ? $"Para vincular nuevamente: {string.Join(", ", preview.ToRelink.Select(r => r.DisplayName))}.\n" : "")
+                + "\nSus datos actuales se guardan primero en una copia de seguridad.";
             if (!await PadMenu.ConfirmAsync(_hostGrid, "Import PKForge data?", message, "Import")) return;
 
             var result = await Task.Run(() =>
@@ -1178,10 +1184,10 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                 AppDataTransfer.SetToRelink(preview.ToRelink);
                 return restored;
             });
-            AppLog.Info("transfer", $"Player imported PKForge data: {result}");
+            AppLog.Info("transfer", $"Datos de PKForge importados por el jugador: {result}");
             (int Count, string Said)[] came =
             [
-                (result.BankImported, $"{result.BankImported} Pokémon added to the Bank"), (result.RestorePoints, Words.Count(result.RestorePoints, "restore point")),
+                (result.BankImported, $"{result.BankImported} Pokémon añadidos al banco"), (result.RestorePoints, Words.Count(result.RestorePoints, "restore point")),
                 (result.AlbumPhotos, Words.Count(result.AlbumPhotos, "photo")), (result.ItemPresets, Words.Count(result.ItemPresets, "item preset")),
                 (result.MonPresets, Words.Count(result.MonPresets, "Pokémon preset")), (result.ItemBankItems, Words.Count(result.ItemBankItems, "Item Bank item")),
             ];
@@ -1189,10 +1195,10 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             // Those that aren't counted there are new all the same.
             var others = result.SaveIdentities + result.Gifts + result.History > 0 || result.NationalDexGrew || result.AchievementsGrew;
             await PadMenu.ShowAsync(_hostGrid, "PKForge data imported",
-                (told.Length > 0 ? $"{told}.\n\n" : others ? "" : "Nothing new to add.\n\n")
-                + (result.BankUnreadable > 0 ? $"{result.BankUnreadable} Pokémon in the archive couldn't be read, so they weren't added.\n\n" : "")
-                + (preview.ToRelink.Count > 0 ? $"Link your emulator folders again from Settings, under {(TouchMode.On ? "Games" : "Games and folders")}.\n\n" : "")
-                + "Close and reopen PKForge so every setting takes effect.", "OK");
+                (told.Length > 0 ? $"{told}.\n\n" : others ? "" : "Nada nuevo que agregar.\n\n")
+                + (result.BankUnreadable > 0 ? $"{result.BankUnreadable} Los Pokémon del archivo no se pudieron leer, por lo que no se agregaron.\n\n" : "")
+                + (preview.ToRelink.Count > 0 ? $"Vuelva a vincular las carpetas de su emulador desde Configuración, en {(TouchMode.On ? "Juegos" : "Juegos y carpetas")}.\n\n" : "")
+                + "Cierre y vuelva a abrir PKForge para que todas las configuraciones surtan efecto.", "OK");
         }
         catch (DataArchiveException refused)
         {
@@ -1202,7 +1208,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         {
             AppLog.Error("transfer", "Importing PKForge data failed", error);
             await PadMenu.ShowAsync(_hostGrid, "Import PKForge data",
-                $"The import stopped. {Domain.ErrorText.Plain(error)}\nA safety copy of your data from before the import is in PKForge's storage.", "OK");
+                $"La importación se detuvo. {Domain.ErrorText.Plain(error)}\nUna copia de seguridad de sus datos anteriores a la importación se encuentra en el almacenamiento de PKForge.", "OK");
         }
         finally
         {
@@ -1217,7 +1223,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         var waiting = AppDataTransfer.ToRelink;
         var names = string.Join("\n", waiting.Select(r => $"• {SaveDescriptions.EmulatorName(r.Kind)} · {r.DisplayName}"));
         var choice = await PadMenu.ShowAsync(_hostGrid, "Folders to link again",
-            $"An Android folder permission stays on the device that gave it. Link these again here:\n{names}",
+            $"Un permiso de carpeta de Android permanece en el dispositivo que lo otorgó. Enlace estos nuevamente aquí:\n{names}",
             "Link an emulator", "Forget the list", "Close");
         if (choice == "Link an emulator") await ShowLinkMenuAsync();
         else if (choice == "Forget the list") AppDataTransfer.SetToRelink([]);
@@ -1234,7 +1240,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     {
         MotionSetting.Level = (MotionLevel)(((int)MotionSetting.Level + 1) % 3);
         // The row itself now reads the new level: no notice repeats it.
-        AppLog.Info("motion", $"Player set animations to {MotionSetting.Name(MotionSetting.Level)}");
+        AppLog.Info("motion", $"El jugador estableció animaciones en {MotionSetting.Name(MotionSetting.Level)}");
         return Task.CompletedTask;
     }
 
@@ -1247,7 +1253,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         var choices = UiScaleSetting.Choices;
         UiScaleSetting.Percent = choices[(Array.IndexOf(choices, UiScaleSetting.Percent) + 1) % choices.Length];
         if (Window is { } window) UiScaleSetting.ApplyToPainters(window.Width, window.Height);
-        AppLog.Info("scale", $"Player set the UI scale to {UiScaleSetting.Name(UiScaleSetting.Percent)}");
+        AppLog.Info("scale", $"El jugador configuró la escala de la interfaz de usuario en {UiScaleSetting.Name(UiScaleSetting.Percent)}");
         // The row reads the new scale; only what it cannot show is said: menus wait for a restart.
         if (UiScaleSetting.LayoutFactor != UiScaleSetting.AppliedLayoutFactor)
             _viewModel.Status = "Menus change size when PKForge starts again.";
@@ -1261,7 +1267,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     private Task TogglePixelLookAsync()
     {
         PixelLookSetting.On = !PixelLookSetting.On;
-        AppLog.Info("look", $"Player set the style to {(PixelLookSetting.On ? "pixel" : "smooth")}");
+        AppLog.Info("look", $"El jugador estableció el estilo en {(PixelLookSetting.On ? "píxel" : "suave")}");
         _viewModel.Status = "Menus change when PKForge starts again.";
         return Task.CompletedTask;
     }
@@ -1271,7 +1277,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         if (_viewModel.IsBusy && !_viewModel.ReleaseIfStuck())
         {
             await PadMenu.ShowAsync(_hostGrid, "Still busy",
-                $"PKForge is busy with {_viewModel.BusyWith}. If it stays stuck, close and reopen PKForge.", "OK");
+                $"PKForge está ocupado con {_viewModel.BusyWith}. Si permanece atascado, cierre y vuelva a abrir PKForge.", "OK");
             return;
         }
         // The shelf stays up meanwhile: what runs is said.
@@ -1314,7 +1320,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         }
         catch (InvalidOperationException error)
         {
-            AppLog.Warn("second", $"Toggling the lower screen: {error.Message}");
+            AppLog.Warn("second", $"Alternar la pantalla inferior: {error.Message}");
         }
         AppLog.Info("second", turnOff ? "Player turned the second screen off" : "Player turned the second screen on");
         // The row reads ON or OFF; only a second screen that is not there is worth saying.
@@ -1330,8 +1336,8 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             return;
         }
         var on = await PadMenu.ConfirmAsync(_hostGrid, "Turn on Pokémon History?",
-            "An older game can't hold everything a Pokémon has, like a Hidden Ability or ribbons. " +
-            "With Pokémon History on, the Pokémon gets it all back when it returns, " +
+            "Un juego antiguo no puede contener todo lo que tiene un Pokémon, como una habilidad oculta o cintas. " +
+            "Con el Historial Pokémon activado, el Pokémon recupera todo cuando regresa. " +
             "and keeps the levels, moves and EVs it gained.",
             "Turn on");
         if (on) Services.PokemonHistorySetting.Set(true);
@@ -1345,7 +1351,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             return;
         }
         var on = await PadMenu.ConfirmAsync(_hostGrid, "Turn on HaX mode?",
-            "You can give a Pokémon anything, like any Ability. " +
+            "Puedes darle cualquier cosa a un Pokémon, como cualquier habilidad. " +
             "It will show as illegal.", "Turn on");
         if (on) Services.HaXMode.Set(true);
     }
@@ -1370,7 +1376,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             var save = await SavePickerSheet.ChooseFromTileAsync(_hostGrid, hidden, "Hidden saves",
                 copies == 0
                     ? "Pick a save to show it again."
-                    : $"Pick a save to show it again. {copies} of these {(copies == 1 ? "is a backup copy" : "are backup copies")} found in a backup or hidden folder.",
+                    : $"Elija un guardado para mostrarlo nuevamente. {copies} de estos {(copies == 1 ? "es una copia de seguridad" : "son copias de seguridad")} se encuentran en una copia de seguridad o en una carpeta oculta.",
                 allowSingle: true);
             if (save is null) return;
             var current = _viewModel.Identities.Get(save.DocumentId) ?? new SaveIdentity(save.DocumentId);
@@ -1406,8 +1412,8 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
 
         var options = roots
             .Select(root => new PadOption(root.Kind == EmulatorKind.LinkedFile
-                ? $"Forget linked file · {root.DisplayName}"
-                : $"Unlink {SaveDescriptions.EmulatorName(root.Kind)} · {root.DisplayName}", IconPath: IconFor(root.Kind)))
+                ? $"Olvidar archivo vinculado · {root.DisplayName}"
+                : $"Desvincular {SaveDescriptions.EmulatorName(root.Kind)} · {root.DisplayName}", IconPath: IconFor(root.Kind)))
             .Append(new PadOption("Unlink all folders", IconPath: "unlink"))
             .Append(new PadOption("Cancel", IconPath: "close"))
             .ToArray();
@@ -1431,10 +1437,10 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             var root = roots[index];
             var file = root.Kind == EmulatorKind.LinkedFile;
             var confirmed = await PadMenu.ConfirmAsync(_hostGrid, file ? "Forget this file?" : "Unlink this folder?",
-                $"{SaveDescriptions.EmulatorName(root.Kind)} · {root.DisplayName}. Your files stay on the device.", file ? "Forget" : "Unlink");
+                $"{SaveDescriptions.EmulatorName(root.Kind)} · {root.DisplayName}. Sus archivos permanecen en el dispositivo.", file ? "Forget" : "Unlink");
             if (!confirmed) return;
             store.RemoveRoot(root);
-            _viewModel.Status = $"{SaveDescriptions.EmulatorName(root.Kind)} unlinked.";
+            _viewModel.Status = $"{SaveDescriptions.EmulatorName(root.Kind)} desvinculado.";
         }
 
         await _viewModel.RescanCommand.ExecuteAsync(null);
@@ -1455,7 +1461,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         {
             AppLog.Error("update", "Update check failed", error);
             if (!automatic)
-                _viewModel.Status = $"Update check failed. {Domain.ErrorText.Plain(error)}";
+                _viewModel.Status = $"La verificación de actualización falló. {Domain.ErrorText.Plain(error)}";
             return;
         }
 
@@ -1471,7 +1477,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             return;
 
         var choice = await DialogueChoiceBox.ShowAsync(_hostGrid,
-            $"PKForge {update.Version} is available. Update now?",
+            $"PKForge {update.Version} está disponible. ¿Actualizar ahora?",
             "YES", "NO", "DON'T REMIND ME");
         switch (choice)
         {
@@ -1479,14 +1485,14 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                 await InstallUpdateAsync(update);
                 break;
             case "NO":
-                _viewModel.Status = $"Version {update.Version} will be offered again next launch.";
+                _viewModel.Status = $"La versión {update.Version} se ofrecerá nuevamente en el próximo lanzamiento.";
                 // Put off: the Settings tile keeps saying so until the next launch asks again.
                 _updateWaiting = true;
                 RefreshNews();
                 break;
             case "DON'T REMIND ME":
                 service.DontRemindMe(update);
-                _viewModel.Status = $"Version {update.Version} is skipped.";
+                _viewModel.Status = $"Se omite la versión {update.Version}.";
                 break;
         }
     }
@@ -1494,7 +1500,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     private async Task InstallUpdateAsync(AvailableAppUpdate update)
     {
         var service = IPlatformApplication.Current!.Services.GetRequiredService<AppUpdateService>();
-        var overlay = LoadingOverlay.Show(_hostGrid, $"Downloading PKForge {update.Version}…",
+        var overlay = LoadingOverlay.Show(_hostGrid, $"Descargando PKForge {update.Version}…",
             "Android will ask you to confirm.");
         AppUpdateInstallResult result;
         try
@@ -1513,9 +1519,9 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         catch (Exception error)
         {
             AppLog.Error("update", "Download or install failed", error);
-            _viewModel.Status = $"Update failed. {Domain.ErrorText.Plain(error)}";
+            _viewModel.Status = $"La actualización falló. {Domain.ErrorText.Plain(error)}";
             var openRelease = await PadMenu.ConfirmAsync(_hostGrid, "Open the release page?",
-                "The update couldn't be installed. You can get it from the GitHub release page.", "Open");
+                "No se pudo instalar la actualización. Puede obtenerlo desde la página de lanzamiento de GitHub.", "Open");
             if (openRelease)
                 await OpenReleaseAsync(update.ReleaseUrl);
             return;
@@ -1547,27 +1553,27 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             case AppUpdateInstallResult.InstallPermissionRequired:
                 _pendingAuthorizedUpdate = update;
                 var permissionChoice = await DialogueChoiceBox.ShowAsync(_hostGrid,
-                    "Allow PKForge to install unknown apps in Android's settings, then check again.",
+                    "Permita que PKForge instale aplicaciones desconocidas en la configuración de Android y luego verifique nuevamente.",
                     "Open settings", "Not now");
                 if (permissionChoice == "Open settings" && !AppUpdateService.OpenInstallPermissionSettings())
-                    _viewModel.Status = "That screen couldn't open. Look for \"Install unknown apps\" in Android's settings.";
+                    _viewModel.Status = "Esa pantalla no se pudo abrir. Busque \"Instalar aplicaciones desconocidas\" en la configuración de Android.";
                 break;
         }
     }
 
     private async Task ReportInstallFailureAsync(AvailableAppUpdate update, string reason)
     {
-        _viewModel.Status = $"Update failed: {reason}";
+        _viewModel.Status = $"Error de actualización: {reason}";
         if (!_isAppearing)
         {
             // Another page is in front: a question asked under it would hold the buttons unseen.
-            AppLog.Warn("update", $"Android did not install the update: {reason}");
+            AppLog.Warn("update", $"Android no instaló la actualización: {reason}");
             // The Settings tile says an update waits.
             _updateWaiting = true;
             return;
         }
         var openRelease = await PadMenu.ConfirmAsync(_hostGrid, "Open the release page?",
-            $"Android didn't install the update ({reason}). You can get it from the GitHub release page.", "Open");
+            $"Android no instaló la actualización ({reason}). Puede obtenerlo desde la página de lanzamiento de GitHub.", "Open");
         if (openRelease)
             await OpenReleaseAsync(update.ReleaseUrl);
     }
@@ -1578,8 +1584,8 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         try { await Launcher.OpenAsync(url); }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            AppLog.Warn("update", $"The release page did not open: {error.Message}");
-            _viewModel.Status = $"No browser here. The page is {url.Replace("https://", "", StringComparison.Ordinal)}";
+            AppLog.Warn("update", $"La página de lanzamiento no se abrió: {error.Message}");
+            _viewModel.Status = $"No hay navegador aquí. La página es {url.Replace("https://", "", StringComparison.Ordinal)}";
         }
     }
 
@@ -1614,7 +1620,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         var theme = await ThemePicker.ShowAsync(_hostGrid);
         if (theme is null || theme.Id == PKForge.Chrome.ColorTheme.Current.Id || !RewardGate.IsUnlocked(theme)) return true;
         ColorThemeSetting.Set(theme);
-        AppLog.Info("theme", $"Player picked the {theme.Id} color scheme");
+        AppLog.Info("theme", $"El jugador eligió el esquema de color {theme.Id}");
         if (Application.Current is App app) await app.ReloadForThemeAsync();
         return false;
     }
@@ -1637,7 +1643,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             AppLog.Error("logs", "Sharing the logs failed", error);
-            await PadMenu.ShowAsync(_hostGrid, "Share logs", $"The logs couldn't be packed. {Domain.ErrorText.Plain(error)}", "OK");
+            await PadMenu.ShowAsync(_hostGrid, "Share logs", $"Los troncos no se pudieron empacar. {Domain.ErrorText.Plain(error)}", "OK");
         }
     }
 
@@ -1649,7 +1655,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     {
         if (AppLog.UnseenCrashes().Count == 0) return;
         var choice = await PadMenu.ShowAsync(_hostGrid, "PKForge closed unexpectedly",
-            "Share the crash report? It holds the error, your recent activity, file names and device model, never your save data.",
+            "¿Compartir el informe de fallos? Contiene el error, su actividad reciente, nombres de archivos y modelo de dispositivo, nunca sus datos guardados.",
             "Share report", "Not now");
         AppLog.MarkCrashesSeen();
         if (choice == "Share report") await ShareLogsAsync();
@@ -1666,7 +1672,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     private bool SaidBusy()
     {
         if (!_viewModel.IsBusy || _viewModel.ReleaseIfStuck()) return false;
-        _toast.Show($"PKForge is busy with {_viewModel.BusyWith}.");
+        _toast.Show($"PKForge está ocupado con {_viewModel.BusyWith}.");
         return true;
     }
 
@@ -1986,8 +1992,8 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         if (save.RequiresExtraCare)
         {
             var confirmed = await PadMenu.ConfirmAsync(_hostGrid,
-                $"Is {SaveDescriptions.EmulatorName(save.Emulator)} closed?",
-                $"Close it before you edit {save.GameLabel}.",
+                $"¿Está {SaveDescriptions.EmulatorName(save.Emulator)} cerrado?",
+                $"Ciérrelo antes de editar {save.GameLabel}.",
                 "Open");
             if (!confirmed) return false;
         }
@@ -2035,7 +2041,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     {
         if (_waitingForScan)
         {
-            _toast.Show($"PKForge is busy with {_viewModel.BusyWith}.");
+            _toast.Show($"PKForge está ocupado con {_viewModel.BusyWith}.");
             return null;
         }
         _waitingForScan = true;
@@ -2098,7 +2104,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             _ = Domain.Strategy.StrategyData.Default;
         }
         // Each is loaded again by what needs it.
-        catch (Exception error) { AppLog.Warn("open", $"The save page could not be readied: {error.Message}"); }
+        catch (Exception error) { AppLog.Warn("open", $"No se pudo preparar la página para guardar: {error.Message}"); }
     }
 
     /// <summary>What the save page asks for first loads while the page is being made: its first Pokémon's file, its wallpapers, the disc's picture.</summary>
@@ -2115,7 +2121,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             if (!TouchMode.On) DialPictures.Hero(save.ArtLabel, static () => { });
         }
         // The page reads all of it again when it needs it: a save must open all the same.
-        catch (Exception error) { AppLog.Warn("open", $"The save page could not be readied: {error.Message}"); }
+        catch (Exception error) { AppLog.Warn("open", $"No se pudo preparar la página para guardar: {error.Message}"); }
     }
 
     /// <summary>The save page with nothing on it yet: its ground, its disc, its box and its panel, where they will be.</summary>

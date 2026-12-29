@@ -43,10 +43,10 @@ internal static class SaveParser
         }
 
         if (SAV3GCMemoryCard.IsMemoryCardSize(data.AsSpan()))
-            throw new InvalidDataException("This is a whole GameCube memory card. Export the Colosseum or XD save as a .gci file using Dolphin's Memory Card Manager, or use Dolphin's GCI Folder slot mode and link that folder.");
+            throw new InvalidDataException("Esta es una tarjeta de memoria completa de GameCube. Exporte el Colosseum o XD guardado como un archivo .gci usando el Administrador de tarjetas de memoria de Dolphin, o use el modo de ranura de carpeta GCI de Dolphin y vincule esa carpeta.");
 
         if (IsWiiExport(data))
-            throw new InvalidDataException("This is a save copied off a Wii (data.bin), and it's encrypted. In Dolphin, start the game once, close it, choose Import Wii Save and pick this file. Then link Dolphin's Wii folder here.");
+            throw new InvalidDataException("Este es un archivo guardado copiado de una Wii (data.bin) y está encriptado. En Dolphin, inicia el juego una vez, ciérralo, elige Importar Wii Save y elige este archivo. Luego vincula la carpeta Wii de Dolphin aquí.");
 
         save = null;
         return false;

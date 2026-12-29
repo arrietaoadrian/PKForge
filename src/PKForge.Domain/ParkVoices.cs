@@ -13,126 +13,126 @@ public static class ParkVoices
     public sealed record Dojo(string[] Intro, string[] Feint, string[] Perfect, string[] Good, string[] Poor, string[] Talk);
 
     private static readonly Dojo Machop = new(
-        ["{0} cracks its knuckles. \"Eight strikes. Block them all, and we can talk about real training.\"",
-         "{0} stretches every muscle it has, which takes a while. Then it points at you: your turn.",
-         "{0} hands you an imaginary weight. You get the message: warm-up is over."],
-        ["{0} feints and laughs. Strength is nothing without patience."],
-        ["{0} lifts you off the ground in a bear hug. A perfect session! It looks genuinely proud."],
-        ["{0} nods slowly. Good form. Same time tomorrow, and the day after, and the day after that."],
-        ["{0} sighs. It shows you how to stand again, very slowly, like you are a Machop on its first day."],
-        ["{0} is doing push-ups. It does not stop to talk, but it counts them out loud for you.",
-         "{0} offers to carry you around the park. For training. Yours or its, it is not clear.",
-         "{0} flexes, then looks at your arms, then flexes again, kindly."]);
+        ["{0} hace crujir los nudillos. \"Ocho strikes. Bloqueadlos a todos y podremos hablar de entrenamiento real\".",
+         "{0} estira todos los músculos que tiene, lo que lleva un tiempo. Luego te señala: tu turno.",
+         "{0} te entrega un peso imaginario. Recibes el mensaje: el calentamiento ha terminado."],
+        ["{0} finta y se ríe. La fuerza no es nada sin paciencia."],
+        ["{0} te levanta del suelo en un abrazo de oso. ¡Una sesión perfecta! Parece realmente orgulloso."],
+        ["{0} asiente lentamente. Buena forma. Mañana a la misma hora, pasado mañana y pasado mañana."],
+        ["{0} suspira. Te muestra cómo levantarte de nuevo, muy lentamente, como si fueras un Machop en su primer día."],
+        ["{0} está haciendo flexiones. No para de hablar, sino que te los cuenta en voz alta.",
+         "{0} se ofrece a llevarte por el parque. Para entrenamiento. El tuyo o el suyo, no está claro.",
+         "{0} se flexiona, luego mira tus brazos y luego se flexiona de nuevo, amablemente."]);
 
     private static readonly Dojo Kicker = new(
-        ["{0} bounces on its toes. \"Watch the feet, not the eyes.\"",
-         "{0} draws a circle in the dirt with one foot. You stay inside, it attacks from outside."],
-        ["{0} stops its kick an inch from your nose. Too early!"],
-        ["{0} bows deeply. Nobody has blocked all its kicks in a long time."],
-        ["{0} gives you a thumbs up with a foot. That is a compliment, coming from it."],
-        ["{0} shows you the kick again in slow motion. Then faster. Then you get hit anyway."],
-        ["{0} is kicking a leaf out of the air, over and over. It never misses.",
-         "{0} tells you, without words, that hands are overrated."]);
+        ["{0} rebota sobre sus dedos de los pies. \"Cuida los pies, no los ojos\".",
+         "{0} dibuja un círculo en la tierra con un pie. Te quedas dentro, ataca desde fuera."],
+        ["{0} detiene su patada a unos centímetros de tu nariz. ¡Demasiado pronto!"],
+        ["{0} hace una profunda reverencia. Nadie ha bloqueado todas sus patadas desde hace mucho tiempo."],
+        ["{0} te muestra el pulgar hacia arriba con el pie. Eso es un cumplido, viniendo de ahí."],
+        ["{0} te muestra la patada nuevamente en cámara lenta. Luego más rápido. Entonces te golpean de todos modos."],
+        ["{0} está pateando una hoja en el aire, una y otra vez. Nunca falla.",
+         "{0} te dice, sin palabras, que las manos están sobrevaloradas."]);
 
     private static readonly Dojo Aura = new(
-        ["{0} closes its eyes. It can feel where you will move before you do. \"Again.\"",
-         "{0} reads your aura. It looks a little worried about your stance."],
-        ["{0} does not even move. Your nerves gave you away."],
-        ["{0} opens its eyes, surprised. Your aura was perfectly calm. It bows to you as an equal."],
-        ["{0} smiles. Your aura is steadier than last time."],
-        ["{0} places a paw on your chest. Breathe first, then block."],
-        ["{0} meditates by the lake. When you sit down, it shifts over to make room.",
-         "{0} senses something about you today. It does not say what. It just keeps you company."]);
+        ["{0} cierra los ojos. Puede sentir hacia dónde se moverá antes de hacerlo. \"De nuevo.\"",
+         "{0} lee tu aura. Parece un poco preocupado por tu postura."],
+        ["{0} ni siquiera se mueve. Tus nervios te delataron."],
+        ["{0} abre los ojos, sorprendido. Tu aura estaba perfectamente tranquila. Se inclina ante ti como a un igual."],
+        ["{0} sonríe. Tu aura está más estable que la última vez."],
+        ["{0} coloca una pata en tu pecho. Primero respira y luego bloquea."],
+        ["{0} medita junto al lago. Cuando te sientas, se mueve para hacer espacio.",
+         "{0} siente algo sobre ti hoy. No dice qué. Simplemente te hace compañía."]);
 
     private static readonly Dojo Rage = new(
-        ["{0} is already furious. You have not done anything yet.",
-         "{0} stomps the ground. It takes this sparring session very, very personally."],
-        ["{0} fakes a punch and screams. You flinch. It is delighted."],
-        ["{0} is speechless with rage. You blocked everything. It demands a rematch immediately."],
-        ["{0} grunts. That might be respect. Hard to tell with it."],
-        ["{0} cannot believe how bad that was. It is angry on your behalf."],
-        ["{0} is angry at the clouds today. Nothing personal.",
-         "{0} glares at you, then at a tree, then at you again. It lets you stay."]);
+        ["{0} ya está furioso. Aún no has hecho nada.",
+         "{0} pisotea el suelo. Toma esta sesión de entrenamiento de manera muy, muy personal."],
+        ["{0} finge un puñetazo y grita. Te estremeces. Está encantado."],
+        ["{0} se queda sin palabras de rabia. Bloqueaste todo. Exige una revancha inmediata."],
+        ["{0} gruñe. Eso podría ser respeto. Es difícil saberlo."],
+        ["{0} no puede creer lo malo que fue. Está enojado por ti."],
+        ["{0} está enojado con las nubes hoy. Nada personal.",
+         "{0} te mira fijamente, luego a un árbol y luego a ti otra vez. Te permite quedarte."]);
 
     private static readonly Dojo Sumo = new(
-        ["{0} stamps one foot, then the other, then claps. A proper sumo start.",
-         "{0} lowers its hips and waits. It will not move until you get your stance right."],
-        ["{0} barely twitched and you jumped. Steady, steady."],
-        ["{0} slaps its belly in delight. You held your ground every time!"],
-        ["{0} nods. You did not get pushed out of the ring once. Almost."],
-        ["{0} gently pushes you over with one hand. It helps you back up with the other."],
-        ["{0} is eating a very large lunch. Training starts after.",
-         "{0} tries to teach you the stamping ritual. The ground shakes. You do not."]);
+        ["{0} golpea un pie, luego el otro y luego aplaude. Un buen comienzo de sumo.",
+         "{0} baja las caderas y espera. No se moverá hasta que adoptes la postura correcta."],
+        ["{0} apenas se movió y saltaste. Estable, firme."],
+        ["{0} se golpea la barriga de alegría. ¡Te mantuviste firme en todo momento!"],
+        ["{0} asiente. No te sacaron del ring ni una sola vez. Casi."],
+        ["{0} te empuja suavemente con una mano. Te ayuda a respaldar al otro."],
+        ["{0} está comiendo un almuerzo muy abundante. El entrenamiento comienza después.",
+         "{0} intenta enseñarte el ritual de estampar. El suelo tiembla. Tu no."]);
 
     private static readonly Dojo Builder = new(
-        ["{0} drops its beam with a thud. \"Block like you're holding a wall up.\"",
-         "{0} points at its pillar, then at you. You are the pillar today."],
-        ["{0} swings, stops, grins. A good builder measures twice."],
-        ["{0} slams its pillar into the ground in celebration. Rock solid!"],
-        ["{0} gives you a nod. You'd make a decent support beam."],
-        ["{0} looks at you like a wall that needs another layer of cement."],
-        ["{0} is carrying something heavy across the park for no clear reason. It looks very happy.",
-         "{0} asks you to hold its beam for a second. It is much heavier than it looks."]);
+        ["{0} deja caer su rayo con un ruido sordo. \"Bloquea como si estuvieras sosteniendo una pared\".",
+         "{0} apunta a su pilar y luego a ti. Tú eres el pilar hoy."],
+        ["{0} se balancea, se detiene, sonríe. Un buen constructor mide el doble."],
+        ["{0} golpea su pilar contra el suelo para celebrarlo. ¡Roca sólida!"],
+        ["{0} asiente. Serías una viga de soporte decente."],
+        ["{0} te mira como una pared que necesita otra capa de cemento."],
+        ["{0} está cargando algo pesado por el parque sin ningún motivo claro. Parece muy feliz.",
+         "{0} te pide que mantengas el haz por un segundo. Es mucho más pesado de lo que parece."]);
 
     private static readonly Dojo Judo = new(
-        ["{0} tightens its belt. \"Respect first. Then we fight.\" It bows. You bow back.",
-         "{0} bows, very correctly. It expects the same from you."],
-        ["{0} grabs your sleeve and lets go. A lesson about attention."],
-        ["{0} bows deeper than ever. A clean session, start to finish."],
-        ["{0} bows. Correct. Room to grow."],
-        ["{0} reties its belt, then reties yours. You will be back."],
-        ["{0} is tying and retying its belt until the knot is perfect.",
-         "{0} bows to you from across the park. You feel obliged to bow back."]);
+        ["{0} se aprieta el cinturón. \"El respeto primero. Luego peleamos\". Se inclina. Te inclinas hacia atrás.",
+         "{0} hace una reverencia, muy correctamente. Espera lo mismo de ti."],
+        ["{0} te agarra de la manga y te suelta. Una lección sobre la atención."],
+        ["{0} se inclina más profundamente que nunca. Una sesión limpia, de principio a fin."],
+        ["{0} reverencias. Correcto. Espacio para crecer."],
+        ["{0} vuelve a atar su cinturón y luego vuelve a atar el tuyo. Volverás."],
+        ["{0} está atando y volviendo a atar su cinturón hasta que el nudo quede perfecto.",
+         "{0} te saluda desde el otro lado del parque. Te sientes obligado a retroceder."]);
 
     private static readonly Dojo Graceful = new(
-        ["{0} flows from one stance to another like water. \"Follow me.\"",
-         "{0} spins once and stops, perfectly still. You did not see its paws move."],
-        ["{0}'s strike was a dance step. You fell for it."],
-        ["{0} applauds with its long sleeves. Graceful work!"],
-        ["{0} tilts its head approvingly. You are starting to flow."],
-        ["{0} sighs at your footwork, then shows it again, beautifully."],
-        ["{0} practices a combo so fast its sleeves crack like whips.",
-         "{0} teaches a falling leaf a lesson about balance."]);
+        ["{0} fluye de una postura a otra como el agua. \"Sígueme.\"",
+         "{0} gira una vez y se detiene, perfectamente quieto. No viste mover sus patas."],
+        ["El golpe de {0} fue un paso de baile. Te enamoraste de ello."],
+        ["{0} aplaude con sus mangas largas. ¡Trabajo elegante!"],
+        ["{0} inclina la cabeza con aprobación. Estás empezando a fluir."],
+        ["{0} suspira por tu juego de pies y luego lo muestra de nuevo, maravillosamente."],
+        ["{0} practica un combo tan rápido que las mangas crujen como látigos.",
+         "{0} le enseña a una hoja que cae una lección sobre el equilibrio."]);
 
     private static readonly Dojo Delinquent = new(
-        ["{0} chews its leaf and squints at you. \"You sure about this?\"",
-         "{0} rolls its shoulders and smirks. It has been waiting for someone to try."],
-        ["{0} fakes you out and snickers."],
-        ["{0} drops its leaf in shock. Then it picks it back up, pretending it was on purpose. Respect."],
-        ["{0} shrugs. Not bad, for you."],
-        ["{0} pats you on the head. Condescendingly."],
-        ["{0} leans on the statue like it owns the park.",
-         "{0} lets you know, with one look, that this is its spot."]);
+        ["{0} mastica su hoja y te mira entrecerrando los ojos. \"¿Estás seguro de esto?\"",
+         "{0} rueda los hombros y sonríe. Ha estado esperando que alguien lo intente."],
+        ["{0} te engaña y se ríe disimuladamente."],
+        ["{0} deja caer su hoja en estado de shock. Luego lo vuelve a levantar, fingiendo que fue a propósito. Respeto."],
+        ["{0} se encoge de hombros. No está mal para ti."],
+        ["{0} te da una palmadita en la cabeza. Condescendientemente."],
+        ["{0} se apoya en la estatua como si fuera el dueño del parque.",
+         "{0} te permite saber, con un vistazo, que este es tu lugar."]);
 
     private static readonly Dojo Showboat = new(
-        ["{0} climbs onto the statue's plinth and strikes a pose for an invisible crowd. Then it jumps down to face you.",
-         "{0} points at you, then at the sky, then at you again. The match is on!"],
-        ["{0} feints and turns to the crowd. Nobody is there. It bows anyway."],
-        ["{0} raises your arm like a champion. The crowd (also invisible) goes wild."],
-        ["{0} gives you a high five mid-air."],
-        ["{0} pins you, counts to three, and celebrates for a long, long time."],
-        ["{0} practices its entrance. Again. And again.",
-         "{0} flies off the cabin roof in a flying press. The landing could use work."]);
+        ["{0} se sube al pedestal de la estatua y posa para una multitud invisible. Luego salta hacia ti.",
+         "{0} te señala a ti, luego al cielo y luego a ti nuevamente. ¡El partido está en marcha!"],
+        ["{0} hace una finta y se gira hacia la multitud. No hay nadie allí. Se inclina de todos modos."],
+        ["{0} levanta el brazo como un campeón. La multitud (también invisible) se vuelve loca."],
+        ["{0} te choca los cinco en el aire."],
+        ["{0} te fija, cuenta hasta tres y celebra durante mucho, mucho tiempo."],
+        ["{0} practica su entrada. De nuevo. Y otra vez.",
+         "{0} sale volando del techo de la cabina con una prensa voladora. Al aterrizaje le vendría bien trabajar."]);
 
     private static readonly Dojo Master = new(
-        ["{0} unrolls an old scroll and studies you. \"The tower teaches patience. Begin.\"",
-         "{0} stands in a stance older than the park. You are the student today."],
-        ["{0} did not strike. It wanted to see what you would do."],
-        ["{0} rolls up its scroll and bows. You are ready for the next lesson."],
-        ["{0} nods once. Discipline is showing."],
-        ["{0} sits you down for a long talk about focus."],
-        ["{0} is reading its scroll under a tree. It reads the same line for an hour.",
-         "{0} tells you, without a word, that training is a path and not a place."]);
+        ["{0} desenrolla un pergamino antiguo y te estudia. \"La torre enseña paciencia. Empieza\".",
+         "{0} se encuentra en una postura más antigua que el parque. Tú eres el estudiante de hoy."],
+        ["{0} no atacó. Quería ver qué harías."],
+        ["{0} enrolla su pergamino y hace una reverencia. Estás listo para la siguiente lección."],
+        ["{0} asiente una vez. Se nota la disciplina."],
+        ["{0} te sienta para una larga charla sobre la concentración."],
+        ["{0} está leyendo su pergamino debajo de un árbol. Lee la misma línea durante una hora.",
+         "{0} te dice, sin decir palabra, que la formación es un camino y no un lugar."]);
 
     private static readonly Dojo Generic = new(
-        ["{0} takes a fighting stance and nods at you. \"Show me what you've got.\"",
-         "{0} wants to train with you. It wants it a lot."],
-        ["{0} feints. Gotcha."],
-        ["{0} is impressed. Every single strike, blocked!"],
-        ["{0} nods. You are getting better."],
-        ["{0} shakes its head and shows you the basics again."],
-        ["{0} is practicing its moves, very seriously.",
-         "{0} challenges a tree to a duel. The tree loses."]);
+        ["{0} adopta una postura de lucha y te saluda con la cabeza. \"Muéstrame lo que tienes\".",
+         "{0} quiere entrenar contigo. Lo quiere mucho."],
+        ["{0} finta. Entendido."],
+        ["{0} está impresionado. ¡Cada golpe, bloqueado!"],
+        ["{0} asiente. Estás mejorando."],
+        ["{0} niega con la cabeza y te muestra los conceptos básicos nuevamente."],
+        ["{0} está practicando sus movimientos muy en serio.",
+         "{0} desafía a un árbol a duelo. El árbol pierde."]);
 
     public static Dojo For(int species) => species switch
     {

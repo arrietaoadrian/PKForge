@@ -100,7 +100,7 @@ internal sealed class FireRedHackTables
     public static bool IsRetailSpecies(int raw) => raw is >= 1 and <= 251 or >= 277 and <= RetailInternalMax;
 
     public string SpeciesName(int raw) =>
-        NationalOf(raw) is > 0 and var national ? Strings.specieslist[national] : $"Species #{raw}";
+        NationalOf(raw) is > 0 and var national ? Strings.specieslist[national] : $"Especie #{raw}";
 
     /// <summary>FireRed's personal data for a retail species, or null when the hack's own data is unknown.</summary>
     public static PersonalInfo3? RetailPersonal(int raw) =>
@@ -170,7 +170,7 @@ internal sealed class FireRedHackTables
         0 => string.Empty,
         <= RetailMoveMax => Strings.movelist[move],
         _ when MoveToNational(move) is > 0 and var national => Strings.movelist[national],
-        _ => $"Move #{move}",
+        _ => $"Mover #{move}",
     };
 
     /// <summary>A stored move as the app's national id: FireRed's ids up to 354, the CFRU's past
@@ -205,7 +205,7 @@ internal sealed class FireRedHackTables
     /// <summary>What <see cref="ItemConverter"/> answers for an id Generation 3 leaves unused.</summary>
     private const int NoSuchItem = 128;
 
-    public string ItemName(int item) => IsKnownItem(item) ? _items.Value[item] : $"Item #{item}";
+    public string ItemName(int item) => IsKnownItem(item) ? _items.Value[item] : $"Objeto #{item}";
 
     private string[] BuildItemNames()
     {

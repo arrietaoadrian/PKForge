@@ -23,14 +23,14 @@ internal static class RestoreQuestions
     {
         var when = moment ?? RestorePoints.When(backup.CreatedUtc, DateTimeOffset.Now);
         var told = undone ?? "Everything done since then is undone.";
-        Task<bool> Ask() => TouchMode.On ? TouchAsk() : PadMenu.ConfirmAsync(host, $"Go back to {when}?", told, "Go back");
+        Task<bool> Ask() => TouchMode.On ? TouchAsk() : PadMenu.ConfirmAsync(host, $"¿Volver a {when}?", told, "Go back");
         Task<bool> TouchAsk()
         {
             // For the fingers "back" is the plate in the corner.
             if (when.StartsWith("Today", StringComparison.Ordinal) || when.StartsWith("Yesterday", StringComparison.Ordinal)) when = char.ToLowerInvariant(when[0]) + when[1..];
             var end = told.IndexOf(". ", StringComparison.Ordinal);
             var (lost, kept) = end < 0 ? (told, "") : (told[..(end + 1)], told[(end + 2)..]);
-            return RestoreAsk.ShowAsync(host, $"Restore to {when}?", lost, kept, team, sprites);
+            return RestoreAsk.ShowAsync(host, $"¿Restaurar a {when}?", lost, kept, team, sprites);
         }
         return HardcoreMode.IsOn ? ConfirmHardcoreAsync(host, check, Ask) : Ask();
     }
@@ -50,20 +50,20 @@ internal static class RestoreQuestions
         string message;
         if (check is null)
         {
-            message = "PKForge can't tell what this restore brings back. " +
-                "A Pokémon you've moved to the Bank or another game since then would exist twice.";
+            message = "PKForge no puede decir qué trae esta restauración. " +
+                "Un Pokémon que hayas movido al Banco o a otro juego desde entonces existiría dos veces.";
         }
         else
         {
             var names = string.Join(", ", check.Reappearing.Take(6).Select(Describe));
-            if (check.Reappearing.Count > 6) names += $" and {check.Reappearing.Count - 6} more";
+            if (check.Reappearing.Count > 6) names += $" y {check.Reappearing.Count - 6} más";
             var where = new List<string>();
-            if (check.InBank > 0) where.Add($"{check.InBank} now in the Bank");
-            if (check.Elsewhere > 0) where.Add($"{check.Elsewhere} sent to another game or released");
-            message = $"{names} left this save after this point ({string.Join(", ", where)}) and would come back. " +
+            if (check.InBank > 0) where.Add($"{check.InBank} ahora en el banco");
+            if (check.Elsewhere > 0) where.Add($"{check.Elsewhere} enviado a otro juego o liberado");
+            message = $"{names} dejó este guardado después de este punto ({string.Join(", ", where)}) y volvería. " +
                 (check.Reappearing.Count == 1
-                    ? "If you still have it elsewhere, it would exist twice. Release that copy yourself."
-                    : "If you still have them elsewhere, they would exist twice. Release those copies yourself.");
+                    ? "Si todavía lo tienes en otro lugar, existiría dos veces. Libere esa copia usted mismo."
+                    : "Si todavía los tienes en otro lugar, existirían dos veces. Libere esas copias usted mismo.");
         }
 
         var choice = await PadMenu.ShowAsync(host, "Duplication risk", message, Cancel, Anyway);
@@ -73,7 +73,7 @@ internal static class RestoreQuestions
     private static string Describe(SlotSummary slot)
     {
         var name = slot.Nickname ?? $"#{slot.Species:000}";
-        if (slot.IsEgg) name = $"Egg #{slot.Species:000}";
-        return slot.IsShiny ? $"{name} (shiny)" : name;
+        if (slot.IsEgg) name = $"Huevo #{slot.Species:000}";
+        return slot.IsShiny ? $"{name} (variocolor)" : name;
     }
 }

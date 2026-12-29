@@ -215,7 +215,7 @@ public sealed class EventDatabaseService : IEventDatabaseService
             case WC9 c: item = c.GetItem; quantity = c.GetQuantity; break;
             case WA9 c: item = c.GetItem; quantity = c.GetQuantity; break;
         }
-        string NameOf(int id) => id > 0 && id < strings.itemlist.Length && strings.itemlist[id].Length > 0 ? strings.itemlist[id] : $"Item {id}";
+        string NameOf(int id) => id > 0 && id < strings.itemlist.Length && strings.itemlist[id].Length > 0 ? strings.itemlist[id] : $"Objeto {id}";
         if (item is null || quantity is null)
             return [new EventGiftItem(gift.ItemID, NameOf(gift.ItemID), Math.Max(1, gift.Quantity))];
 
@@ -408,8 +408,8 @@ public sealed class EventDatabaseService : IEventDatabaseService
             // The revision says the game was updated since, not that its player bought the DLC.
             if (mission.NeedsMegaDimension && za.SaveRevision == 0) return new GenerationOutcome(false, "This save is from before Mega Dimension.");
             opening = mission.Find(za);
-            if (opening is not { } place) return new GenerationOutcome(false, "This save doesn't list this mission, so PKForge can't open it.");
-            if (place.Table.GetValue(place.Index)) return new GenerationOutcome(false, $"{mission.Title} is already open in this save.");
+            if (opening is not { } place) return new GenerationOutcome(false, "Este guardado no incluye esta misión, por lo que PKForge no puede abrirla.");
+            if (place.Table.GetValue(place.Index)) return new GenerationOutcome(false, $"{mission.Title} ya está abierto en este guardado.");
             if (mission.Items.Count == 0) return Open();
         }
 
@@ -417,7 +417,7 @@ public sealed class EventDatabaseService : IEventDatabaseService
         GenerationOutcome Open()
         {
             opening!.Value.Table.SetValue(opening.Value.Index, true);
-            return new GenerationOutcome(true, $"{mission!.Title} is open, {mission.Where}.");
+            return new GenerationOutcome(true, $"{mission!.Title} está abierto, {mission.Where}.");
         }
 
         var items = ItemsOf(gift, GameInfo.Strings);
@@ -427,7 +427,7 @@ public sealed class EventDatabaseService : IEventDatabaseService
                 .Select(item => item.Quantity > 1 ? $"{item.Name} ×{item.Quantity}" : item.Name).ToList();
             return given.Count == 0
                 ? new GenerationOutcome(false, "This game's bag has no room for these items.")
-                : new GenerationOutcome(true, $"Received {string.Join(", ", given)}. Check your bag!");
+                : new GenerationOutcome(true, $"Recibido {string.Join(", ", given)}. ¡Revisa tu bolso!");
         }
         try
         {
@@ -447,8 +447,8 @@ public sealed class EventDatabaseService : IEventDatabaseService
             pouchCleanup(bag);
             bag.CopyTo(save);
             if (mission is not null)
-                return delivered.Count == 0 ? Open() : Open() with { Message = $"Received {string.Join(", ", delivered)}. {mission.Title} is open, {mission.Where}." };
-            return new GenerationOutcome(true, $"Received {string.Join(", ", delivered)}. Check your bag!");
+                return delivered.Count == 0 ? Open() : Open() with { Message = $"Recibido {string.Join(", ", delivered)}. {mission.Title} está abierto, {mission.Where}." };
+            return new GenerationOutcome(true, $"Recibido {string.Join(", ", delivered)}. ¡Revisa tu bolso!");
         }
         catch (Exception e) when (e is NotSupportedException or NotImplementedException or InvalidOperationException)
         {

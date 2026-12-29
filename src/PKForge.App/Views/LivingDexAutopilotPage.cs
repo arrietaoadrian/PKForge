@@ -26,10 +26,10 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
     /// <summary>The first visit's tour: one sentence per stop, each shown the first time its step appears.</summary>
     private static readonly (Stage Stage, string Text)[] Tour =
     [
-        (Stage.Destination, "A living dex is one of every Pokémon, boxed in Pokédex order. The Autopilot builds it with Pokémon you already own."),
+        (Stage.Destination, "Un dex viviente es uno de cada Pokémon, ordenado en orden Pokédex. El piloto automático lo construye con Pokémon que ya tienes."),
         (Stage.Destination, "This number is how many of your Pokémon would move there."),
-        (Stage.Review, "Nothing has changed yet. Pick a Pokémon to see where it goes."),
-        (Stage.Confirm, "+ saves the changes to every game at once. Each one gets a restore point first."),
+        (Stage.Review, "Nada ha cambiado todavía. Elige un Pokémon para ver adónde va."),
+        (Stage.Confirm, "+ guarda los cambios de cada juego a la vez. Cada uno obtiene primero un punto de restauración."),
     ];
 
     private enum Stage { Intro, Destination, Review, Confirm, Running, Result }
@@ -100,7 +100,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         if (HardcoreMode.IsOn)
         {
             await PadMenu.ShowAsync(host, "Living Dex Autopilot",
-                "Hardcore mode doesn't allow the Autopilot's trade evolutions. " +
+                "El modo extremo no permite las evoluciones comerciales del piloto automático. " +
                 "Turn it off in Settings.", "OK");
             return;
         }
@@ -110,7 +110,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         }
         catch (Exception error)
         {
-            viewModel.Status = $"Living Dex Autopilot closed. {ErrorText.Plain(error)}";
+            viewModel.Status = $"Piloto automático Living Dex cerrado. {ErrorText.Plain(error)}";
         }
     }
 
@@ -230,7 +230,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         catch (Exception error)
         {
             loader.Close();
-            await PadMenu.ShowAsync(_host, "Living Dex Autopilot", $"PKForge couldn't read your shelf. {ErrorText.Plain(error)}", "OK");
+            await PadMenu.ShowAsync(_host, "Living Dex Autopilot", $"PKForge no pudo leer su estante. {ErrorText.Plain(error)}", "OK");
             Close();
             return;
         }
@@ -342,7 +342,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         var progress = new Progress<LivingDexProgress>(p =>
         {
             if (cts.IsCancellationRequested || _closed) return;
-            _stageLine = $"Checking {p.Done} of {p.Total}";
+            _stageLine = $"Comprobando {p.Done} de {p.Total}";
             Refresh();
         });
         try
@@ -356,8 +356,8 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
             _staging = staging;
             _outcomes = ByStep(staging.StepOutcomes);
             _stageLine = staging.Failed == 0
-                ? $"All {staging.Staged} can move."
-                : $"{staging.Staged} can move, {staging.Failed} can't.";
+                ? $"Todos los {staging.Staged} pueden moverse."
+                : $"{staging.Staged} puede moverse, {staging.Failed} no.";
             _groups = null;
         }
         catch (OperationCanceledException)
@@ -367,7 +367,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         catch (Exception error)
         {
             if (!ReferenceEquals(plan, _plan)) return;
-            _stageLine = $"The check stopped. {ErrorText.Plain(error)}";
+            _stageLine = $"El cheque se detuvo. {ErrorText.Plain(error)}";
         }
         _dryRunDone = true;
         Refresh();
@@ -389,7 +389,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         (uint)species < (uint)_data.SpeciesNames.Count ? _data.SpeciesNames[species] : $"#{species}";
 
     /// <summary>A place by its game's name; "Bank" for the Bank.</summary>
-    private string Called(string? id) => id == LivingDexPlanner.BankId ? "Bank"
+    private string Called(string? id) => id == LivingDexPlanner.BankId ? "Banco"
         : _shelf?.Sources.FirstOrDefault(s => s.Id == id)?.Label is { } label ? LivingDexAutopilot.CartridgeName(label) : "?";
 
     private string The(string? id) => id == LivingDexPlanner.BankId ? "the Bank" : Called(id);
@@ -397,7 +397,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
     private string MonName(LivingDexStep step)
     {
         var form = step.Form > 0 ? LivingDexCatalogBuilder.FormName(step.Species, step.Form) : "";
-        return $"{(step.Shiny ? "Shiny " : "")}{SpeciesName(step.Species)}{(form.Length > 0 ? $" ({form})" : "")}";
+        return $"{(step.Shiny ? "Variocolor " : "")}{SpeciesName(step.Species)}{(form.Length > 0 ? $" ({form})" : "")}";
     }
 
     private static SpriteLook LookOf(LivingDexStep step) => new(step.Species, step.Form, step.Shiny);
@@ -409,7 +409,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         var bank = source.Kind == LivingDexSourceKind.Bank;
         var plan = _previewPlans.GetValueOrDefault(source.Id);
         var trainer = _shelf?.Saves.GetValueOrDefault(source.Id)?.TrainerName;
-        return new AutoPlace(Called(source.Id), bank ? "Any gen" : string.IsNullOrWhiteSpace(trainer) ? $"Gen {source.Generation}" : trainer, bank ? null : ArtOf(source.Id), bank)
+        return new AutoPlace(Called(source.Id), bank ? "Any gen" : string.IsNullOrWhiteSpace(trainer) ? $"Generación {source.Generation}" : trainer, bank ? null : ArtOf(source.Id), bank)
         {
             Dex = plan is null ? null : (plan.CoveredBefore, plan.CoveredAfter, plan.TargetCount),
             Crew = plan is null ? [] : [.. plan.Steps.Where(s => s.Fills).Take(14).Select(LookOf)],
@@ -475,15 +475,15 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
             WarmGuideHint(step);
             return (MonName(step), "", _guideHints.GetValueOrDefault((step.Species, step.Form)) ?? "", false);
         }
-        if (group.Id == "stuck") return (MonName(step), $"Stays in {The(step.SourceId)}", step.Blocked ?? outcome?.Message ?? "It can't move.", true);
-        var from = step.Holding is { IsParty: true } ? "party" : step.Holding is { } h ? $"box {h.Box + 1}" : "?";
-        var to = step.Destination is { } d ? $"box {d.Box + 1}" : "?";
-        if (group.Id == "sort") return (MonName(step), $"{from} to {to}".Replace("box", "Box", StringComparison.Ordinal), "", false);
+        if (group.Id == "stuck") return (MonName(step), $"Se queda en {The(step.SourceId)}", step.Blocked ?? outcome?.Message ?? "It can't move.", true);
+        var from = step.Holding is { IsParty: true } ? "party" : step.Holding is { } h ? $"cuadro {h.Box + 1}" : "?";
+        var to = step.Destination is { } d ? $"cuadro {d.Box + 1}" : "?";
+        if (group.Id == "sort") return (MonName(step), $"{from} a {to}".Replace("box", "Box", StringComparison.Ordinal), "", false);
         var caveats = LivingDexPlanSummary.Caveats(step.Warnings, outcome?.Legal);
         List<string> notes = [.. caveats.Select(c => c.Short)];
-        if (step.Kind == LivingDexStepKind.EvolveAndMove) notes.Add($"evolves from {SpeciesName(step.FromSpecies)}");
+        if (step.Kind == LivingDexStepKind.EvolveAndMove) notes.Add($"evoluciona de {SpeciesName(step.FromSpecies)}");
         var note = string.Join(", ", notes);
-        return (MonName(step), $"{Called(step.SourceId)}, {from}  to  {to}", note.Length > 0 ? char.ToUpperInvariant(note[0]) + note[1..] : "", caveats.Any(c => c.Serious));
+        return (MonName(step), $"{Called(step.SourceId)}, {from} a {to}", note.Length > 0 ? char.ToUpperInvariant(note[0]) + note[1..] : "", caveats.Any(c => c.Serious));
     }
 
     private IReadOnlyList<(string Id, AutoPlate Plate)> Options()
@@ -506,7 +506,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         "last" => ("Take a game's only one", "", "A game may give away the only one it has.", false),
         "party" => ("Use party Pokémon", "", "Your games' parties may give some too.", false),
         "older" => ("Send to older games", "", "Moves, Ability or Ball may change.", false),
-        _ => ("Living dex boxes", "", _plan is { } plan ? $"Bank boxes {plan.BankStartBox + 1} to {plan.BankStartBox + LivingDexPlanner.BoxesFor(plan.TargetCount)}, in Pokédex order." : "", false),
+        _ => ("Living dex boxes", "", _plan is { } plan ? $"Cajas bancarias {plan.BankStartBox + 1} a {plan.BankStartBox + LivingDexPlanner.BoxesFor(plan.TargetCount)}, en orden Pokédex." : "", false),
     };
 
     /// <summary>The sources of what moves, the largest first.</summary>
@@ -518,13 +518,13 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
     {
         [] => "nowhere",
         [var one] => The(one.Id),
-        _ => givers.Any(g => g.Id == LivingDexPlanner.BankId) ? $"the Bank and {LivingDexPlanSummary.Count(givers.Count - 1, "game", "games")}" : $"{givers.Count} games",
+        _ => givers.Any(g => g.Id == LivingDexPlanner.BankId) ? $"el banco y {LivingDexPlanSummary.Count(givers.Count - 1, "juego", "juegos")}" : $"{givers.Count} juegos",
     };
 
     private static string Boxes(IEnumerable<int> boxes)
     {
         var list = boxes.Where(b => b >= 0).ToList();
-        return list.Count == 0 ? "-" : list.Min() == list.Max() ? $"Box {list.Min() + 1}" : $"Boxes {list.Min() + 1} to {list.Max() + 1}";
+        return list.Count == 0 ? "-" : list.Min() == list.Max() ? $"Caja {list.Min() + 1}" : $"Casillas {list.Min() + 1} a {list.Max() + 1}";
     }
 
     /// <summary>Step 1, for the place under the cursor: where they come from and where they land.</summary>
@@ -540,7 +540,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
             // The column is narrow: "Bank + 3 games".
             facts.Add(("From", char.ToUpperInvariant(from[0]) + from[1..].Replace(" and ", " + ", StringComparison.Ordinal)));
             facts.Add(("Lands in", plan.DestinationKind == LivingDexSourceKind.Bank
-                ? $"Boxes {plan.BankStartBox + 1} to {plan.BankStartBox + LivingDexPlanner.BoxesFor(plan.TargetCount)}" : Boxes(fills.Where(s => s.Destination is not null).Select(s => s.Destination!.Value.Box))));
+                ? $"Casillas {plan.BankStartBox + 1} a {plan.BankStartBox + LivingDexPlanner.BoxesFor(plan.TargetCount)}" : Boxes(fills.Where(s => s.Destination is not null).Select(s => s.Destination!.Value.Box))));
         }
         if (plan.DestinationKind != LivingDexSourceKind.Bank) facts.Add(("Free spaces", $"{source.FreeSlots?.Count ?? 0}"));
         if (plan.BlockedCount > 0) facts.Add(("Can't move", $"{plan.BlockedCount}"));
@@ -637,7 +637,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
             {
                 0 => "Close your emulators first.",
                 1 => $"{Called(cautions[0].Id)}: {cautions[0].Caution}",
-                _ when cautions.All(s => s.Caution == "Close the game first.") => $"Close these first: {string.Join(", ", cautions.Select(s => Called(s.Id)))}.",
+                _ when cautions.All(s => s.Caution == "Close the game first.") => $"Cierra estos primero: {string.Join(", ", cautions.Select(s => Called(s.Id)))}.",
                 _ => string.Join("  ", cautions.Select(s => $"{Called(s.Id)}: {s.Caution}")),
             }, true));
             notes.Add((plan.Downgrades > 0 ? "Moves, Ability or Ball may change in an older game."
@@ -650,7 +650,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
             if (failed > 0) facts.Add(("Couldn't move", $"{failed}"));
             facts.Add(("Still to catch", $"{plan.Guides}"));
             facts.Add((_run.BackupIds.Count == 1 ? "Restore point" : "Restore points", $"{_run.BackupIds.Count}"));
-            if (_run.BackupIds.Count > 0) notes.Add((TouchMode.On ? "Changed your mind? Restore points are in Settings, under Editing." : "Changed your mind? Home, then Restore points (R).", false));
+            if (_run.BackupIds.Count > 0) notes.Add((TouchMode.On ? "¿Cambiaste de opinión? Los puntos de restauración están en Configuración, en Edición." : "Changed your mind? Home, then Restore points (R).", false));
         }
         else if (end == AutoEnd.Running) notes.Add((TouchMode.On ? "Keep PKForge open. Stop puts everything back." : "Keep PKForge open. Cancel puts everything back.", false));
         else if (_run is { } run)
@@ -662,16 +662,16 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
             Heads = ["1 Where", "2 What", end switch { AutoEnd.None => "3 Ready to go", AutoEnd.Running => "3 Moving", AutoEnd.Done => "3 Done", _ => "3 Nothing changed" }],
             Keys = end switch
             {
-                AutoEnd.None => [("+", staged > 0 ? $"Move {staged} Pokémon" : "Sort the Bank"), ("B", "Back")],
+                AutoEnd.None => [("+", staged > 0 ? $"Mover {staged} Pokémon" : "Sort the Bank"), ("B", "Back")],
                 AutoEnd.Running => [("B", "Cancel")],
                 _ => [("A", "What's left"), ("B", "Close")],
             },
             Chosen = Destination, Moving = staged, Count = moves.Count, At = i => new AutoCell(LookOf(moves[i]), null, false, false),
             Crew = [.. Enumerable.Range(0, shown).Select(i => LookOf(moves[i * moves.Count / shown]))],
             Hero = _shelf?.Saves.GetValueOrDefault(into) is { } save ? AutopilotArt.HeroOf(save, Came) : null,
-            From = (givers.Count == 0 ? "" : $"From {FromWhere(givers)}", over > 0 ? $"-{over}" : "0",
+            From = (givers.Count == 0 ? "" : $"Desde {FromWhere(givers)}", over > 0 ? $"-{over}" : "0",
                 givers.Count > 1 ? string.Join("   ", givers.Take(4).Select(g => $"{Called(g.Id)} {g.Count}")) + (givers.Count > 4 ? "   ..." : "") : ""),
-            Into = ($"Into {The(into)}", over > 0 ? $"{plan.CoveredBefore} to {plan.CoveredBefore + over}" : $"{plan.CoveredBefore}", $"of {plan.TargetCount}"),
+            Into = ($"En {The(into)}", over > 0 ? $"{plan.CoveredBefore} a {plan.CoveredBefore + over}" : $"{plan.CoveredBefore}", $"de {plan.TargetCount}"),
             Line = _runProgress.Message, Done = part, Facts = facts, Notes = notes,
         };
     }
@@ -709,7 +709,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         {
             if (i >= entries.Count) return "";
             var form = entries[i].Form > 0 ? LivingDexCatalogBuilder.FormName(entries[i].Species, entries[i].Form) : "";
-            return $"No. {entries[i].Species:000}  {SpeciesName(entries[i].Species)}{(form.Length > 0 ? $" ({form})" : "")}";
+            return $"Núm. {entries[i].Species:000} {SpeciesName(entries[i].Species)}{(form.Length > 0 ? $" ({form})" : "")}";
         }
         var place = ReferenceEquals(plan, _plan) && _stage != Stage.Destination ? Destination! : PlaceOf(source);
         _lower.Show(place, marks, Name, done);
@@ -737,17 +737,17 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         const string automatic = "First empty boxes";
         var choices = new List<PadOption>
         {
-            new(automatic, Detail: $"From box {LivingDexPlanner.FirstEmptyStretch(bank, span) + 1}"),
+            new(automatic, Detail: $"Desde el cuadro {LivingDexPlanner.FirstEmptyStretch(bank, span) + 1}"),
         };
         for (var box = 0; box <= bank.BoxCount; box++)
         {
             var inside = Enumerable.Range(box, span).Sum(b => perBox.GetValueOrDefault(b));
-            var where = $"Boxes {box + 1} to {box + span}";
-            choices.Add(new PadOption($"Box {box + 1}", Detail: inside == 0 ? $"{where} are empty." : $"{where} hold {inside} Pokémon."));
+            var where = $"Casillas {box + 1} a {box + span}";
+            choices.Add(new PadOption($"Caja {box + 1}", Detail: inside == 0 ? $"{where} están vacíos." : $"{where} retiene {inside} Pokémon."));
         }
 
         var choice = await PadMenu.ShowAsync(_host, "Start the living dex at…",
-            "Other Pokémon already in those boxes stay put and take up the space.",
+            "Otros Pokémon que ya están en esas cajas se quedan quietos y ocupan espacio.",
             [.. choices]);
         if (choice is null) return;
         LivingDexAutopilot.BankStartBox = choice == automatic ? null : int.Parse(choice.AsSpan(4), CultureInfo.InvariantCulture) - 1;
@@ -758,21 +758,21 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
     {
         var name = MonName(step);
         if (step.Kind == LivingDexStepKind.Guide)
-            return $"{name}: nobody on your shelf has one. " + (_guideHints.GetValueOrDefault((step.Species, step.Form)) ?? "Looking up where to catch it…");
-        if (step.Blocked is not null) return $"{name} stays where it is: {step.Blocked}";
+            return $"{name}: nadie en tu estantería tiene uno. " + (_guideHints.GetValueOrDefault((step.Species, step.Form)) ?? "Looking up where to catch it…");
+        if (step.Blocked is not null) return $"{name} permanece donde está: {step.Blocked}";
 
         var lines = new List<string>();
-        var from = step.Holding is { IsParty: true } ? "the party" : step.Holding is { } h ? $"box {h.Box + 1}, space {h.Slot + 1}" : "?";
-        var to = step.Destination is { } d ? $"box {d.Box + 1}, space {d.Slot + 1}" : "?";
+        var from = step.Holding is { IsParty: true } ? "the party" : step.Holding is { } h ? $"cuadro {h.Box + 1}, espacio {h.Slot + 1}" : "?";
+        var to = step.Destination is { } d ? $"cuadro {d.Box + 1}, espacio {d.Slot + 1}" : "?";
         var into = Called(_plan?.Options.DestinationId);
         lines.Add(step.Kind switch
         {
-            LivingDexStepKind.EvolveAndMove => $"{name}: a spare {SpeciesName(step.FromSpecies)} in {Called(step.SourceId)} ({from}) evolves by trade, then moves to {into} ({to}).",
-            LivingDexStepKind.Arrange => $"{name}: already in the Bank; it moves to its own space ({to}).",
-            _ => $"{name}: moves from {Called(step.SourceId)} ({from}) to {into} ({to}).",
+            LivingDexStepKind.EvolveAndMove => $"{name}: un {SpeciesName(step.FromSpecies)} de repuesto en {Called(step.SourceId)} ({from}) evoluciona mediante comercio y luego pasa a {into} ({to}).",
+            LivingDexStepKind.Arrange => $"{name}: ya en el Banco; se mueve a su propio espacio ({to}).",
+            _ => $"{name}: pasa de {Called(step.SourceId)} ({from}) a {into} ({to}).",
         });
         var outcome = _outcomes.GetValueOrDefault(step);
-        if (outcome?.Status == LivingDexStepStatus.Failed) lines.Add($"The check says it can't move: {outcome.Message} It stays where it is.");
+        if (outcome?.Status == LivingDexStepStatus.Failed) lines.Add($"El cheque dice que no se puede mover: {outcome.Message} Se queda donde está.");
         lines.AddRange(LivingDexPlanSummary.Caveats(step.Warnings, outcome?.Legal).Select(c => c.Long));
         if (outcome is { Status: not LivingDexStepStatus.Failed }) lines.AddRange(outcome.Warnings.Take(2));
         return string.Join(" ", lines);
@@ -794,9 +794,9 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
                 // Whole names only: "Red" is not "FireRed", "Gold" is not "HeartGold".
                 var mine = games.Where(g => g.Split(['/', ',', '&'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                     .Any(part => owned.Contains(part))).ToList();
-                hint = mine.Count > 0 ? $"Catch it in {string.Join(", ", mine.Take(4))}."
-                    : games.Count > 0 ? $"Not in your games. You can find it in {string.Join(", ", games.Take(3))}{(games.Count > 3 ? "…" : "")}."
-                    : "It isn't found in the wild or as a gift, so look for an event or a trade.";
+                hint = mine.Count > 0 ? $"Cógelo en {string.Join(", ", mine.Take(4))}."
+                    : games.Count > 0 ? $"No en tus juegos. Puedes encontrarlo en {string.Join(", ", games.Take(3))}{(games.Count > 3 ? "…" : "")}."
+                    : "No se encuentra en estado salvaje ni como regalo, así que busque un evento o un intercambio.";
             }
             catch (Exception)
             {
@@ -853,7 +853,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
             if (_place >= places.Count) return;
             var source = places[_place];
             if (source.IsExcluded)
-                await PadMenu.ShowAsync(_host, $"{source.Label} is left out", source.ExclusionReason ?? LivingDexPlanner.Describe(source.Exclusion), "OK");
+                await PadMenu.ShowAsync(_host, $"{source.Label} queda fuera", source.ExclusionReason ?? LivingDexPlanner.Describe(source.Exclusion), "OK");
             else await ChooseDestinationAsync(source.Id);
             return;
         }
@@ -870,7 +870,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         var group = Opened;
         if (_cell < group.Steps.Count) await ShowDetailsAsync(group.Steps[_cell]);
         else if (_cell < group.Count && group.Skipped[_cell - group.Steps.Count] is { } skipped)
-            await PadMenu.ShowAsync(_host, $"{skipped.Label} is left out", skipped.Reason, "OK");
+            await PadMenu.ShowAsync(_host, $"{skipped.Label} queda fuera", skipped.Reason, "OK");
     }
 
     private void OpenGroup(string id)
@@ -949,7 +949,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         }
         catch (Exception error)
         {
-            result = new LivingDexRunResult(false, false, $"Stopped. {ErrorText.Plain(error)}", [], new Dictionary<string, string>(), plan.CoveredBefore, plan.CoveredBefore, error.Message);
+            result = new LivingDexRunResult(false, false, $"Interrumpido. {ErrorText.Plain(error)}", [], new Dictionary<string, string>(), plan.CoveredBefore, plan.CoveredBefore, error.Message);
         }
         _applying = false;
         _applyCts = null;
@@ -989,7 +989,7 @@ public sealed partial class LivingDexAutopilotPage : IPadHandler
         {
             sessions.Close();
             _viewModel.Disconnect();
-            _viewModel.Status = $"Open the game again to see the changes. {ErrorText.Plain(error)}";
+            _viewModel.Status = $"Abre el juego nuevamente para ver los cambios. {ErrorText.Plain(error)}";
         }
     }
 

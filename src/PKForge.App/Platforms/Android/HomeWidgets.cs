@@ -55,7 +55,7 @@ public static class HomeWidgetStore
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or NotSupportedException)
             {
-                Android.Util.Log.Warn("Widgets", $"{name} unreadable: {ex.Message}");
+                Android.Util.Log.Warn("Widgets", $"{name} ilegible: {ex.Message}");
                 return null;
             }
         }
@@ -205,7 +205,7 @@ public static class HomeWidgets
             var ids = IdsOf(context, ProviderOf(kind));
             if (ids.Length > 0) await UpdateAsync(context, AppWidgetManager.GetInstance(context)!, ids, kind).ConfigureAwait(false);
         }
-        catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"Refresh failed: {ex.Message}"); }
+        catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"Error de actualización: {ex.Message}"); }
     });
 
     /// <summary>
@@ -227,12 +227,12 @@ public static class HomeWidgets
                 default: Refresh(slot switch { WidgetSlot.Walker => HomeWidgetKind.Walker, WidgetSlot.Partner => HomeWidgetKind.Partner, _ => HomeWidgetKind.Egg }); break;
             }
         }
-        catch (Java.Lang.Exception ex) { Android.Util.Log.Warn("Widgets", $"Refresh failed: {ex.Message}"); }
+        catch (Java.Lang.Exception ex) { Android.Util.Log.Warn("Widgets", $"Error de actualización: {ex.Message}"); }
 
         static void Guard(Action paint)
         {
             try { paint(); }
-            catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"Refresh failed: {ex.Message}"); }
+            catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"Error de actualización: {ex.Message}"); }
         }
     }
 
@@ -328,7 +328,7 @@ public static class HomeWidgets
                 {
                     // A launcher's binder or a missing sprite must never crash PKForge, nor leave a
                     // stale picture: the widget says to tap it, and the tap still leads to its screen.
-                    Android.Util.Log.Warn("Widgets", $"{kind} widget update failed: {ex}");
+                    Android.Util.Log.Warn("Widgets", $"{kind} error en la actualización del widget: {ex}");
                     Fallback(context, manager, id, kind switch { HomeWidgetKind.Walker => "walker", HomeWidgetKind.Partner => "partner", _ => "egg" });
                 }
             }
@@ -393,7 +393,7 @@ public static class HomeWidgets
             views.SetOnClickPendingIntent(Resource.Id.home_widget_loading_root, OpenIntent(context, target, id));
             manager.UpdateAppWidget(id, views);
         }
-        catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"Fallback failed: {ex.Message}"); }
+        catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"Error de respaldo: {ex.Message}"); }
     }
 
     /// <summary>
@@ -450,8 +450,8 @@ public static class HomeWidgets
         WidgetPicture Neutral()
         {
             using var shell = kind == HomeWidgetKind.Walker ? WalkerShell(context) : null;
-            var name = kind switch { HomeWidgetKind.Walker => "Pokéwalker", HomeWidgetKind.Partner => "Partner Pokémon", _ => "Day Care egg" };
-            return new WidgetPicture([HomeWidgetPaint.RenderNeutral(kind, size, widthPx, heightPx, shell, face)], 4000, $"{name}. Tap to open PKForge.");
+            var name = kind switch { HomeWidgetKind.Walker => "Pokéwalker", HomeWidgetKind.Partner => "Pokémon compañero", _ => "Huevo de guardería" };
+            return new WidgetPicture([HomeWidgetPaint.RenderNeutral(kind, size, widthPx, heightPx, shell, face)], 4000, $"{name}. Toque para abrir PKForge.");
         }
         switch (kind)
         {
@@ -464,10 +464,10 @@ public static class HomeWidgets
                 var frames = Frames(2).Select(f =>
                     HomeWidgetPaint.RenderWalker(view, size, widthPx, heightPx, f, sprite, shell, settings.WalkerBigNumber, settings.WalkerAlert, face)).ToArray();
                 var words = view.Walking
-                    ? $"Pokéwalker. {view.Name} on {view.CourseName}. {EggWidget.Num(view.TodaySteps)} steps today, {EggWidget.Num(view.Watts)} watts."
-                    : $"Pokéwalker. Nobody on a walk. {EggWidget.Num(view.Watts)} watts.";
+                    ? $"Pokéwalker. {view.Name} en {view.CourseName}. {EggWidget.Num(view.TodaySteps)} pasos hoy, {EggWidget.Num(view.Watts)} vatios."
+                    : $"Pokéwalker. Nadie de paseo. {EggWidget.Num(view.Watts)} vatios.";
                 words += WalkerRules.StepSourceProblem(view.Steps) is { } problem ? " " + problem : "";
-                return new WidgetPicture(frames, 800, words + (settings.WalkerAlert && view.Alert ? " A search is ready." : ""));
+                return new WidgetPicture(frames, 800, words + (settings.WalkerAlert && view.Alert ? " Una búsqueda está lista." : ""));
             }
             case HomeWidgetKind.Partner:
             {
@@ -685,7 +685,7 @@ public static class HomeWidgets
             if (snapshot is not null) HomeWidgetStore.Save(snapshot);
             Refresh(HomeWidgetKind.Egg);
         }
-        catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"Egg read failed: {ex.Message}"); }
+        catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"Error de lectura del huevo: {ex.Message}"); }
     }
 
     private static readonly Lock CaptureLock = new();
@@ -760,7 +760,7 @@ public static class HomeWidgets
         try { return manager.RequestPinAppWidget(component, layout is null ? null : extras, null); }
         catch (Java.Lang.Exception ex)
         {
-            Android.Util.Log.Warn("Widgets", $"Pin refused: {ex.Message}");
+            Android.Util.Log.Warn("Widgets", $"Pin rechazado: {ex.Message}");
             return false;
         }
     }
@@ -815,14 +815,14 @@ public abstract class HomeWidgetProvider : AppWidgetProvider
                 }
                 await HomeWidgets.UpdateAsync(context, manager, ids, kind).ConfigureAwait(false);
             }
-            catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"{kind} update failed: {ex.Message}"); }
+            catch (Exception ex) { Android.Util.Log.Warn("Widgets", $"{kind} actualización fallida: {ex.Message}"); }
             finally { pending?.Finish(); }
         });
     }
 }
 
 /// <summary>The Pocket Pokéwalker widget.</summary>
-[BroadcastReceiver(Label = "Pocket Pokéwalker", Exported = true)]
+[BroadcastReceiver(Label = "Pokéwalker de bolsillo", Exported = true)]
 [IntentFilter(new[] { AppWidgetManager.ActionAppwidgetUpdate })]
 [MetaData("android.appwidget.provider", Resource = "@xml/walker_widget_info")]
 public sealed class WalkerWidgetProvider : HomeWidgetProvider
@@ -831,7 +831,7 @@ public sealed class WalkerWidgetProvider : HomeWidgetProvider
 }
 
 /// <summary>The Partner Pokémon widget.</summary>
-[BroadcastReceiver(Label = "Partner Pokémon", Exported = true)]
+[BroadcastReceiver(Label = "Pokémon compañero", Exported = true)]
 [IntentFilter(new[] { AppWidgetManager.ActionAppwidgetUpdate })]
 [MetaData("android.appwidget.provider", Resource = "@xml/partner_widget_info")]
 public sealed class PartnerWidgetProvider : HomeWidgetProvider
@@ -840,7 +840,7 @@ public sealed class PartnerWidgetProvider : HomeWidgetProvider
 }
 
 /// <summary>The Day Care egg widget.</summary>
-[BroadcastReceiver(Label = "Day Care egg", Exported = true)]
+[BroadcastReceiver(Label = "Huevo de guardería", Exported = true)]
 [IntentFilter(new[] { AppWidgetManager.ActionAppwidgetUpdate })]
 [MetaData("android.appwidget.provider", Resource = "@xml/egg_widget_info")]
 public sealed class EggWidgetProvider : HomeWidgetProvider

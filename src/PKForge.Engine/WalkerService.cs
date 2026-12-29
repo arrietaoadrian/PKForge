@@ -101,7 +101,7 @@ public static class WalkerService
     {
         why = "";
         var growth = Preview(pk, home);
-        if (growth.ExpGained == 0 && growth.FriendshipGained == 0) { why = "It is already as strong and as close to you as a walk can make it."; return null; }
+        if (growth.ExpGained == 0 && growth.FriendshipGained == 0) { why = "Ya es tan fuerte y tan cerca de ti como un paseo puede hacerlo."; return null; }
         var wasLegal = new LegalityAnalysis(pk).Valid;
         var copy = pk.Clone();
         if (growth.ExpGained > 0)
@@ -114,7 +114,7 @@ public static class WalkerService
         copy.RefreshChecksum();
         if (wasLegal && new LegalityAnalysis(copy) is { Valid: false } after)
         {
-            why = "The walk would make it fail legality, so it comes back unchanged: " + after.Report();
+            why = "El paseo le haría faltar a la legalidad, por lo que vuelve sin cambios: " + after.Report();
             return null;
         }
         return (copy, growth);
@@ -128,7 +128,7 @@ public static class WalkerService
         if (HackEntity.Recognize(format, data) is { } hack)
         {
             if (HackEntity.Grow(data, hack, home.Exp, home.Friendship, level => level + 1) is not { } grown) return null;
-            why = "It is already as strong and as close to you as a walk can make it.";
+            why = "Ya es tan fuerte y tan cerca de ti como un paseo puede hacerlo.";
             return grown is { Exp: 0, Friendship: 0 } ? null : (grown.Data, new WalkerGrowth(grown.LevelBefore, grown.LevelAfter, grown.Exp, grown.Friendship));
         }
         if (EntityBytes.Parse(data, format) is not { } pk) return null;

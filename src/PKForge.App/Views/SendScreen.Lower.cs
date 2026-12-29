@@ -49,7 +49,7 @@ internal sealed partial class SendScreen
                 if (Here is { Barred: false, Read: { } read })
                     Keep(a, "box", (_at, Here.Version, _box, _slot), art => PaintBox(art, read, -76, 31, 351 + (w - 413), w + 20, 40, 316, PutHere));
                 else
-                    a.Say(Here.Check is null ? $"Reading {Here.Place.Name}" : Refusal(Here).Listed, w / 2, 180, Soft, SKTextAlign.Center, 16);
+                    a.Say(Here.Check is null ? $"Leyendo {Here.Place.Name}" : Refusal(Here).Listed, w / 2, 180, Soft, SKTextAlign.Center, 16);
                 break;
             default:
                 var games = new Ground(y => 126 + Dial.E(y - 20), Edge, w, 40, 340);
@@ -114,7 +114,7 @@ internal sealed partial class SendScreen
     {
         var y = at.Top;
         _most = 0;
-        if (Here.Check is null) Said(a, at, ref y, DialPlate.Rest, $"Reading {Here.Place.Name}", []);
+        if (Here.Check is null) Said(a, at, ref y, DialPlate.Rest, $"Leyendo {Here.Place.Name}", []);
         else if (Here.Barred || Now is { Goes: false }) Why(a, at, ref y);
         else if (Now is { After: { } after } now)
         {
@@ -156,7 +156,7 @@ internal sealed partial class SendScreen
         if (bar is not null && !sight.Barred) title = KindOf(Who) is var kind && Fate(sight.Read!.Each[Who], sight.Place.Name).Says is [var says, ..] ? says : kind;
         // Of several, the title says it all but for how far the game goes.
         var several = !One && sight.Barred && bar?.Kind is TransferBarKind.SpeciesTooNew or TransferBarKind.SpeciesAbsent;
-        var why = several ? bar!.LastSpecies is > 0 and var last ? $"{sight.Place.Name} ends at No. {last}." : "" : sight.Check!.Unreadable ?? sight.Check.ReadOnly ?? (bar?.Kind is TransferBarKind.Lacks && !(_before[Who] is { IsEgg: true }) ? bar.Sentence : $"{first} {second}".Trim());
+        var why = several ? bar!.LastSpecies is > 0 and var last ? $"{sight.Place.Name} termina en el número {last}." : "" : sight.Check!.Unreadable ?? sight.Check.ReadOnly ?? (bar?.Kind is TransferBarKind.Lacks && !(_before[Who] is { IsEgg: true }) ? bar.Sentence : $"{first} {second}".Trim());
         Said(a, at, ref y, DialShapes.Bad, title, Lines(why, at.Rim(at.Top + 40) + 84));
     }
 
@@ -312,7 +312,7 @@ internal sealed partial class SendScreen
             var middle = Plate(DialPlate.Cold, ref y);
             var x = at.Text(middle);
             if (values.Max() <= 999) Stats(a, line.After, values, x, middle, 62, MathF.Min(27, (at.Rim(middle) + 10 - x) / 5), T.Ink);
-            else Fact((line.After, values.All(value => value == values[0]) ? $"{Number(values[0])} each" : $"{Number(values.Sum())} in all"), x, middle, 55, at.Rim(middle) + 84);
+            else Fact((line.After, values.All(value => value == values[0]) ? $"{Number(values[0])} cada uno" : $"{Number(values.Sum())} en total"), x, middle, 55, at.Rim(middle) + 84);
         }
     }
 
@@ -342,7 +342,7 @@ internal sealed partial class SendScreen
             var lose = _copy ? 0 : read.Going.Count(one => one.Lines.Any(line => line.Kind == CrossingKind.Lost));
             said = CrossingWords.Group(Count, Count - read.Going.Count, lose, read.Going.Count(one => one.After?.Legal == false && _before[one.Index]?.Legal != false));
         }
-        var more = sight.Place.Backup && sight.Place.Save?.LastModified is { } from ? $"backup from {from.ToString("d MMM", CultureInfo.InvariantCulture)}"
+        var more = sight.Place.Backup && sight.Place.Save?.LastModified is { } from ? $"copia de seguridad de {from.ToString("d MMM", CultureInfo.InvariantCulture)}"
             : sight.Place.Caution is { } caution ? char.ToLowerInvariant(caution[0]) + caution[1..] : null;
         if (more is null) return said;
         // Nothing to lose there: what is left to do says more.
@@ -395,7 +395,7 @@ internal sealed partial class SendScreen
         var end = at.Right - 8;
         var quiet = on ? T.Ink : barred ? Quiet : Soft;
         var room = end - x;
-        var who = sight.Place.Open ? $"{sight.Place.Who}, open now" : sight.Place.Who;
+        var who = sight.Place.Open ? $"{sight.Place.Who}, abierto ahora" : sight.Place.Who;
         var name = Short(sight.Place.Name, room - 60, 16);
         a.Say(name, x, middle - 7.5f, barred && !on ? Quiet : T.Ink, size: 16);
         a.Say(ChipArt.Fit(who, room - ChipArt.Measure(name, 16) - 10), end, middle - 7.5f, quiet, SKTextAlign.Right);

@@ -16,7 +16,7 @@ public static class StartSlotPicker
         var options = boxes.Select(box =>
         {
             var free = box.Count(s => s.Species is null);
-            return new PadOption($"Box {box.Key + 1:00}", IconPath: "box", Detail: free == 0 ? "Full" : $"{free} free");
+            return new PadOption($"Caja {box.Key + 1:00}", IconPath: "box", Detail: free == 0 ? "Full" : $"{free} gratis");
         }).ToArray();
         var boxChoice = await PadMenu.ShowAsync(host, title, $"{count} Pokémon", options);
         if (boxChoice is null) return null;
@@ -24,9 +24,9 @@ public static class StartSlotPicker
 
         var boxSlots = boxes.First(g => g.Key == boxIndex).OrderBy(s => s.Slot).ToList();
         var slotOptions = boxSlots
-            .Select(s => new PadOption($"Slot {s.Slot + 1:00}", Detail: s.Species is null ? "Free" : "Taken, skipped"))
+            .Select(s => new PadOption($"Ranura {s.Slot + 1:00}", Detail: s.Species is null ? "Free" : "Taken, skipped"))
             .ToArray();
-        var slotChoice = await PadMenu.ShowAsync(host, $"Box {boxIndex + 1:00}: start at which slot?",
+        var slotChoice = await PadMenu.ShowAsync(host, $"Casilla {boxIndex + 1:00}: ¿empezar en qué ranura?",
             "Taken slots are skipped.", slotOptions);
         if (slotChoice is null) return null;
         return new SlotRef(boxIndex, boxSlots[Array.FindIndex(slotOptions, o => o.Label == slotChoice)].Slot);
@@ -37,8 +37,8 @@ public static class StartSlotPicker
     {
         var landing = SlotPlanning.FreeSlotsFrom(slots, start).Take(count).ToList();
         if (landing.Count == 0) return "There is no free slot from there on";
-        static string Name(SlotRef s) => $"box {s.Box + 1:00} slot {s.Slot + 1:00}";
-        var range = landing.Count == 1 ? Name(landing[0]) : $"{Name(landing[0])} to {Name(landing[^1])}";
-        return landing.Count < count ? $"{range}; {count - landing.Count} won't fit" : range;
+        static string Name(SlotRef s) => $"caja {s.Box + 1:00} ranura {s.Slot + 1:00}";
+        var range = landing.Count == 1 ? Name(landing[0]) : $"{Name(landing[0])} a {Name(landing[^1])}";
+        return landing.Count < count ? $"{range}; {count - landing.Count} no encaja" : range;
     }
 }

@@ -140,7 +140,7 @@ internal abstract partial class DialScreen : IPadPagingHandler, ILowerPage
         catch (OperationCanceledException) { }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            AppLog.Error("page", $"{GetType().Name} could not do it", error);
+            AppLog.Error("page", $"{GetType().Name} no pudo hacerlo", error);
             if (!_closed) Tell(ErrorText.Plain(error), NoticeTone.Problem);
         }
         finally { Busy = false; }

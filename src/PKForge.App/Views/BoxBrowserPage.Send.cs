@@ -37,7 +37,7 @@ public sealed partial class BoxBrowserPage
         var places = SendFlow.Places(transfer, open: false);
         if (places.Count == 0)
         {
-            _viewModel.Status = "No other games linked. Link another emulator or save on Home.";
+            _viewModel.Status = "No hay otros juegos vinculados. Vincula otro emulador o guarda en Inicio.";
             return;
         }
 
@@ -53,7 +53,7 @@ public sealed partial class BoxBrowserPage
         var drawn = Drawing(from?.ArtLabel ?? from?.GameLabel ?? name, _viewModel.Save?.Generation ?? 0);
         var answer = await SendFlow.AskAsync(_hostGrid, _sprites, new SendRequest(group, places, SendFlow.First(places, from, bank: false))
         {
-            From = name, Where = boxes.Count > 1 ? $"{name}, {boxes.Count} boxes" : $"{name}, {(boxes[0] < 0 ? "Party" : BoxTitle(session, boxes[0]))}",
+            From = name, Where = boxes.Count > 1 ? $"{name}, {boxes.Count} casillas" : $"{name}, {(boxes[0] < 0 ? "Equipo" : BoxTitle(session, boxes[0]))}",
             Save = from, Art = from?.ArtLabel ?? name, Drawn = _ => drawn, Copy = copy, MayCopy = HardcoreMode.Guard.Allows(SaveAction.Duplicate),
             WhyNotMove = copy ? WhyTheyStay(session, slots, marked) : null, OneScreen = SendFlow.OneScreen,
             Check = SendFlow.Checks(transfer, group),
@@ -65,7 +65,7 @@ public sealed partial class BoxBrowserPage
         (int Box, int Slot)[] going = [.. answer.Going.Select(i => slots[i])];
         TransferItem[] items = [.. answer.Going.Select(i => group[i].Item)];
         var (label, who) = (SendFlow.Label(answer.To), items.Length == 1 ? items[0].Nickname : null);
-        var arrived = who is null ? $"{items.Length} Pokémon arrived from a transfer" : $"{who} arrived from a transfer";
+        var arrived = who is null ? $"{items.Length} Pokémon llegó de una transferencia" : $"{who} llegó de una transferencia";
         using var trip = PlanTrip(copy, target, going);
         var overlay = trip is null ? LoadingOverlay.Show(_hostGrid, "Sending…") : null;
         IReadOnlyList<SlotRef> landed = [];
@@ -78,10 +78,10 @@ public sealed partial class BoxBrowserPage
                     (var refusal, landed) = await transfer.SendManyToGameAsync(items, target, arrived, answer.Rooms, overlay?.Cancellation.Token ?? default);
                     return refusal;
                 },
-                copy ? null : () => LetGoAsync(going, who is null ? $"{items.Length} Pokémon moved to {label}." : $"{who} moved to {label}."),
+                copy ? null : () => LetGoAsync(going, who is null ? $"{items.Length} Pokémon se mudó a {label}." : $"{who} se movió a {label}."),
                 async () =>
                 {
-                    await transfer.ReleaseFromGameAsync(target, landed, $"{(who is null ? $"{items.Length} Pokémon" : who)} sent back: the transfer was undone");
+                    await transfer.ReleaseFromGameAsync(target, landed, $"{(who is null ? $"{items.Length} Pokémon" : who)} devuelto: la transferencia se deshizo");
                     return null;
                 }, who);
         }
@@ -129,6 +129,6 @@ public sealed partial class BoxBrowserPage
     private static string BoxTitle(ISaveEngineSession session, int box)
     {
         try { return session.GetBoxName(box); }
-        catch (ArgumentException) { return $"Box {box + 1}"; }
+        catch (ArgumentException) { return $"Caja {box + 1}"; }
     }
 }

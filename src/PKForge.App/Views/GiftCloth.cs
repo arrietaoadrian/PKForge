@@ -259,10 +259,11 @@ internal sealed partial class GiftCloth
         return Fallbacks.TryGetValue(key, out var fallback) ? fallback : Fallbacks.GetOrAdd(key, new SKFont(face, p * 3.4f) { Edging = SKFontEdging.Antialias });
     }
 
-    public static float Wide(string text, float p = 3) => For(Pixels, text, p).MeasureText(text);
+    public static float Wide(string text, float p = 3) { text = Loc.T(text); return For(Pixels, text, p).MeasureText(text); }
 
     public static string Cut(string text, float room, float p = 3)
     {
+        text = Loc.T(text);
         if (Wide(text, p) <= room) return text;
         while (text.Length > 1 && Wide(text + "…", p) > room) text = text[..^1];
         return text.TrimEnd() + "…";
@@ -271,6 +272,7 @@ internal sealed partial class GiftCloth
     /// <summary>One line in two, broken at a space; the second is cut if it must.</summary>
     public static (string First, string Second) Two(string text, float room)
     {
+        text = Loc.T(text);
         if (Wide(text) <= room) return (text, "");
         var first = "";
         foreach (var word in text.Split(' '))
@@ -286,6 +288,7 @@ internal sealed partial class GiftCloth
     public float Text(float x, float y, string text, SKColor c, float p = 3, SKTextAlign align = SKTextAlign.Left, SKColor? shade = null)
     {
         if (text.Length == 0) return x;
+        text = Loc.T(text);
         var letters = Pixels;
         var font = For(letters, text, p);
         var wide = font.MeasureText(text);

@@ -42,7 +42,7 @@ public sealed class FilePokemonHistoryStore(string directory) : IPokemonHistoryS
         ArgumentNullException.ThrowIfNull(record);
         // The id names the file: anything but the id PokemonHistoryRecord.IdFor makes is refused,
         // so a record from a folder or an archive can never write outside this folder.
-        if (!IsValidId(record.Id)) throw new ArgumentException($"\"{record.Id}\" is not a Pokémon History record id.", nameof(record));
+        if (!IsValidId(record.Id)) throw new ArgumentException($"\"{record.Id}\" no es una identificación de registro del historial de Pokémon.", nameof(record));
         lock (_gate)
         {
             var root = Path.GetFullPath(directory);

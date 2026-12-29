@@ -49,7 +49,7 @@ internal class CfruEngineSession : ISaveEngineSession
         // Emulator padding and mGBA's RTC footer sit past the flash chip; Serialize re-appends them.
         _data = SramPadding.Trim(RetroArchSaveContainer.Decode(bytes.Span));
         if (_data.Length != FileSize || !profile.Detect(_data))
-            throw new InvalidDataException($"These bytes are not a Pokémon {profile.GameName} save.");
+            throw new InvalidDataException($"Estos bytes no son una partida guardada de Pokémon {profile.GameName}.");
         _sections = SectionOffsets(_data);
         _stream = ReadStream(_data, _sections);
         _rawBoxes = new byte[RawBoxesSize];
@@ -467,7 +467,7 @@ internal class CfruEngineSession : ISaveEngineSession
         // level-1 Pokémon stores, and one taken for empty would be overwritten.
         var occupied = !destination.IsEmpty;
         if (source.Party && occupied && !destination.CanEnterParty)
-            throw new InvalidOperationException("The Pokémon in that box slot cannot be read, so it cannot swap into the party.");
+            throw new InvalidOperationException("El Pokémon en esa ranura de la caja no se puede leer, por lo que no puede intercambiarse con el grupo.");
 
         // The source lands in the destination (converting formats when crossing the
         // party/PC boundary); the previous occupant, if any, lands back in the source.
@@ -765,7 +765,7 @@ internal class CfruEngineSession : ISaveEngineSession
         var species = Game.SpeciesIdByName(speciesName);
         if (species <= 0)
             return new GenerationOutcome(false,
-                $"{(speciesName.Length == 0 ? "That Pokémon" : speciesName)} isn't in {_profile.GameName}.");
+                $"{(speciesName.Length == 0 ? "Ese Pokémon" : speciesName)} no está en {_profile.GameName}.");
 
         var scratch = new byte[PcMonSize];
         var mon = new RadicalRedMon(scratch, 0, false, Game);
@@ -813,10 +813,10 @@ internal class CfruEngineSession : ISaveEngineSession
 
         var dropped = moveNames.Count(name => name.Length > 0 && Game.MoveIdByName(name) == 0);
         var note = dropped > 0
-            ? $" {Words.Count(dropped, "move")} left out: the game doesn't have {(dropped == 1 ? "it" : "them")}."
+            ? $" {Words.Count(dropped, "movimiento")} excluido: el juego no tiene {(dropped == 1 ? "ello" : "ellos")}."
             : string.Empty;
         return new GenerationOutcome(true,
-            $"Created, but {_profile.GameName} has no legality check.{note}");
+            $"Creado, pero {_profile.GameName} no tiene verificación de legalidad.{note}");
     }
 
     // ── Trainer / boxes / dex ──
@@ -844,7 +844,7 @@ internal class CfruEngineSession : ISaveEngineSession
         if ((uint)box >= Boxes) return string.Empty;
         var offset = BoxNameOffset(box);
         var name = StringConverter3.GetString(_stream.AsSpan(offset, 9), jp: false);
-        return string.IsNullOrWhiteSpace(name) ? $"BOX {box + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? $"CAJA {box + 1}" : name;
     }
 
     /// <summary>CFRU stores 25 box names inside the stream: boxes 1-14 at 0x8344 in
@@ -1055,11 +1055,11 @@ internal class CfruEngineSession : ISaveEngineSession
         WriteOtName(mon, name);
         if (box == -1) CommitSection(PartySection);
         else CommitPc(location);
-        return new GenerationOutcome(true, $"{mon.Nickname} now belongs to {name}.");
+        return new GenerationOutcome(true, $"{mon.Nickname} ahora pertenece a {name}.");
     }
 
     public IReadOnlyList<int> GetMissingSpecies() => [];
-    public void CompleteDex() => throw NotYet("The complete-dex action (the CFRU dex needs the hack's own national table)");
+    public void CompleteDex() => throw NotYet("La acción de dex completo (el CFRU dex necesita la propia mesa nacional del hack)");
     public IReadOnlyList<NuzlockeCatch> GetNuzlockeReport() => [];
     public IReadOnlyList<EncounterCard> GetEncounterCards(int species, int form) => [];
     public GenerationOutcome PlaceEncounter(int species, int form, int cardIndex, int targetBox, int targetSlot) =>
@@ -1068,7 +1068,7 @@ internal class CfruEngineSession : ISaveEngineSession
     public int SortBoxes(SortCriteria criteria, IReadOnlyList<int>? boxes = null, bool reverse = false) =>
         throw NotYet("Box sorting");
     public int PlaceLivingDex(byte[] compressedBundle) =>
-        throw NotYet("The living dex (the hack's species table needs hack-legal templates)");
+        throw NotYet("The living dex (la tabla de especies del hack necesita plantillas legales para hack)");
     public int BatchApply(IReadOnlyList<string> instructions, IReadOnlyList<int>? boxes = null) =>
         throw NotYet("The batch editor");
     public int BatchApplySlots(IReadOnlyList<(int Box, int Slot)> slots, IReadOnlyList<string> instructions) =>
@@ -1148,7 +1148,7 @@ internal class CfruEngineSession : ISaveEngineSession
             if (BinaryPrimitives.ReadUInt16LittleEndian(_data.AsSpan(offset)) != 0
                 && (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(_data.AsSpan(offset + 2)) ^ key) != 0)
                 throw new InvalidOperationException(
-                    $"The {layout.Name} pocket holds an entry PKForge cannot read; editing it would erase the entries after it.");
+                    $"El bolsillo {layout.Name} contiene una entrada que PKForge no puede leer; editarlo borraría las entradas posteriores.");
         }
         var index = items.FindIndex(item => item.Id == itemId);
         if (count <= 0)
@@ -1273,7 +1273,7 @@ internal class CfruEngineSession : ISaveEngineSession
         var mon = TryMon(box, slot);
         if (mon is null or { LooksValid: false }) return;
         if (!mon.Party)
-            throw NotYet("current-PP editing outside the party (the compact box format stores none)");
+            throw NotYet("edición de PP actual fuera del grupo (el formato de caja compacta no almacena ninguno)");
         if (edit.PP is { Count: 4 } pp)
             for (var i = 0; i < 4; i++)
                 mon.Buffer[mon.Offset + 0x34 + i] = (byte)Math.Clamp(pp[i], 0, 255);
@@ -1312,7 +1312,7 @@ internal class CfruEngineSession : ISaveEngineSession
     public void Dispose() => _disposed = true;
 
     private NotSupportedException NotYet(string what) =>
-        HackRefusal.NotYet($"{what} is not available for Pokémon {_profile.GameName} yet.");
+        HackRefusal.NotYet($"{what} aún no está disponible para Pokémon {_profile.GameName}.");
 
     // ── Raw box region I/O ──
     // CFRU loads sector 30 and sector 31 to RAM addresses 0xFF0 apart, so the RAM

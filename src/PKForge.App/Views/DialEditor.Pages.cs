@@ -49,8 +49,8 @@ internal sealed partial class DialEditor
         Add(new("level", EditKind.Level, Left, Right, 89, 134)
         {
             Label = "Level", Value = d.Level.ToString(CultureInfo.InvariantCulture), Numbers = [d.Level],
-            Note = level is null ? "" : string.Create(CultureInfo.InvariantCulture, $"{level.ExpNow:N0} Exp"), End = d.Level >= 100 ? "The highest" : level is null ? "" : string.Create(CultureInfo.InvariantCulture, $"{level.ExpLeft:N0} to go"),
-        }, new(limits.LevelWhy is not null && ByTouch ? null : () => TuneAsync(TunePage.Level), $"Level {d.Level}", limits.LevelWhy ?? (level?.BelowMetLevel == true ? $"It was met at level {level.MetLevel}." : Quiet), Turn: limits.LevelWhy is null ? Reeled(_level ?? d.Level, 1, 100, v => _level = v, () => _level = null) : null));
+            Note = level is null ? "" : string.Create(CultureInfo.InvariantCulture, $"{level.ExpNow:N0} Exp."), End = d.Level >= 100 ? "The highest" : level is null ? "" : string.Create(CultureInfo.InvariantCulture, $"{level.ExpLeft:N0} para ir"),
+        }, new(limits.LevelWhy is not null && ByTouch ? null : () => TuneAsync(TunePage.Level), $"Nivel {d.Level}", limits.LevelWhy ?? (level?.BelowMetLevel == true ? $"Se cumplió en el nivel {level.MetLevel}." : Quiet), Turn: limits.LevelWhy is null ? Reeled(_level ?? d.Level, 1, 100, v => _level = v, () => _level = null) : null));
 
         var y = 138f;
         if (natured)
@@ -60,7 +60,7 @@ internal sealed partial class DialEditor
             {
                 Label = "Nature", Value = Named(_data.NatureNames, d.Nature),
                 Numbers = [.. Enumerable.Range(1, 5).Select(i => up == down ? 0 : up == i ? 1 : down == i ? -1 : 0)],
-            }, new(() => ByTouch ? PickNatureAsync() : TuneAsync(TunePage.Nature), Named(_data.NatureNames, d.Nature), limits.NatureWhy ?? (up == down || up is null ? "changes no stat." : $"more {StatNames[up.Value]}, less {StatNames[down!.Value]}."),
+            }, new(() => ByTouch ? PickNatureAsync() : TuneAsync(TunePage.Nature), Named(_data.NatureNames, d.Nature), limits.NatureWhy ?? (up == down || up is null ? "changes no stat." : $"más {StatNames[up.Value]}, menos {StatNames[down!.Value]}."),
                 limits.NatureWhy is null ? by => Apply(new EntityEdit(Nature: (d.Nature + by + NatureFacts.Count) % NatureFacts.Count)) : null, Verb: "All"));
             y += 55;
         }
@@ -93,7 +93,7 @@ internal sealed partial class DialEditor
                 Ink = d.Gender == 1 ? Pksm.Female : Pksm.SignalBlue,
             }, new(EditGenderAsync, gender)));
             fields.Add((Cell("friendship") with { Label = "Friendship", Value = d.Friendship.ToString(CultureInfo.InvariantCulture), Icon = "art_friendship", Ink = Pksm.Signal(new(255, 128, 150), new(0xC8, 0x30, 0x58)) },
-                new(EditFriendshipAsync, $"Friendship {d.Friendship}", "of 255.", Turn: Reeled(d.Friendship, 0, 255, v => Apply(new EntityEdit(Friendship: v))))));
+                new(EditFriendshipAsync, $"Amistad {d.Friendship}", "of 255.", Turn: Reeled(d.Friendship, 0, 255, v => Apply(new EntityEdit(Friendship: v))))));
         }
         Pairs(y, 42, fields);
 
@@ -124,7 +124,7 @@ internal sealed partial class DialEditor
         var kept = Session.ReadEntity(_box, _slot).Ability;
         if (kept != pick.Id)
             await EditorMenu.ShowAsync(_host, "Ability not changed",
-                $"This game can't store {Named(_data.AbilityNames, pick.Id)} on this Pokémon: it keeps {Named(_data.AbilityNames, kept)}.", "OK");
+                $"Este juego no puede almacenar {Named(_data.AbilityNames, pick.Id)} en este Pokémon: conserva {Named(_data.AbilityNames, kept)}.", "OK");
     }
 
     private async Task EditItemAsync()
@@ -185,7 +185,7 @@ internal sealed partial class DialEditor
         TrainerProfile profile = new("current", "This save's Trainer", own.Name, own.TID, own.SID, own.Gender, own.SixDigitIds);
         if (profiles.Count > 0)
         {
-            var labels = new List<string> { $"This save's Trainer · {own.Name} · {own.Ids}" };
+            var labels = new List<string> { $"Entrenador de este guardado · {own.Name} · {own.Ids}" };
             labels.AddRange(profiles.Select(p => $"{p.DisplayName} · {p.OriginalTrainer} · {p.Ids}"));
             if (await PadMenu.ShowAsync(_host, "Whose is it?", null, [.. labels]) is not { } choice) return;
             var index = labels.IndexOf(choice);
@@ -230,7 +230,7 @@ internal sealed partial class DialEditor
         }
         Add(new("totals", EditKind.Totals, Left, Right, 284, Foot - 2)
         {
-            Label = $"{iv}s of {limits.Whole(TunePart.IVs, now)}|{(classic ? "Exp in all" : string.Create(CultureInfo.InvariantCulture, $"{(limits.Kind == TrainingKind.Grit ? ev : ev + "s")} of {limits.Whole(TunePart.Training, now):N0}"))}|All six stats",
+            Label = $"{iv}s de {limits.Whole(TunePart.IVs, now)}|{(classic ? "Exp. en todo" : string.Create(CultureInfo.InvariantCulture, $"{(limits.Kind == TrainingKind.Grit ? ev : ev + "s")} of {limits.Whole(TunePart.Training, now):N0}"))}|Las seis estadísticas",
             Numbers = [limits.ValuesKnown ? now.IVs.Sum() : -1, limits.ValuesKnown ? now.Training.Sum() : -1, d.Stats?.Sum() ?? -1],
         });
 
@@ -238,7 +238,7 @@ internal sealed partial class DialEditor
         Do($"{limits.IvMax} {iv}s", "ivs", () => Give(limits, now, TunePart.IVs, i => limits.Most(TunePart.IVs, i, now)), "Y",
             off: limits.IvWhy is not null || Enumerable.Range(0, 6).All(i => now.IVs[i] == limits.Most(TunePart.IVs, i, now)));
         if (limits.Kind == TrainingKind.EVs) Do("EV spreads", "px_range", () => TuneAsync(TunePage.Training, readyMade: true), off: limits.TrainingWhy is not null);
-        Do(limits.Kind switch { TrainingKind.EVs or TrainingKind.Awakening => $"Clear the {ev}s", _ => $"Clear the {ev}" }, "px_clear", () => Give(limits, now, TunePart.Training, _ => 0),
+        Do(limits.Kind switch { TrainingKind.EVs or TrainingKind.Awakening => $"Borrar los {ev}", _ => $"Borrar el {ev}" }, "px_clear", () => Give(limits, now, TunePart.Training, _ => 0),
             off: limits.TrainingWhy is not null || now.Training.All(v => v == 0));
         Undo("");
     }
@@ -315,7 +315,7 @@ internal sealed partial class DialEditor
     private async Task EditMoveAsync(int which)
     {
         int[] now = [_detail.Move1, _detail.Move2, _detail.Move3, _detail.Move4];
-        if (await InfoPickers.ShowMovesAsync(_host, $"Move {which + 1}", _data, Session, _box, _slot, now[which]) is not { } pick || pick.Id == now[which]) return;
+        if (await InfoPickers.ShowMovesAsync(_host, $"Mover {which + 1}", _data, Session, _box, _slot, now[which]) is not { } pick || pick.Id == now[which]) return;
         Apply(which switch { 0 => new(Move1: pick.Id), 1 => new(Move2: pick.Id), 2 => new(Move3: pick.Id), _ => new EntityEdit(Move4: pick.Id) });
     }
 
@@ -436,7 +436,7 @@ internal sealed partial class DialEditor
                 Add(new($"tera{type.Id}", EditKind.Type, Left + c * wide, Left + (c + 1) * wide - 3.7f, y + r * 27, y + r * 27 + 24) { Type = type.Id, Value = type.Name, On = type.Id == p.TeraType },
                     new(async () =>
                     {
-                        if (p.TeraLocked) await EditorMenu.ShowAsync(_host, "Tera Type", "This Pokémon's Tera Type is fixed by its form and can't be changed.", "OK");
+                        if (p.TeraLocked) await EditorMenu.ShowAsync(_host, "Tera Type", "El tipo Tera de este Pokémon está fijado por su forma y no se puede cambiar.", "OK");
                         else if (type.Id != p.TeraType) ApplyPotential(new PotentialEdit(TeraType: type.Id));
                     }, type.Name, InfoPickers.TeraDetail(type.Id, _detail.Types?.Contains(type.Id) == true), Verb: "Choose"));
             }
@@ -461,7 +461,7 @@ internal sealed partial class DialEditor
                 next[i] = !next[i];
                 ApplyPotential(new PotentialEdit(HyperTrained: next));
                 return Task.CompletedTask;
-            }, StatNames[i], p.HyperTrained[i] ? "trained: it counts as 31 in battle." : $"its IV is {_detail.IVs[i]}.", Verb: p.HyperTrained[i] ? "Undo" : "Train")));
+            }, StatNames[i], p.HyperTrained[i] ? "trained: it counts as 31 in battle." : $"su IV es {_detail.IVs[i]}.", Verb: p.HyperTrained[i] ? "Undo" : "Train")));
         }
         void Levels(string key, string title, IReadOnlyList<int> values, Func<int, int> most, Func<int[], PotentialEdit> edit, Func<PotentialInfo, IReadOnlyList<int>> fresh)
         {
@@ -472,7 +472,7 @@ internal sealed partial class DialEditor
                 var next = values.ToArray();
                 next[i] = v;
                 ApplyPotential(edit(next));
-            }, $"{StatNames[i]} {values[i]}", $"of {most(i)}.", Verb: "Type", Turn: Reeled(values[i], 0, Math.Max(most(i), values[i]), v =>
+            }, $"{StatNames[i]} {values[i]}", $"de {most(i)}.", Verb: "Type", Turn: Reeled(values[i], 0, Math.Max(most(i), values[i]), v =>
             {
                 var next = fresh(Session.GetPotential(_box, _slot)).ToArray();
                 next[i] = v;
@@ -488,7 +488,7 @@ internal sealed partial class DialEditor
             for (var i = 0; i < p.AbilitySlots.Count; i++)
             {
                 var slot = p.AbilitySlots[i];
-                Add(new($"slot{i}", EditKind.Field, Left + i * wide, Left + (i + 1) * wide - 4, y, MathF.Min(Foot - 2, y + 71)) { Label = slot.Id == 2 ? "Hidden" : $"Slot {slot.Id + 1}", Value = Plain(slot.Name), On = slot.Id == p.AbilitySlot, Dark = slot.Id != p.AbilitySlot },
+                Add(new($"slot{i}", EditKind.Field, Left + i * wide, Left + (i + 1) * wide - 4, y, MathF.Min(Foot - 2, y + 71)) { Label = slot.Id == 2 ? "Hidden" : $"Ranura {slot.Id + 1}", Value = Plain(slot.Name), On = slot.Id == p.AbilitySlot, Dark = slot.Id != p.AbilitySlot },
                     new(() => { if (slot.Id != p.AbilitySlot) ApplyPotential(new PotentialEdit(AbilitySlot: slot.Id)); return Task.CompletedTask; }, Plain(slot.Name), Verb: "Choose"));
             }
         }
@@ -510,7 +510,7 @@ internal sealed partial class DialEditor
             Do("All maxed", AllIcon, () => ApplyPotential(new PotentialEdit(Ganbaru: p.GanbaruMaximums.ToArray())), p.SupportsHyperTrain ? null : "Y", "All");
             Do("Clear them", "px_clear", () => ApplyPotential(new PotentialEdit(Ganbaru: new int[6])), p.SupportsHyperTrain ? null : "X", "Clear", off: p.Ganbaru.All(v => v == 0));
         }
-        if (_cells.Count == 0) { _empty = "Nothing to train here: Hyper Training, Tera Types and ability changes come with later games."; }
+        if (_cells.Count == 0) { _empty = "No hay nada que entrenar aquí: Hyper Training, Tera Types y cambios de habilidades vienen con juegos posteriores."; }
         Do("Lv. 100", "px_level", () => Apply(new EntityEdit(Level: 100)), off: _detail.Level >= 100);
         Legalize();
     }
@@ -560,11 +560,11 @@ internal sealed partial class DialEditor
         if (title.Supported) fields.Add((Cell("title") with { Label = "Title", Value = title.SelectedName, Dark = true }, new(() => Editor(AwardsEditor.EditAffixedRibbonAsync), title.SelectedName, "shown with its name.")));
         if (pokerus.Supported || pokerus.Status != PokerusStatus.Susceptible)
         {
-            var state = pokerus.Status switch { PokerusStatus.Infectious => $"{pokerus.Days} day{(pokerus.Days == 1 ? "" : "s")}", PokerusStatus.Cured => "Cured", _ => "Never" };
-            fields.Add((Cell("pokerus") with { Label = "Pokérus", Value = state, Dark = true }, new(() => Editor(AwardsEditor.EditPokerusAsync), $"Pokérus: {state}", "it doubles the EVs won in battle.")));
+            var state = pokerus.Status switch { PokerusStatus.Infectious => $"{pokerus.Days} día{(pokerus.Days == 1 ? "" : "s")}", PokerusStatus.Cured => "Cured", _ => "Never" };
+            fields.Add((Cell("pokerus") with { Label = "Pokérus", Value = state, Dark = true }, new(() => Editor(AwardsEditor.EditPokerusAsync), $"Pokerus: {state}", "it doubles the EVs won in battle.")));
         }
         if (medals is not null)
-            fields.Add((Cell("medals") with { Label = "Medals", Value = $"{medals.Medals} of {MonSuperTraining.RegularCount + MonSuperTraining.SecretCount}", Dark = true }, new(() => Editor(AwardsEditor.EditSuperTrainingAsync), "Super Training", $"{medals.Medals} medals.")));
+            fields.Add((Cell("medals") with { Label = "Medals", Value = $"{medals.Medals} de {MonSuperTraining.RegularCount + MonSuperTraining.SecretCount}", Dark = true }, new(() => Editor(AwardsEditor.EditSuperTrainingAsync), "Super Training", $"{medals.Medals} medallas.")));
         var top = ribbons.Count > 0 ? under : 43f;
         var each = fields.Count == 0 ? 0 : (Right - Left + 4) / fields.Count;
         for (var i = 0; i < fields.Count; i++)
@@ -599,7 +599,7 @@ internal sealed partial class DialEditor
             _legalRibbons = read;
             if (_page == 5) Build();
         }
-        catch (Exception error) { AppLog.Warn("editor", $"Legal ribbons not read: {error.Message}"); }
+        catch (Exception error) { AppLog.Warn("editor", $"Cintas legales no leídas: {error.Message}"); }
     }
 
     private bool CanGain(RibbonEntry ribbon) => ribbon.Value == 0 && RibbonAlbum.Legal(ribbon, _legalRibbons) == true;
@@ -608,23 +608,23 @@ internal sealed partial class DialEditor
     private string Standing(RibbonEntry ribbon)
     {
         if (ribbon.IsReadOnly) return "counted from the others";
-        var has = ribbon.MaxValue > 1 ? $"{ribbon.Value} of {ribbon.MaxValue}" : ribbon.Value != 0 ? "it has it" : "not yet";
+        var has = ribbon.MaxValue > 1 ? $"{ribbon.Value} de {ribbon.MaxValue}" : ribbon.Value != 0 ? "it has it" : "not yet";
         return (ribbon.Value, RibbonAlbum.Legal(ribbon, _legalRibbons)) switch
         {
-            (0, true) => $"{has}, but legal",
-            (_, false) => $"{has}, not legal",
+            (0, true) => $"{has}, pero legal",
+            (_, false) => $"{has}, no legal",
             _ => has,
         };
     }
 
     private string RibbonCount(IReadOnlyList<RibbonEntry> ribbons) =>
-        $"{ribbons.Count(r => r.Value != 0)} of {ribbons.Count}" + (ribbons.Count(CanGain) is > 0 and var more ? $", {more} more legal" : "");
+        $"{ribbons.Count(r => r.Value != 0)} de {ribbons.Count}" + (ribbons.Count(CanGain) is > 0 and var more ? $", {more} más legal" : "");
 
     private async Task RibbonAsync(RibbonEntry ribbon)
     {
         if (ribbon.IsReadOnly)
         {
-            await EditorMenu.ShowAsync(_host, ribbon.Name, "The game counts this from the other ribbons. Change those instead.", "OK");
+            await EditorMenu.ShowAsync(_host, ribbon.Name, "El juego cuenta esto de las otras cintas. Cámbielos en su lugar.", "OK");
             return;
         }
         var value = ribbon.Value == 0 ? 1 : 0;
@@ -685,7 +685,7 @@ internal sealed partial class DialEditor
                 Add(new($"form{i}", EditKind.Form, Left + k * wide, Left + (k + 1) * wide - 4, 43 + r * 83, 43 + r * 83 + 79)
                 {
                     Value = c.Name, Look = new SpriteLook(d.Species, c.Form, d.IsShiny, worn ? d.Traits : default), On = worn, Dark = c.BattleOnly || !c.InGame,
-                }, new(() => SetFormAsync(c, worn), c.Name, worn ? "its form now." : c.BattleOnly ? "it only exists during a battle." : !c.InGame ? "it is not in this game." : _rowsMore > 0 ? $"form {i + 1} of {choices.Count}." : "", Verb: "Choose"));
+                }, new(() => SetFormAsync(c, worn), c.Name, worn ? "its form now." : c.BattleOnly ? "it only exists during a battle." : !c.InGame ? "it is not in this game." : _rowsMore > 0 ? $"forma {i + 1} de {choices.Count}." : "", Verb: "Choose"));
             }
         }
 
@@ -694,7 +694,7 @@ internal sealed partial class DialEditor
         {
             facts.Add((Cell("pid", EditKind.Fact) with { Label = "PID", Value = MonFieldsEditor.Hex(shiny.Pid) }, new(() => Editor((h, s, b, i) => MonFieldsEditor.EditPidAsync(h, s, b, i, shiny)), $"PID {MonFieldsEditor.Hex(shiny.Pid)}", "it decides whether it is shiny.", Verb: "Type")));
             if (shiny.EncryptionConstant is { } ec)
-                facts.Add((Cell("ec", EditKind.Fact) with { Label = "Encryption", Value = MonFieldsEditor.Hex(ec) }, new(() => Editor((h, s, b, i) => MonFieldsEditor.EditEcAsync(h, s, b, i, shiny)), $"Encryption constant {MonFieldsEditor.Hex(ec)}", Verb: "Type")));
+                facts.Add((Cell("ec", EditKind.Fact) with { Label = "Encryption", Value = MonFieldsEditor.Hex(ec) }, new(() => Editor((h, s, b, i) => MonFieldsEditor.EditEcAsync(h, s, b, i, shiny)), $"Constante de cifrado {MonFieldsEditor.Hex(ec)}", Verb: "Type")));
         }
         if (argument is not null)
             facts.Add((Cell("argument", EditKind.Fact) with { Label = argument.Label, Value = MonFieldsEditor.ArgumentValue(argument) }, new(() => Editor((h, s, b, i) => MonFieldsEditor.EditArgumentAsync(h, s, b, i, argument)), argument.Label, MonFieldsEditor.ArgumentValue(argument))));
@@ -777,7 +777,7 @@ internal sealed partial class DialEditor
                 Add(new(key + "g", EditKind.Bare, Right - 41, Right - 7, a + 25, a + 57) { Icon = g == 1 ? "art_female" : "art_male", Ink = g == 1 ? Pksm.Female : Pksm.SignalBlue }, new(sex, MonFieldsEditor.Gender(g), "the Trainer's gender."));
             for (var i = 0; i < facts.Count; i++)
                 Add(new(facts[i].Key, EditKind.Bare, Left + 4 + i * 98, Left + 100 + i * 98, a + 60, a + 96) { Label = facts[i].Label, Value = facts[i].Value }, facts[i].Stop);
-            if (Session.Generation >= 2) Add(new(key + "f", EditKind.Bare, Left + 200, Right - 7, a + 60, a + 96) { Label = "Friendship", Value = friendship.ToString(CultureInfo.InvariantCulture), Numbers = [friendship] }, new(bond, $"Friendship {friendship}", "of 255.", Verb: "Type", Turn: Reeled(friendship, 0, 255, give)));
+            if (Session.Generation >= 2) Add(new(key + "f", EditKind.Bare, Left + 200, Right - 7, a + 60, a + 96) { Label = "Friendship", Value = friendship.ToString(CultureInfo.InvariantCulture), Numbers = [friendship] }, new(bond, $"Amistad {friendship}", "of 255.", Verb: "Type", Turn: Reeled(friendship, 0, 255, give)));
             if (memory is not null)
                 Add(new(key + "m", EditKind.Memory, Left + 7, Right - 7, a + 100, a + 135) { Value = memory.Editable ? memory.Memory == 0 ? "No memory yet." : memory.Text : memory.Reason ?? "No memory here." },
                     new(() => Editor((h, s, b, i) => MonFieldsEditor.EditMemoryAsync(h, s, b, i, memory)), "Its memory"));
@@ -918,7 +918,7 @@ internal sealed partial class DialEditor
         }
         if (c.SupportsDynamax)
         {
-            Fact("dynamax", "Dynamax Level", $"{c.DynamaxLevel} of 10", "px_level", async () =>
+            Fact("dynamax", "Dynamax Level", $"{c.DynamaxLevel} de 10", "px_level", async () =>
             {
                 if (await StatsPopup.ShowSingleAsync(_host, "Dynamax Level", c.DynamaxLevel, 10) is { } v && v != c.DynamaxLevel) ApplyLooks(new CosmeticEdit(DynamaxLevel: v));
             }, "more HP when it Dynamaxes.", turn: Reeled(c.DynamaxLevel, 0, 10, v => ApplyLooks(new CosmeticEdit(DynamaxLevel: v))));
@@ -977,14 +977,14 @@ internal sealed partial class DialEditor
         var e = EggService.Get(Session, _box, _slot);
         if (!e.IsEgg)
         {
-            Add(new("cycles", EditKind.Egg, Left, 270, 43, Foot - 2) { Note = e.MakeEggRefusal is null ? $"{e.Species} could\nbe in there" : "Not an egg" });
+            Add(new("cycles", EditKind.Egg, Left, 270, 43, Foot - 2) { Note = e.MakeEggRefusal is null ? $"{e.Species} podría\nestar ahí" : "Not an egg" });
             Add(new("words", EditKind.Words, 274, Right, 43, Foot - 2)
             {
-                Value = e.MakeEggRefusal ?? $"{e.Species} can go back into its egg. It loses its level, its moves and its ribbons, and keeps its nature and IVs{(e.Judged ? " where that is legal" : " and its colors")}.",
+                Value = e.MakeEggRefusal ?? $"{e.Species} puede volver a su huevo. Pierde su nivel, sus movimientos y sus cintas, y mantiene su naturaleza y IVs{(e.Judged ? " donde sea legal" : " y sus colores")}.",
             });
             Do("Turn into an egg", "art_egg", async () =>
             {
-                if (await PadMenu.ConfirmAsync(_host, "Turn into an egg?", $"{e.Species} loses its level, moves and ribbons.", "Turn into an egg")) await Say(EggService.MakeEgg(Session, _box, _slot));
+                if (await PadMenu.ConfirmAsync(_host, "Turn into an egg?", $"{e.Species} pierde su nivel, se mueve y se mueve.", "Turn into an egg")) await Say(EggService.MakeEgg(Session, _box, _slot));
             }, "Y", "Egg", off: e.MakeEggRefusal is not null);
             Undo("X");
             Legalize();
@@ -995,11 +995,11 @@ internal sealed partial class DialEditor
         Add(new("cycles", EditKind.Egg, Left, 270, 43, Foot - 2)
         {
             Value = $"{e.HatchCounter}", Numbers = [Math.Max(0, most - e.HatchCounter), most],
-            Note = $"cycle{(e.HatchCounter == 1 ? "" : "s")} left\nabout {e.StepsLeft:N0} steps",
+            Note = $"ciclo{(e.HatchCounter == 1 ? "" : "s")} a la izquierda\nalrededor de {e.StepsLeft:N0} pasos",
         }, new(async () =>
         {
             if (await StatsPopup.ShowSingleAsync(_host, "Cycles left", e.HatchCounter, e.MaxHatchCounter, min: e.MinHatchCounter) is { } v && v != e.HatchCounter) await Say(EggService.SetHatchCounter(Session, _box, _slot, v), quiet: true);
-        }, $"{e.HatchCounter} cycles left", $"{e.MinHatchCounter} to {e.MaxHatchCounter}.", Verb: "Type",
+        }, $"Quedan {e.HatchCounter} ciclos", $"{e.MinHatchCounter} a {e.MaxHatchCounter}.", Verb: "Type",
             Turn: Reeled(e.HatchCounter, Math.Min(e.HatchCounter, e.MinHatchCounter), Math.Max(e.HatchCounter, e.MaxHatchCounter), v => Hatches(EggService.SetHatchCounter(Session, _box, _slot, v)))));
 
         var met = Ask(() => Session.GetMetInfo(_box, _slot));
@@ -1023,7 +1023,7 @@ internal sealed partial class DialEditor
 
         Do("Hatch it now", "art_egg", async () =>
         {
-            if (await PadMenu.ConfirmAsync(_host, "Hatch it now?", $"The {e.Species} joins the Pokédex.", "Hatch")) await Say(EggService.Hatch(Session, _box, _slot));
+            if (await PadMenu.ConfirmAsync(_host, "Hatch it now?", $"El {e.Species} se une a la Pokédex.", "Hatch")) await Say(EggService.Hatch(Session, _box, _slot));
         }, "Y", "Hatch");
         Do("One step left", "px_next", () => Say(EggService.SetHatchCounter(Session, _box, _slot, e.MinHatchCounter), quiet: true), "X", "One step", off: e.HatchCounter <= e.MinHatchCounter);
         Undo("");
@@ -1041,7 +1041,7 @@ internal sealed partial class DialEditor
     {
         var items = new List<PickItem> { new(0, "None", Detail: "Leave this slot empty") };
         items.AddRange(EggService.GetEggMoveChoices(Session, _box, _slot).Select(c => new PickItem(c.Move, c.Name, Detail: c.Source)));
-        if (await PickerMenu.ShowAsync(_host, $"Starting move {which + 1}", items, moves[which]) is not { } pick || pick.Id == moves[which]) return;
+        if (await PickerMenu.ShowAsync(_host, $"Movimiento inicial {which + 1}", items, moves[which]) is not { } pick || pick.Id == moves[which]) return;
         var next = moves.ToArray();
         // One it knows already changes places.
         if (pick.Id != 0 && Array.IndexOf(next, pick.Id) is >= 0 and var other) next[other] = next[which];

@@ -24,7 +24,7 @@ internal static class AboutCard
     internal static readonly IReadOnlyList<string> Credits = ["Engine: PKHeX · Interface art: PKSM (GPL-3)", "Sprites © Nintendo · Creatures · Game Freak"];
 
     internal static string Version =>
-        $"v{AppInfo.Current.VersionString}{(AppInfo.Current.PackageName?.EndsWith(".debug", StringComparison.OrdinalIgnoreCase) == true ? " · diagnostic" : "")}";
+        $"v{AppInfo.Current.VersionString}{(AppInfo.Current.PackageName?.EndsWith(".debug", StringComparison.OrdinalIgnoreCase) == true ? " · diagnóstico" : "")}";
 
     private static readonly Dictionary<string, SKImage?> Drawn = [];
 

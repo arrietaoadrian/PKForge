@@ -38,7 +38,7 @@ public sealed class BadAppleEgg : IPadHandler
         }
         catch (Exception error) when (error is IOException or InvalidDataException)
         {
-            AppLog.Warn("about", $"The easter egg could not start: {error.Message}");
+            AppLog.Warn("about", $"El huevo de pascua no pudo iniciarse: {error.Message}");
             return;
         }
         await egg._done.Task;
@@ -99,7 +99,7 @@ public sealed class BadAppleEgg : IPadHandler
         catch (Exception error) when (error is IOException or Java.Lang.Exception)
         {
             // No song: the picture still plays, on its own clock.
-            AppLog.Warn("about", $"The easter egg plays without its song: {error.Message}");
+            AppLog.Warn("about", $"El huevo de pascua suena sin su canción: {error.Message}");
         }
         _clock.Start();
         _frame.Request();

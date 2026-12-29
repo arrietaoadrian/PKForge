@@ -106,14 +106,14 @@ public static class PksmBankTransfer
 {
     /// <summary>Help copy: where the files live on the 3DS and how to bring a bank back.</summary>
     public const string SdCardHelp =
-        "On the SD card, PKSM keeps its banks in /3ds/PKSM/banks. Each one is two files, NAME.bnk and NAME.json, and the default one is pksm_1. " +
-        "Single Pokémon are in /3ds/PKSM/dumps. If the banks folder is empty, turn off \"Use extdata\" in PKSM's settings, " +
-        "reopen PKSM, then copy the files over.";
+        "En la tarjeta SD, PKSM mantiene sus bancos en /3ds/PKSM/banks. Cada uno consta de dos archivos, NAME.bnk y NAME.json, y el predeterminado es pksm_1. " +
+        "Los Pokémon individuales están en /3ds/PKSM/dumps. Si la carpeta de bancos está vacía, desactive \"Usar datos externos\" en la configuración de PKSM, " +
+        "Vuelva a abrir PKSM y luego copie los archivos.";
 
     public const string ReturnHelp =
-        "To use it on the 3DS:\n1. Copy NAME.bnk and NAME.json to /3ds/PKSM/banks on the SD card.\n" +
-        "2. Add \"NAME\": box count to /3ds/PKSM/banks.json. With a smaller number, PKSM cuts the last boxes off.\n" +
-        "You can also name both files pksm_1 to replace the default bank. Back that one up first.";
+        "Para usarlo en la 3DS:\n1. Copie NAME.bnk y NAME.json a /3ds/PKSM/banks en la tarjeta SD.\n" +
+        "2. Agregue \"NOMBRE\": recuento de cuadros a /3ds/PKSM/banks.json. Con un número menor, PKSM corta las últimas casillas.\n" +
+        "También puede nombrar ambos archivos pksm_1 para reemplazar el banco predeterminado. Haga una copia de seguridad de ese primero.";
 
     /// <summary>
     /// Sorts picked files: .bnk files (or anything carrying the PKSMBANK magic, or a legacy
@@ -140,7 +140,7 @@ public static class PksmBankTransfer
                     foreach (var entry in zip.Entries)
                     {
                         if (entry.Length == 0 || entry.FullName.EndsWith('/')) continue;
-                        if (entry.Length > 64 * 1024 * 1024) { ignored.Add($"{entry.FullName} (too large)"); continue; }
+                        if (entry.Length > 64 * 1024 * 1024) { ignored.Add($"{entry.FullName} (demasiado grande)"); continue; }
                         using var stream = entry.Open();
                         using var buffer = new MemoryStream();
                         stream.CopyTo(buffer);
@@ -149,7 +149,7 @@ public static class PksmBankTransfer
                 }
                 catch (InvalidDataException)
                 {
-                    ignored.Add($"{name} (not a readable zip)");
+                    ignored.Add($"{name} (no es un zip legible)");
                 }
                 return;
             }
@@ -234,12 +234,12 @@ public static class PksmBankTransfer
         {
             if (slot.IsEmpty) continue;
             var label = PksmBankFile.Label(slot.Generation);
-            var source = $"PKSM bank {bankName} · {fullNames[slot.Box]} slot {slot.Slot + 1}";
+            var source = $"Banco PKSM {bankName} · {fullNames[slot.Box]} espacio {slot.Slot + 1}";
             var entity = PksmBankFile.EntityBytes(slot.Generation, slot.Data);
             if (entity is null)
             {
                 items.Add(new(slot.Box, slot.Slot, label, null, null,
-                    slot.Generation == PksmGeneration.Nine ? "Gen 9 tag (PKSM banks never hold Gen 9)" : $"unknown generation tag 0x{(uint)slot.Generation:X}"));
+                    slot.Generation == PksmGeneration.Nine ? "Gen 9 tag (PKSM banks never hold Gen 9)" : $"etiqueta de generación desconocida 0x{(uint)slot.Generation:X}"));
                 continue;
             }
             items.Add(ToItem(slot.Box, slot.Slot, label, decode(slot.Generation, entity, source)));
@@ -255,8 +255,8 @@ public static class PksmBankTransfer
         {
             var hint = GenerationFromFileName(name);
             var label = hint is { } g ? PksmBankFile.Label(g) : "other";
-            var decoded = decode(hint, bytes, $"PKSM dump {name}");
-            if (decoded.Info is { } info && hint is null) label = $"Gen {info.Generation}";
+            var decoded = decode(hint, bytes, $"Volcado de PKSM {name}");
+            if (decoded.Info is { } info && hint is null) label = $"Generación {info.Generation}";
             items.Add(ToItem(-1, items.Count, label, decoded));
         }
         return new PksmImportPlan(source, -1, false, [], items);
@@ -365,7 +365,7 @@ public static class PksmBankTransfer
 
         var boxes = placed.Count == 0 ? 1 : placed.Max(p => p.Box) + 1;
         if (boxes > PksmBankFile.MaxBoxes)
-            throw new InvalidOperationException($"That needs {boxes} boxes; a PKSM bank holds at most {PksmBankFile.MaxBoxes}. Export fewer boxes at a time.");
+            throw new InvalidOperationException($"Eso necesita {boxes} casillas; un banco PKSM tiene como máximo {PksmBankFile.MaxBoxes}. Exporte menos cajas a la vez.");
 
         var names = Enumerable.Range(0, boxes)
             .Select(b => layout == PksmExportLayout.KeepPositions

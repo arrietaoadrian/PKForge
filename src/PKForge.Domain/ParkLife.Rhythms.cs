@@ -40,10 +40,10 @@ public sealed partial class ParkLife
             Interrupt(tree);
             var name = tree.Resident.Name;
             Add(tree, new Label("A tree that hates the rain", "Scared"), new Act(ParkPose.Hurt, 700, Emote: ParkEmote.Exclaim),
-                new Spotlight($"It started raining and {name}, the tree, is running for cover!", 2, 15_000));
+                new Spotlight($"¡Empezó a llover y {name}, el árbol, corre a esconderse!", 2, 15_000, Scene: "tree-ran"));
             if (cover is not null) Add(tree, new GoTo(new(cover.X, cover.Y), 2f));
             Add(tree, new Act(ParkPose.Cringe, 3000, Emote: ParkEmote.Sweat),
-                new Journal($"It started raining and {name}, the tree, ran for cover. Some tree."));
+                new Journal($"Empezó a llover y {name}, el árbol, corrió a refugiarse. Algún árbol."));
         }
     }
 
@@ -77,13 +77,13 @@ public sealed partial class ParkLife
         Interrupt(volbeat); Interrupt(illumise);
         volbeat.PartnerId = illumise.Resident.Id; illumise.PartnerId = volbeat.Resident.Id;
         string v = volbeat.Resident.Name, i = illumise.Resident.Name;
-        Add(illumise, new Label($"Watching {v}'s light show", "In love"), new Face(volbeat.Resident.Id), new Act(ParkPose.Sit, 30_000, Emote: ParkEmote.Heart), new Release());
-        Add(volbeat, new Label($"Drawing a heart of light for {i}", "In love"), new GoTo(heart[0]),
-            new Spotlight($"{v} is drawing a heart of light in the dark for {i}!", 2, 30_000, "Lights in the Dark"));
+        Add(illumise, new Label($"Viendo el espectáculo de luces de {v}", "In love"), new Face(volbeat.Resident.Id), new Act(ParkPose.Sit, 30_000, Emote: ParkEmote.Heart), new Release());
+        Add(volbeat, new Label($"Dibujando un corazón de luz para {i}", "In love"), new GoTo(heart[0]),
+            new Spotlight($"¡{v} está dibujando un corazón de luz en la oscuridad para {i}!", 2, 30_000, "Lights in the Dark", Scene: "lights"));
         foreach (var point in heart.Skip(1).Append(heart[0]))
             Add(volbeat, new GoTo(point, .7f), new Spark(ParkEffectKind.Sparkle));
         Add(volbeat, new Spark(ParkEffectKind.Hearts), new Act(ParkPose.Nod, 1400, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 20),
-            new Journal($"In the dark, {v} drew a heart of light for {i}. {i} pretended not to be impressed, for about a second.", illumise.Resident.Id, ParkSocialEventKind.Bond),
+            new Journal($"En la oscuridad, {v} dibujó un corazón de luz para {i}. {i} fingió no estar impresionado durante aproximadamente un segundo.", illumise.Resident.Id, ParkSocialEventKind.Bond),
             new Release());
     }
 
@@ -122,12 +122,12 @@ public sealed partial class ParkLife
         script.Beat(1400, a => a == lead ? (ParkPose.Nod, ParkEmote.Sparkle) : (ParkPose.Nod, ParkEmote.None));
         foreach (var a in cast) script.Then(a, new Gain(ParkNeed.Social, 10), new Gain(ParkNeed.Energy, 6));
         script.Then(lead, new Journal(sleeper is not null
-            ? $"Morning call: {lead.Resident.Name} led the cheers, {Names(crew)} cheered three times. {sleeper.Resident.Name} slept through the whole thing."
-            : $"Morning call: {lead.Resident.Name} led the cheers and {Names(crew)} cheered three times, loud enough to wake the whole park."));
+            ? $"Llamada matutina: {lead.Resident.Name} lideró los vítores, {Names(crew)} vitoreó tres veces. {sleeper.Resident.Name} durmió durante todo el proceso."
+            : $"Llamada matutina: {lead.Resident.Name} encabezó los vítores y {Names(crew)} vitoreó tres veces, lo suficientemente fuerte como para despertar a todo el parque."));
         Cast(lead, cast, 3, now, (member, i, troupe) =>
         [
             new Label("Off to the morning call", "Determined"), new GoTo(Place(stage, i), 1.2f), new Muster(troupe),
-            .. member == lead ? new Step[] { new Spotlight("Morning call on the plaza!", 2, 20_000) } : [],
+            .. member == lead ? new Step[] { new Spotlight("Morning call on the plaza!", 2, 20_000, Scene: "morning-call") } : [],
             new Label(member == lead ? "Leading the morning call" : "At the morning call", "Joyful"), .. script.For(member)
         ]);
     }
@@ -140,10 +140,10 @@ public sealed partial class ParkLife
         foreach (var owl in _actors.Values.Where(a => a.Resident.Species is 163 or 164 && !a.Indoors && !a.InGame && a.Troupe is null && a.PartnerId is null && !a.IsAsleep))
         {
             Interrupt(owl);
-            Add(owl, new Label("Hooting the hour", "Proud"), new Act(ParkPose.Sing, 1600, Emote: ParkEmote.Note, Prop: ParkProp.Notes),
+            Add(owl, new Label("Hooting the hour", "Proud"), new Spotlight($"{owl.Resident.Name} is hooting the hour", 1, 6000, Scene: "on-the-hour"), new Act(ParkPose.Sing, 1600, Emote: ParkEmote.Note, Prop: ParkProp.Notes),
                 new Act(ParkPose.Idle, 800), new Act(ParkPose.Hop, 600));
             foreach (var other in Near(owl, 90).Where(o => !o.Busy && !o.IsAsleep)) other.Say(ParkEmote.Question, Now);
-            if (owl.Random.Next(3) == 0) Add(owl, new Journal($"{owl.Resident.Name} hooted on the hour, right on time, as it does every hour."));
+            if (owl.Random.Next(3) == 0) Add(owl, new Journal($"{owl.Resident.Name} sonó a la hora en punto, justo a tiempo, como lo hace cada hora."));
         }
     }
 
@@ -169,11 +169,11 @@ public sealed partial class ParkLife
         }
         script.Beat(1600, _ => (ParkPose.Hop, ParkEmote.Sparkle));
         foreach (var a in cast) script.Then(a, new Gain(ParkNeed.Fun, 12));
-        script.Then(leader, new Journal($"The rain came, and {leader.Resident.Name} led the rain chorus by the water, with {Names(singers)} singing back."));
+        script.Then(leader, new Journal($"Llegó la lluvia y {leader.Resident.Name} dirigió el coro de lluvia junto al agua, con {Names(singers)} cantando."));
         Cast(leader, cast, 2, now, (member, i, troupe) =>
         [
             new Label("Off to sing in the rain", "Joyful"), new GoTo(Place(stage, i)), new Muster(troupe),
-            .. member == leader ? new Step[] { new Spotlight($"{leader.Resident.Name} is leading the rain chorus!", 2, 25_000) } : [],
+            .. member == leader ? new Step[] { new Spotlight($"¡{leader.Resident.Name} lidera el coro de lluvia!", 2, 25_000, Scene: "rain-chorus") } : [],
             new Label(member == leader ? "Leading the rain chorus" : "Singing in the rain chorus", "Joyful"), .. script.For(member)
         ]);
         return true;

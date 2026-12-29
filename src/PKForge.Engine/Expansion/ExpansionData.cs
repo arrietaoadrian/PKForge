@@ -106,10 +106,10 @@ internal sealed class ExpansionData
     {
         var assembly = Assembly.GetExecutingAssembly();
         using var stream = assembly.GetManifestResourceStream(resource)
-            ?? throw new InvalidDataException($"The item table {resource} is missing from the build.");
+            ?? throw new InvalidDataException($"Falta la tabla de elementos {resource} en la compilación.");
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var items = JsonSerializer.Deserialize<List<ItemEntry>>(stream, options)
-            ?? throw new InvalidDataException($"The item table {resource} could not be read.");
+            ?? throw new InvalidDataException($"No se pudo leer la tabla de elementos {resource}.");
         return items.ToDictionary(item => item.Id, item => item.Name);
     }
 
@@ -180,7 +180,7 @@ internal sealed class ExpansionData
             if (!string.IsNullOrWhiteSpace(name))
                 return name;
         }
-        return $"Species {species}";
+        return $"Especie {species}";
     }
 
     public BaseStats BaseStats(int species)
@@ -225,7 +225,7 @@ internal sealed class ExpansionData
 
     // ── Moves / items / abilities ──
 
-    public string MoveName(int move) => _moveNames.TryGetValue(move, out var name) ? name : $"Move {move}";
+    public string MoveName(int move) => _moveNames.TryGetValue(move, out var name) ? name : $"Mover {move}";
 
     public int MovePp(int move) => _movePp.TryGetValue(move, out var pp) ? pp : 0;
 
@@ -252,7 +252,7 @@ internal sealed class ExpansionData
         national <= 0 ? 0 : national <= LastNationalOrderMove ? national : MoveBridge.FromNational(national);
 
     public string ItemName(int item) =>
-        item <= 0 ? string.Empty : item <= MaxItem && _itemNames.TryGetValue(item, out var name) ? name : $"Item {item}";
+        item <= 0 ? string.Empty : item <= MaxItem && _itemNames.TryGetValue(item, out var name) ? name : $"Objeto {item}";
 
     /// <summary>The PKHeX id of an item by name: 0 for none, -1 for one PKHeX does not have.</summary>
     public int ItemToNational(int item) => item <= 0 ? 0 : _itemBridge.Value.ToNational(item) is > 0 and var national ? national : -1;
@@ -260,7 +260,7 @@ internal sealed class ExpansionData
     public bool IsKnownItem(int item) => item == 0 || (item > 0 && item <= MaxItem);
 
     public string AbilityName(int ability) =>
-        _abilityNames.TryGetValue(ability, out var name) ? name : $"Ability {ability}";
+        _abilityNames.TryGetValue(ability, out var name) ? name : $"Habilidad {ability}";
 
     public IReadOnlyList<string> ItemNames()
     {

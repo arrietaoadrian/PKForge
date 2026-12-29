@@ -77,7 +77,7 @@ public sealed partial class DexModesPage : DexScreen
         }
         catch (Exception error)
         {
-            viewModel.Status = $"Pokédex closed. {ErrorText.Plain(error)}";
+            viewModel.Status = $"Pokédex cerrada. {ErrorText.Plain(error)}";
             return null;
         }
     }
@@ -121,7 +121,7 @@ public sealed partial class DexModesPage : DexScreen
                 await MainThread.InvokeOnMainThreadAsync(() =>
                 {
                     loader.Close();
-                    ViewModel.Status = $"The Pokédex couldn't be opened. {ErrorText.Plain(error)}";
+                    ViewModel.Status = $"No se pudo abrir la Pokédex. {ErrorText.Plain(error)}";
                     Close();
                 });
             }
@@ -343,21 +343,21 @@ public sealed partial class DexModesPage : DexScreen
         scene = scene with
         {
             Tabs = tabs, Tab = _generation,
-            Legs = [new("key:-", $"Show {Label(_shown).ToLowerInvariant()}"), new("key:X", "National dex"), new("key:+", "Games")],
+            Legs = [new("key:-", $"Mostrar {Label(_shown).ToLowerInvariant()}"), new("key:X", "National dex"), new("key:+", "Games")],
             Leg = Choosing ? 1 : _shown != Shown.All ? 0 : -1,
         };
         if (_nationalOf.GetValueOrDefault(Cursor) is not { } n) return scene;
         var (caught, seen) = (n.Sightings.Count(s => s.Caught && !s.Game.IsBank), n.Sightings.Count(s => !s.Caught && !s.Game.IsBank));
-        static string Games(int count) => count == 1 ? "1 game" : $"{count} games";
+        static string Games(int count) => count == 1 ? "1 game" : $"{count} juegos";
         var notes = new List<string>();
-        if (n.FirstSeen is { } first && n.FirstCaught?.Game != first.Game) notes.Add($"First seen in {Called(first.Game)}, {When(first.At)}");
-        if (n.FirstCaught is { } had) notes.Add($"First caught in {Called(had.Game)}, {When(had.At)}");
-        if (n.Forms.Count > 0) notes.Add(n.Forms.Count == 1 ? "And 1 other form of it" : $"And {n.Forms.Count} other forms of it");
+        if (n.FirstSeen is { } first && n.FirstCaught?.Game != first.Game) notes.Add($"Visto por primera vez en {Called(first.Game)}, {When(first.At)}");
+        if (n.FirstCaught is { } had) notes.Add($"Captado por primera vez en {Called(had.Game)}, {When(had.At)}");
+        if (n.Forms.Count > 0) notes.Add(n.Forms.Count == 1 ? "And 1 other form of it" : $"Y {n.Forms.Count} otras formas");
         return scene with
         {
             Mons = [(new SpriteLook(n.Species, 0, false), n.State != NationalDexState.Missing)],
-            StampHead = caught > 0 ? seen > 0 ? $"Caught in {Games(caught)}, seen in {seen}" : $"Caught in {Games(caught)}"
-                : n.State == NationalDexState.Caught ? "Held in the Bank" : seen > 0 ? $"Seen in {Games(seen)}, never caught" : "Not seen in any game yet",
+            StampHead = caught > 0 ? seen > 0 ? $"Atrapado en {Games(caught)}, visto en {seen}" : $"Atrapado en {Games(caught)}"
+                : n.State == NationalDexState.Caught ? "Held in the Bank" : seen > 0 ? $"Visto en {Games(seen)}, nunca captado" : "Not seen in any game yet",
             // The games it was in come first, so a long shelf never hides them.
             Stamps = [.. _book.Games.Select(game => (Game: game, Sighting: n.Sightings.FirstOrDefault(s => s.Game == game)))
                 .OrderBy(g => _book.Games.Count <= 20 ? 0 : g.Sighting is null ? 2 : g.Sighting.Caught ? 0 : 1).ThenBy(g => g.Game.IsBank).ThenBy(g => g.Game.Generation).ThenBy(g => g.Game.Label, StringComparer.OrdinalIgnoreCase)
@@ -381,13 +381,13 @@ public sealed partial class DexModesPage : DexScreen
         var own = o.Native.Count > 0 ? o.Native[0] : null;
         var other = o.Elsewhere.Count > 0 ? o.Elsewhere[0] : null;
         var more = o.Native.Count + o.Elsewhere.Count - (own is null ? 0 : 1) - (other is null ? 0 : 1);
-        var from = (own ?? other)?.OriginGame is { Length: > 0 } game ? $"Caught in {LivingDexAutopilot.CartridgeName(game)}" : null;
+        var from = (own ?? other)?.OriginGame is { Length: > 0 } game ? $"Atrapado en {LivingDexAutopilot.CartridgeName(game)}" : null;
         return scene with
         {
-            Under = $"Only Gen {Romans[o.Generation]} games count",
+            Under = $"Solo cuentan los juegos de la generación {Romans[o.Generation]}",
             Mons = [(new SpriteLook(o.Species, 0, _shiny), own is not null || other is not null)],
-            Homes = [HomeOf($"Gen {Romans[o.Generation]}", own), HomeOf("Later", other, "None")],
-            Notes = [.. new[] { from, more == 1 ? "And 1 more" : more > 1 ? $"And {more} more" : null }.OfType<string>()],
+            Homes = [HomeOf($"Generación {Romans[o.Generation]}", own), HomeOf("Later", other, "None")],
+            Notes = [.. new[] { from, more == 1 ? "And 1 more" : more > 1 ? $"Y {more} más" : null }.OfType<string>()],
         };
     }
 
@@ -402,7 +402,7 @@ public sealed partial class DexModesPage : DexScreen
             Legs = [new("key:-", "Show"), new("key:X", "Every form")],
             Leg = Choosing ? _picking ? 0 : 1 : _missingOnly || _shiny ? 0 : -1,
         };
-        return FormAt(Cursor) is { } cell ? Form(scene, cell) with { Notes = [.. new[] { $"{report.Owned} of {report.Total} in all", _shiny ? "Shiny ones only" : cell.Category == DexFormCategories.None ? null : CategoryName(cell.Category) }.OfType<string>()] } : scene;
+        return FormAt(Cursor) is { } cell ? Form(scene, cell) with { Notes = [.. new[] { $"{report.Owned} de {report.Total} en total", _shiny ? "Shiny ones only" : cell.Category == DexFormCategories.None ? null : CategoryName(cell.Category) }.OfType<string>()] } : scene;
     }
 
     private DexPageScene Form(DexPageScene scene, ExtendedDexCell cell) => scene with
@@ -425,8 +425,8 @@ public sealed partial class DexModesPage : DexScreen
             Leg = Choosing ? _picking ? 0 : 1 : -1,
             Notes = plan is null ? [] :
             [
-                $"{plan.Placed} go into {(_layout.Count == 1 ? "1 box" : $"{_layout.Count} boxes")} from box {plan.StartBox + 1:00}",
-                plan.Displaced == 0 ? "Nothing there has to move" : $"{plan.Displaced} there move to box {plan.StartBox + plan.Boxes + 1:00} on",
+                $"{plan.Placed} entra en {(_layout.Count == 1 ? "1 caja" : $"{_layout.Count} boxes")} desde el cuadro {plan.StartBox + 1:00}",
+                plan.Displaced == 0 ? "Nothing there has to move" : $"{plan.Displaced} allí pasa al cuadro {plan.StartBox + plan.Boxes + 1:00} en",
                 "Locked boxes are never touched",
             ],
         };
@@ -440,7 +440,7 @@ public sealed partial class DexModesPage : DexScreen
         if (where.IsBank) return new DexHome(label, BankBoxDecor.Label(where.Box));
         var save = _saves.GetValueOrDefault(where.SourceId);
         var game = save is null ? "This game" : LivingDexAutopilot.CartridgeName(save.GameLabel);
-        return new DexHome(label, $"{game} {(where.Box < 0 ? "party" : $"box {where.Box + 1}")}", save is null ? null : AutopilotArt.Save(save, PictureReady), "game");
+        return new DexHome(label, $"{game} {(where.Box < 0 ? "equipo" : $"box {where.Box + 1}")}", save is null ? null : AutopilotArt.Save(save, PictureReady), "game");
     }
 
     private static string Called(NationalDexGame game) => game.IsBank ? "the Bank" : game.Label.Length > 0 ? LivingDexAutopilot.CartridgeName(game.Label) : "a game";
@@ -568,7 +568,7 @@ public sealed partial class DexModesPage : DexScreen
             Mode.National when _national is { } n => $"{n.Caught}",
             Mode.Origin when _origin is { } o => $"{o.Native}",
             Mode.Extended when _extended is { } e => $"{e.Owned}",
-            Mode.Boxes when _layout.Count > 0 => _layout.Count == 1 ? "1 box" : $"{_layout.Count} boxes",
+            Mode.Boxes when _layout.Count > 0 => _layout.Count == 1 ? "1 box" : $"{_layout.Count} cajas",
             _ => null,
         };
         return [.. Modes.Select(m => new DexChoice($"mode:{(int)m.Mode}", m.Name, Counted(m.Mode)))];
@@ -641,7 +641,7 @@ public sealed partial class DexModesPage : DexScreen
         catch (Exception error)
         {
             AppLog.Error("dex-modes", "Reading the collection again failed", error);
-            ViewModel.Status = $"The counts were not refreshed. {ErrorText.Plain(error)}";
+            ViewModel.Status = $"Los recuentos no se actualizaron. {ErrorText.Plain(error)}";
         }
         finally { loader.Close(); }
         Recompute();
@@ -659,8 +659,8 @@ public sealed partial class DexModesPage : DexScreen
         try
         {
             choice = await PadMenu.ShowAsync(Host, "Arrange the Bank?",
-                $"{plan.Placed} Pokémon go into boxes {plan.StartBox + 1:00}-{plan.StartBox + plan.Boxes:00}"
-                + (plan.Displaced > 0 ? $"; {plan.Displaced} already there move after them." : "."),
+                $"{plan.Placed} Pokémon van a las cajas {plan.StartBox + 1:00}-{plan.StartBox + plan.Boxes:00}"
+                + (plan.Displaced > 0 ? $"; {plan.Displaced} ya está allí y los persigue." : "."),
                 "Arrange", "Cancel");
         }
         finally { Router?.Push(this); }
@@ -669,11 +669,11 @@ public sealed partial class DexModesPage : DexScreen
         {
             while (_bank.BoxCount <= plan.Placements.Max(p => p.Box)) _bank.AddBox();
             var moved = _bank.Place(plan.Placements);
-            ViewModel.Status = $"{moved} Pokémon moved · the plan starts at Bank box {plan.StartBox + 1:00}.";
+            ViewModel.Status = $"{moved} Pokémon movido · el plan comienza en la casilla del Banco {plan.StartBox + 1:00}.";
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException or IOException)
         {
-            ViewModel.Status = $"Not arranged. {ErrorText.Plain(error)}";
+            ViewModel.Status = $"No arreglado. {ErrorText.Plain(error)}";
         }
         await RecountAsync();
     }
@@ -695,11 +695,11 @@ public sealed partial class DexModesPage : DexScreen
             {
                 var (seen, caught) = NationalDex.Tally(g);
                 return new PadOption(NationalDex.Describe(g), Detail: g.IsBank
-                    ? $"{caught} species ever held in the Bank"
-                    : $"Gen {Romans[Math.Clamp(g.Generation, 0, 9)]} · {seen} seen · {caught} caught");
+                    ? $"{caught} especies jamás mantenidas en el Banco"
+                    : $"Gen {Romans[Math.Clamp(g.Generation, 0, 9)]} · {seen} visto · {caught} capturado");
             }).ToList();
             var leftOut = _book.Excluded.Count;
-            if (leftOut > 0) options.Add(new PadOption("Count left-out games again", Detail: $"{leftOut} left out."));
+            if (leftOut > 0) options.Add(new PadOption("Count left-out games again", Detail: $"{leftOut} quedó fuera."));
             options.Add(new PadOption("Start over…", Detail: "It fills again at the next scan."));
             var choice = await PadMenu.ShowAsync(Host, "Your games in this dex",
                 games.Count == 0 ? "No game read yet: link an emulator folder or open a save." : "Choose one to leave it out.", [.. options]);
@@ -715,16 +715,16 @@ public sealed partial class DexModesPage : DexScreen
             else if (choice == "Start over…")
             {
                 if (!await PadMenu.ConfirmAsync(Host, "Start the National Pokédex over?",
-                    "What every game saw is forgotten, then read again at the next scan. Dates of first sightings are lost.", "Start over")) return;
+                    "Lo que se vio en cada juego se olvida y se vuelve a leer en el siguiente escaneo. Se pierden las fechas de los primeros avistamientos.", "Start over")) return;
                 natdex.Store.Update(book => { var had = book.Games.Count > 0 || book.Excluded.Count > 0; book.Games.Clear(); book.Excluded.Clear(); return had; });
                 ViewModel.Status = "It fills again at the next scan.";
             }
             else if (games.FirstOrDefault(g => NationalDex.Describe(g) == choice) is { } game)
             {
-                if (!await PadMenu.ConfirmAsync(Host, $"Leave {NationalDex.Describe(game)} out?",
+                if (!await PadMenu.ConfirmAsync(Host, $"¿Dejar {NationalDex.Describe(game)} fuera?",
                     "What this game saw and caught no longer counts here.", "Leave out")) return;
                 natdex.Store.Update(book => NationalDex.Exclude(book, game.Id));
-                ViewModel.Status = $"{NationalDex.Describe(game)} is left out.";
+                ViewModel.Status = $"{NationalDex.Describe(game)} queda fuera.";
             }
             _book = natdex.Store.Read();
             Recompute();

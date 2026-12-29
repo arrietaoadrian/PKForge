@@ -73,7 +73,7 @@ public static class ShowdownTeamService
                 {
                     var la = new LegalityAnalysis(pk);
                     previews.Add(new ShowdownSetPreview(i, text, title, pk.Species, pk.Form, pk.IsShiny, true, la.Valid,
-                        la.Valid ? $"Legal · Lv. {pk.CurrentLevel}" : "Created, but not legal",
+                        la.Valid ? $"Legal · Nv. {pk.CurrentLevel}" : "Created, but not legal",
                         problems, generated!.Data));
                 }
             }
@@ -141,10 +141,10 @@ public static class ShowdownTeamService
         }
 
         var unplaced = sets.Count - placed - failed;
-        var tail = (failed > 0 ? $" {failed} could not be built." : "") + (unplaced > 0 ? $" {unplaced} did not fit: no empty slot left." : "");
+        var tail = (failed > 0 ? $" {failed} no se pudo crear." : "") + (unplaced > 0 ? $" {unplaced} no encaja: no queda ningún espacio vacío." : "");
         return placed > 0
-            ? new GenerationOutcome(true, $"Imported {placed} Pokémon from Showdown.{tail}")
-            : new GenerationOutcome(false, $"Nothing was imported.{tail}");
+            ? new GenerationOutcome(true, $"{placed} Pokémon importados de Showdown.{tail}")
+            : new GenerationOutcome(false, $"No se importó nada.{tail}");
     }
 
     private static bool PlaceEntity(SaveFile save, SlotRef slot, PKM pk)

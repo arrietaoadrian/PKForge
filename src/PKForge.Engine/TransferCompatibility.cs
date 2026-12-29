@@ -39,7 +39,7 @@ public static class TransferCompatibility
         if (HackEntity.TakesOnlyItsOwn(targetFormat) is { } game)
         {
             if (hack == HackEntity.FormatOfSnapshot(targetFormat)) return Lacks(HackEntity.HomeRefusal(entityBytes, hack!));
-            return Bar(TransferBarKind.OnlyItsOwn, $"PKForge can only bring {game}'s own Pokémon into that game.");
+            return Bar(TransferBarKind.OnlyItsOwn, $"PKForge solo puede traer los Pokémon de {game} a ese juego.");
         }
         // A hack that fits other games' Pokémon to its own record judges them as its import does.
         if (HackEntity.TakesArrivals(targetFormat))
@@ -81,9 +81,9 @@ public static class TransferCompatibility
             ? Bar(TransferBarKind.SpeciesTooNew, reason) with { LastSpecies = target.MaxSpeciesID }
             : Bar(TransferBarKind.SpeciesAbsent, reason);
 
-        TransferBar Bar(TransferBarKind kind, string why) => new(kind, $"{nickname} can't go to {targetLabel}. {why}", why);
+        TransferBar Bar(TransferBarKind kind, string why) => new(kind, $"{nickname} no puede ir a {targetLabel}. {why}", why);
         TransferBar? Lacks(string? why) => why is null ? null : Bar(TransferBarKind.Lacks, why);
-        TransferBar Unreadable() => new(TransferBarKind.Unreadable, $"{nickname} is not a readable Pokémon file.");
+        TransferBar Unreadable() => new(TransferBarKind.Unreadable, $"{nickname} no es un archivo Pokémon legible.");
     }
 
     /// <summary>A blank save standing in for the target's species data, or null when the context is unknown.</summary>

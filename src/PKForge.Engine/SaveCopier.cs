@@ -46,7 +46,7 @@ public sealed class SaveCopier(ISaveFileAccess files, ISafeSaveWriter writer, IS
         if (!BankTransfers.TryImport(session, landing.Box, landing.Slot, entity, out var refusal, format))
             return new SaveCopy(before, null, Refusal: refusal);
         landing = session.PackListBoxes().Of(landing); // a game that keeps its boxes as lists moves it up
-        var receipt = await WriteAsync(target, before, session, $"{nickname} arrived from a transfer", cancellationToken).ConfigureAwait(false);
+        var receipt = await WriteAsync(target, before, session, $"{nickname} llegó de una transferencia", cancellationToken).ConfigureAwait(false);
         return new SaveCopy(before, landing, BackupId: receipt.BackupId);
     }
 
@@ -70,7 +70,7 @@ public sealed class SaveCopier(ISaveFileAccess files, ISafeSaveWriter writer, IS
         }
         catch (Exception error)
         {
-            throw new SaveAlreadyWrittenException("The open game could not be reloaded from the file. Reopen it before editing.", error);
+            throw new SaveAlreadyWrittenException("El juego abierto no se pudo recargar desde el archivo. Vuelva a abrirlo antes de editarlo.", error);
         }
         return receipt;
     }

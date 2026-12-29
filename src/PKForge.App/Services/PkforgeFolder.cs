@@ -100,7 +100,7 @@ public sealed class PkforgeFolder
             }
             catch (Exception error) when (error is IOException or ArgumentException or PlatformNotSupportedException)
             {
-                AppLog.Warn("folder", $"Data writes cannot be watched; the folder syncs on launch, resume and Sync now ({error.Message})");
+                AppLog.Warn("folder", $"Las escrituras de datos no se pueden observar; la carpeta se sincroniza al iniciar, reanudar y sincronizar ahora ({error.Message})");
             }
         });
     }
@@ -161,8 +161,8 @@ public sealed class PkforgeFolder
                     state.Save(StatePath);
                     if (before is not null) HomeNews.BankArrived(bank.GetAll().Select(e => e.Id).Where(id => !before.Contains(id)));
                     report = result;
-                    AppLog.Info("folder", $"PKForge folder synced: {report.Summary}");
-                    foreach (var line in report.LeftAlone) AppLog.Info("folder", $"Left alone: {line}");
+                    AppLog.Info("folder", $"Carpeta PKForge sincronizada: {report.Summary}");
+                    foreach (var line in report.LeftAlone) AppLog.Info("folder", $"Dejado solo: {line}");
                 }
                 catch (Exception error)
                 {
@@ -202,7 +202,7 @@ public sealed class PkforgeFolder
         return
         [
             new BankMirrorSource(bank, BankBoxDecor.Names, (bytes, file, format) => engine.TryDescribeEntity(bytes, file, format),
-                info => (uint)info.Species < (uint)species.Length ? species[info.Species] : $"Species {info.Species}", RecentlyRemoved),
+                info => (uint)info.Species < (uint)species.Length ? species[info.Species] : $"Especie {info.Species}", RecentlyRemoved),
             new DirectoryMirrorSource("Album/", PokeparkAlbum.Folder, RecentlyRemoved),
             // History records merge by Pokémon, never side by side as conflict copies.
             new HistoryMirrorSource(PokemonHistorySetting.FileStore, RecentlyRemoved),

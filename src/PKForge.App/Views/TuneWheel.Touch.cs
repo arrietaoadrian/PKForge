@@ -175,7 +175,7 @@ internal sealed partial class TuneWheel
             var shape = b.P.Bent(p.Left, p.Right - TouchList.ThumbRoom, y, y + 45);
             b.A.Plate(shape, on ? DialPlate.Gloss : set.Reachable ? DialPlate.Cold : DialPlate.Rest, shadow: on);
             var x = p.Left + b.P.E(m) + 14;
-            b.A.Text(set.Type is null ? set.Name : $"Hidden Power {set.Name}", x, m - 7, on ? t.Ink : set.Reachable ? t.Rim : TouchArt.Soft, shade: on ? SaveDial.Under : t.Shade);
+            b.A.Text(set.Type is null ? set.Name : $"Poder oculto {set.Name}", x, m - 7, on ? t.Ink : set.Reachable ? t.Rim : TouchArt.Soft, shade: on ? SaveDial.Under : t.Shade);
             var under = !set.Reachable ? "Out of reach from the ones it has" : set.DropsEVs ? "This game has none" : string.Join(" / ", set.Values);
             b.A.Text(ChipArt.Fit(under, p.Right - TouchList.ThumbRoom - p.Left - 26), x, m + 9, on ? t.Ink : TouchArt.Soft);
             if (set.Reachable) b.Hit(shape, Then(() => { if (_sets != sets) return; PickSet(i); UseSet(); }));
@@ -234,7 +234,7 @@ internal sealed partial class TuneWheel
             if (_page == TunePage.Training && _limits.Left(live) is { } left)
             {
                 b.A.Text($"{left}", L(y, 14), y, left < 0 ? TouchArt.DangerInk : t.Rim, 24, shade: t.Shade);
-                b.A.Text($"{TrainingName} left", L(y, 22) + ChipArt.Measure($"{left}", 24), y, t.ColdInk);
+                b.A.Text($"{TrainingName} izquierda", L(y, 22) + ChipArt.Measure($"{left}", 24), y, t.ColdInk);
             }
             else if (_page == TunePage.IVs && _limits.ValuesKnown && !GameBoy && _limits.IvChoices is null)
             {

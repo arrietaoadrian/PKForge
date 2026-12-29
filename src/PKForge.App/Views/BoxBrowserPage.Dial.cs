@@ -218,7 +218,7 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
         try
         {
             if (InfoPickers.Info?.GetExpToNext(session, mon.Box, mon.Slot, mon.Level) is not { } left) return null;
-            return mon.Level >= 100 ? "Max level" : $"{left:N0} to Lv. {Math.Max(1, mon.Level) + 1}";
+            return mon.Level >= 100 ? "Max level" : $"{left:N0} al nivel {Math.Max(1, mon.Level) + 1}";
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException) { return null; }
     }
@@ -307,9 +307,9 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
                 ("LR", fan.Face == 1 ? "Tools" : "Save"), ("A", "Open"), ("B", "Close"),
             ];
         if (_menu is { } menu) return [("A", menu.Chosen?.Page is null ? menu.Sheet.Verb : "Choose"), ("B", menu.Path.Count > 1 ? "Back" : "Close")];
-        if (_groupHeld) return [("LR", "Box"), ("A", swaps ? "Swap" : $"Place {_viewModel.MarkedCount}"), ("B", "Put back")];
+        if (_groupHeld) return [("LR", "Box"), ("A", swaps ? "Swap" : $"Lugar {_viewModel.MarkedCount}"), ("B", "Put back")];
         if (_viewModel.SelectMode && !_marking)
-            return [("-", "Boxes"), ("LR", "Box"), ("Y", "Select"), ("X", "Actions"), ("A", $"Grab {_viewModel.MarkedCount}"), ("B", "Clear")];
+            return [("-", "Boxes"), ("LR", "Box"), ("Y", "Select"), ("X", "Actions"), ("A", $"Agarra {_viewModel.MarkedCount}"), ("B", "Clear")];
         if (_viewModel.SelectMode)
             return
             [
@@ -387,7 +387,7 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
 
         var (trainer, time) = Who(session);
         if (_groupHeld || (_viewModel.SelectMode && _viewModel.MarkedCount > 0))
-            (trainer, time) = ($"{_viewModel.MarkedCount} marked", _marking ? "hold A to sweep" : null);
+            (trainer, time) = ($"{_viewModel.MarkedCount} marcado", _marking ? "hold A to sweep" : null);
         else if (_viewModel.SelectMode) (trainer, time) = ("Select", "hold A to sweep");
         else if (CompareFlow.Waiting is { } comparing) time = comparing;
         else if (HardcoreMode.IsOn) time = "Hardcore mode";
@@ -417,7 +417,7 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
     private string TitleOf(ISaveEngineSession? session, int box)
     {
         try { return session is not null && box < BoxTotal ? session.GetBoxName(box) : "No box"; }
-        catch (ArgumentException) { return $"Box {box + 1}"; }
+        catch (ArgumentException) { return $"Caja {box + 1}"; }
     }
 
     private (DialWall? Before, DialWall? After) WallsBeside(ISaveEngineSession? session, int box)
@@ -449,8 +449,8 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
     /// <summary>A box by the name the game gives it.</summary>
     private string SafeBoxName(int box)
     {
-        try { return _sessionsFor()?.GetBoxName(box) is { Length: > 0 } name ? name : $"box {box + 1:00}"; }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException) { return $"box {box + 1:00}"; }
+        try { return _sessionsFor()?.GetBoxName(box) is { Length: > 0 } name ? name : $"cuadro {box + 1:00}"; }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException) { return $"cuadro {box + 1:00}"; }
     }
 
     /// <summary>Those who make room for what is held, by name, with the place each one goes to.</summary>
@@ -464,7 +464,7 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
             if (all.FirstOrDefault(x => (x.Box, x.Slot) == (from.Box, from.Slot)) is not { Species: int species } who) continue;
             var name = who.IsEgg ? "Egg" : who.Nickname is { Length: > 0 } called ? called
                 : (uint)species < (uint)speciesNames.Count ? speciesNames[species] : $"#{species}";
-            list.Add(new(who, name, to.Box < 0 ? "To your party" : to.Box == _shownBox ? $"To slot {to.Slot + 1:00}" : $"To {SafeBoxName(to.Box)}, slot {to.Slot + 1:00}", to.Box == _shownBox ? to.Slot : -1));
+            list.Add(new(who, name, to.Box < 0 ? "To your party" : to.Box == _shownBox ? $"Al espacio {to.Slot + 1:00}" : $"A {SafeBoxName(to.Box)}, ranura {to.Slot + 1:00}", to.Box == _shownBox ? to.Slot : -1));
         }
         return list;
     }

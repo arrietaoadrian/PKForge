@@ -23,7 +23,7 @@ public static class SuperTrainingSaveEditor
     {
         if (!SuperTrainingService.IsSupported(session))
         {
-            await EditorMenu.ShowAsync(host, "Super Training", "Super Training exists only in X, Y, Omega Ruby and Alpha Sapphire.", "OK");
+            await EditorMenu.ShowAsync(host, "Super Training", "Super Training existe sólo en X, Y, Omega Ruby y Alpha Sapphire.", "OK");
             return;
         }
 
@@ -32,8 +32,8 @@ public static class SuperTrainingSaveEditor
         {
             var info = SuperTrainingService.Get(session);
             var held = info.Bags.Count(b => b.Bag != 0);
-            var summary = $"Regimens unlocked {info.StagesUnlocked}/{info.StageCount} · bags {held}/{SuperTrainingService.BagSlots} · " +
-                $"records {info.Records.Count(r => r.HasRecord)}";
+            var summary = $"Regímenes desbloqueados {info.StagesUnlocked}/{info.StageCount} · bolsas {held}/{SuperTrainingService.BagSlots} · " +
+                $"registros {info.Records.Count(r => r.HasRecord)}";
             var blocked = HardcoreMode.Blocks(Action, out var status);
             if (blocked) summary += Environment.NewLine + status;
             var options = new List<PadOption>
@@ -81,7 +81,7 @@ public static class SuperTrainingSaveEditor
                 var names = SuperTrainingService.BagNames;
                 var bag = await PickerMenu.ShowAsync(host, "Add a bag", [.. names.Select((n, i) => new PickItem(i, n)).Skip(1)]);
                 if (bag is null) continue;
-                if (!await WriteAsync(viewModel, slot, s => SuperTrainingService.AddBag(s, bag.Id) ? $"{bag.Name} added." : "The bag slots are full."))
+                if (!await WriteAsync(viewModel, slot, s => SuperTrainingService.AddBag(s, bag.Id) ? $"{bag.Name} añadido." : "The bag slots are full."))
                     return false;
             }
             else if (!await WriteAsync(viewModel, slot, s => { SuperTrainingService.RemoveBag(s, picked.Id); return "Bag removed."; }))
@@ -95,17 +95,17 @@ public static class SuperTrainingSaveEditor
         {
             var records = SuperTrainingService.Get(session).Records;
             var picked = await PickerMenu.ShowAsync(host, Records, [.. records.Select(r => new PickItem(r.Index,
-                $"{r.Index + 1:00} · {r.Stage}{(r.Unlocked ? "" : " · locked")}",
+                $"{r.Index + 1:00} · {r.Stage}{(r.Unlocked ? "" : " · bloqueado")}",
                 Detail: r.HasRecord ? $"{Time(r.Time1)} {r.Holder1} · {Time(r.Time2)} {r.Holder2}" : "No record"))]);
             if (picked is null) return true;
             var record = records[picked.Id];
             if (blocked || !record.HasRecord) continue;
             const string clear = "Clear these records";
             var choice = await EditorMenu.ShowAsync(host, record.Stage,
-                $"Best: {Time(record.Time1)} by {record.Holder1}" + Environment.NewLine + $"Second: {Time(record.Time2)} by {record.Holder2}",
+                $"Mejor: {Time(record.Time1)} por {record.Holder1}" + Environment.NewLine + $"Segundo: {Time(record.Time2)} por {record.Holder2}",
                 new PadOption(clear));
             if (choice != clear) continue;
-            if (!await WriteAsync(viewModel, slot, s => { SuperTrainingService.ClearRecord(s, record.Index); return $"{record.Stage}: records cleared."; }))
+            if (!await WriteAsync(viewModel, slot, s => { SuperTrainingService.ClearRecord(s, record.Index); return $"{record.Stage}: registros borrados."; }))
                 return false;
         }
     }

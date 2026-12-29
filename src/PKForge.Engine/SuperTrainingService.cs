@@ -58,7 +58,7 @@ public static class SuperTrainingService
         {
             var h1 = block.GetHolder1(i);
             var h2 = block.GetHolder2(i);
-            return new SuperTrainingRecord(i, i < strings.trainingstage.Length ? strings.trainingstage[i] : $"Regimen {i + 1}",
+            return new SuperTrainingRecord(i, i < strings.trainingstage.Length ? strings.trainingstage[i] : $"Régimen {i + 1}",
                 block.GetIsRegimenUnlocked(i), block.GetTime1(i), h1.Species, SpeciesLabel(h1.Species),
                 block.GetTime2(i), h2.Species, SpeciesLabel(h2.Species));
         }).ToList();
@@ -161,7 +161,7 @@ public static class SuperTrainingService
         if (!CanTrain(pk))
             throw new InvalidOperationException(pk.IsEgg
                 ? "An egg can't have super training medals."
-                : "This Pokémon never visited X, Y, Omega Ruby or Alpha Sapphire, so it can't have super training medals.");
+                : "Este Pokémon nunca visitó X, Y, Rubí Omega o Zafiro Alfa, por lo que no puede tener medallas de súper entrenamiento.");
     }
 
     /// <summary>A Gen 7 transfer wipes the Secret flags; on PK6 "Supremely trained" means every medal.</summary>
@@ -199,7 +199,7 @@ public static class SuperTrainingService
     {
         var names = Strings.Value.trainingbags;
         if (bag == 0) return "—";
-        return bag < names.Length && names[bag].Length != 0 ? names[bag] : $"Bag {bag}";
+        return bag < names.Length && names[bag].Length != 0 ? names[bag] : $"Bolsa {bag}";
     }
 
     private static string SpeciesLabel(ushort species) =>
@@ -209,5 +209,5 @@ public static class SuperTrainingService
         session is SaveEngineSession engine && engine.SaveFile is ISaveBlock6Main main ? main.SuperTrain : null;
 
     private static SuperTrainBlock RequireBlock(ISaveEngineSession session) =>
-        TryGetBlock(session) ?? throw new NotSupportedException("Super Training exists only in X, Y, Omega Ruby and Alpha Sapphire saves.");
+        TryGetBlock(session) ?? throw new NotSupportedException("El súper entrenamiento existe solo en las partidas guardadas X, Y, Omega Ruby y Alpha Sapphire.");
 }

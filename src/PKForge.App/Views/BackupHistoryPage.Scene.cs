@@ -143,7 +143,7 @@ public sealed partial class BackupHistoryPage
         var here = _shelf[_at];
         var name = ChipArt.Fit(Name(here), 340, 24);
         var twin = _shelf.Count(entry => entry.Game == here.Game) > 1;
-        var under = _sort is { Kind: null, Kept: false } ? $"{here.Points.Count} {(here.Points.Count == 1 ? "point" : "points")}" : $"{_sort.Name}: {_rows.Count} of {here.Points.Count}";
+        var under = _sort is { Kind: null, Kept: false } ? $"{here.Points.Count} {(here.Points.Count == 1 ? "punto" : "puntos")}" : $"{_sort.Name}: {_rows.Count} de {here.Points.Count}";
         if (twin && here.Save?.TrainerName is { Length: > 0 } who) under += $" · {who}";
         const float small = 41;
         var wide = 48 + MathF.Max(ChipArt.Measure(name, 24), ChipArt.Measure(under)) + 30;
@@ -293,7 +293,7 @@ public sealed partial class BackupHistoryPage
         if (Here is not { } entry || Point is not { } point) return;
         // A long day goes up with the words before it, so the hour is never cut.
         var whole = ChipArt.Measure(Moment(point), 24) <= end - E(96);
-        a.Text(whole ? "Back to" : $"Back to {(Day(point) == "Yesterday" ? "yesterday" : Day(point))}", E(78), 78, t.Soft);
+        a.Text(whole ? "Back to" : $"Volver a {(Day(point) == "Ayer" ? "ayer" : Day(point))}", E(78), 78, t.Soft);
         a.Text(whole ? Moment(point) : Hour(point), E(96), 96, size: 24, shade: t.Out);
         if (_then.TryGetValue(point.BackupId, out var then))
         {
@@ -310,7 +310,7 @@ public sealed partial class BackupHistoryPage
         var undone = entry.UndoneBy(_rows[_cursor]);
         a.Slab(E(y0) - 4, page.Width + 20, y0, y1, t.Mid);
         a.Slab(E(y0) - 4, page.Width + 20, y0, y0 + 1, t.Lit);
-        a.Text(undone == 0 ? "Go back" : $"Go back, undoes {undone}", E(312) + 8, 312);
+        a.Text(undone == 0 ? "Go back" : $"Volver atrás, deshace {undone}", E(312) + 8, 312);
         a.Hits.Add(new ChipHit("go", 0, E(y0) - 4, page.Width + 20, y0, y1));
     }
 

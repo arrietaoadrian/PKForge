@@ -252,7 +252,7 @@ internal sealed class RechargedYellowEngineSession : ISaveEngineSession
 
         var pocket = RechargedYellowFormat.Pockets.FirstOrDefault(p => string.Equals(p.Name, pouchName, StringComparison.Ordinal));
         if (pocket.Name is null)
-            throw new InvalidOperationException($"No pouch named {pouchName}.");
+            throw new InvalidOperationException($"Ninguna bolsa llamada {pouchName}.");
 
         count = Math.Clamp(count, 0, pocket.MaxCount);
         var sb1 = ReadSb1();
@@ -293,7 +293,7 @@ internal sealed class RechargedYellowEngineSession : ISaveEngineSession
                 && BinaryPrimitives.ReadUInt16LittleEndian(sb1.AsSpan(offset + 6)) != 0;
             if (BinaryPrimitives.ReadUInt32LittleEndian(sb1.AsSpan(offset)) != 0 || joinsStrayBytes)
                 throw new InvalidOperationException(
-                    $"The {pouchName} pouch has bytes after its last item that PKForge cannot place safely.");
+                    $"La bolsa {pouchName} tiene bytes después de su último elemento que PKForge no puede colocar de forma segura.");
             BinaryPrimitives.WriteUInt16LittleEndian(sb1.AsSpan(offset), (ushort)itemId);
             BinaryPrimitives.WriteUInt16LittleEndian(sb1.AsSpan(offset + 2), (ushort)count);
         }

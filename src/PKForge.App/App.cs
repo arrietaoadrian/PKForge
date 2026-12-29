@@ -114,7 +114,7 @@ public sealed class App : Application
         }
         catch (InvalidOperationException error)
         {
-            Services.AppLog.Warn("theme", $"Rebuilding the lower screen: {error.Message}");
+            Services.AppLog.Warn("theme", $"Reconstruyendo la pantalla inferior: {error.Message}");
         }
     }
 
@@ -137,7 +137,7 @@ public sealed class App : Application
         }
         catch (Exception error)
         {
-            Trace($"CreateWindow FAILED: {error}");
+            Trace($"Crear ventana FALLÓ: {error}");
             return new Window(new ContentPage
             {
                 BackgroundColor = Theme.UiTokens.Navy0,
@@ -145,7 +145,7 @@ public sealed class App : Application
                 {
                     Content = new Label
                     {
-                        Text = $"PKForge couldn't start. Restart it. If this keeps happening, send us a picture of this screen.\n\n{error}",
+                        Text = $"PKForge no pudo iniciarse. Reinícialo. Si esto sigue sucediendo, envíanos una foto de esta pantalla.\n\n{error}",
                         TextColor = Colors.White,
                         Margin = new Thickness(20),
                     },

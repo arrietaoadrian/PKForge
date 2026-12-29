@@ -47,6 +47,7 @@ public static class TextFallback
     public static void DrawTextFallback(this SKCanvas canvas, string text, float x, float y, SKTextAlign align, SKFont font, SKPaint paint)
     {
         if (string.IsNullOrEmpty(text)) return;
+        text = Loc.T(text);
         if (Covers(font, text))
         {
             if (!PixelArt.TryDrawCrispText(canvas, text, x, y, align, font, paint))
@@ -73,6 +74,7 @@ public static class TextFallback
     public static float MeasureFallback(this SKFont font, string text, SKPaint? paint = null)
     {
         if (string.IsNullOrEmpty(text)) return 0;
+        text = Loc.T(text);
         if (Covers(font, text)) return font.MeasureText(text, paint);
         var width = 0f;
         foreach (var (run, runFont) in Runs(font, text)) width += runFont.MeasureText(run, paint);

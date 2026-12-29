@@ -35,7 +35,7 @@ public sealed partial class EvolutionService
             case EvolutionType.LevelUpECl5 or EvolutionType.LevelUpECgeq5:
             {
                 var silcoon = WurmpleUtil.GetWurmpleEvoVal(pk.EncryptionConstant) == WurmpleEvolution.Silcoon;
-                way.Birth(silcoon == (m.Method == EvolutionType.LevelUpECl5), $"Born for {SpeciesName((ushort)(silcoon ? Species.Silcoon : Species.Cascoon))}");
+                way.Birth(silcoon == (m.Method == EvolutionType.LevelUpECl5), $"Nacido para {SpeciesName((ushort)(silcoon ? Species.Silcoon : Species.Cascoon))}");
                 break;
             }
             case EvolutionType.LevelUpKnowMoveEC100 or EvolutionType.LevelUpKnowMoveECElse or EvolutionType.LevelUpInBattleEC100 or EvolutionType.LevelUpInBattleECElse:
@@ -43,7 +43,7 @@ public sealed partial class EvolutionService
                 break;
             // PKHeX compares the nature with the form it has, which a Toxel does not have yet.
             case EvolutionType.LevelUpNatureAmped or EvolutionType.LevelUpNatureLowKey:
-                way.Look(EvolutionNeedKind.Nature, ToxtricityUtil.GetAmpLowKeyResult(pk.Nature) == c.Form, ("Another nature", $"It's {Strings.Value.natures[(int)pk.Nature]}"),
+                way.Look(EvolutionNeedKind.Nature, ToxtricityUtil.GetAmpLowKeyResult(pk.Nature) == c.Form, ("Another nature", $"Es {Strings.Value.natures[(int)pk.Nature]}"),
                     ("Nature", "The right one"), EvolutionConditions.WrongBirth, lasting: true);
                 break;
         }
@@ -67,11 +67,11 @@ public sealed partial class EvolutionService
             {
                 var type = TypeFacts.Name(m.Argument);
                 var known = MoveOfType(pk, m.Argument);
-                way.Look(EvolutionNeedKind.Move, known != 0, ($"A {type} move", "It knows none"), ("Knows", MoveName(known)), $"It has to know a {type} move first.");
+                way.Look(EvolutionNeedKind.Move, known != 0, ($"Un movimiento {type}", "It knows none"), ("Knows", MoveName(known)), $"Primero debe conocer un {type} movimiento.");
                 if (pk is IAffection liked && pk.Format < 8)
                 {
                     var affection = pk.CurrentHandler == 0 ? liked.OriginalTrainerAffection : liked.HandlingTrainerAffection;
-                    way.Look(EvolutionNeedKind.Affection, affection >= 50, ("More affection", $"{affection} of 50"), ("Affection", "High enough"), $"Affection is {affection}; it needs 50+ and a level up.");
+                    way.Look(EvolutionNeedKind.Affection, affection >= 50, ("More affection", $"{affection} de 50"), ("Affection", "High enough"), $"El afecto es {affection}; necesita 50+ y un nivel superior.");
                 }
                 else way.Friendship(pk.CurrentFriendship, FriendshipOf(pk));
                 break;
@@ -79,7 +79,7 @@ public sealed partial class EvolutionService
             case EvolutionType.LevelUpBeauty:
             {
                 var beauty = pk is IContestStatsReadOnly contest ? contest.ContestBeauty : 0;
-                way.Look(EvolutionNeedKind.Beauty, beauty >= m.Argument, ("More Beauty", $"{beauty} of {m.Argument}"), ("Beauty", "High enough"), $"Its Beauty is {beauty}; it needs {m.Argument}+ and a level up.");
+                way.Look(EvolutionNeedKind.Beauty, beauty >= m.Argument, ("More Beauty", $"{beauty} de {m.Argument}"), ("Beauty", "High enough"), $"Su Belleza es {beauty}; necesita {m.Argument}+ y subir de nivel.");
                 break;
             }
             // The game compares what they are worth now, wherever it is kept: a boxed one stores none.
@@ -125,7 +125,7 @@ public sealed partial class EvolutionService
         EvolutionType.LevelUpDusk => (EvolutionNeedKind.Time, "at dusk"),
         EvolutionType.UseItemFullMoon => (EvolutionNeedKind.Time, "under a full moon"),
         EvolutionType.LevelUpWeather => (EvolutionNeedKind.Time, "in rain or fog"),
-        EvolutionType.LevelUpWithTeammate => (EvolutionNeedKind.Party, $"with a {SpeciesName(m.Argument)}"),
+        EvolutionType.LevelUpWithTeammate => (EvolutionNeedKind.Party, $"con un {SpeciesName(m.Argument)}"),
         EvolutionType.LevelUpMoveType => (EvolutionNeedKind.Party, "beside a Dark type"),
         EvolutionType.CriticalHitsInBattle => (EvolutionNeedKind.Battle, "3 critical hits"),
         EvolutionType.HitPointsLostInBattle => (EvolutionNeedKind.Battle, "49 HP lost"),
@@ -174,7 +174,7 @@ public sealed partial class EvolutionService
             EvolutionType.LevelUpMale => "males only",
             EvolutionType.LevelUpFemale or EvolutionType.LevelUpFormFemale1 => "females only",
             EvolutionType.LevelUpBeauty => "with high Beauty",
-            EvolutionType.LevelUpAffection50MoveType => $"knowing a {TypeFacts.Name(m.Argument)} move",
+            EvolutionType.LevelUpAffection50MoveType => $"conociendo un {TypeFacts.Name(m.Argument)} movimiento",
             _ => elsewhere,
         });
     }
@@ -191,9 +191,9 @@ public sealed partial class EvolutionService
         if (fit.Length == 0) return null;
         // Legends: Arceus and the games of Gen 9 let it take back a move from its own page.
         if (fit.Any(learned => learned.Level <= pk.CurrentLevel))
-            return pk.Context is EntityContext.Gen8a || pk.Format >= 9 ? $"It can remember {(any ? "one" : MoveName(c.Method.Argument))} from its moves"
-                : $"The Move Reminder can teach it {(any ? "one" : MoveName(c.Method.Argument))}";
+            return pk.Context is EntityContext.Gen8a || pk.Format >= 9 ? $"Puede recordar {(any ? "uno" : MoveName(c.Method.Argument))} de sus movimientos"
+                : $"El Recordador de Movimientos puede enseñarle {(any ? "uno" : MoveName(c.Method.Argument))}";
         var (next, level) = fit.MinBy(learned => learned.Level);
-        return $"It learns {MoveName(next)} at Lv. {level}";
+        return $"Aprende {MoveName(next)} en Lv. {level}";
     }
 }

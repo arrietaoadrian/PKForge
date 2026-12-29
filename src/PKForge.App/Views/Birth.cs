@@ -41,7 +41,7 @@ internal sealed class Birth
     public (string Who, string Told, bool Bad) Says(float tick)
     {
         if (Refused is { } no && tick >= Time.Stop + 3) return no.Said(Name);
-        return (Name, tick < Time.Full ? "is being made." : tick < Time.Home ? "is ready." : $"is in {Where}.", false);
+        return (Name, tick < Time.Full ? "is being made." : tick < Time.Home ? "is ready." : $"está en {Where}.", false);
     }
 
     /// <summary>What is told of a choice at a moment.</summary>

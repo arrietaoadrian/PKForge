@@ -13,13 +13,14 @@ internal sealed class AddGamesPage : TouchOverlay
     /// <param name="Icon">A catalog name, or an asset's.</param>
     /// <param name="Folder">Which folder to choose.</param>
     /// <param name="Note">What else is worth knowing about this one.</param>
-    internal sealed record Emulator(string Name, string Icon, string Folder, string Note = "", string Short = "");
+    /// <param name="Ports">Its games run without an emulator: they have no save states.</param>
+    internal sealed record Emulator(string Name, string Icon, string Folder, string Note = "", string Short = "", bool Ports = false);
 
     private const string Saves = "The one with your saves, not save states";
 
     private static readonly Emulator RetroArch = new("RetroArch", "retroarch", Saves);
     private static readonly Emulator Linkboy = new("Linkboy", "linkboy", Saves);
-    private static readonly Emulator PokeDaisy = new("PokeDaisy", "storage", "The save folder you chose in its setup", "It can be RetroArch's or mGBA's folder, if PokeDaisy shares it. Its saves are .sav or .srm files.");
+    private static readonly Emulator PokeDaisy = new("PokeDaisy", "storage", "The save folder you chose in its setup", "Puede ser la carpeta de RetroArch o mGBA, si PokeDaisy la comparte. Sus archivos guardados son archivos .sav o .srm.");
     private static readonly Emulator Afterplay = new("Afterplay", "file", "The game's own save, not a save state", "After editing, import the save back into Afterplay.");
 
     internal static readonly (string Icon, string Name, Emulator[] Emulators)[] Consoles =
@@ -27,39 +28,43 @@ internal sealed class AddGamesPage : TouchOverlay
         ("platform-gb", "Game Boy / Game Boy Color",
         [
             RetroArch, Linkboy,
-            new("Pizza Boy C (GB/GBC)", "pizzaboy", "The one with your .sav files, not save states", "If you link an exported save, import it back into Pizza Boy after editing.", "Pizza Boy"),
-            new("My OldBoy!", "platform-gb", "MyOldBoy, or the save path set in My OldBoy!", "MyOldBoy is on the internal storage. Saves are .sav files; save states don't work."),
+            new("Pizza Boy C (GB/GBC)", "pizzaboy", "The one with your .sav files, not save states", "Si vincula un archivo exportado, impórtelo nuevamente a Pizza Boy después de editarlo.", "Pizza Boy"),
+            new("My OldBoy!", "platform-gb", "MyOldBoy, or the save path set in My OldBoy!", "MyOldBoy está en el almacenamiento interno. Los archivos guardados son archivos .sav; Guardar estados no funciona."),
             PokeDaisy, Afterplay,
         ]),
         ("platform-gba", "Game Boy Advance",
         [
             RetroArch, Linkboy,
-            new("Pizza Boy A (GBA)", "pizzaboy", "The one with your .sav files, not save states", "If you link an exported save, import it back into Pizza Boy after editing.", "Pizza Boy"),
-            new("My Boy!", "platform-gba", "MyBoy, or the save path set in My Boy!", "MyBoy is on the internal storage. Saves are .sav files; save states (.sgm) don't work."),
+            new("Pizza Boy A (GBA)", "pizzaboy", "The one with your .sav files, not save states", "Si vincula un archivo exportado, impórtelo nuevamente a Pizza Boy después de editarlo.", "Pizza Boy"),
+            new("My Boy!", "platform-gba", "MyBoy, or the save path set in My Boy!", "MyBoy está en el almacenamiento interno. Los archivos guardados son archivos .sav; Los estados guardados (.sgm) no funcionan."),
             PokeDaisy, Afterplay,
         ]),
         ("platform-ds", "Nintendo DS",
         [
-            new("melonDS", "melonds", "The one with your .sav files, not save states", "They're next to your games, unless you set a save folder in melonDS."),
+            new("melonDS", "melonds", "The one with your .sav files, not save states", "Están al lado de tus juegos, a menos que configures una carpeta para guardar en melonDS."),
             new("DraStic", "drastic", "Its backup folder, or the DraStic folder", "Saves are .dsv files; save states don't work."),
             RetroArch, PokeDaisy, Afterplay,
         ]),
         ("platform-gc", "GameCube / Wii",
         [
-            new("Dolphin", "dolphin", "Dolphin's folder: GC and Wii are in it", "GC, Wii, a region or a card folder work too. For a .raw memory card, first export the game as GCI in Dolphin's Memory Card Manager. For a Wii's data.bin, use Import Wii Save first."),
+            new("Dolphin", "dolphin", "Dolphin's folder: GC and Wii are in it", "También funcionan GC, Wii, una región o una carpeta de tarjetas. Para una tarjeta de memoria .raw, primero exporte el juego como GCI en el Administrador de tarjetas de memoria de Dolphin. Para el data.bin de una Wii, utiliza primero Importar Wii Save."),
         ]),
         ("azahar", "Nintendo 3DS",
         [
-            new("Azahar / Lime3DS", "azahar", "The user folder you chose in its setup", "sdmc is in it. sdmc, Nintendo 3DS or a folder above work too.", "Azahar"),
-            new("Citra MMJ", "azahar", "citra-emu", "Open the Citra MMJ entry in the file picker, or Android/data/org.citra.emu/files. On an older Android it is /citra-emu."),
+            new("Azahar / Lime3DS", "azahar", "The user folder you chose in its setup", "sdmc está en él. sdmc, Nintendo 3DS o una carpeta de arriba también funcionan.", "Azahar"),
+            new("Citra MMJ", "azahar", "citra-emu", "Abra la entrada Citra MMJ en el selector de archivos o Android/data/org.citra.emu/files. En un Android antiguo es /citra-emu."),
         ]),
-        ("eden", "Nintendo Switch", [new("Eden", "eden", "Its files root, with its storage in it")]),
+        ("eden", "Nintendo Switch",
+        [
+            new("Eden", "eden", "Its files root, with its storage in it"),
+            new("Peanuts Native", "storage", "The saves folder you set in Peanuts", "No saves folder yet? In Peanuts, open Settings, Library, Add folder, Saves, and pick an empty folder. It copies every game's save there.", "Peanuts", Ports: true),
+        ]),
     ];
 
     /// <summary>Which folder of an emulator to choose, to follow a colon, and what else is worth knowing about it.</summary>
     internal static string FolderOf(string name)
     {
-        var (_, _, folder, note, _) = Consoles.SelectMany(c => c.Emulators).FirstOrDefault(e => e.Name == name) ?? RetroArch;
+        var (_, _, folder, note, _, _) = Consoles.SelectMany(c => c.Emulators).FirstOrDefault(e => e.Name == name) ?? RetroArch;
         if (folder.StartsWith("The ", StringComparison.Ordinal) || folder.StartsWith("Its ", StringComparison.Ordinal))
             folder = char.ToLowerInvariant(folder[0]) + folder[1..];
         return note.Length > 0 ? $"{folder}. {note}" : $"{folder}.";
@@ -163,7 +168,7 @@ internal sealed class AddGamesPage : TouchOverlay
             a.Text(name, At(84), s.V(84), t.Rim, size, shade: t.Shade);
 
             var close = chosen.Short.Length > 0 ? chosen.Short : chosen.Name;
-            (string Word, float Y)[] steps = [("Save in the game", 128), (file ? "Export the save in Afterplay" : $"Close {close}", 170)];
+            (string Word, float Y)[] steps = [("Save in the game", 128), (file ? "Export the save in Afterplay" : $"Cerrar {close}", 170)];
             for (var i = 0; i < steps.Length; i++)
             {
                 var y = steps[i].Y;
@@ -171,7 +176,7 @@ internal sealed class AddGamesPage : TouchOverlay
                 var (word, tall) = TouchArt.Sized(steps[i].Word, s.Width - 10 - At(y) - 34);
                 a.Text(word, At(y) + 34, s.V(y) + 1, t.Rim, tall, shade: t.Shade);
             }
-            var tell = (chosen.Note + (file ? "" : " If Android hides the folder, export the save and use Single save file.") + " After editing, start the game normally: a save state would undo it.").Trim();
+            var tell = chosen.Ports ? chosen.Note : (chosen.Note + (file ? "" : " Si Android oculta la carpeta, exporte el archivo de partida y use el archivo de guardado único.") + " Después de editar, inicia el juego normalmente: un estado guardado lo desharía.").Trim();
             var top = s.V(201);
             var lines = TouchArt.Words(tell, s.Width - 12 - At(201) - 34, 5);
             for (var i = 0; i < lines.Count; i++) a.Text(lines[i], At(201) + 24, top + i * 14, TouchArt.Soft, shade: t.Shade);

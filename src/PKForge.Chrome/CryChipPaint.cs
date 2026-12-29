@@ -10,7 +10,7 @@ namespace PKForge.Chrome;
 /// </summary>
 public static class CryChipPaint
 {
-    public const string Label = "Cry";
+    public static readonly string Label = Loc.T("Cry");
 
     /// <summary>The chip's rectangle from its top-left corner, for a given height and label font.</summary>
     public static SKRect Layout(float left, float top, float height, SKFont font)

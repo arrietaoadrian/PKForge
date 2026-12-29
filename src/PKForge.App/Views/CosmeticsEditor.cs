@@ -28,10 +28,10 @@ public static class CosmeticsEditor
         var options = new List<PadOption>();
         if (c.SupportsSize)
         {
-            options.Add(new PadOption($"Height · {c.HeightScalar}/255", Detail: "0 is the shortest, 255 the tallest."));
-            options.Add(new PadOption($"Weight · {c.WeightScalar}/255", Detail: "0 is the lightest, 255 the heaviest."));
+            options.Add(new PadOption($"Altura · {c.HeightScalar}/255", Detail: "0 is the shortest, 255 the tallest."));
+            options.Add(new PadOption($"Peso · {c.WeightScalar}/255", Detail: "0 is the lightest, 255 the heaviest."));
         }
-        if (c.SupportsScale) options.Add(new PadOption($"Scale · {c.Scale}/255", Detail: "0 is the smallest, 255 the largest."));
+        if (c.SupportsScale) options.Add(new PadOption($"Escala · {c.Scale}/255", Detail: "0 is the smallest, 255 the largest."));
         var choice = await EditorMenu.ShowAsync(host, "Size", null, options.ToArray());
         if (choice is null) return false;
 
@@ -52,13 +52,13 @@ public static class CosmeticsEditor
         var options = new List<PadOption>();
         if (c.SupportsAffection)
         {
-            options.Add(new PadOption($"OT affection · {c.OriginalTrainerAffection}/255"));
-            options.Add(new PadOption($"Handler affection · {c.HandlingTrainerAffection}/255", Detail: "The trainer it was traded to."));
+            options.Add(new PadOption($"Afecto OT · {c.OriginalTrainerAffection}/255"));
+            options.Add(new PadOption($"Afecto del manejador · {c.HandlingTrainerAffection}/255", Detail: "The trainer it was traded to."));
         }
         if (c.SupportsFullnessEnjoyment)
         {
-            options.Add(new PadOption($"Fullness · {c.Fullness}/255"));
-            options.Add(new PadOption($"Enjoyment · {c.Enjoyment}/255"));
+            options.Add(new PadOption($"Plenitud · {c.Fullness}/255"));
+            options.Add(new PadOption($"Disfrute · {c.Enjoyment}/255"));
         }
         var choice = await EditorMenu.ShowAsync(host, "Care", null, options.ToArray());
         if (choice is null) return false;

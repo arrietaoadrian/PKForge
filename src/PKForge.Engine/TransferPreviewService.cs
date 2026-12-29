@@ -100,7 +100,7 @@ public sealed class TransferPreviewService
                     : own
                     ? "It goes back into its own game exactly as it was stored."
                     : crosses
-                    ? "It crosses with everything it has. Only its met place becomes an in-game trade."
+                    ? "Se cruza con todo lo que tiene. Sólo su lugar de encuentro se convierte en un intercambio dentro del juego."
                     : fitted
                     ? adjustments.Count == 0 ? "It arrives with everything it has." : "Everything else arrives as it is."
                     : "PKForge can't tell what changes in this game."],
@@ -150,66 +150,66 @@ public sealed class TransferPreviewService
     {
         var crossGen = before.Format != after.Format;
         if (before.IsEgg && !after.IsEgg)
-            yield return "Egg hatches during the transfer: the target format cannot store eggs from the old game.";
+            yield return "Los huevos eclosionan durante la transferencia: el formato de destino no puede almacenar huevos del juego anterior.";
 
         foreach (var line in DiffMoves(before, after))
             yield return line;
 
         if (before.Ability != after.Ability)
-            yield return $"Ability: {AbilityName(before.Ability)} → {AbilityName(after.Ability)}.";
+            yield return $"Habilidad: {AbilityName(before.Ability)} → {AbilityName(after.Ability)}.";
         if (before.Nature != after.Nature)
-            yield return $"Nature: {NatureName(before.Nature)} → {NatureName(after.Nature)}.";
+            yield return $"Naturaleza: {NatureName(before.Nature)} → {NatureName(after.Nature)}.";
         if (before.Gender != after.Gender)
-            yield return $"Gender: {GenderName(before.Gender)} → {GenderName(after.Gender)}.";
+            yield return $"Género: {GenderName(before.Gender)} → {GenderName(after.Gender)}.";
         if (before.IsShiny != after.IsShiny)
-            yield return $"Shiny state: {(before.IsShiny ? "shiny" : "not shiny")} → {(after.IsShiny ? "shiny" : "not shiny")}.";
+            yield return $"Estado variocolor: {(before.IsShiny ? "variocolor" : "no variocolor")} → {(after.IsShiny ? "variocolor" : "no variocolor")}.";
         if (before.Form != after.Form)
-            yield return $"Form: {before.Form} → {after.Form}.";
+            yield return $"Formulario: {before.Form} → {after.Form}.";
 
         if (before.PID != after.PID)
         {
             yield return before.Format <= 2
-                ? $"PID created: {after.PID:X8} (Gen 1-2 Pokémon have none)."
-                : $"PID regenerated: {before.PID:X8} → {after.PID:X8} (old games track nature/gender/ability in the PID).";
+                ? $"PID creado: {after.PID:X8} (los Pokémon de generación 1-2 no tienen ninguno)."
+                : $"PID regenerado: {before.PID:X8} → {after.PID:X8} (los juegos antiguos rastrean la naturaleza/género/habilidad en el PID).";
         }
         else if (before.EncryptionConstant != after.EncryptionConstant)
         {
-            yield return $"Encryption constant set to {after.EncryptionConstant:X8}.";
+            yield return $"Constante de cifrado establecida en {after.EncryptionConstant:X8}.";
         }
 
         var ivs = DiffIvs(before, after);
         if (ivs.Length > 0)
-            yield return $"IVs rewritten: {string.Join(", ", ivs)}.";
+            yield return $"IV reescritos: {string.Join(", ", ivs)}.";
 
         var beforeBall = BallName(before.Ball, before.Format);
         var afterBall = BallName(after.Ball, after.Format);
         if (!string.Equals(beforeBall, afterBall, StringComparison.Ordinal))
-            yield return $"Ball: {beforeBall} → {afterBall}.";
+            yield return $"Bola: {beforeBall} → {afterBall}.";
         foreach (var line in DiffHeldItem(before, after, crossGen))
             yield return line;
 
         if (!fromHack && ChangedLocation(before, after, egg: false)) // a hack's own places mean nothing here, and the warnings say so
-            yield return $"Met location: {LocationName(before, egg: false)} → {LocationName(after, egg: false)}.";
+            yield return $"Ubicación encontrada: {LocationName(before, egg: false)} → {LocationName(after, egg: false)}.";
         if (ChangedLocation(before, after, egg: true))
-            yield return $"Egg location: {LocationName(before, egg: true)} → {LocationName(after, egg: true)}.";
+            yield return $"Ubicación del huevo: {LocationName(before, egg: true)} → {LocationName(after, egg: true)}.";
         if (before.MetLevel != after.MetLevel)
-            yield return $"Met level: {before.MetLevel} → {after.MetLevel}.";
+            yield return $"Nivel alcanzado: {before.MetLevel} → {after.MetLevel}.";
         if (!Nullable.Equals(before.MetDate, after.MetDate))
-            yield return $"Met date: {DateName(before.MetDate)} → {DateName(after.MetDate)}.";
+            yield return $"Fecha de cumplimiento: {DateName(before.MetDate)} → {DateName(after.MetDate)}.";
         if (before.Version != after.Version)
-            yield return $"Origin game: {GameInfo.GetVersionName(before.Version)} → {GameInfo.GetVersionName(after.Version)}.";
+            yield return $"Juego de origen: {GameInfo.GetVersionName(before.Version)} → {GameInfo.GetVersionName(after.Version)}.";
 
         if (!string.Equals(before.Nickname, after.Nickname, StringComparison.Ordinal))
-            yield return $"Nickname: '{before.Nickname}' → '{after.Nickname}'.";
+            yield return $"Apodo: '{before.Nickname}' → '{after.Nickname}'.";
         else if (before.IsNicknamed != after.IsNicknamed)
-            yield return $"Nickname flag: {(before.IsNicknamed ? "nicknamed" : "species name")} → {(after.IsNicknamed ? "nicknamed" : "species name")}.";
+            yield return $"Bandera de apodo: {(before.IsNicknamed ? "con apodo" : "nombre de especie")} → {(after.IsNicknamed ? "con apodo" : "nombre de especie")}.";
 
         if (!string.Equals(before.OriginalTrainerName, after.OriginalTrainerName, StringComparison.Ordinal))
-            yield return $"Original trainer: '{before.OriginalTrainerName}' → '{after.OriginalTrainerName}'.";
+            yield return $"Entrenador original: '{before.OriginalTrainerName}' → '{after.OriginalTrainerName}'.";
         if (before.OriginalTrainerGender != after.OriginalTrainerGender)
-            yield return $"Original trainer gender: {GenderName(before.OriginalTrainerGender)} → {GenderName(after.OriginalTrainerGender)}.";
+            yield return $"Género del entrenador original: {GenderName(before.OriginalTrainerGender)} → {GenderName(after.OriginalTrainerGender)}.";
         if (before.TID16 != after.TID16 || before.SID16 != after.SID16)
-            yield return $"Original trainer ID: {Ids(before)} → {Ids(after)}.";
+            yield return $"ID de entrenador original: {Ids(before)} → {Ids(after)}.";
 
         foreach (var line in DiffRibbons(before, after))
             yield return line;
@@ -225,11 +225,11 @@ public sealed class TransferPreviewService
         for (var i = 0; i < Math.Max(gone.Count, come.Count); i++)
         {
             if (i >= come.Count)
-                yield return $"Moves: {MoveName(gone[i])} will be lost (the target format cannot hold it).";
+                yield return $"Movimientos: {MoveName(gone[i])} se perderá (el formato de destino no puede contenerlo).";
             else if (i >= gone.Count)
-                yield return $"Moves: slot {Array.IndexOf(a, come[i]) + 1} gains {MoveName(come[i])}.";
+                yield return $"Movimientos: el espacio {Array.IndexOf(a, come[i]) + 1} gana {MoveName(come[i])}.";
             else
-                yield return $"Moves: {MoveName(gone[i])} → {MoveName(come[i])}.";
+                yield return $"Movimientos: {MoveName(gone[i])} → {MoveName(come[i])}.";
         }
     }
 
@@ -249,11 +249,11 @@ public sealed class TransferPreviewService
         if (before.HeldItem != after.HeldItem)
         {
             if (after.HeldItem == 0)
-                yield return $"Held item lost: {ItemName(before)}.";
+                yield return $"Objeto retenido perdido: {ItemName(before)}.";
             else if (before.HeldItem == 0)
-                yield return $"Held item gained: {ItemName(after)}.";
+                yield return $"Objeto retenido obtenido: {ItemName(after)}.";
             else
-                yield return $"Held item: {ItemName(before)} → {ItemName(after)}.";
+                yield return $"Elemento retenido: {ItemName(before)} → {ItemName(after)}.";
         }
         else if (before.HeldItem != 0 && crossGen)
         {
@@ -262,7 +262,7 @@ public sealed class TransferPreviewService
             var oldName = ItemName(before);
             var newName = ItemName(after);
             if (!string.Equals(oldName, newName, StringComparison.Ordinal))
-                yield return $"Held item reinterpreted: {oldName} → {newName} (the index now points into the target game's item table).";
+                yield return $"Elemento retenido reinterpretado: {oldName} → {newName} (el índice ahora apunta a la tabla de elementos del juego objetivo).";
         }
     }
 
@@ -271,13 +271,13 @@ public sealed class TransferPreviewService
         var b = RibbonsOf(before);
         var a = RibbonsOf(after);
         var lost = b.Where(r => !a.TryGetValue(r.Key, out var count) || count < r.Value)
-            .Select(r => a.TryGetValue(r.Key, out var count) ? $"{r.Key} (count {r.Value}→{count})" : r.Key).ToList();
+            .Select(r => a.TryGetValue(r.Key, out var count) ? $"{r.Key} (cuenta {r.Value}→{count})" : r.Key).ToList();
         var gained = a.Where(r => !b.TryGetValue(r.Key, out var count) || count > r.Value)
-            .Select(r => b.TryGetValue(r.Key, out var count) ? $"{r.Key} (count {count}→{r.Value})" : r.Key).ToList();
+            .Select(r => b.TryGetValue(r.Key, out var count) ? $"{r.Key} (cuenta {count}→{r.Value})" : r.Key).ToList();
         if (lost.Count > 0)
-            yield return $"Ribbons lost: {string.Join(", ", lost)}.";
+            yield return $"Cintas perdidas: {string.Join(", ", lost)}.";
         if (gained.Count > 0)
-            yield return $"Ribbons gained: {string.Join(", ", gained)}.";
+            yield return $"Cintas ganadas: {string.Join(", ", gained)}.";
     }
 
     /// <summary>Ribbon name → count (boolean ribbons count 1).</summary>

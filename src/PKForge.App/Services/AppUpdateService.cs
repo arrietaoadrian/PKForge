@@ -66,8 +66,8 @@ public sealed class AppUpdateService
             AppUpdateRules.IsNewerVersion(AppInfo.Current.VersionString, update.Version),
             update,
             AppUpdateRules.IsNewerVersion(AppInfo.Current.VersionString, update.Version)
-                ? $"Version {update.Version} is available."
-                : $"PKForge {AppInfo.Current.VersionString} is up to date.");
+                ? $"La versión {update.Version} está disponible."
+                : $"PKForge {AppInfo.Current.VersionString} está actualizado.");
     }
 
     /// <summary>What went wrong goes to the log; the player reads what to do.</summary>
@@ -123,9 +123,9 @@ public sealed class AppUpdateService
             }
 
             if (received < 1024 * 1024)
-                throw NotDownloaded($"The downloaded update is not a complete APK: {received} bytes.");
+                throw NotDownloaded($"La actualización descargada no es un APK completo: {received} bytes.");
             if (total > 0 && received != total)
-                throw NotDownloaded($"The update stopped at {received} of {total} bytes.");
+                throw NotDownloaded($"La actualización se detuvo en {received} de {total} bytes.");
         }
 
         File.Move(temporary, destination, overwrite: true);
@@ -159,7 +159,7 @@ public sealed class AppUpdateService
         }
         catch (Java.Lang.Exception error)
         {
-            AppLog.Warn("update", $"The install permission settings did not open: {error.Message}");
+            AppLog.Warn("update", $"La configuración de permisos de instalación no se abrió: {error.Message}");
             return false;
         }
     }
@@ -182,7 +182,7 @@ public sealed class AppUpdateService
             parameters.SetRequireUserAction((int)(askUser
                 ? Android.Content.PM.PackageInstallUserAction.Required
                 : Android.Content.PM.PackageInstallUserAction.NotRequired));
-        AppLog.Info("update", $"Creating install session for {context.PackageName}");
+        AppLog.Info("update", $"Creando sesión de instalación para {context.PackageName}");
         var sessionId = installer.CreateSession(parameters);
         using var session = installer.OpenSession(sessionId);
         using (var input = File.OpenRead(apkPath))
@@ -210,7 +210,7 @@ public sealed class AppUpdateService
             flags);
         var sender = pending?.IntentSender ?? throw new InvalidOperationException("Android did not create the update callback.");
         session.Commit(sender);
-        AppLog.Info("update", $"Committed install session {sessionId} (prompt: {askUser})");
+        AppLog.Info("update", $"Sesión de instalación confirmada {sessionId} (mensaje: {askUser})");
     }
 
     private static bool IsXiaomi() =>
@@ -261,14 +261,14 @@ public sealed class UpdateInstallReceiver : Android.Content.BroadcastReceiver
             try { context.StartActivity(userAction); }
             catch (Java.Lang.Exception error)
             {
-                AppLog.Warn("update", $"Android's install prompt did not open: {error.Message}");
+                AppLog.Warn("update", $"El mensaje de instalación de Android no se abrió: {error.Message}");
                 MainThread.BeginInvokeOnMainThread(() => Failed?.Invoke("Android could not show its install prompt"));
             }
             return;
         }
         AppLog.Info("update", status == (int)Android.Content.PM.PackageInstallStatus.Success
             ? "Update install confirmed."
-            : $"Update install status {status}: {message}");
+            : $"Estado de instalación de actualización {status}: {message}");
         if (status == (int)Android.Content.PM.PackageInstallStatus.Success) return;
 
         var apk = intent?.GetStringExtra(ExtraApkPath);
@@ -288,10 +288,10 @@ public sealed class UpdateInstallReceiver : Android.Content.BroadcastReceiver
             }
             catch (Exception error) when (error is Java.Lang.Exception or IOException or InvalidOperationException)
             {
-                AppLog.Warn("update", $"Android's install prompt did not start: {error.Message}");
+                AppLog.Warn("update", $"El mensaje de instalación de Android no se inició: {error.Message}");
                 message = Domain.ErrorText.Plain(error);
             }
-            Failed?.Invoke(message ?? $"Android stopped the installation (status {status}).");
+            Failed?.Invoke(message ?? $"Android detuvo la instalación (estado {status}).");
         });
     }
 }

@@ -26,7 +26,7 @@ public static class HomeWidgetPaint
 
     private static string Num(long value) => EggWidget.Num(value);
 
-    private static string Steps(long value) => value == 1 ? "1 step" : $"{Num(value)} steps";
+    private static string Steps(long value) => value == 1 ? "1 step" : $"{Num(value)} pasos";
 
     /// <summary>The scene height each widget is drawn at before it is enlarged, by size.</summary>
     private static int Target(HomeWidgetKind kind, HomeWidgetSizeHint size) => (kind, size) switch
@@ -198,10 +198,10 @@ public static class HomeWidgetPaint
             var facts = new List<(string, SKColor)>
             {
                 (v.Walking ? $"{v.Name} · {v.CourseName}" : "Nobody on a walk", PanelText),
-                ($"Today {Steps(v.TodaySteps)}", PanelText),
+                ($"Hoy {Steps(v.TodaySteps)}", PanelText),
             };
-            if (v.Walking) facts.Add(($"This walk {Steps(v.WalkSteps)}", PanelText));
-            facts.Add(($"{Num(v.Watts)} watts", PanelText));
+            if (v.Walking) facts.Add(($"Este paseo {Steps(v.WalkSteps)}", PanelText));
+            facts.Add(($"{Num(v.Watts)} vatios", PanelText));
             // Why steps do not count comes right under the name, so even the four-line panel shows it.
             if (v.StepProblem is { } problem) facts.Insert(1, ("! " + problem, Alert));
             if (showBang) facts.Add((v.CanRadar ? "! Poké Radar ready" : "! Dowsing ready", Alert));
@@ -217,7 +217,7 @@ public static class HomeWidgetPaint
                     Device(c, p, shell, lcd, lx, ly);
                     Panel(c, p, 0, h - strip, w, strip);
                     Rect(c, p, Ink, 0, h - 1, w, 1);
-                    words.Add(v.StepProblem ?? (v.Walking ? $"{Num(big)} {(bigToday ? "today" : "steps")}" : "No walk"), 3, h - 3.5f,
+                    words.Add(v.StepProblem ?? (v.Walking ? $"{Num(big)} {(bigToday ? "hoy" : "pasos")}" : "No walk"), 3, h - 3.5f,
                         v.StepProblem is null ? PanelText : Alert, w * 0.62f);
                     words.Add($"{Num(v.Watts)}W", w - 3, h - 3.5f, PanelText, w * 0.35f, right: true);
                     if (showBang) Bang(c, p, lx + WalkerLcd.Width - 8, Math.Max(1, ly - 13), frame);
@@ -368,6 +368,7 @@ public static class HomeWidgetPaint
     /// <summary>Breaks a sentence into lines of about <paramref name="chars"/> characters.</summary>
     private static List<string> Wrap(string text, int chars)
     {
+        text = Loc.T(text);
         chars = Math.Max(6, chars);
         var lines = new List<string>();
         var line = "";

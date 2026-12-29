@@ -57,12 +57,12 @@ public static class KeyItemEventsEditor
         {
             $"{status.ItemName} → {status.Destination}",
             status.NeedsItem
-                ? $"Item in bag: {YesNo(status.HasItem)} · Event flags: {YesNo(status.EventArmed)}"
-                : $"Event flags: {YesNo(status.EventArmed)} · the {status.ItemName} is handed over in game",
+                ? $"Objeto en bolsa: {YesNo(status.HasItem)} · Banderas de eventos: {YesNo(status.EventArmed)}"
+                : $"Banderas de evento: {YesNo(status.EventArmed)} · el {status.ItemName} ​​se entrega en el juego",
             StateDetail(status.State),
         };
         if (status.Prerequisite is { } prerequisite)
-            lines.Add($"Note: {prerequisite}");
+            lines.Add($"Nota: {prerequisite}");
 
         var enable = status.State is KeyItemEventState.Enabled ? null : "Enable event";
         var disable = status.HasItem || status.EventArmed ? "Disable event" : null;
@@ -86,9 +86,9 @@ public static class KeyItemEventsEditor
         var confirmed = await PadMenu.ConfirmAsync(host, enabling ? "Enable event?" : "Disable event?",
             (enabling, status.NeedsItem) switch
             {
-                (true, true) => $"Adds the {status.ItemName} and sets the event flags.",
+                (true, true) => $"Agrega el {status.ItemName} y establece las banderas del evento.",
                 (true, false) => "Sets the event flags.",
-                (false, true) => $"Removes the {status.ItemName} and clears the event flags.",
+                (false, true) => $"Elimina el {status.ItemName} y borra los indicadores de eventos.",
                 (false, false) => "Clears the event flags.",
             },
             enabling ? "Enable" : "Disable");
@@ -114,8 +114,8 @@ public static class KeyItemEventsEditor
     internal static string StateDetail(KeyItemEventState state) => state switch
     {
         KeyItemEventState.Enabled => "Ready: the event will trigger in game.",
-        KeyItemEventState.Partial => "Incomplete: item and flags disagree, so the game ignores it. Enable to fix.",
-        KeyItemEventState.Used => "Already used in game: the ticket was shown to the sailor, or the GS Ball was received.",
+        KeyItemEventState.Partial => "Incompleto: el elemento y las banderas no están de acuerdo, por lo que el juego lo ignora. Habilitar para arreglar.",
+        KeyItemEventState.Used => "Ya se usó en el juego: se mostró el boleto al marinero o se recibió el GS Ball.",
         KeyItemEventState.Completed => "The event Pokémon was already caught or defeated.",
         _ => "Not enabled.",
     };

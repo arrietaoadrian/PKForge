@@ -37,7 +37,7 @@ public static class AppDataTransfer
                 case Java.Lang.Integer number: values.Add(new(key, "int", number.IntValue().ToString(CultureInfo.InvariantCulture))); break;
                 case Java.Lang.Long number: values.Add(new(key, "long", number.LongValue().ToString(CultureInfo.InvariantCulture))); break;
                 case Java.Lang.Float number: values.Add(new(key, "float", number.FloatValue().ToString("R", CultureInfo.InvariantCulture))); break;
-                default: AppLog.Warn("transfer", $"Preference {key} has a type an archive does not carry; left out"); break;
+                default: AppLog.Warn("transfer", $"La preferencia {key} tiene un tipo que un archivo no incluye; dejado fuera"); break;
             }
         }
         return [.. values.OrderBy(v => v.Key, StringComparer.Ordinal)];

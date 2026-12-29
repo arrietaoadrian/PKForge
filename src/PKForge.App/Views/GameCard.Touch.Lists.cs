@@ -154,7 +154,7 @@ internal sealed partial class GameCard
             var side = i == now ? "Now" : "";
             if (side.Length > 0) b.A.Text(side, end, y, on ? T.Ink : T.Best, align: SKTextAlign.Right, shade: on ? SaveDial.Under : T.Shade);
             var (word, size) = TouchArt.Sized(NameOf(choice), end - left - 50 - (side.Length > 0 ? 34 : 0));
-            var small = WitnessOf(choice) is { } witness ? witness.Count == 1 ? "1 Pokémon met here" : $"{witness.Count} Pokémon met here" : Foreword(choice) ?? "";
+            var small = WitnessOf(choice) is { } witness ? witness.Count == 1 ? "1 Pokémon met here" : $"{witness.Count} Pokémon se conocieron aquí" : Foreword(choice) ?? "";
             b.A.Text(word, left + 50, small.Length > 0 ? y - 8 : y - 1, on ? T.Ink : T.ColdInk, size, shade: on ? SaveDial.Under : T.Shade);
             b.A.Text(small, left + 50, y + 11, on ? T.Ink : TouchArt.Soft);
         }, OpenChoice);
@@ -183,7 +183,7 @@ internal sealed partial class GameCard
             if (based) b.A.Rect(p.Card - 70, 44, p.Width + 2, foot, Dim.WithAlpha(150));
         });
         var y0 = 48 + (foot - 48) * .4f;
-        if (based) Words(b.A, label is null || IsClosed(choice) ? NameOf(choice) : $"Built on {Plain(label)}", middle, y0, p.Width - p.Card - 40, 24, SKColors.White);
+        if (based) Words(b.A, label is null || IsClosed(choice) ? NameOf(choice) : $"Construido sobre {Plain(label)}", middle, y0, p.Width - p.Card - 40, 24, SKColors.White);
         else if (CardPictures.Logo(CardGame.Of(choice.ArtLabel), 190, (int)MathF.Min(110, foot - 70), Arrived, out var plain) is { } logo) logo.Middle(b.A, middle, y0 + 6);
         else if (plain) Words(b.A, NameOf(choice), middle, y0, p.Width - p.Card - 40, 24, SKColors.White);
         if (witness is not null)

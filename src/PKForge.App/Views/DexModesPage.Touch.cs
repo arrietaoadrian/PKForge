@@ -19,7 +19,7 @@ public sealed partial class DexModesPage
         if (_mode == Mode.National) tools.Add(new("Games", "px_game", () => Press(PadButton.Start)));
         else if (_mode == Mode.Boxes) tools.Add(new("Arrange the Bank", "boxes", () => Press(PadButton.Start), _layout.Count == 0 ? TouchLook.Off : TouchLook.Cold));
         var said = scene.Tabs.ElementAtOrDefault(scene.Tab)?.Word.Replace(" / ", " of ") ?? "";
-        if (_mode == Mode.National) return new DexTouch(tools, null) { Count = said.Length == 0 ? "" : Found is null ? $"{said} caught" : said };
+        if (_mode == Mode.National) return new DexTouch(tools, null) { Count = said.Length == 0 ? "" : Found is null ? $"{said} atrapado" : said };
         if (_mode == Mode.Boxes) said = "";
         var touch = new DexTouch(tools, _origin is null ? null : (_shiny ? "" : said, _shiny ? said : "", _shiny, Shine));
         return _mode != Mode.Boxes ? touch : touch with

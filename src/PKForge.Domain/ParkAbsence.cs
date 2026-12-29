@@ -59,8 +59,8 @@ public static class ParkAbsence
             var text = storm ? "a storm rolled over the park." : "it rained.";
             var runner = fire.Count > 0 ? Pick(fire) : null;
             var dancer = water.Count > 0 ? Pick(water) : null;
-            if (runner is not null) text += $" {runner.Name} ran for the cabin and would not come out.";
-            if (dancer is not null) text += $" {dancer.Name} danced in the puddles the whole time.";
+            if (runner is not null) text += $" {runner.Name} corrió hacia la cabaña y no quiso salir.";
+            if (dancer is not null) text += $" {dancer.Name} bailó en los charcos todo el tiempo.";
             Add(wet.AddHours(2), text, 3, cast: [runner, dancer], mark: ParkNewsMark.Rain);
         }
 
@@ -71,8 +71,8 @@ public static class ParkAbsence
             var owls = residents.Where(r => r.Has(ParkQuirk.Nocturnal) || ParkLife.IsTroll(r)).ToList();
             var owl = owls.Count > 0 ? Pick(owls) : null;
             Add(night, owl is not null
-                ? $"everyone went to bed, except {owl.Name}, who spent the night keeping the others awake."
-                : "the park went to sleep. A few snored. Nobody will admit to it.", 2, cast: [owl], mark: ParkNewsMark.Night);
+                ? $"todos se fueron a la cama, excepto {owl.Name}, que pasó la noche manteniendo despiertos a los demás."
+                : "el parque se fue a dormir. Algunos roncaron. Nadie lo admitirá.", 2, cast: [owl], mark: ParkNewsMark.Night);
         }
 
         // Needs that ran low.
@@ -80,11 +80,11 @@ public static class ParkAbsence
         {
             if (!now.TryGetValue(resident.Id, out var care) || !before.TryGetValue(resident.Id, out var was)) continue;
             if (care.Hunger < 40 && was.Hunger >= 40)
-                Add(Somewhen(), $"{resident.Name} got hungry and went looking for berries. It has its eye on your bag now.", 2, cast: [resident]);
+                Add(Somewhen(), $"{resident.Name} tuvo hambre y fue a buscar bayas. Ahora tiene el ojo puesto en tu bolso.", 2, cast: [resident]);
             else if (care.Fun < 25)
-                Add(back.AddHours(-1), $"{resident.Name} ran out of things to do and has been sighing loudly ever since.", 2, cast: [resident]);
+                Add(back.AddHours(-1), $"{resident.Name} se quedó sin cosas que hacer y desde entonces ha estado suspirando ruidosamente.", 2, cast: [resident]);
             if (away.TotalHours >= 48 && was.Bond >= 40)
-                Add(Somewhen(), $"{resident.Name} kept looking down the path you always come by. It missed you.", 4, cast: [resident]);
+                Add(Somewhen(), $"{resident.Name} siguió mirando por el camino por el que siempre pasas. Te extrañó.", 4, cast: [resident]);
         }
 
         // Pairs by species.
@@ -97,17 +97,17 @@ public static class ParkAbsence
             switch (ParkLore.Feeling(a.Species, b.Species, Stable(a.Id + b.Id)))
             {
                 case ParkPairKind.Love when i < j:
-                    Add(at, $"{a.Name} and {b.Name} spent the afternoon side by side by the lake.", 3,
-                        new ParkMoment(ParkSocialEventKind.Bond, a.Id, b.Id, $"{a.Name} and {b.Name} spent the afternoon side by side by the lake."), [a, b]);
+                    Add(at, $"{a.Name} y {b.Name} pasaron la tarde juntos junto al lago.", 3,
+                        new ParkMoment(ParkSocialEventKind.Bond, a.Id, b.Id, $"{a.Name} y {b.Name} pasaron la tarde juntos junto al lago."), [a, b]);
                     break;
                 case ParkPairKind.Rivals when i < j:
                     var winner = random.Next(2) == 0 ? a : b;
                     var loser = winner == a ? b : a;
-                    Add(at, $"{a.Name} and {b.Name} fought again. {winner.Name} won, and {loser.Name} has been sulking since.", 3,
-                        new ParkMoment(ParkSocialEventKind.Conflict, a.Id, b.Id, $"{a.Name} and {b.Name} fought again. {winner.Name} won."), [a, b]);
+                    Add(at, $"{a.Name} y {b.Name} pelearon de nuevo. {winner.Name} ganó y {loser.Name} ha estado de mal humor desde entonces.", 3,
+                        new ParkMoment(ParkSocialEventKind.Conflict, a.Id, b.Id, $"{a.Name} y {b.Name} pelearon de nuevo. {winner.Name} ganó."), [a, b]);
                     break;
                 case ParkPairKind.Fears:
-                    Add(at, $"{a.Name} spent hours hiding from {b.Name} behind the statue.", 2, cast: [a, b]);
+                    Add(at, $"{a.Name} pasó horas escondiéndose de {b.Name} detrás de la estatua.", 2, cast: [a, b]);
                     break;
             }
         }
@@ -120,11 +120,11 @@ public static class ParkAbsence
             var victim = Pick(residents.Where(r => r != troll).ToList());
             var deed = random.Next(3) switch
             {
-                0 => $"{troll.Name} stole {victim.Name}'s berry and ate it in front of it.",
-                1 => $"{troll.Name} woke {victim.Name} up three times just to see its face.",
-                _ => $"{troll.Name} hid {victim.Name}'s favorite spot under a pile of leaves."
+                0 => $"{troll.Name} robó la baya de {victim.Name} y se la comió delante de ella.",
+                1 => $"{troll.Name} se despertó {victim.Name} tres veces sólo para ver su cara.",
+                _ => $"{troll.Name} escondió el lugar favorito de {victim.Name} debajo de un montón de hojas."
             };
-            Add(Somewhen(), deed + $" {victim.Name} has not forgiven it.", 3,
+            Add(Somewhen(), deed + $" {victim.Name} no lo ha perdonado.", 3,
                 new ParkMoment(ParkSocialEventKind.Conflict, victim.Id, troll.Id, deed), [troll, victim]);
         }
 
@@ -132,11 +132,11 @@ public static class ParkAbsence
         foreach (var resident in residents)
         {
             if (resident.Has(ParkQuirk.Lullaby) && residents.Count > 1)
-                Add(Somewhen(), $"{resident.Name} sang its song. Everyone fell asleep before the end, and {resident.Name} was furious.", 2, cast: [resident]);
+                Add(Somewhen(), $"{resident.Name} cantó su canción. Todos se quedaron dormidos antes del final y {resident.Name} estaba furioso.", 2, cast: [resident]);
             if (resident.Has(ParkQuirk.CoinFinder))
-                Add(Somewhen(), $"{resident.Name} dug up a shiny coin and buried it again somewhere secret.", 1, cast: [resident]);
+                Add(Somewhen(), $"{resident.Name} desenterró una moneda variocolor y la enterró nuevamente en algún lugar secreto.", 1, cast: [resident]);
             if (resident.Has(ParkQuirk.MoonDancer) && away.TotalHours >= 8)
-                Add(back.Date.AddHours(-2), $"{resident.Name} danced by the statue under the moon.", 1, cast: [resident], mark: ParkNewsMark.Night);
+                Add(back.Date.AddHours(-2), $"{resident.Name} bailó junto a la estatua bajo la luna.", 1, cast: [resident], mark: ParkNewsMark.Night);
         }
 
         // News of a Pokémon let go into the Wilds.
@@ -150,7 +150,7 @@ public static class ParkAbsence
         if (away.TotalHours >= 3 && random.Next(3) > 0)
         {
             var wild = Pick(Wild);
-            Add(Somewhen(), $"a wild {wild.Name} wandered in, looked around, and left again.", 1, visitor: new ParkNewsFace(wild.Species));
+            Add(Somewhen(), $"Un {wild.Name} salvaje entró, miró a su alrededor y se fue de nuevo.", 1, visitor: new ParkNewsFace(wild.Species));
         }
 
         return stories.OrderByDescending(s => s.Weight + random.NextDouble()).Take(5)
@@ -172,10 +172,10 @@ public static class ParkAbsence
         return day switch
         {
             0 when part == "night" => "Last night",
-            0 => $"This {part}",
+            0 => $"Este {part}",
             1 when part == "evening" => "Last night",
-            1 => part == "night" ? "The night before last" : $"Yesterday {part}",
-            _ => $"{day} days ago"
+            1 => part == "night" ? "The night before last" : $"Ayer {part}",
+            _ => $"Hace {day} días"
         };
     }
 }

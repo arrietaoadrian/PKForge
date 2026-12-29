@@ -42,7 +42,7 @@ public sealed partial class PokeparkPage
         if (_window is { } left && left != window) { left.Closed(); _scene.Guise = null; }
         _window = mode == ParkMode.Window ? window : null;
         (_mode, _modeAt, _keysAt, _lastInput) = (mode, Clock, Clock, Clock);
-        (_sel, _over, _pressed) = (0, -1, -1);
+        (_sel, _over, _pressed) = (_window?.Opens ?? 0, -1, -1);
     }
 
     private long Clock => _clock.ElapsedMilliseconds;
@@ -207,9 +207,9 @@ public sealed partial class PokeparkPage
         var taste = NatureFacts.FlavorNames[Math.Clamp(flavor, 0, 4)].ToLowerInvariant();
         var (line, emotion) = reply.Line is { } own ? (own, reply.Emotion) : reply.Taste switch
         {
-            > 0 => ($"{mon.Name} gobbles the {berry} Berry and does a little happy dance. {char.ToUpperInvariant(taste[0])}{taste[1..]} things are its favorite!", "Joyous"),
-            < 0 => ($"{mon.Name} takes one bite of the {berry} Berry and makes a face. It stays polite about it, but {taste} flavors are not for it.", "Sigh"),
-            _ => ($"{mon.Name} munches the {berry} Berry happily, down to the last crumb.", "Happy")
+            > 0 => ($"{mon.Name} devora la {berry} baya y hace un pequeño baile feliz. ¡{char.ToUpperInvariant(taste[0])}{taste[1..]} cosas son sus favoritas!", "Joyous"),
+            < 0 => ($"{mon.Name} le da un mordisco a la {berry} baya y hace una mueca. Es cortés al respecto, pero {taste} sabores no son para eso.", "Sigh"),
+            _ => ($"{mon.Name} mastica felizmente la {berry} baya, hasta la última migaja.", "Happy")
         };
         Speak(mon.Id, line, emotion);
         SaveCare();
@@ -358,7 +358,7 @@ public sealed partial class PokeparkPage
             case ParkMode.Explore:
                 switch (button)
                 {
-                    case PadButton.A: if (Subject() is { } who && _scene.Life[who] is not null) Open(who); else Speak(null, _scene.Residents.Count == 0 && _thumbs ? "The park is empty. Invite a Pokémon." : _scene.Residents.Count == 0 ? "In a box or the Bank, press X on a Pokémon and send it to the Poképark. Or press + here and invite one." : "Nobody is here.", "Normal"); break;
+                    case PadButton.A: if (Subject() is { } who && _scene.Life[who] is not null) Open(who); else Speak(null, _scene.Residents.Count == 0 && _thumbs ? "The park is empty. Invite a Pokémon." : _scene.Residents.Count == 0 ? "En una caja o en el Banco, presiona X en un Pokémon y envíalo al Poképark. O presione + aquí e invite a uno." : "Nobody is here.", "Normal"); break;
                     case PadButton.B: _ = Navigation.PopAsync(); break;
                     case PadButton.L or PadButton.R: FlyToPlace(button == PadButton.R ? 1 : -1); break;
                     case PadButton.Left or PadButton.Right: StepAim(button == PadButton.Right ? 1 : -1); break;
@@ -411,8 +411,8 @@ public sealed partial class PokeparkPage
         switch (way)
         {
             case 0:
-                Speak(id, "Leave up to four Pokémon with Blissey. Those from Sun and Moon or earlier gain EXP every hour. Two that can breed may leave an egg. " +
-                    "With Send to saves on, the EXP goes to the real Pokémon when you pick it up, unless you changed it since, and the egg goes to your Bank.", "Normal");
+                Speak(id, "Deja hasta cuatro Pokémon con Blissey. Los del Sol y la Luna o anteriores ganan EXP cada hora. Dos que pueden reproducirse pueden dejar un huevo. " +
+                    "Con Enviar a guardado activado, la EXP va al Pokémon real cuando lo recoges, a menos que lo hayas cambiado desde entonces, y el huevo va a tu banco.", "Normal");
                 break;
             case 1: Go(ParkMode.Window, new YardWindow(this, 0)); break;
             case 2:
@@ -542,6 +542,11 @@ public sealed partial class PokeparkPage
         if (_goalShown is { } goal && now - goal.At > 3200) _goalShown = null;
         StepPlaying(now);
         _window?.Step(now);
+        if (_rankDue is { } due && _mode == ParkMode.Explore && !_menuOpen && !_asleep && _words is null && _lesson is null)
+        {
+            _rankDue = null;
+            Go(ParkMode.Window, new RankWindow(this, due.From, due.To));
+        }
         // Something happens out of sight and nobody is at the pad: the camera goes and looks.
         if (_mode == ParkMode.Explore && NoteLive && !_menuOpen && !_asleep && _touches.Count == 0 && _words is null && _lesson is null
             && now - _lastInput > 4500 && now - _notes[0].At > (_notes[0].Big ? BandStays : 0) + 2600 && _aim != _notes[0].What.ActorId)
@@ -589,14 +594,14 @@ public sealed partial class PokeparkPage
             var room = width - left - right;
             _edge = left;
             var map = _thumbs && _mode == ParkMode.Map && !bare;
-            if (map) _scene.Pass(width, height, now);
+            if (map || !bare && _window?.Covers == true) _scene.Pass(width, height, now);
             else _scene.Draw(canvas, width, height, now);
             canvas.Save();
             canvas.Translate(left, 0);
             try
             {
                 if (map) PaintMap(canvas, room, height, right, now);
-                if (!_menuOpen) _window?.Backdrop(canvas, room, height);
+                if (!_menuOpen && !_asleep) _window?.Backdrop(canvas, room, height);
                 if (_thumbs) { PaintThumbs(canvas, room, height, now); CarryOnPlates(canvas, left, room, right); return; }
                 _pen.Begin(canvas, room, height, now);
                 try { if (_asleep) DrawAsleep(); else if (!_menuOpen) DrawHud(); }
@@ -678,6 +683,8 @@ public sealed partial class PokeparkPage
 
     private void DrawTells()
     {
+        // A photo has the whole screen while it develops.
+        if (_window is PrintWindow) { if (_goalShown is { } waiting) _goalShown = waiting with { At = _pen.Now }; return; }
         if (_thumbs && (_window is not null || _mode is ParkMode.Park or ParkMode.Map or ParkMode.About)) { ThumbTells(); return; }
         var y = _pen.H - (_thumbs ? 44 : 68);
         if (_goalShown is { } g)
@@ -833,7 +840,7 @@ public sealed partial class PokeparkPage
         var words = _words is { } said && said.Id == id;
         Rose(r, items, "rose", wild || keeper ? 122 : 104, call: _mode == ParkMode.Rose && !wild && !keeper && a.Care.Get(Needs[Lowest(a)]) < 60 && _pressed < 0 ? Lowest(a) : -1, shut: _ => words || _mode == ParkMode.Games);
         if (_mode == ParkMode.Games) { DrawGames(a, r); return; }
-        if (!words) RoseName(a, r, Math.Min(1, Age / 160f), wild ? $"Wild · Lv. {target?.Level}" : keeper ? "Daycare" : a.Mood, !wild && !keeper);
+        if (!words) RoseName(a, r, Math.Min(1, Age / 160f), wild ? $"Salvaje · Nv. {target?.Level}" : keeper ? "Daycare" : a.Mood, !wild && !keeper);
         if (wild && !words && target is not null)
         {
             for (var i = 0; i < ParkCatch.Tries; i++) _pen.Glyph(ParkGlyph.Paw, r.X + r.Wide + 16 + i * 18, r.Y + r.High + 15, 2, i < target.TriesLeft ? 1 : 0.35f);
@@ -863,7 +870,34 @@ public sealed partial class PokeparkPage
     // ── Words, gauges rising, things thrown ────────────────────────────────
 
     private SKImage? Portrait(string? id, string emotion) =>
-        id is not null && LookOf(id) is { } look && _walking.GetPortrait(look.Species, look.Form, look.Shiny, emotion) is { } face ? SpriteImages.Of(face) : null;
+        id is not null && LookOf(id) is { } look ? Portrait(look.Species, look.Form, look.Shiny, emotion) : null;
+
+    /// <summary>Its portrait; while there is none, the picture it has in the boxes, in a portrait's square.</summary>
+    private SKImage? Portrait(int species, int form, bool shiny, string emotion)
+    {
+        if (_walking.GetPortrait(species, form, shiny, emotion) is { } face) return SpriteImages.Of(face);
+        if (_sprites.GetSprite(species, form, shiny) is not { } still) { _sprites.Warm(species, form, shiny, AssetsLoaded); return null; }
+        return SpriteImages.Of(_faces.GetValue(still, Squared));
+    }
+
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SKBitmap, SKBitmap> _faces = [];
+
+    private SKBitmap Squared(SKBitmap still)
+    {
+        const int side = 40;
+        var (picture, drawn) = _scene.Standing(still);
+        var k = Math.Min(1, side / Math.Max(drawn.Width, drawn.Height));
+        var (wide, high) = (MathF.Round(drawn.Width * k), MathF.Round(drawn.Height * k));
+        var square = new SKBitmap(new SKImageInfo(side, side, SKColorType.Rgba8888, SKAlphaType.Premul));
+        using var canvas = new SKCanvas(square);
+        canvas.Clear(SKColors.Transparent);
+        using var image = SKImage.FromBitmap(picture);
+        canvas.DrawImage(image, drawn, SKRect.Create(MathF.Floor((side - wide) / 2), MathF.Floor((side - high) / 2), wide, high),
+            k < 1 ? new SKSamplingOptions(SKCubicResampler.Mitchell) : SKSamplingOptions.Default);
+        canvas.Flush();
+        square.SetImmutable();
+        return square;
+    }
 
     private static readonly SKColor Paper = SKColors.White, PaperInk = new(14, 24, 64), PaperSoft = new(40, 74, 152);
 

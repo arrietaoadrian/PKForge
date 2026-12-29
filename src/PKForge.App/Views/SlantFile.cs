@@ -118,7 +118,7 @@ internal sealed class SlantFile(ISpriteService sprites)
     private static void Info(TouchArt b, SlantPage h, BankMonCard.Shown shown, MonSummary s, float top)
     {
         var t = DialTone.Current;
-        List<(string, string)> facts = [("Box", $"{shown.Entry.Box + 1:00}, row {shown.Entry.Slot / 6 + 1}")];
+        List<(string, string)> facts = [("Box", $"{shown.Entry.Box + 1:00}, fila {shown.Entry.Slot / 6 + 1}")];
         void Add(string name, string? value) { if (!string.IsNullOrEmpty(value)) facts.Add((name, value)); }
         var id = s.Met?.Ids.TidText ?? (s.TrainerId is { } tid ? $"{tid:00000}" : "");
         Add("Trainer", id.Length > 0 && s.OriginalTrainer.Length > 0 ? $"{s.OriginalTrainer}, {id}" : s.OriginalTrainer);
@@ -156,7 +156,7 @@ internal sealed class SlantFile(ISpriteService sprites)
             var room = h.Width - 198 - (x + 82);
             b.A.Rect(x + 82, y - 3, x + 82 + room, y + 3, t.Page);
             b.A.Rect(x + 82, y - 3, x + 82 + MathF.Round(room * s.Stats[i] / most), y + 3, way > 0 ? t.Best : t.GlossTop);
-            if (known) b.A.Text($"{(s.ClassicTraining ? "DV" : "IV")} {s.IVs[i]}  {(s.ClassicTraining ? "Exp" : "EV")} {s.EVs[i]}", h.Width - 190, y, TouchArt.Soft);
+            if (known) b.A.Text($"{(s.ClassicTraining ? "DV" : "IV")} {s.IVs[i]}  {(s.ClassicTraining ? "Exp." : "EV")} {s.EVs[i]}", h.Width - 190, y, TouchArt.Soft);
         }
     }
 

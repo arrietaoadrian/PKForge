@@ -547,13 +547,13 @@ internal sealed partial class TuneWheel
         var count = (int)MathF.Round(fan.Count);
         var (text, label) = page switch
         {
-            TunePage.Level => (count.ToString(), _now.Level == _entry.Level ? "Level" : $"was {_entry.Level}"),
+            TunePage.Level => (count.ToString(), _now.Level == _entry.Level ? "Level" : $"era {_entry.Level}"),
             TunePage.Nature => (NatureName(_nature), ""),
             _ when !_limits.ValuesKnown => ("?", IvOrTraining(page)),
-            TunePage.IVs => (Many(count), $"of {Many(_limits.Whole(TunePart.IVs, Seen))}"),
+            TunePage.IVs => (Many(count), $"de {Many(_limits.Whole(TunePart.IVs, Seen))}"),
             _ when _limits.TrainingTotal is not null => count < 0 ? ((-count).ToString(), "too many") : (count.ToString(), "EVs left"),
             _ when _limits.Kind == TrainingKind.StatExp => (Many(count), "Stat Exp in all"),
-            _ => (Many(count), $"of {Many(_limits.Whole(TunePart.Training, Seen))}"),
+            _ => (Many(count), $"de {Many(_limits.Whole(TunePart.Training, Seen))}"),
         };
         var over = page == TunePage.Training && count < 0;
         var live = level && Why is null;
@@ -638,7 +638,7 @@ internal sealed partial class TuneWheel
             if (_bench is not { } bench)
             {
                 if (page is not (TunePage.Training or TunePage.IVs) || !_limits.ValuesKnown) return;
-                Row(art, LastRow + foot, NameOf(page), "", $"{Many(seen.Of(part)[stat])} of {Many(_limits.Most(part, stat, seen))}", true, false);
+                Row(art, LastRow + foot, NameOf(page), "", $"{Many(seen.Of(part)[stat])} de {Many(_limits.Most(part, stat, seen))}", true, false);
                 Title(art, LastRow - RowStep + foot, StatName(stat), InkOf(stat));
                 return;
             }

@@ -11,9 +11,9 @@ public static class CryMenu
 {
     public static string Describe(CryService cries) => !cries.Enabled ? "Off" : cries.Style switch
     {
-        CryStyle.Latest => "Latest",
-        CryStyle.Legacy => "Legacy",
-        _ => "By game",
+        CryStyle.Latest => "Recientes",
+        CryStyle.Legacy => "Clásicos",
+        _ => "Por juego",
     };
 
     public static async Task ShowAsync(Grid host, Action<string> status)
@@ -30,17 +30,17 @@ public static class CryMenu
             var legacyTotal = PokemonCries.All(true).Count();
             PadOption[] options =
             [
-                new(cries.Enabled ? "Cries: ON" : "Cries: OFF", IconPath: "music"),
-                new($"Which cries: {StyleName(cries.Style)}", IconPath: "generation", Detail: StyleDetail(cries.Style)),
-                new($"Volume: {cries.Volume}%", IconPath: "music"),
+                new(cries.Enabled ? "Gritos: ACTIVADOS" : "Gritos: DESACTIVADOS", IconPath: "music"),
+                new($"Que llora: {StyleName(cries.Style)}", IconPath: "generation", Detail: StyleDetail(cries.Style)),
+                new($"Volumen: {cries.Volume}%", IconPath: "music"),
                 new(cries.WhileBrowsing ? "While browsing: ON" : "While browsing: OFF", IconPath: "pokedex",
                     Detail: "When the cursor rests on a Pokémon."),
                 new("Hear a cry", IconPath: "play", Detail: "A random Pokémon."),
-                new($"Download all latest cries ({PokemonCries.SizeHint(false)})", IconPath: "download",
-                    Detail: latest >= latestTotal ? "All on this device." : $"{latest} of {latestTotal} on this device."),
-                new($"Download all legacy cries ({PokemonCries.SizeHint(true)})", IconPath: "download",
-                    Detail: legacy >= legacyTotal ? "All on this device." : $"{legacy} of {legacyTotal} on this device."),
-                new(size > 0 ? $"Delete downloaded cries ({Megabytes(size)})" : "-", IconPath: "delete",
+                new($"Descargar todos los últimos gritos ({PokemonCries.SizeHint(false)})", IconPath: "download",
+                    Detail: latest >= latestTotal ? "All on this device." : $"{latest} de {latestTotal} en este dispositivo."),
+                new($"Descargar todos los gritos heredados ({PokemonCries.SizeHint(true)})", IconPath: "download",
+                    Detail: legacy >= legacyTotal ? "All on this device." : $"{legacy} de {legacyTotal} en este dispositivo."),
+                new(size > 0 ? $"Eliminar gritos descargados ({Megabytes(size)})" : "-", IconPath: "delete",
                     Detail: null),
             ];
             var choice = await PadMenu.ShowAtAsync(host, "Pokémon cries",
@@ -64,7 +64,7 @@ public static class CryMenu
                     cries.WhileBrowsing = !cries.WhileBrowsing;
                     break;
                 case "Hear a cry":
-                    if (!cries.Enabled) { status("Cries are off."); break; }
+                    if (!cries.Enabled) { status("Los gritos están desactivados."); break; }
                     cries.Play(Random.Shared.Next(1, PokemonCries.LatestSpecies + 1), 0, 0);
                     break;
                 case var c when c.StartsWith("Download all ", StringComparison.Ordinal):
@@ -85,12 +85,12 @@ public static class CryMenu
             PadOption Whole(bool legacy)
             {
                 var (here, all) = (CryService.CountCached(legacy), PokemonCries.All(legacy).Count());
-                return new($"Download all {(legacy ? "legacy" : "latest")} cries ({PokemonCries.SizeHint(legacy)})", IconPath: "download",
-                    Detail: here >= all ? "All on this device." : $"{here} of {all} on this device.");
+                return new($"Descargar todos los {(legacy ? "heredado" : "más reciente")} gritos ({PokemonCries.SizeHint(legacy)})", IconPath: "download",
+                    Detail: here >= all ? "All on this device." : $"{here} de {all} en este dispositivo.");
             }
             var size = CryService.CacheSize();
             List<PadOption> options = [Whole(false), Whole(true)];
-            if (size > 0) options.Add(new($"Delete downloaded cries ({Megabytes(size)})", IconPath: "delete"));
+            if (size > 0) options.Add(new($"Eliminar gritos descargados ({Megabytes(size)})", IconPath: "delete"));
             var choice = await PadMenu.ShowAsync(host, "Cry downloads", "Each cry downloads the first time you hear it.", [.. options]);
             if (choice is null) return;
             if (choice.StartsWith("Download all ", StringComparison.Ordinal)) await DownloadAllAsync(host, cries, choice.Contains("legacy", StringComparison.Ordinal), status);
@@ -107,16 +107,16 @@ public static class CryMenu
 
     private static string StyleName(CryStyle style) => style switch
     {
-        CryStyle.Latest => "Latest",
-        CryStyle.Legacy => "Legacy",
-        _ => "By game",
+        CryStyle.Latest => "Recientes",
+        CryStyle.Legacy => "Clásicos",
+        _ => "Por juego",
     };
 
     private static string StyleDetail(CryStyle style) => style switch
     {
-        CryStyle.Latest => "X and Y onward.",
-        CryStyle.Legacy => "Generations 1 to 5.",
-        _ => "Legacy in Generation 1 to 5 saves, latest elsewhere.",
+        CryStyle.Latest => "Desde X e Y.",
+        CryStyle.Legacy => "Generaciones 1 a 5.",
+        _ => "Clásicos en partidas de generación 1 a 5 y recientes en el resto.",
     };
 
     private static async Task PickStyleAsync(Grid host, CryService cries)
@@ -150,7 +150,7 @@ public static class CryMenu
         try
         {
             var missing = await cries.DownloadAllAsync(legacy, new Progress<(int Done, int Total)>(p => overlay.Report(p.Done, p.Total)), overlay.Cancellation.Token);
-            status(missing == 0 ? $"Every {(legacy ? "legacy" : "latest")} cry is on this device." : $"{missing} cries couldn't be downloaded: try again later.");
+            status(missing == 0 ? $"Cada {(legacy ? "heredado" : "más reciente")} llanto está en este dispositivo." : $"No se pudieron descargar {missing} gritos: inténtalo de nuevo más tarde.");
         }
         catch (OperationCanceledException)
         {

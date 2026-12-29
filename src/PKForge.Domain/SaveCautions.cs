@@ -10,7 +10,7 @@ public static class SaveCautions
     public static string? Of(DetectedSave save, string emulatorName, DateTimeOffset now, DateTimeOffset? ownWrite = null)
     {
         ArgumentNullException.ThrowIfNull(save);
-        if (save.RequiresExtraCare) return $"Close {emulatorName} first";
+        if (save.RequiresExtraCare) return $"Cerrar {emulatorName} primero";
         if (save.LastModified is not { } modified || now - modified >= Fresh) return null;
         // File systems round their times: a write is recognised within a few seconds.
         return ownWrite is { } own && modified <= own + TimeSpan.FromSeconds(5) ? null : "Close the game first";

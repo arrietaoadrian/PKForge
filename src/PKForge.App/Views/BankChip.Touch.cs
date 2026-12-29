@@ -147,7 +147,7 @@ internal sealed partial class BankChip
         a.Layer("halls", (here, pokemon, items, open is null, aimed), b =>
         {
             var d = b.A;
-            d.Text("Bank", 62, 20, D.Rim, 24, shade: D.Shade);
+            d.Text("Banco", 62, 20, D.Rim, 24, shade: D.Shade);
             for (var i = 0; i < Sections.Length; i++)
             {
                 var shape = Hall(l, i);

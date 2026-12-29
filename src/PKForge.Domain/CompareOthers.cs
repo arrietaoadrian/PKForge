@@ -49,19 +49,19 @@ public static class CompareOthers
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(nameOf);
-        if (plan.Staying is [var (one, only)]) return $"{nameOf(one)} stays, {only}";
+        if (plan.Staying is [var (one, only)]) return $"{nameOf(one)} se queda, {only}";
         var why = plan.Staying.Select(s => s.Why).Distinct().ToList();
-        return why.Count switch { 0 => "", 1 => $"{plan.Staying.Count} stay, {Many(why[0])}", _ => $"{plan.Staying.Count} stay" };
+        return why.Count switch { 0 => "", 1 => $"{plan.Staying.Count} quédate, {Many(why[0])}", _ => $"{plan.Staying.Count} quedarse" };
     }
 
     /// <summary>What to say when it is done: "Released 3 Pokémon. 1 stayed, it's locked."</summary>
     public static string Told(int released, OthersPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        var gone = released == 0 ? "Nothing was released." : $"Released {released} Pokémon.";
+        var gone = released == 0 ? "Nothing was released." : $"Liberaste {released} Pokémon.";
         if (plan.Staying.Count == 0) return gone;
         var why = plan.Staying.Select(s => s.Why).Distinct().ToList();
-        return $"{gone} {plan.Staying.Count} stayed{(why.Count == 1 ? $", {(plan.Staying.Count == 1 ? why[0] : Many(why[0]))}" : "")}.";
+        return $"{gone} {plan.Staying.Count} se quedó{(why.Count == 1 ? $", {(plan.Staying.Count == 1 ? why[0] : Many(why[0]))}" : "")}.";
     }
 
     // "it's locked", "its box is locked", "it has changed", "your party needs it", said of several.

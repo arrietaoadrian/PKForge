@@ -40,7 +40,7 @@ internal static class CfruTraveler
         var national = hack.SpeciesToNational(mon.Species);
         if (national <= 0 || national > (int)Species.MAX_COUNT - 1)
         {
-            refusal = $"{hack.SpeciesName(mon.Species)} exists only in {hack.Name}.";
+            refusal = $"{hack.SpeciesName(mon.Species)} existe sólo en {hack.Name}.";
             return null;
         }
 
@@ -80,7 +80,7 @@ internal static class CfruTraveler
         {
             var item = hack.ItemToNational(mon.HeldItem);
             if (item > 0 && item <= pk.MaxItemID) pk.HeldItem = item;
-            else notes.Add($"Held item {hack.ItemName(mon.HeldItem)} exists only in {hack.Name} and is removed.");
+            else notes.Add($"El elemento retenido {hack.ItemName(mon.HeldItem)} existe solo en {hack.Name} y se elimina.");
         }
 
         var (ivs, evs) = (mon.IVs, mon.EVs); // app order: HP, Atk, Def, SpA, SpD, Spe
@@ -113,7 +113,7 @@ internal static class CfruTraveler
         if (female || hack.IsBase(mon.Species)) return 0;
         var (form, traits) = CfruForms.Of(hack, mon.Species);
         if (form != 0 && traits == default && !FormInfo.IsBattleOnlyForm((ushort)national, (byte)form, Latest.Generation)) return form;
-        notes.Add($"Its {hack.Name} form ({hack.SpeciesName(mon.Species)}) cannot leave that game: it becomes a regular {name}.");
+        notes.Add($"Su forma {hack.Name} ({hack.SpeciesName(mon.Species)}) no puede abandonar ese juego: se convierte en un {name} normal.");
         return 0;
     }
 
@@ -129,7 +129,7 @@ internal static class CfruTraveler
             var national = hack.MoveToNational(stored[i]);
             if (national <= 0 || national > pk.MaxMoveID)
             {
-                notes.Add($"{hack.MoveName(stored[i])} exists only in {hack.Name} and is forgotten.");
+                notes.Add($"{hack.MoveName(stored[i])} existe solo en {hack.Name} y se olvida.");
                 continue;
             }
             moves[count] = (ushort)national;

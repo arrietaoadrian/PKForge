@@ -41,8 +41,8 @@ public sealed partial class ParkLife
         snorlax.NextMischief = Now + random.Next(20, 45) * 60_000L;
         var where = PassName(pass);
         Add(snorlax, new Label("Looking for a comfy spot", "Sleepy"), new GoTo(new(pass.X, pass.Y)),
-            new Label($"Fast asleep in {where}", "Sleepy"), new Act(ParkPose.Lie, 1500, pass.Facing, ParkEmote.Ellipsis), new LieAcross(true), new Tally($"bridge:{snorlax.Resident.Id}"),
-            new Spotlight($"{snorlax.Resident.Name} fell asleep across {(pass.Y > 600 ? "the bridge" : "the shrine's stairs")}! Talk to it to play the Poké Flute", 3, 150_000, "The Sleeping Giant"),
+            new Label($"Dormido profundamente en {where}", "Sleepy"), new Act(ParkPose.Lie, 1500, pass.Facing, ParkEmote.Ellipsis), new LieAcross(true), new Tally($"bridge:{snorlax.Resident.Id}"),
+            new Spotlight($"¡{snorlax.Resident.Name} se quedó dormido sobre {(pass.Y > 600 ? "el puente" : "las escaleras del santuario")}! Habla con él para tocar la Poké Flauta.", 3, 150_000, "The Sleeping Giant", Scene: "sleeping-giant"),
             new Act(ParkPose.Sleep, random.Next(150_000, 300_000), pass.Facing, ParkEmote.Sleep), new LieAcross(false),
             new Act(ParkPose.Wake, 1400), new Act(ParkPose.DeepBreath, 1800), new Label("Ambling off, still yawning", "Sleepy"));
         if (FreePoint(snorlax.Navigator, random, snorlax, land: true) is { } away) Add(snorlax, new GoTo(away, .7f));
@@ -81,9 +81,9 @@ public sealed partial class ParkLife
                     if (sleepers.Length >= 2)
                     {
                         _bellyTold[told.SnorlaxId] = Today;
-                        Highlight(bed, $"{Names(sleepers)} {(sleepers.Length == 1 ? "is" : "are")} asleep on {bed.Resident.Name}!", 2, 120_000);
+                        Highlight(bed, $"¡{Names(sleepers)} {(sleepers.Length == 1 ? "es" : "son")} dormido el {bed.Resident.Name}!", 2, 120_000, scene: "best-bed");
                         _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, sleepers[0].Resident.Id, told.SnorlaxId,
-                            $"{Names(sleepers)} fell asleep on and around {bed.Resident.Name}. {bed.Resident.Name} did not notice."));
+                            $"{Names(sleepers)} se quedó dormido sobre {bed.Resident.Name} y sus alrededores. {bed.Resident.Name} no se dio cuenta."));
                     }
                 }
                 return true;
@@ -115,8 +115,8 @@ public sealed partial class ParkLife
         {
             actor.WaitingSince = now;
             actor.Say(ParkEmote.Question, now);
-            if (actor.Activity != $"Waiting for {them} to move") { actor.Caption = $"Waiting for {them} to move"; actor.CaptionSince = Now; }
-            actor.Activity = $"Waiting for {them} to move"; actor.ActivityMood = "Confused";
+            if (actor.Activity != $"Esperando a que {them} se mueva") { actor.Caption = $"Esperando a que {them} se mueva"; actor.CaptionSince = Now; }
+            actor.Activity = $"Esperando a que {them} se mueva"; actor.ActivityMood = "Confused";
             return true;
         }
         var waited = now - actor.WaitingSince;
@@ -126,7 +126,7 @@ public sealed partial class ParkLife
         {
             blocker.QueueTold = true;
             _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, blocker.Resident.Id, "",
-                $"{them} fell asleep right across {(blocker.Y > 600 ? "the bridge" : "the shrine's stairs")}. A queue formed behind it."));
+                $"{them} se quedó dormido justo enfrente de {(blocker.Y > 600 ? "el puente" : "las escaleras del santuario")}. Detrás de él se formó una cola."));
         }
         // The bold try to shift it. It does not shift.
         if (waited > PushAfter && blocker.PushedBy is null &&
@@ -135,17 +135,17 @@ public sealed partial class ParkLife
             blocker.PushedBy = actor.Resident.Id;
             actor.WaitingSince = 0;
             ClearPlan(actor);
-            Add(actor, new Label($"Pushing {them} with all its might", "Determined"), new Face(blocker.Resident.Id),
+            Add(actor, new Label($"Empujando a {them} con todas sus fuerzas", "Determined"), new Face(blocker.Resident.Id),
                 new Act(ParkPose.Pull, 2500, Emote: ParkEmote.Sweat), new Spark(ParkEffectKind.Dirt), new Act(ParkPose.Pull, 1500, Emote: ParkEmote.Sweat),
-                new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Ellipsis), new Label($"Gave up on moving {them}", "Grumpy"),
-                new Journal($"{actor.Resident.Name} pushed {them} with all its might. {them} did not move, or wake up.", blocker.Resident.Id, ParkSocialEventKind.Rest));
+                new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Ellipsis), new Label($"Renunció a mudarse {them}", "Grumpy"),
+                new Journal($"{actor.Resident.Name} empujó a {them} con todas sus fuerzas. {them} no se movió ni despertó.", blocker.Resident.Id, ParkSocialEventKind.Rest));
             return true;
         }
         if (waited > WaitLimit)
         {
             actor.WaitingSince = 0;
             ClearPlan(actor);
-            Add(actor, new Label($"Gave up waiting for {them}", "Grumpy"), new Act(ParkPose.Idle, 1200, Emote: ParkEmote.Anger));
+            Add(actor, new Label($"Dejé de esperar a {them}", "Grumpy"), new Act(ParkPose.Idle, 1200, Emote: ParkEmote.Anger));
             return true;
         }
         return true;
@@ -169,10 +169,10 @@ public sealed partial class ParkLife
             if (singer is null || Beside(singer, blocker) is not { } spot) continue;
             blocker.SongSent = true;
             Interrupt(singer);
-            Add(singer, new Label($"Going to wake {blocker.Resident.Name} with a song", "Determined"), new GoTo(spot, 1.2f), new Face(blocker.Resident.Id),
-                new Label($"Singing {blocker.Resident.Name} awake", "Joyful"), new Act(ParkPose.Sing, 3500, Emote: ParkEmote.Note, Prop: ParkProp.Notes),
+            Add(singer, new Label($"Voy a despertar a {blocker.Resident.Name} con una canción", "Determined"), new GoTo(spot, 1.2f), new Face(blocker.Resident.Id),
+                new Label($"Cantando {blocker.Resident.Name} despierto", "Joyful"), new Act(ParkPose.Sing, 3500, Emote: ParkEmote.Note, Prop: ParkProp.Notes),
                 new WakeBlocker(blocker.Resident.Id), new Act(ParkPose.Hop, 1200, Emote: ParkEmote.Sparkle),
-                new Journal($"{singer.Resident.Name} sang until {blocker.Resident.Name} woke up and rolled out of the way. Everyone stuck behind it cheered.",
+                new Journal($"{singer.Resident.Name} cantó hasta que {blocker.Resident.Name} se despertó y se apartó del camino. Todos los que estaban detrás aplaudieron.",
                     blocker.Resident.Id, ParkSocialEventKind.Help));
         }
         // Whoever slept on top of a Snorlax that got up tumbles off.
@@ -199,7 +199,7 @@ public sealed partial class ParkLife
         {
             // Snorlax is still on its way to bed: the little one waits up a little for it (or not).
             if (snorlaxes.Length == 0 || actor.Random.Next(3) == 0) return false;
-            Add(actor, new Label($"Waiting for {snorlaxes[0].Resident.Name} to settle down", "Sleepy"),
+            Add(actor, new Label($"Esperando a que {snorlaxes[0].Resident.Name} se calme", "Sleepy"),
                 new Act(ParkPose.Sit, actor.Random.Next(6000, 12_000), Emote: ParkEmote.Sleep));
             return true;
         }
@@ -215,10 +215,10 @@ public sealed partial class ParkLife
                 _actors.Values.Any(o => o != actor && o != bed && (Distance(o.X, o.Y, at.X, at.Y) < 7 || o.Destination is { } d && Distance(d.X, d.Y, at.X, at.Y) < 7)))
                 continue;
             var onTop = lift > 0;
-            Add(actor, new Label(onTop ? $"Climbing onto {name}'s belly" : $"Snuggling up to {name}", "Sleepy"), new GoTo(at, .9f),
+            Add(actor, new Label(onTop ? $"Subiéndose al vientre de {name}" : $"Acurrucándonos hasta {name}", "Sleepy"), new GoTo(at, .9f),
                 new Face(bed.Resident.Id));
             if (onTop) Add(actor, new Perch(bed.Resident.Id, lift));
-            Add(actor, new Act(ParkPose.Lie, 1200), new Label(onTop ? $"Fast asleep on {name}'s belly" : $"Fast asleep against {name}", "Sleepy"),
+            Add(actor, new Act(ParkPose.Lie, 1200), new Label(onTop ? $"Dormido profundamente sobre el vientre de {name}" : $"Dormido profundamente contra {name}", "Sleepy"),
                 new BellyTold(bed.Resident.Id), new Act(ParkPose.Sleep, actor.Random.Next(90_000, 200_000), Emote: ParkEmote.Sleep), new Perch(null, 0),
                 new Act(ParkPose.Wake, 1200));
             return true;

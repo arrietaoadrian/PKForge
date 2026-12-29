@@ -269,7 +269,7 @@ internal sealed partial class GameCard
         try { _model.Put(_save, kind, picture.Png); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn("gameart", $"Could not keep an image: {error.Message}");
+            AppLog.Warn("gameart", $"No se pudo conservar una imagen: {error.Message}");
             await PadMenu.ShowAsync(Host, "Not saved", "Try again.", "OK");
             return;
         }
@@ -280,7 +280,7 @@ internal sealed partial class GameCard
     private async Task OwnAgainAsync(GameArtKind kind)
     {
         var what = kind switch { GameArtKind.Cartridge => "cover", GameArtKind.Logo => "logo", _ => "banner" };
-        if (!await PadMenu.ConfirmAsync(Host, $"The game's own {what}?", "Your picture is removed.", "Remove it")) return;
+        if (!await PadMenu.ConfirmAsync(Host, $"¿El {what} propio del juego?", "Your picture is removed.", "Remove it")) return;
         _model.Restore(_save, kind);
         SeeOwn();
         Follow();

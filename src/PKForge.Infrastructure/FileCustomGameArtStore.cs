@@ -21,7 +21,7 @@ public sealed class FileCustomGameArtStore(string directory) : ICustomGameArtSto
 
     public void Put(string key, GameArtKind kind, byte[] png)
     {
-        if (!CustomGameArt.IsValidKey(key)) throw new ArgumentException($"\"{key}\" is not a game art key.", nameof(key));
+        if (!CustomGameArt.IsValidKey(key)) throw new ArgumentException($"\"{key}\" no es una clave de arte del juego.", nameof(key));
         ArgumentNullException.ThrowIfNull(png);
         if (!CustomGameArt.LooksLikePng(png)) throw new InvalidDataException("Game art is stored as PNG only.");
         AtomicFile.Write(System.IO.Path.Combine(directory, CustomGameArt.FileName(key, kind)), png);

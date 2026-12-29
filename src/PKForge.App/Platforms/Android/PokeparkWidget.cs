@@ -58,7 +58,7 @@ public static class PokeparkWidgetPublisher
         }
         catch (Exception ex)
         {
-            Android.Util.Log.Warn("Poképark", $"Widget refresh failed: {ex.Message}");
+            Android.Util.Log.Warn("Poképark", $"Error al actualizar el widget: {ex.Message}");
         }
     }
 
@@ -131,7 +131,7 @@ public static class PokeparkWidgetPublisher
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            Android.Util.Log.Warn("Poképark", $"Living sheet for {mon.Name} failed: {ex.Message}");
+            Android.Util.Log.Warn("Poképark", $"Hoja viva para {mon.Name} fallida: {ex.Message}");
             return null;
         }
     }
@@ -188,7 +188,7 @@ public static class PokeparkWidgetPublisher
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
             {
-                Android.Util.Log.Warn("Poképark", $"Widget snapshot unreadable: {ex.Message}");
+                Android.Util.Log.Warn("Poképark", $"Instantánea del widget ilegible: {ex.Message}");
                 return null;
             }
         }
@@ -286,12 +286,12 @@ public sealed class PokeparkWidgetProvider : AppWidgetProvider
                 catch (Exception ex)
                 {
                     // A launcher's binder/reconstruction failure must never crash the main app.
-                    Android.Util.Log.Warn("Poképark", $"Widget update failed: {ex}");
+                    Android.Util.Log.Warn("Poképark", $"Error al actualizar el widget: {ex}");
                     HomeWidgets.Fallback(context, manager, id, "pokepark");
                 }
             }
         }
-        catch (Exception ex) { Android.Util.Log.Warn("Poképark", $"Widget update failed: {ex.Message}"); }
+        catch (Exception ex) { Android.Util.Log.Warn("Poképark", $"Error al actualizar el widget: {ex.Message}"); }
         finally
         {
             foreach (var bitmap in sprites.Values) bitmap?.Dispose();

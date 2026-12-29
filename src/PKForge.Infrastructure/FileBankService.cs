@@ -436,7 +436,7 @@ public sealed class FileBankService : IBankService
             EnsureWritable();
             remap.Validate(_boxCount);
             if (_entries.FirstOrDefault(e => remap.Map(e.Box) is null) is { } stranded)
-                throw new InvalidOperationException($"Box {stranded.Box + 1} is not empty.");
+                throw new InvalidOperationException($"El cuadro {stranded.Box + 1} no está vacío.");
             // A locked box can change position (it moves whole) but cannot be deleted.
             if (_locked.FirstOrDefault(box => remap.Map(box) is null, -1) is var gone and >= 0)
                 throw new InvalidOperationException(BankBoxLocks.Refusal(gone));
@@ -576,7 +576,7 @@ public sealed class FileBankService : IBankService
     private void EnsureWritable()
     {
         if (_indexUnreadable)
-            throw new InvalidOperationException("The Bank's list couldn't be read, so the Bank is read-only to protect it. Share the logs from Settings.");
+            throw new InvalidOperationException("La lista del Banco no se pudo leer, por lo que el Banco es de solo lectura para protegerla. Comparta los registros desde Configuración.");
     }
 
     private void SaveIndex()

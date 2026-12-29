@@ -402,7 +402,7 @@ internal sealed partial class MysteryGiftPage : ISystemBackHandler
     }
 
     private static string NameOf(WonderCardEntry e) => IsItem(e) ? e.Title
-        : e.SpeciesName.Length == 0 ? e.Title : e.Gift.Details?.IsEgg == true ? $"{e.SpeciesName} Egg" : e.SpeciesName;
+        : e.SpeciesName.Length == 0 ? e.Title : e.Gift.Details?.IsEgg == true ? $"{e.SpeciesName} huevo" : e.SpeciesName;
 
     /// <summary>The title printed on the card, when another is shown.</summary>
     private static string Printed(WonderCardEntry e) => e.TitleTranslated ? string.Join(' ', e.OriginalTitle.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) : "";
@@ -432,23 +432,23 @@ internal sealed partial class MysteryGiftPage : ISystemBackHandler
             var box = _place?.Box ?? _vm.BoxIndex;
             try { if (_session.GetBoxName(box) is { Length: > 0 } name) return name; }
             catch (Exception error) when (error is not OutOfMemoryException) { /* its number says it as well */ }
-            return $"Box {box + 1}";
+            return $"Caja {box + 1}";
         }
     }
 
-    private string BoxName => _place is { Box: >= 0 } place ? $"{Box} · slot {place.Slot + 1}" : "Party";
+    private string BoxName => _place is { Box: >= 0 } place ? $"{Box} · espacio {place.Slot + 1}" : "Party";
 
-    private string NoRoom => _vm.BoxIndex < 0 ? "Party full" : _vm.OneList ? "Boxes full" : $"{Box} full";
+    private string NoRoom => _vm.BoxIndex < 0 ? "Party full" : _vm.OneList ? "Boxes full" : $"{Box} lleno";
 
     /// <summary>Where a gift would go.</summary>
     private string Landing(WonderCardEntry e) =>
         FromHome ? HardcoreMode.Blocks(SaveAction.InjectEvent, out _) ? "Hardcore mode is on" : TakersLine(e)
-        : !Ours(e) ? IsItem(e) ? $"Made for {GiftTargets.GamesOf(e.Gift.Details?.Format, e.Gift.Generation)}" : "Goes to the Bank"
+        : !Ours(e) ? IsItem(e) ? $"Hecho para {GiftTargets.GamesOf(e.Gift.Details?.Format, e.Gift.Generation)}" : "Goes to the Bank"
         : HardcoreMode.Blocks(SaveAction.InjectEvent, out _) ? "Hardcore mode is on"
-        : e.Gift.Details?.Opens is { Length: > 0 } opens ? $"Opens {opens}"
+        : e.Gift.Details?.Opens is { Length: > 0 } opens ? $"Abre {opens}"
         : IsItem(e) ? "Goes in your Bag"
-        : _place is null ? _vm.BoxIndex < 0 ? "Your party is full" : _vm.OneList ? "Your boxes are full" : $"{Box} is full"
-        : _vm.BoxIndex < 0 ? "Joins your party" : $"Lands in {BoxName}";
+        : _place is null ? _vm.BoxIndex < 0 ? "Your party is full" : _vm.OneList ? "Your boxes are full" : $"{Box} está lleno"
+        : _vm.BoxIndex < 0 ? "Joins your party" : $"Aterriza en {BoxName}";
 
     // ── Motion ─────────────────────────────────────────────────────────────
 

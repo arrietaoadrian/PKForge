@@ -6,7 +6,7 @@ namespace PKForge.Engine;
 /// <summary>One Gen 3 clock value: days plus a time of day (PKHeX <c>RTC3</c>).</summary>
 public readonly record struct Gen3Clock(int Day, int Hour, int Minute, int Second)
 {
-    public override string ToString() => $"day {Day}, {Hour:00}:{Minute:00}:{Second:00}";
+    public override string ToString() => $"día {Day}, {Hour:00}:{Minute:00}:{Second:00}";
 }
 
 /// <summary>What the Ruby/Sapphire/Emerald save knows about time.</summary>
@@ -118,7 +118,7 @@ public static class ClockRepairService
     private static (SAV3 Save, ISaveBlock3SmallHoenn Small) Require(ISaveEngineSession session)
     {
         var save = TryGetSave(session)
-            ?? throw new NotSupportedException("The clock repair exists only for Ruby, Sapphire and Emerald saves.");
+            ?? throw new NotSupportedException("La reparación del reloj existe solo para partidas guardadas de Rubí, Zafiro y Esmeralda.");
         return (save, (ISaveBlock3SmallHoenn)save.SmallBlock);
     }
 }

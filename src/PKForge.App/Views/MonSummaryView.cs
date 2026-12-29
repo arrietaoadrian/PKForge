@@ -94,7 +94,7 @@ public sealed class MonSummaryView : ContentView
     public event Action<SummaryPage>? PageChanged;
 
     /// <summary>How to repair a Pokémon that is not legal, in the host's own controls.</summary>
-    public string FixHint { get; set; } = "Legalize finds the closest legal version. Its PID, nature or IVs may change.";
+    public string FixHint { get; set; } = "Legalize encuentra la versión legal más cercana. Su PID, naturaleza o IV pueden cambiar.";
 
     public MonSummaryView(ISpriteService sprites)
     {
@@ -819,13 +819,13 @@ public sealed class MonSummaryView : ContentView
         blocks.Add(Divider("Trainer"));
         blocks.Add(Row("OT", s.OriginalTrainer.Length > 0 ? s.OriginalTrainer : "—", f?.OtGender is { } otGender ? GenderWord(otGender) : null));
         if (s is { TrainerId: not null, Met.Ids: var ids })
-            blocks.Add(Row("ID No.", ids.TidText, s.SecretId is null ? null : $"SID {ids.SidText}"));
+            blocks.Add(Row("ID No.", ids.TidText, s.SecretId is null ? null : $"ID de identificación {ids.SidText}"));
         if (f?.HandlerName is { } handler)
         {
-            var about = new[] { f.HandlerGender is { } hg ? GenderWord(hg) : null, f.HandlerLanguage, f.HandlerFriendship is { } hf ? $"friendship {hf}" : null };
+            var about = new[] { f.HandlerGender is { } hg ? GenderWord(hg) : null, f.HandlerLanguage, f.HandlerFriendship is { } hf ? $"amistad {hf}" : null };
             blocks.Add(Row("Handler", handler, string.Join(" · ", about.Where(x => x is not null))));
             blocks.Add(Row("Now with", f.WithHandler == true ? handler : "Its original trainer",
-                f.WithHandler == true && f.OtFriendship is { } otf ? $"OT friendship {otf}" : null));
+                f.WithHandler == true && f.OtFriendship is { } otf ? $"Amistad del Antiguo Testamento {otf}" : null));
         }
 
         blocks.Add(Divider("Character"));
@@ -833,7 +833,7 @@ public sealed class MonSummaryView : ContentView
         if (s.NatureName is not null && s.Nature is { } nature)
             blocks.Add(Row("Nature", s.NatureName, NatureFacts.IsNeutral(nature) ? "No stat raised or lowered." : NatureFacts.EffectLabel(nature)));
         if (f?.StatNature is { } mint)
-            blocks.Add(Row("Mint", f.StatNatureName ?? $"#{mint}", $"Stats follow it: {(NatureFacts.IsNeutral(mint) ? "neutral" : NatureFacts.EffectLabel(mint))}"));
+            blocks.Add(Row("Mint", f.StatNatureName ?? $"#{mint}", $"Las estadísticas lo siguen: {(NatureFacts.IsNeutral(mint) ? "neutro" : NatureFacts.EffectLabel(mint))}"));
         if (f?.FormArgument is { } formArgument) blocks.Add(Row("Form", s.FormName.Length > 0 ? s.FormName : s.SpeciesName, formArgument));
         if (s.IsShiny && f?.Shiny is ShinyKind.Square or ShinyKind.Star)
             blocks.Add(Row("Shiny", f.Shiny == ShinyKind.Square ? "Square sparkles" : "Star sparkles"));
@@ -853,7 +853,7 @@ public sealed class MonSummaryView : ContentView
         if (s.Pokerus is { } rus)
             blocks.Add(rus.Status switch
             {
-                PokerusStatus.Infectious => Row("Pokérus", "Infected", $"Strain {rus.Strain}, {Words.Count(rus.Days, "day")} left"),
+                PokerusStatus.Infectious => Row("Pokérus", "Infected", $"Cepa {rus.Strain}, queda {Words.Count(rus.Days, "día")}"),
                 PokerusStatus.Cured => Row("Pokérus", "Cured", "EV gains stay doubled"),
                 _ => Row("Pokérus", "Never infected"),
             });
@@ -957,7 +957,7 @@ public sealed class MonSummaryView : ContentView
             blocks.Add(Divider("Relearnable"));
             blocks.Add(Text(string.Join("\u00A0· ", s.RelearnMoves)));
             foreach (var bad in s.MoveVerdicts?.Relearn.Where(v => !v.Valid) ?? [])
-                blocks.Add(Text($"Illegal · {bad.Reason}", Pksm.Illegal));
+                blocks.Add(Text($"Ilegal · {bad.Reason}", Pksm.Illegal));
         }
         if (s.Fields?.TechRecordCount is { } records)
         {
@@ -972,7 +972,7 @@ public sealed class MonSummaryView : ContentView
     private static Block MoveBlock(SummaryMove move, MoveVerdict? verdict) => (c, y, right) =>
     {
         var width = right - LabelX;
-        var verdictLines = verdict is null ? [] : SummaryInk.Wrap($"{(verdict.Valid ? "Legal" : verdict.LegalIfHatched ? "Possibly legal" : "Illegal")} · {verdict.Reason}", 28, width);
+        var verdictLines = verdict is null ? [] : SummaryInk.Wrap($"{(verdict.Valid ? "Legal" : verdict.LegalIfHatched ? "Posiblemente legal" : "Ilegal")} · {verdict.Reason}", 28, width);
         var effect = string.IsNullOrWhiteSpace(move.Effect) ? [] : SummaryInk.Wrap(move.Effect, 28, width);
         var height = 150 + 34 * (verdictLines.Count + effect.Count);
         if (c is null) return height;
@@ -982,7 +982,7 @@ public sealed class MonSummaryView : ContentView
         var low = move.MaxPP > 0 && move.PP * 4 <= move.MaxPP;
         var pp = move.PPUps > 0 ? $"PP {move.PP}/{move.MaxPP} +{move.PPUps}" : $"PP {move.PP}/{move.MaxPP}";
         var ppWidth = SummaryInk.Draw(c, pp, right - 12, SummaryInk.Center(y + 100, 32), 32, low ? Orange : ValueInk, align: SKTextAlign.Right);
-        var numbers = $"Power {InfoKit.Power(move.Power)} · Accuracy {InfoKit.Accuracy(move.Accuracy)}";
+        var numbers = $"Potencia {InfoKit.Power(move.Power)} · Precisión {InfoKit.Accuracy(move.Accuracy)}";
         SummaryInk.Draw(c, SummaryInk.Fit(numbers, 28, right - 12 - ppWidth - 24 - LabelX), LabelX, SummaryInk.Center(y + 100, 28), 28, SubInk);
         var ly = y + 136;
         foreach (var line in verdictLines)
@@ -1006,7 +1006,7 @@ public sealed class MonSummaryView : ContentView
     {
         var blocks = new List<Block> { Divider("Battle") };
         if (battle.Tier is { } tier)
-            blocks.Add(Row("Tier", tier, $"Smogon, {battle.GameKey switch { "7b" => "Let's Go", "8b" => "BDSP", var key => $"Gen {key}" }}"));
+            blocks.Add(Row("Tier", tier, $"Humo, {battle.GameKey switch { "7b" => "Let's Go", "8b" => "BDSP", var key => $"Gen {key}" }}"));
         var card = battle.Defense;
         List<(string, SKColor, IReadOnlyList<int>)> Groups(Func<double, bool> pick) =>
             [.. card.Groups.Where(g => pick(g.Factor)).Select(g => (Matchup.FactorLabel(g.Factor), StrategyPaint.FactorColor(g.Factor), (IReadOnlyList<int>)[.. g.Types.Select(t => t.Type)]))];
@@ -1021,15 +1021,15 @@ public sealed class MonSummaryView : ContentView
         if (battle.Speed is { } speed)
         {
             string List(IEnumerable<SpeedBenchmark> list) =>
-                string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Scarf)" : "")} {b.Speed}"));
+                string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Pañuelo)" : "")} {b.Speed}"));
             var lines = new List<string>();
-            if (speed.Outspeeds.Count > 0) lines.Add("Outspeeds " + List(speed.Outspeeds));
-            if (speed.Ties.Count > 0) lines.Add("Ties " + List(speed.Ties));
-            if (speed.OutspedBy.Count > 0) lines.Add("Outsped by " + List(speed.OutspedBy));
-            lines.Add($"Faster than {speed.BeatenCount} of {speed.Total} common speeds in {battle.FormatLabel} · 31 IVs, no boosts.");
-            blocks.Add(Row("Speed", $"{speed.Speed} at Lv. {battle.SpeedLevel}", string.Join("\n", lines)));
+            if (speed.Outspeeds.Count > 0) lines.Add("Supera la velocidad " + List(speed.Outspeeds));
+            if (speed.Ties.Count > 0) lines.Add("Empates " + List(speed.Ties));
+            if (speed.OutspedBy.Count > 0) lines.Add("Superado por " + List(speed.OutspedBy));
+            lines.Add($"Más rápido que {speed.BeatenCount} de {speed.Total} velocidades comunes en {battle.FormatLabel} · 31 IV, sin mejoras.");
+            blocks.Add(Row("Speed", $"{speed.Speed} en el nivel {battle.SpeedLevel}", string.Join("\n", lines)));
         }
-        if (battle.FormatLabel is not null) blocks.Add(Text($"Usage {battle.Month}", SubInk));
+        if (battle.FormatLabel is not null) blocks.Add(Text($"Uso {battle.Month}", SubInk));
         return blocks;
     }
 
@@ -1102,12 +1102,12 @@ public sealed class MonSummaryView : ContentView
         yield return Divider("History");
         foreach (var trip in history.Trips.OrderByDescending(t => t.At).Take(8))
             yield return Row(trip.At.LocalDateTime.ToString("yyyy-MM-dd"), $"{trip.FromGame} → {trip.ToGame}",
-                trip.Restored ? $"Got its {trip.ToGame} data back." : null,
+                trip.Restored ? $"Recuperé sus datos {trip.ToGame}." : null,
                 null);
-        if (history.Trips.Count > 8) yield return Text($"And {Words.Count(history.Trips.Count - 8, "earlier trip")}.", SubInk);
+        if (history.Trips.Count > 8) yield return Text($"Y {Words.Count(history.Trips.Count - 8, "viaje anterior")}.", SubInk);
         var kept = history.Departures.Select(d => d.Game).Distinct(StringComparer.Ordinal).ToList();
         if (kept.Count > 0)
-            yield return Text($"Saved copies: {string.Join("\u00A0· ", kept)}. Each comes back when it returns there.", SubInk);
+            yield return Text($"Copias guardadas: {string.Join("\u00A0· ", kept)}. Cada uno regresa cuando regresa allí.", SubInk);
     }
 
     private static List<Block> OriginPage(MonSummary s, PokemonHistoryRecord? history)
@@ -1117,19 +1117,19 @@ public sealed class MonSummaryView : ContentView
         {
             blocks.Add(Row("Game", met.VersionName.Length > 0 ? met.VersionName : "Unknown"));
             if (met.WasEgg && met.EggLocationName.Length > 0)
-                blocks.Add(Row("Egg", met.EggLocationName, met.EggDate.Length > 0 ? $"Received {met.EggDate}" : null));
+                blocks.Add(Row("Egg", met.EggLocationName, met.EggDate.Length > 0 ? $"Recibido {met.EggDate}" : null));
             blocks.Add(Row(met.WasEgg ? "Hatched" : "Met", met.MetLocationName.Length > 0 ? met.MetLocationName : "—",
                 string.Join("  ·  ", new[]
                 {
-                    met.WasEgg ? null : met.MetLevel > 0 ? $"At Lv. {met.MetLevel}" : null,
+                    met.WasEgg ? null : met.MetLevel > 0 ? $"En Lv. {met.MetLevel}" : null,
                     met.MetDate.Length > 0 ? met.MetDate : null,
                 }.Where(x => x is not null))));
             if (met.LanguageName.Length > 0) blocks.Add(Row("Language", met.LanguageName));
         }
         else blocks.Add(Text("This game's met data isn't readable yet."));
-        blocks.Add(Row("Format", $"{s.Format.ToUpperInvariant()}  ·  Gen {s.Generation}"));
+        blocks.Add(Row("Format", $"{s.Format.ToUpperInvariant()} · Generación {s.Generation}"));
         if (s.Fields?.Pid is { } pid)
-            blocks.Add(Row("PID", pid.ToString("X8"), s.Fields.EncryptionConstant is { } ec ? $"Encryption constant {ec:X8}" : null));
+            blocks.Add(Row("PID", pid.ToString("X8"), s.Fields.EncryptionConstant is { } ec ? $"Constante de cifrado {ec:X8}" : null));
         if (s.Met is { Fateful: true }) blocks.Add(Text("Fateful encounter: an event or gift Pokémon.", Pksm.Legal));
 
         var memories = new List<string>();
@@ -1146,7 +1146,7 @@ public sealed class MonSummaryView : ContentView
         {
             // Non-breaking before each dot, so a wrapped line never starts with one.
             blocks.Add(Text(string.Join("\u00A0· ", s.RibbonNames), Gold));
-            blocks.Add(Text($"{Words.Count(s.RibbonCount, "ribbon")}  ·  {Words.Count(s.MarkCount, "mark")}", SubInk));
+            blocks.Add(Text($"{Words.Count(s.RibbonCount, "cinta")}  ·  {Words.Count(s.MarkCount, "marca")}", SubInk));
         }
         else blocks.Add(Text("No ribbons or marks yet.", SubInk));
         if (history is { Trips.Count: > 0 }) blocks.AddRange(HistoryBlocks(history));
@@ -1171,7 +1171,7 @@ public sealed class MonSummaryView : ContentView
         {
             s.Legal == true
                 ? Hero("Legal", Pksm.Legal, "Every check passed.")
-                : Hero("Illegal", Pksm.Illegal, problems == 1 ? "1 problem found." : $"{problems} problems found."),
+                : Hero("Illegal", Pksm.Illegal, problems == 1 ? "1 problem found." : $"{problems} problemas encontrados."),
             Divider("Checks"),
         };
         if (checks is not null) blocks.AddRange(checks.Select(Check));

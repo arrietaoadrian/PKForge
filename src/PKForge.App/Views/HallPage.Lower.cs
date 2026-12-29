@@ -43,8 +43,8 @@ internal sealed partial class HallPage
         g.On(GiftPlane.Flat);
         g.Text(14, 22, _history.TitleOf(at), White, 6);
         g.Text(14, 42, DayOf(at), new SKColor(214, 230, 255));
-        g.Text(g.W - 14, 16, $"{at + 1} of {_history.Count}", White, align: SKTextAlign.Right);
-        if (_played.Length > 0) g.Text(g.W - 14, 32, $"Play time {_played}", new SKColor(214, 230, 255), align: SKTextAlign.Right);
+        g.Text(g.W - 14, 16, $"{at + 1} de {_history.Count}", White, align: SKTextAlign.Right);
+        if (_played.Length > 0) g.Text(g.W - 14, 32, $"Tiempo de juego {_played}", new SKColor(214, 230, 255), align: SKTextAlign.Right);
     }
 
     /// <summary>How far the adventure is, for a save that has no victory.</summary>

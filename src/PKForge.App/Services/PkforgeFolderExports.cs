@@ -14,20 +14,20 @@ public static class PkforgeFolderExports
     {
         var mirror = IPlatformApplication.Current?.Services.GetService<PkforgeFolder>();
         if (mirror?.Folder is not { } folder) return null;
-        var here = $"{folder.DisplayName} › Exports";
-        var choice = await PadMenu.ShowAsync(host, "Save .pk files", $"Where should the files from {label} go?", here, "Another folder…");
+        var here = $"{folder.DisplayName} › Exportaciones";
+        var choice = await PadMenu.ShowAsync(host, "Save .pk files", $"¿Dónde deberían ir los archivos de {label}?", here, "Another folder…");
         if (choice != here) return choice is null ? "" : null;
-        var overlay = LoadingOverlay.Show(host, "Saving .pk files…", $"Writing to {here}.");
+        var overlay = LoadingOverlay.Show(host, "Saving .pk files…", $"Escribiendo a {here}.");
         try
         {
             var batch = await Task.Run(files);
             var written = await Task.Run(() => mirror.ExportAsync(batch, $"{DateTime.Now:yyyy-MM-dd HHmm} - {label}"));
-            return $"{written} .pk file{(written == 1 ? "" : "s")} from {label} saved to {here}.";
+            return $"{written} archivo{(written == 1 ? "" : "s")} .pk de {label} guardado en {here}.";
         }
         catch (Exception error)
         {
             AppLog.Error("folder", "Saving .pk files to the PKForge folder failed", error);
-            return $"Saving failed. {Domain.ErrorText.Plain(error)}";
+            return $"Error al guardar. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {

@@ -51,7 +51,7 @@ internal sealed partial class SaveCompareScreen
         if (_pair.Shape is Shape.Linked or Shape.Apart && mine is { Mon: { } mon, Read: not null })
         {
             if (other.Read is { } target) rows.Add(BringRow(mon, target, other.Name));
-            if (Across(mon) is { } with) rows.Add(new("Compare", "range", () => Run(CompareAsync), $"With {NameOf(with)} in {other.Name}", With: with.Slot.Look));
+            if (Across(mon) is { } with) rows.Add(new("Compare", "range", () => Run(CompareAsync), $"Con {NameOf(with)} en {other.Name}", With: with.Slot.Look));
         }
         rows.Add(new("Open", "game", () => Leave(new SaveCompareAnswer(_pair[_focus].Row, _wrote)), OfFile: true));
         rows.Add(new("Snapshot", "kept", () => Run(SnapshotAsync), OfFile: true));
@@ -66,11 +66,11 @@ internal sealed partial class SaveCompareScreen
         const string bring = "Bring it over", icon = "send";
         Row No(string note, string? why = null) => new(bring, icon, () => { }, note, why, Can: false);
         if (HardcoreMode.Blocks(SaveAction.Duplicate, out var status)) return No(status.TrimEnd('.'));
-        if (_saves.WhyReadOnly(target) is { } refused) return No($"{name} is read-only", refused);
-        if (!SlotPlanning.FreeSlotsFrom(target.Snapshot.Slots, null).Any()) return No($"No free slot in {name}");
+        if (_saves.WhyReadOnly(target) is { } refused) return No($"{name} es de solo lectura", refused);
+        if (!SlotPlanning.FreeSlotsFrom(target.Snapshot.Slots, null).Any()) return No($"No hay espacio libre en {name}");
         var known = _pair.Met?.InBoth.Any(two => ReferenceEquals(_focus == 0 ? two.First : two.Second, mon)) == true;
         return new(bring, icon, () => Run(BringAsync),
-            known ? $"{name} already has it" : Partner(_pair, _focus, mon) is not null ? $"{name} will have both" : $"A copy goes to {name}");
+            known ? $"{name} ya lo tiene" : Partner(_pair, _focus, mon) is not null ? $"{name} tendrá ambos" : $"Una copia va a {name}");
     }
 
     /// <summary>Who a Pokémon is compared with: its other self, else the one in front on the other wheel.</summary>
@@ -157,7 +157,7 @@ internal sealed partial class SaveCompareScreen
     private async Task SnapshotAsync()
     {
         var row = _pair[_focus].Row;
-        if (await TextPopup.ShowLineAsync(Host, $"Snapshot of {row.Title}, {_pair[_focus].Name}", "A name, like: before the League", "") is not { } name) return;
+        if (await TextPopup.ShowLineAsync(Host, $"Instantánea de {row.Title}, {_pair[_focus].Name}", "A name, like: before the League", "") is not { } name) return;
         await _saves.SnapshotAsync(row, name);
         Renew();
     }
@@ -212,7 +212,7 @@ internal sealed partial class SaveCompareScreen
         var drawn = BoxBrowserPage.Drawing(read.Save.ArtLabel ?? read.Save.GameLabel, read.Save.Generation);
         var answer = await SendScreen.AskAsync(Host, Sprites, new SendRequest(group, [place], 0)
         {
-            From = mine.Name, Where = $"{mine.Name}, {(mon.InTeam ? "Party" : read.OwnNameOf(mon.Slot.Box) ?? $"Box {mon.Slot.Box + 1}")}", Save = read.Save, Art = read.Save.ArtLabel,
+            From = mine.Name, Where = $"{mine.Name}, {(mon.InTeam ? "Equipo" : read.OwnNameOf(mon.Slot.Box) ?? $"Box {mon.Slot.Box + 1}")}", Save = read.Save, Art = read.Save.ArtLabel,
             Drawn = _ => drawn, Copy = true, OneScreen = SendFlow.OneScreen,
             Check = SendFlow.Checks(transfer, group),
             Judge = _ => read.AskAsync(session => summaries.Build(session, mon.Slot.Box, mon.Slot.Slot, true)),
@@ -228,15 +228,15 @@ internal sealed partial class SaveCompareScreen
             var copy = await Task.Run(() => copier.CopyAsync(export.Data, export.Format, name, target, room));
             if (copy.Landed is not { } landed)
             {
-                await PadMenu.ShowAsync(Host, "Nothing was sent", copy.Full ? $"{other.Name} has no free slot left." : copy.Refusal ?? $"{other.Name} can't hold {name}.", "OK");
+                await PadMenu.ShowAsync(Host, "Nothing was sent", copy.Full ? $"A {other.Name} no le queda ningún espacio libre." : copy.Refusal ?? $"{other.Name} no puede retener a {name}.", "OK");
                 return;
             }
-            said = $"Copied to {other.Name}, {BoxOf(held, landed.Box)}, slot {landed.Slot + 1}.";
+            said = $"Copiado en {other.Name}, {BoxOf(held, landed.Box)}, ranura {landed.Slot + 1}.";
         }
         catch (SaveAlreadyWrittenException error)
         {
             // It is in the file all the same: only the open game doesn't show it.
-            AppLog.Error("saves", "A copy was written but the open game could not be loaded again", error);
+            AppLog.Error("saves", "Se escribió una copia pero el juego abierto no se pudo volver a cargar.", error);
             (said, tone) = (ErrorText.Plain(error), NoticeTone.Problem);
         }
         _wrote = true;

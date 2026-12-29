@@ -113,7 +113,7 @@ internal sealed partial class GameCard
     private static IReadOnlyList<(string, string)> ThenAndNow(RestoreState? then, RestoreState? now)
     {
         var (was, has) = (PastFacts(then), PastFacts(now));
-        return [.. was.Select(fact => (fact.Item1, fact.Item2.Length == 0 ? "" : has.FirstOrDefault(other => other.Item1 == fact.Item1).Item2 is { Length: > 0 } today && today != fact.Item2 ? $"{fact.Item2}\nnow {today}" : fact.Item2))];
+        return [.. was.Select(fact => (fact.Item1, fact.Item2.Length == 0 ? "" : has.FirstOrDefault(other => other.Item1 == fact.Item1).Item2 is { Length: > 0 } today && today != fact.Item2 ? $"{fact.Item2}\nahora {today}" : fact.Item2))];
     }
 
     /// <summary>A ring of the wheel: labels over their values, turned with it.</summary>

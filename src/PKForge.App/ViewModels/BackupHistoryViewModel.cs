@@ -82,7 +82,7 @@ public partial class BackupHistoryViewModel : ObservableObject
             }
             catch (Exception error) when (error is not (OperationCanceledException or OutOfMemoryException)) // a damaged save can fail in any way
             {
-                AppLog.Warn("restore", $"Restore point {point.BackupId} could not be read: {error.Message}");
+                AppLog.Warn("restore", $"No se pudo leer el punto de restauración {point.BackupId}: {error.Message}");
                 return null;
             }
         });
@@ -130,11 +130,11 @@ public partial class BackupHistoryViewModel : ObservableObject
 
     private string Summary()
     {
-        if (_all.Count == 0) return "No restore points yet. PKForge makes one before every change.";
+        if (_all.Count == 0) return "Aún no hay puntos de restauración. PKForge crea uno antes de cada cambio.";
         var scope = CanRestore ? "of this save" : "in all. Open a save to restore one";
         var filter = Filters[FilterIndex];
-        var shown = filter.Kind is null && !filter.PinnedOnly ? "" : $" Showing {filter.Label}: {Backups.Count}.";
-        return $"{_all.Count} restore {(_all.Count == 1 ? "point" : "points")} {scope}.{shown}";
+        var shown = filter.Kind is null && !filter.PinnedOnly ? "" : $" Mostrando {filter.Label}: {Backups.Count}.";
+        return $"{_all.Count} restaurar {(_all.Count == 1 ? "punto" : "puntos")} {scope}.{shown}";
     }
 
     private void ApplyFilter()
@@ -168,8 +168,8 @@ public partial class BackupHistoryViewModel : ObservableObject
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            AppLog.Warn("restore", $"Restore point {row.Info.BackupId} could not be pinned: {error.Message}");
-            Report($"Could not pin this restore point. {Domain.ErrorText.Plain(error)}");
+            AppLog.Warn("restore", $"No se pudo fijar el punto de restauración {row.Info.BackupId}: {error.Message}");
+            Report($"No se pudo fijar este punto de restauración. {Domain.ErrorText.Plain(error)}");
         }
     }
 
@@ -245,8 +245,8 @@ public partial class BackupHistoryViewModel : ObservableObject
         }
         catch (Exception error)
         {
-            AppLog.Error("restore", $"Going back to {backup.BackupId} failed", error);
-            Report($"Not restored. {Domain.ErrorText.Plain(error)}");
+            AppLog.Error("restore", $"Error al volver a {backup.BackupId}", error);
+            Report($"No restaurado. {Domain.ErrorText.Plain(error)}");
         }
         finally
         {

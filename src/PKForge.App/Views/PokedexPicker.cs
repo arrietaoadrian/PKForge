@@ -107,9 +107,9 @@ internal sealed partial class PokedexPicker : DialWindow
             return (Cell("", EditKind.Tile) with { Look = new SpriteLook(e.Id, 0, false), Value = $"{e.Id:000}" },
                 new Stop(() => { _picked = e; Close(true); return Task.CompletedTask; }, e.Name, "", Verb: "Choose"));
         });
-        if (_shown.Count == 0) _empty = _query.Length > 0 ? $"No species matches \"{_query}\"." : "No species has all of these.";
+        if (_shown.Count == 0) _empty = _query.Length > 0 ? $"Ninguna especie coincide con \"{_query}\"." : "No species has all of these.";
         Do(_query.Length > 0 ? $"\"{_query}\"" : "Search a name", "art_search", SearchAsync, "-", "Search");
-        Do(Filters == 0 ? "Filters" : $"Filters, {Filters} on", "px_filter", () => { _filtering = true; MenuSounds.Play(MenuSound.Open); (_cursor, _spot) = ("", ""); }, "X");
+        Do(Filters == 0 ? "Filters" : $"Filtros, {Filters} activado", "px_filter", () => { _filtering = true; MenuSounds.Play(MenuSound.Open); (_cursor, _spot) = ("", ""); }, "X");
         if (Filters > 0 || _query.Length > 0) Do("Show them all", "px_clear", Clear, null, "Show all");
     }
 
@@ -179,7 +179,7 @@ internal sealed partial class PokedexPicker : DialWindow
         if (_filtering)
         {
             var found = _all.Count(Passes);
-            return scene with { Title = "Filters", Emblem = "px_filter", Name = found == 0 ? "None" : $"{found} species", Note = found == 0 ? "No species has all of these." : "" };
+            return scene with { Title = "Filters", Emblem = "px_filter", Name = found == 0 ? "None" : $"{found} especies", Note = found == 0 ? "No species has all of these." : "" };
         }
         var on = Chosen;
         return scene with

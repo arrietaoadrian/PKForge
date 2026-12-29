@@ -71,7 +71,7 @@ public static class RaidService
             {
                 var den = List8(swsh, area).GetRaid(index);
                 var detail = den.IsActive
-                    ? $"{den.Stars + 1}★ · {KindName(den.DenType)}{(den.WattsHarvested ? "" : " · watts ready")}"
+                    ? $"{den.Stars + 1}★ · {KindName(den.DenType)}{(den.WattsHarvested ? "" : " · vatios listos")}"
                     : "No beam";
                 return new RaidDen(area, index, den.IsActive, den.Seed, detail, IsWatchtower(area, index),
                     den.IsActive && !den.WattsHarvested);
@@ -81,7 +81,7 @@ public static class RaidService
                 var raid = List9(sv, area).GetRaid(index);
                 // A spot with no area has no crystal position: the game never fills it.
                 var special = raid.AreaID == 0;
-                var detail = raid.IsEnabled ? $"{ContentName(raid.Content)} · area {raid.AreaID}" : "No crystal";
+                var detail = raid.IsEnabled ? $"{ContentName(raid.Content)} · área {raid.AreaID}" : "No crystal";
                 return new RaidDen(area, index, raid.IsEnabled, raid.Seed, detail, special, false);
             }
             default:
@@ -271,7 +271,7 @@ public static class RaidService
         Save(session) is { } save && save is SAV8SWSH or SAV9SV ? save : throw Unsupported();
 
     private static NotSupportedException Unsupported() =>
-        new("Raids are edited only in Sword/Shield and Scarlet/Violet saves.");
+        new("Las incursiones se editan solo en las partidas guardadas de Espada/Escudo y Escarlata/Violeta.");
 
     private static SaveFile? Save(ISaveEngineSession session) =>
         session is SaveEngineSession engine ? engine.SaveFile : null;

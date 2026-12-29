@@ -135,7 +135,7 @@ public abstract partial class DexScreen
             else Card(a, h, Side, scene, page);
         }
         // Over the Bank its halls stay in reach; elsewhere the page only says its name.
-        if (scene.Halls is { } halls) SlantArt.Halls(a, h, "Bank", 2, [halls.Pokemon.ToString(CultureInfo.InvariantCulture), halls.Items.ToString(CultureInfo.InvariantCulture), ""], Hall);
+        if (scene.Halls is { } halls) SlantArt.Halls(a, h, "Banco", 2, [halls.Pokemon.ToString(CultureInfo.InvariantCulture), halls.Items.ToString(CultureInfo.InvariantCulture), ""], Hall);
         else a.Layer("title", scene.Title, b =>
         {
             var t = DialTone.Current;
@@ -256,7 +256,7 @@ public abstract partial class DexScreen
         SlantArt.Bar(a, h, "bar", (plan.Title, plan.Box, plan.Count), plan.Box > 0, plan.Box + 1 < plan.Count, TurnTouch, null, (b, left, right, y) =>
         {
             var t = DialTone.Current;
-            var count = $"{plan.Box + 1} of {plan.Count}";
+            var count = $"{plan.Box + 1} de {plan.Count}";
             b.A.Text(count, right, y, t.Light ? t.Ink : t.ColdInk, align: SKTextAlign.Right, shade: SaveDial.Under);
             b.A.Text(ChipArt.Fit(plan.Title, right - ChipArt.Measure(count) - 10 - left), left, y, t.Ink, shade: SaveDial.Under);
         });
@@ -492,7 +492,7 @@ public abstract partial class DexScreen
             var (ink, shade) = (on ? t.Ink : none ? t.Faint : t.ColdInk, on ? SaveDial.Under : t.Shade);
             if (game.Icon is { } icon) b.A.Canvas.DrawImage(SpriteImages.Of(icon), SKRect.Create(ChipArt.Round(h.L(m, 14)), y + 4, 28, 28), ChipArt.Soft);
             else { SaveDial.Icon(b.A, "px_game", h.L(m, 28), m, ink, 1); b.Board.Waits(); }
-            var ways = none ? "No way" : game.Ways == 1 ? "1 way" : $"{game.Ways} ways";
+            var ways = none ? "No way" : game.Ways == 1 ? "1 way" : $"{game.Ways} formas";
             b.A.Text(ways, h.L(m, gw - 14), m + 1, on ? t.Ink : none ? t.Faint : TouchArt.Soft, align: SKTextAlign.Right, shade: shade);
             var (word, size) = TouchArt.Sized(game.Name, gw - 80 - ChipArt.Measure(ways));
             b.A.Text(word, h.L(m, 54), m + 1, ink, size, shade: shade);

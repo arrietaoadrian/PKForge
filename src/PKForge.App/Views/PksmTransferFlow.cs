@@ -20,7 +20,7 @@ public static class PksmTransferFlow
     public static PksmDecoded Decode(PksmGeneration? generation, byte[] bytes, string source)
     {
         var number = generation is { } g ? PksmBankFile.GenerationNumber(g) : (int?)null;
-        if (number == 0) return PksmDecoded.Skip($"unknown generation tag 0x{(uint)generation!.Value:X}");
+        if (number == 0) return PksmDecoded.Skip($"etiqueta de generación desconocida 0x{(uint)generation!.Value:X}");
         var result = PksmEntityConversion.Decode(number, generation == PksmGeneration.LetsGo, bytes, source);
         return new PksmDecoded(result.Bytes, result.Info, result.Reason);
     }
@@ -46,13 +46,13 @@ public static class PksmTransferFlow
         if (picker is null || access is null) return null;
 
         var go = await PadMenu.ShowAsync(host, "Import from PKSM",
-            "Pick the bank's .bnk (and its .json for box names), a zip of /3ds/PKSM/dumps, or .pk files.\n" + PksmBankTransfer.SdCardHelp,
+            "Elija el .bnk del banco (y su .json para los nombres de las casillas), un zip de /3ds/PKSM/dumps o archivos .pk.\n" + PksmBankTransfer.SdCardHelp,
             new PadOption("Choose files…", IconPath: "folder"));
         if (go is null) return null;
         var documents = await picker.PickManyAsync();
         if (documents.Count == 0) return null;
 
-        var overlay = LoadingOverlay.Show(host, "Reading PKSM files…", $"{Words.Count(documents.Count, "file")}.");
+        var overlay = LoadingOverlay.Show(host, "Reading PKSM files…", $"{Words.Count(documents.Count, "archivo")}.");
         List<PksmImportPlan> plans;
         var notes = new List<string>();
         try
@@ -64,7 +64,7 @@ public static class PksmTransferFlow
         }
         catch (Exception error)
         {
-            return $"PKSM import failed. {Domain.ErrorText.Plain(error)}";
+            return $"Error al importar PKSM. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {
@@ -88,8 +88,8 @@ public static class PksmTransferFlow
         var preview = new StringBuilder();
         foreach (var plan in plans) AppendPlan(preview, plan);
         foreach (var note in notes) preview.Append('\n').Append(note);
-        preview.Append("\nPokémon already in the Bank are skipped.");
-        var choice = await PadMenu.ShowAsync(host, $"Import {plans.Sum(p => p.ReadyCount)} Pokémon?", preview.ToString().Trim(),
+        preview.Append("\nSe omiten los Pokémon que ya están en el banco.");
+        var choice = await PadMenu.ShowAsync(host, $"¿Importar {plans.Sum(p => p.ReadyCount)} Pokémon?", preview.ToString().Trim(),
             new PadOption("Add as new boxes (keep layout + names)", IconPath: "box", Detail: "After your last used box."),
             new PadOption("Merge into free slots", IconPath: "compact", Detail: "Box layout and names are lost."));
         if (choice is null) return "PKSM import canceled.";
@@ -100,16 +100,16 @@ public static class PksmTransferFlow
         {
             var result = await Task.Run(() => PksmBankTransfer.Apply(bank, BoxNames, plans, mode));
             var where = mode == PksmImportMode.NewBoxes && result.BoxesUsed > 0
-                ? $" into boxes {result.FirstNewBox + 1:00}-{result.FirstNewBox + result.BoxesUsed:00}"
+                ? $" en cajas {result.FirstNewBox + 1:00}-{result.FirstNewBox + result.BoxesUsed:00}"
                 : "";
             var skipped = plans.Sum(p => p.SkippedCount);
-            return $"PKSM: {result.Imported} imported{where}"
-                   + (result.Duplicates > 0 ? $" · {Words.Count(result.Duplicates, "duplicate")} skipped" : "")
-                   + (skipped > 0 ? $" · {skipped} unreadable" : "") + ".";
+            return $"PKSM: {result.Imported} importado{where}"
+                   + (result.Duplicates > 0 ? $" · {Words.Count(result.Duplicates, "duplicado")} omitido" : "")
+                   + (skipped > 0 ? $" · {skipped} ilegible" : "") + ".";
         }
         catch (Exception error)
         {
-            return $"PKSM import failed. {Domain.ErrorText.Plain(error)}";
+            return $"Error al importar PKSM. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {
@@ -130,20 +130,20 @@ public static class PksmTransferFlow
         if (sources.LooseFiles.Count > 0)
             plans.Add(PksmBankTransfer.PlanLoose(Words.Count(sources.LooseFiles.Count, "loose file"), sources.LooseFiles, Decode));
         if (sources.Ignored.Count > 0)
-            notes.Add($"Ignored: {string.Join(", ", sources.Ignored.Take(4))}{(sources.Ignored.Count > 4 ? "…" : "")}");
+            notes.Add($"Ignorado: {string.Join(", ", sources.Ignored.Take(4))}{(sources.Ignored.Count > 4 ? "…" : "")}");
         return (plans, notes);
     }
 
     private static void AppendPlan(StringBuilder text, PksmImportPlan plan)
     {
         text.Append('\n').Append(plan.IsBank
-            ? $"{plan.Source}.bnk (v{(plan.SourceVersion == 0 ? "bank.bin" : plan.SourceVersion)}, {Words.Count(plan.UsedBoxes, "box", "boxes")} used): {plan.ReadyCount} ready"
-            : $"{plan.Source}: {plan.ReadyCount} ready");
+            ? $"{plan.Source}.bnk (v{(plan.SourceVersion == 0 ? "bank.bin" : plan.SourceVersion)}, {Words.Count(plan.UsedBoxes, "caja", "cajas")} usado): {plan.ReadyCount} listo"
+            : $"{plan.Source}: {plan.ReadyCount} listo");
         if (plan.CountsByGeneration.Count > 0)
             text.Append(" - ").Append(string.Join(", ", plan.CountsByGeneration.Select(c => $"{c.Label} ×{c.Count}")));
-        if (plan.Truncated) text.Append("\n  The file is shorter than its header says; the missing slots read as empty.");
+        if (plan.Truncated) text.Append("\n  El archivo es más corto de lo que dice su encabezado; las ranuras que faltan se leen como vacías.");
         foreach (var (reason, count) in plan.SkipReasons.Take(4))
-            text.Append($"\n  skipped {count}: {reason}");
+            text.Append($"\n  omitido {count}: {reason}");
     }
 
     /// <summary>Writes <paramref name="entries"/> as NAME.bnk + NAME.json into a picked folder.</summary>
@@ -156,13 +156,13 @@ public static class PksmTransferFlow
         if (picker is null || files is null) return null;
 
         var typed = await TextPopup.ShowLineAsync(host, "PKSM bank name",
-            "Becomes NAME.bnk + NAME.json. Blank = pkforge. Use pksm_1 only to replace PKSM's default bank.");
+            "Se convierte en NOMBRE.bnk + NOMBRE.json. En blanco = pkforge. Utilice pksm_1 solo para reemplazar el banco predeterminado de PKSM.");
         if (typed is null) return null;
         var name = PksmBankTransfer.SanitizeBankName(typed);
         var folder = await picker.PickFolderAsync();
         if (folder is null) return null;
 
-        var overlay = LoadingOverlay.Show(host, "Building a PKSM bank…", $"{entries.Count} Pokémon from {label}.");
+        var overlay = LoadingOverlay.Show(host, "Building a PKSM bank…", $"{entries.Count} Pokémon de {label}.");
         PksmExportResult result;
         try
         {
@@ -175,7 +175,7 @@ public static class PksmTransferFlow
         }
         catch (Exception error)
         {
-            return $"PKSM export failed. {Domain.ErrorText.Plain(error)}";
+            return $"La exportación de PKSM falló. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {
@@ -184,14 +184,14 @@ public static class PksmTransferFlow
 
         var message = new StringBuilder(result.Written == 0
             ? "None of these Pokémon fit a PKSM bank."
-            : $"{name}.bnk: {result.Written} Pokémon in {Words.Count(result.Boxes, "box", "boxes")} → {folder.DisplayName}.");
+            : $"{name}.bnk: {result.Written} Pokémon en {Words.Count(result.Boxes, "caja", "cajas")} → {folder.DisplayName}.");
         foreach (var group in result.Skipped.GroupBy(s => s.Reason).Take(4))
-            message.Append($"\nLeft out {group.Count()}: {group.Key}");
+            message.Append($"\nOmitido {group.Count()}: {group.Key}");
         if (result.Written > 0)
             message.Append("\n\n").Append(PksmBankTransfer.ReturnHelp.Replace("NAME", name).Replace("box count", result.Boxes.ToString()));
         await PadMenu.ShowAsync(host, "PKSM export", message.ToString(), "OK");
         return result.Written == 0
             ? "PKSM export: nothing PKSM can hold."
-            : $"PKSM bank written: {result.Written} Pokémon ({result.Skipped.Count} left out) → {folder.DisplayName}/{name}.bnk";
+            : $"Banco PKSM escrito: {result.Written} Pokémon ({result.Skipped.Count} omitido) → {folder.DisplayName}/{name}.bnk";
     }
 }

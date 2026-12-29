@@ -35,7 +35,7 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
             if (Diagnostics.Count < maxLines)
                 Diagnostics.Add(message);
             else if (Diagnostics.Count == maxLines)
-                Diagnostics.Add("DIAGNOSTICS TRUNCATED after 2000 lines");
+                Diagnostics.Add("DIAGNÓSTICOS TRUNCADOS después de 2000 líneas");
         }
     }
 
@@ -50,11 +50,11 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
     {
         if (kind == EmulatorKind.LinkedFile)
             return ScanLinkedFile(treeId);
-        var treeUri = AndroidUri.Parse(treeId) ?? throw new ArgumentException("Invalid tree URI.", nameof(treeId));
+        var treeUri = AndroidUri.Parse(treeId) ?? throw new ArgumentException("URI de árbol no válido.", nameof(treeId));
         var rootDocId = DocumentsContract.GetTreeDocumentId(treeUri)
-            ?? throw new InvalidOperationException("Android didn't give PKForge this folder. Choose it again.");
+            ?? throw new InvalidOperationException("Android no le dio a PKForge esta carpeta. Elígelo de nuevo.");
         var state = new ScanState { Kind = kind, RootDocId = rootDocId };
-        state.Trace($"Scanner={nameof(AndroidEmulatorScanner)} kind={kind}");
+        state.Trace($"Escáner={nameof(AndroidEmulatorScanner)} tipo={kind}");
         state.Trace($"TreeUri={treeUri}");
         state.Trace($"RootDocId={rootDocId}");
         var found = state.Found;
@@ -67,6 +67,7 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
                 EmulatorKind.MyBoy or EmulatorKind.MyOldBoy or EmulatorKind.PokeDaisy =>
                     ScanFlatFolder(treeUri, rootDocId, kind, cancellationToken, state),
                 EmulatorKind.Eden => ScanEden(treeUri, rootDocId, cancellationToken, state),
+                EmulatorKind.PeanutsNative => ScanPeanuts(treeUri, rootDocId, cancellationToken, state),
                 EmulatorKind.Azahar or EmulatorKind.CitraMmj => ScanThreeDs(treeUri, rootDocId, kind, cancellationToken, state),
                 _ => [],
             };
@@ -75,9 +76,9 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
         {
             if (error is OperationCanceledException)
                 throw;
-            state.Trace($"SCAN EXCEPTION {error}");
+            state.Trace($"EXCEPCIÓN DE ESCANEO {error}");
         }
-        state.Trace($"Scanner complete files={state.FilesSeen} saves={found.Count} rejected={state.Rejected.Count}");
+        state.Trace($"Archivos completos del escáner={state.FilesSeen} guardados={found.Count} rechazados={state.Rejected.Count}");
         ScanCache.Flush();
         return new EmulatorScanResult(found, state.FilesSeen,
             [.. state.Rejected], [.. state.Diagnostics]);
@@ -91,14 +92,14 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
     private EmulatorScanResult ScanLinkedFile(string documentId)
     {
         var state = new ScanState { Kind = EmulatorKind.LinkedFile };
-        state.Trace($"Scanner={nameof(AndroidEmulatorScanner)} kind={EmulatorKind.LinkedFile}");
+        state.Trace($"Escáner={nameof(AndroidEmulatorScanner)} tipo={EmulatorKind.LinkedFile}");
         state.Trace($"DocumentUri={documentId}");
         var found = new List<DetectedSave>();
-        string name = "Pokémon save";
+        string name = "Pokémon guardados";
         try
         {
-            var uri = AndroidUri.Parse(documentId) ?? throw new ArgumentException("Invalid document URI.", nameof(documentId));
-            var resolver = Platform.AppContext.ContentResolver ?? throw new InvalidOperationException("No ContentResolver.");
+            var uri = AndroidUri.Parse(documentId) ?? throw new ArgumentException("URI de documento no válido.", nameof(documentId));
+            var resolver = Platform.AppContext.ContentResolver ?? throw new InvalidOperationException("Sin resolución de contenido.");
             DateTimeOffset? modified = null;
             var cursor = resolver.Query(uri, [IOpenableColumns.DisplayName, DocumentsContract.Document.ColumnLastModified], null, null, null);
             try
@@ -122,11 +123,11 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
             var modifiedTicks = modified?.UtcTicks ?? 0;
             if (ScanCache.TryGet(cacheKey, modifiedTicks, out var cached) && cached is not null)
             {
-                state.Trace($"CACHED {cached.GameLabel}");
+                state.Trace($"EN CACHÉ {cached.GameLabel}");
                 found.Add(cached);
                 return new EmulatorScanResult(found, state.FilesSeen, [], [.. state.Diagnostics]);
             }
-            using var stream = resolver.OpenInputStream(uri) ?? throw new IOException("The document provider returned no stream.");
+            using var stream = resolver.OpenInputStream(uri) ?? throw new IOException("El proveedor del documento no devolvió ninguna secuencia.");
             const long maxSaveBytes = 32 * 1024 * 1024;
             using var buffer = new MemoryStream();
             var chunk = new byte[81920];
@@ -134,18 +135,18 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
             while ((read = stream.Read(chunk, 0, chunk.Length)) > 0)
             {
                 buffer.Write(chunk, 0, read);
-                if (buffer.Length > maxSaveBytes) throw new IOException($"larger than {maxSaveBytes} bytes");
+                if (buffer.Length > maxSaveBytes) throw new IOException($"mayor que {maxSaveBytes} bytes");
             }
             var description = engine.TryDescribe(buffer.ToArray(), name);
             if (description is null)
             {
-                state.Trace($"PARSER REJECTED: {engine.DescribeRejection(buffer.ToArray()) ?? "ISaveEngine.TryDescribe returned null"}");
+                state.Trace($"ANALIZADOR RECHAZADO: {engine.DescribeRejection(buffer.ToArray()) ?? "ISaveEngine.TryDescribe returned null"}");
                 state.Rejected.Add(name);
             }
             else
             {
                 var guess = SaveIdentityRules.Guess(description.GameName, description.Generation, name, null, name);
-                state.Trace($"PARSER ACCEPTED game={description.GameName} generation={description.Generation} label={guess.Label}");
+                state.Trace($"ANALIZADOR ACEPTADO juego={description.GameName} generación={description.Generation} etiqueta={guess.Label}");
                 var save = new DetectedSave(documentId, name, guess.Label, EmulatorKind.LinkedFile,
                     RequiresExtraCare: false, modified, description.Generation, description.TrainerName,
                     description.PlayTime, guess, Language: description.Language, TrainerId: description.TrainerId, Dex: description.Dex, Lead: description.Lead);
@@ -157,8 +158,8 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
-            state.Trace($"LINKED FILE UNREADABLE {error.Message}");
-            state.Rejected.Add($"{name} (linked file not readable: {error.Message})");
+            state.Trace($"ARCHIVO VINCULADO ILEGIBLE {error.Message}");
+            state.Rejected.Add($"{name} (archivo vinculado no legible: {error.Message})");
         }
         return new EmulatorScanResult(found, state.FilesSeen, [.. state.Rejected], [.. state.Diagnostics]);
     }
@@ -195,8 +196,8 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
             state.FilesSeen++;
             if (kind == EmulatorKind.Dolphin && EmulatorSaveHeuristics.IsDolphinMemoryCard(child.Name))
             {
-                state.Rejected.Add($"{child.Name}: export Colosseum/XD as GCI with Dolphin's Memory Card Manager, or use GCI Folder for the card slot.");
-                state.Trace($"RAW MEMORY CARD {child.Name}: individual GCI export required");
+                state.Rejected.Add($"{child.Name}: exporte Colosseum/XD como GCI con el Administrador de tarjetas de memoria de Dolphin o use la carpeta GCI para la ranura para tarjetas.");
+                state.Trace($"TARJETA DE MEMORIA SIN PROCESAR {child.Name}: se requiere exportación GCI individual");
                 return;
             }
             if (!EmulatorSaveHeuristics.IsCandidateFileName(child.Name, kind)) return;
@@ -243,15 +244,15 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
         string? saveDirDocId = null;
         foreach (var prefix in prefixes)
         {
-            state.Trace($"Trying Eden prefix {string.Join('/', prefix)}");
+            state.Trace($"Probando el prefijo Eden {string.Join('/', prefix)}");
             saveDirDocId = NavigatePath(treeUri, rootDocId, prefix, state.Trace);
-            state.Trace(saveDirDocId is null ? "Prefix not found" : $"Save root found: {saveDirDocId}");
+            state.Trace(saveDirDocId is null ? "Prefijo no encontrado" : $"Guardar raíz encontrada: {saveDirDocId}");
             if (saveDirDocId is not null)
                 break;
         }
         if (saveDirDocId is null)
         {
-            state.Trace("EDEN FAILURE: none of nand/user/save, user/save, or save exists under the granted root");
+            state.Trace("FALLA DE EDEN: nada de nand/user/save, user/save o save existe bajo la raíz otorgada");
             return [];
         }
 
@@ -261,10 +262,10 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
             state.FilesSeen++;
             if (!EmulatorSaveHeuristics.IsEdenSaveFileName(child.Name))
             {
-                state.Trace($"SKIP file name={child.Name} docId={child.DocId}");
+                state.Trace($"SALTAR nombre de archivo={child.Name} docId={child.DocId}");
                 return;
             }
-            state.Trace($"CANDIDATE name={child.Name} modified={child.LastModified?.ToString("O") ?? "unknown"} docId={child.DocId}");
+            state.Trace($"CANDIDATO nombre={child.Name} modificado={child.LastModified?.ToString("O") ?? "unknown"} docId={child.DocId}");
             var label = EmulatorSaveHeuristics.GuessSwitchGameLabel(child.DocId);
             if (TryDetect(treeUri, child, EmulatorKind.Eden, label, state) is { } save)
             {
@@ -273,6 +274,26 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
             else
                 state.Rejected.Add(child.Name);
         }, state, diagnostic: true);
+        return results;
+    }
+
+    /// <summary>Peanuts Native (Switch): one folder per game and user, the save's files directly in it (see <see cref="PeanutsSaveLayout"/>).</summary>
+    private List<DetectedSave> ScanPeanuts(AndroidUri treeUri, string rootDocId, CancellationToken cancellationToken,
+        ScanState state)
+    {
+        var results = state.Found;
+        IEnumerable<TreeEntry<ChildDocument>> List(ChildDocument doc) =>
+            ListChildren(treeUri, doc.DocId).Select(x => new TreeEntry<ChildDocument>(x.Name, x.IsDirectory, x));
+        var root = new ChildDocument(rootDocId, ThreeDsSaveLayout.LastSegment(rootDocId), true, null);
+        foreach (var file in PeanutsSaveLayout.FindSaves(root, List, state.Trace, cancellationToken))
+        {
+            state.FilesSeen++;
+            var label = EmulatorSaveHeuristics.GuessSwitchGameLabel(file.DocId);
+            if (TryDetect(treeUri, file, EmulatorKind.PeanutsNative, label, state) is { } save)
+                results.Add(save);
+            else
+                state.Rejected.Add(file.Name);
+        }
         return results;
     }
 
@@ -292,12 +313,12 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
         {
             state.FilesSeen++;
             var main = hit.File;
-            if (TryDetect(treeUri, main, kind, gameLabel: $"3DS save ({hit.TitleId})", state: state) is { } save)
+            if (TryDetect(treeUri, main, kind, gameLabel: $"Guardar 3DS ({hit.TitleId})", state: state) is { } save)
             {
                 results.Add(save);
             }
             else
-                state.Rejected.Add($"3DS save {hit.TitleId}");
+                state.Rejected.Add($"Guardar 3DS {hit.TitleId}");
         }
         return results;
     }
@@ -311,7 +332,7 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
             var documentUri = DocumentsContract.BuildDocumentUriUsingTree(treeUri, child.DocId);
             if (documentUri is null)
             {
-                state.Trace("REJECT document URI could not be built");
+                state.Trace("No se pudo construir el URI del documento REJECT");
                 return null;
             }
             state.Trace($"DocumentUri={documentUri}");
@@ -326,17 +347,17 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
             // is found like the others and only starts off the shelf, in Hidden saves.
             var isCopy = SaveNoise.IsCopyPath(PathBelowRoot(state.RootDocId, child.DocId),
                 kind == EmulatorKind.DraStic ? "backup" : null);
-            if (isCopy) state.Trace("COPY (backup or hidden folder): starts in Hidden saves");
+            if (isCopy) state.Trace("COPIAR (copia de seguridad o carpeta oculta): comienza en partidas ocultas");
             if (ScanCache.TryGet(cacheKey, modifiedTicks, out var cached))
             {
-                state.Trace(cached is null ? "CACHED rejection (unchanged since it last failed to parse)" : $"CACHED {cached.GameLabel}");
+                state.Trace(cached is null ? "Rechazo en CACHED (sin cambios desde la última vez que no se pudo analizar)" : $"EN CACHÉ {cached.GameLabel}");
                 return cached is null ? null : cached with { IsCopy = isCopy };
             }
 
             using var stream = Platform.AppContext.ContentResolver?.OpenInputStream(documentUri);
             if (stream is null)
             {
-                state.Trace("REJECT ContentResolver.OpenInputStream returned null");
+                state.Trace("RECHAZAR ContentResolver.OpenInputStream devolvió nulo");
                 return null;
             }
             // Saves are small; a matching extension on a ROM/archive must not stall the scan.
@@ -349,26 +370,26 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
                 buffer.Write(chunk, 0, read);
                 if (buffer.Length > maxSaveBytes)
                 {
-                    state.Trace($"REJECT larger than {maxSaveBytes} bytes");
+                    state.Trace($"RECHAZAR más de {maxSaveBytes} bytes");
                     return null;
                 }
             }
             if (buffer.Length == 0)
             {
-                state.Trace("REJECT zero-byte file");
+                state.Trace("RECHAZAR archivo de cero bytes");
                 return null;
             }
 
             var bytes = buffer.ToArray();
             var headerLength = Math.Min(16, bytes.Length);
             var bdspSize = bytes.Length is 956456 or 973856 or 978316 or 979108;
-            state.Trace($"BYTES length={bytes.Length} header16={Convert.ToHexString(bytes.AsSpan(0, headerLength))} knownBdspSize={bdspSize}");
+            state.Trace($"Longitud de BYTES={bytes.Length} encabezado16={Convert.ToHexString(bytes.AsSpan(0, headerLength))} tamaño de Bdsp conocido={bdspSize}");
 
             // Describe consumes a copy: the engine decrypts Switch saves in place during parsing.
             var description = engine.TryDescribe(bytes, child.Name);
             if (description is null)
             {
-                state.Trace($"PARSER REJECTED: {engine.DescribeRejection(bytes) ?? "ISaveEngine.TryDescribe returned null"}");
+                state.Trace($"ANALIZADOR RECHAZADO: {engine.DescribeRejection(bytes) ?? "ISaveEngine.TryDescribe returned null"}");
                 // Remembering a rejection keeps big RetroArch folders fast. A 3DS or Switch save
                 // is one known file per game: always re-read it, so a read that caught the
                 // emulator mid-write does not hide the game until the file changes again.
@@ -376,7 +397,7 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
                     ScanCache.Store(cacheKey, modifiedTicks, null);
                 return null;
             }
-            state.Trace($"PARSER ACCEPTED game={description.GameName} generation={description.Generation} trainer={description.TrainerName} playTime={description.PlayTime}");
+            state.Trace($"ANALIZADOR ACEPTADO juego={description.GameName} generación={description.Generation} entrenador={description.TrainerName} tiempo de juego={description.PlayTime}");
 
             // The label comes from the bytes alone; the save/ROM name is only a Rename prefill.
             var romName = EmulatorSaveHeuristics.FindSiblingRom(child.Name, state.Siblings);
@@ -394,7 +415,7 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
                 description.PlayTime,
                 guess,
                 romName,
-                EmulatorSaveHeuristics.FolderHint(child.DocId),
+                kind == EmulatorKind.PeanutsNative ? PeanutsSaveLayout.ShortFolder(EmulatorSaveHeuristics.FolderHint(child.DocId)) : EmulatorSaveHeuristics.FolderHint(child.DocId),
                 Language: description.Language,
                 IsCopy: isCopy,
                 TrainerId: description.TrainerId,
@@ -405,7 +426,7 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
         }
         catch (Exception error)
         {
-            state.Trace($"CANDIDATE EXCEPTION {error}");
+            state.Trace($"EXCEPCIÓN DEL CANDIDATO {error}");
             return null; // unreadable candidates are simply not saves
         }
     }
@@ -560,21 +581,21 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
     {
         if (maxDepth <= 0)
         {
-            if (diagnostic) state.Trace($"DEPTH LIMIT reached at {parentDocId}");
+            if (diagnostic) state.Trace($"LÍMITE DE PROFUNDIDAD alcanzado en {parentDocId}");
             return;
         }
         var children = ListChildren(treeUri, parentDocId);
         var siblings = children.Where(x => !x.IsDirectory).Select(x => x.Name).ToArray();
-        if (diagnostic) state.Trace($"WALK depthRemaining={maxDepth} parent={parentDocId} children={children.Count}");
+        if (diagnostic) state.Trace($"WALK profundidadRemaining={maxDepth} padre={parentDocId} niños={children.Count}");
         foreach (var child in children)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (child.IsDirectory)
             {
-                if (diagnostic) state.Trace($"DIR name={child.Name} docId={child.DocId}");
+                if (diagnostic) state.Trace($"Nombre DIR={child.Name} docId={child.DocId}");
                 if (IsPruned(parentDocId, child.Name, state.Kind))
                 {
-                    if (diagnostic) state.Trace($"PRUNED directory {child.Name}");
+                    if (diagnostic) state.Trace($"Directorio podado {child.Name}");
                     continue;
                 }
                 FindFilesRecursive(treeUri, child.DocId, maxDepth - 1, cancellationToken, onFile, state, diagnostic);
@@ -593,14 +614,14 @@ public sealed class AndroidEmulatorScanner(ISaveEngine engine) : IEmulatorDetect
         foreach (var segment in segments)
         {
             var children = ListChildren(treeUri, current);
-            trace?.Invoke($"At {current}: {children.Count} children [{string.Join(", ", children.Select(x => x.IsDirectory ? x.Name + "/" : x.Name))}]");
+            trace?.Invoke($"En {current}: {children.Count} niños [{string.Join(", ", children.Select(x => x.IsDirectory ? x.Name + "/" : x.Name))}]");
             var next = children.FirstOrDefault(x => x.IsDirectory && x.Name == segment);
             if (next is null)
             {
-                trace?.Invoke($"Missing directory segment '{segment}'");
+                trace?.Invoke($"Falta el segmento de directorio '{segment}'");
                 return null;
             }
-            trace?.Invoke($"Matched '{segment}' -> {next.DocId}");
+            trace?.Invoke($"Coincidencia '{segment}' -> {next.DocId}");
             current = next.DocId;
         }
         return current;

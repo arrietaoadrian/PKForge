@@ -446,7 +446,7 @@ internal sealed partial class DialEditor
         {
             Stands(b, s, top, (L(top) + R(top)) / 2 + 40, top - 5, 130, top - 52);
             b.A.Text(name, L(22, 22), 22, TouchArt.Soft, TouchArt.Sized(name, R(22) - L(22, 22)).Size, shade: t.Shade);
-            b.A.Text($"of {turn.Most}", L(112, 24), 112, TouchArt.Soft, shade: t.Shade);
+            b.A.Text($"de {turn.Most}", L(112, 24), 112, TouchArt.Soft, shade: t.Shade);
             foreach (var (value, i) in new[] { turn.Least, turn.Most }.Distinct().Select((v, i) => (v, i)))
                 b.Button(Col(i / 2f, (i + 1) / 2f, 220, 302), value.ToString(CultureInfo.InvariantCulture), null, Go(value), size: 36);
         }, CardArea);

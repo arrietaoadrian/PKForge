@@ -34,7 +34,7 @@ public sealed partial class ParkLife
     {
         if (!_actors.TryGetValue(id, out var actor) || actor.Indoors || actor.InGame) return ParkReply.None;
         var name = actor.Resident.Name;
-        if (actor.IsAsleep) return new(false, $"{name} is fast asleep and does not hear you.", "Sigh");
+        if (actor.IsAsleep) return new(false, $"{name} está profundamente dormido y no te escucha.", "Sigh");
         var cell = actor.Navigator.CellNear(at.X, at.Y);
         if (cell < 0) return ParkReply.None;
         var spot = actor.Navigator.CanStand(at.X, at.Y) && actor.Navigator.Connected(new(actor.X, actor.Y), at) ? at : actor.Navigator.Center(cell);
@@ -42,7 +42,7 @@ public sealed partial class ParkLife
         if (!Willing(actor, .2f))
         {
             Add(actor, new Label("Pretending not to hear you", "Aloof"), new Act(ParkPose.Idle, 2000, (actor.Facing + 4) % 8, ParkEmote.Ellipsis));
-            return new(false, $"{name} glances your way, then goes back to what it was doing.", "Normal");
+            return new(false, $"{name} mira en tu dirección y luego vuelve a lo que estaba haciendo.", "Normal");
         }
         var keen = actor.Care.Bond >= 60;
         Add(actor, new Label(keen ? "Running to you" : "Coming over", "Happy"), new Act(ParkPose.Idle, 300, Emote: keen ? ParkEmote.Heart : ParkEmote.Exclaim),
@@ -102,7 +102,8 @@ public sealed partial class ParkLife
         if (Campfire is null && !Wet)
         {
             Campfire = new ParkCampfire { At = FirePlace, LitAt = now, Until = now + 4 * 60_000, LighterId = actor.Resident.Id };
-            _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, actor.Resident.Id, "", $"{actor.Resident.Name} lit a campfire, and one by one the others came to sit round it."));
+            Highlight(actor, $"{actor.Resident.Name} encendió una fogata", 1, 60_000, scene: "campfire");
+            _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, actor.Resident.Id, "", $"{actor.Resident.Name} encendió una fogata y, uno a uno, los demás se acercaron a sentarse alrededor de ella."));
         }
         return true;
     }

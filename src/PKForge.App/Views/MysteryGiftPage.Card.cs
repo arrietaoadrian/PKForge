@@ -66,7 +66,7 @@ internal sealed partial class MysteryGiftPage
         var language = gift.LanguageTag is { } tag ? GiftLanguages.DisplayName(tag) : "Wonder Card";
         var head = gift.Gift.Details?.Opens is { Length: > 0 } && !several ? new Heading("Mission card", Icon: "art_card")
             : IsItem(gift) && !several ? new Heading("Item card", Count(gift.Gift.Details?.Items.Count ?? 0, "item"), Icon: "art_card")
-            : several ? new Heading(language, $"{1 + Math.Max(0, IndexOfVariant(variants, gift))} of {variants.Count}", gift.Compatible ? "" : "Not your save's", Keys: true, Said: Pink)
+            : several ? new Heading(language, $"{1 + Math.Max(0, IndexOfVariant(variants, gift))} de {variants.Count}", gift.Compatible ? "" : "Not your save's", Keys: true, Said: Pink)
             : new Heading(language, gift.Compatible ? "" : "Not your save's", Icon: "art_card");
         var keys = new List<Cap>();
         if (several) keys.Add(new("LR", "Language", PadButton.R));
@@ -227,7 +227,7 @@ internal sealed partial class MysteryGiftPage
     {
         var items = gift.Gift.Details?.Items ?? [];
         (_got, _gotWhere, _written) = (gift, where, false);
-        _gotText = $"You received {(!IsItem(gift) ? NameOf(gift) : gift.Gift.Details?.Opens is { Length: > 0 } ? gift.Title : items.Count == 1 ? items[0].Name : Count(items.Count, "item"))}!";
+        _gotText = $"¡Recibiste {(!IsItem(gift) ? NameOf(gift) : gift.Gift.Details?.Opens is { Length: > 0 } ? gift.Title : items.Count == 1 ? items[0].Name : Count(items.Count, "objeto"))}!";
         if (MotionSetting.Any)
         {
             Seen = View.Reception;
@@ -261,9 +261,9 @@ internal sealed partial class MysteryGiftPage
         {
             var (gift, item, place) = (entry.Gift, IsItem(entry), _place ?? new SlotRef(_vm.BoxIndex, 0));
             var id = GiftIdOf(entry);
-            StartReception(entry, entry.Gift.Details?.Opens is { Length: > 0 } opens ? $"Opens {opens}" : item ? "Your Bag" : _vm.BoxIndex < 0 ? "Your party" : BoxName);
+            StartReception(entry, entry.Gift.Details?.Opens is { Length: > 0 } opens ? $"Abre {opens}" : item ? "Your Bag" : _vm.BoxIndex < 0 ? "Your party" : BoxName);
             var received = item
-                ? await _vm.RunMutationAsync(s => _service.ReceiveItems(s, id), 0, refreshSlot: false, changeDescription: $"Mystery Gift: {entry.Title}", action: SaveAction.InjectEvent)
+                ? await _vm.RunMutationAsync(s => _service.ReceiveItems(s, id), 0, refreshSlot: false, changeDescription: $"Regalo misterioso: {entry.Title}", action: SaveAction.InjectEvent)
                 : await _vm.RunMutationAsync(s => _service.Receive(s, id, place.Box, place.Slot), place.Slot, action: SaveAction.InjectEvent, lands: place);
             _repaintBox();
             if (!received)
@@ -298,17 +298,17 @@ internal sealed partial class MysteryGiftPage
             var added = await Task.Run(() =>
             {
                 if (_service.ExportEntity(source, id) is not { } export) return null;
-                var info = engine.TryDescribeEntity(export.Data, $"Mystery Gift · {entry.Title}", export.Format);
+                var info = engine.TryDescribeEntity(export.Data, $"Regalo misterioso · {entry.Title}", export.Format);
                 return info is null ? null : bank.Add(export.Data, info);
             });
             if (added is null) { NotReceived("The Bank can't take this one"); return; }
-            _gotWhere = $"Bank · box {added.Box + 1}";
+            _gotWhere = $"Banco · casilla {added.Box + 1}";
             _history.Record(InjectedGiftHistory.KeyFor(entry.Gift, new EventGiftSaveProfile(entry.Gift.Generation, 0, InjectedGiftHistory.Bank)));
             Received();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            NotReceived($"Not sent. {ErrorText.Plain(error)}");
+            NotReceived($"No enviado. {ErrorText.Plain(error)}");
         }
         finally { _busy = false; }
     }
@@ -333,7 +333,7 @@ internal sealed partial class MysteryGiftPage
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            _told = $"Not exported. {ErrorText.Plain(error)}";
+            _told = $"No exportado. {ErrorText.Plain(error)}";
             ShowActs(exporting: false);
         }
         finally

@@ -40,7 +40,7 @@ public static class RestorePoints
 
     /// <summary>What going back to <paramref name="point"/> records of itself.</summary>
     public static string GoingBackTo(BackupInfo point) =>
-        $"{Safety} to {point.CreatedUtc.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)}";
+        $"{Safety} a {point.CreatedUtc.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)}";
 
     /// <summary>When a safety copy's restore went back to, in the player's time; null when it does not say.</summary>
     internal static DateTimeOffset? WentBackTo(string description) =>
@@ -101,12 +101,12 @@ public static class RestorePoints
         if (age < TimeSpan.Zero) age = TimeSpan.Zero;
         var time = local.ToString("HH:mm", CultureInfo.InvariantCulture);
         if (age < TimeSpan.FromMinutes(1)) return "just now";
-        if (age < TimeSpan.FromHours(1)) return $"{(int)age.TotalMinutes} min ago";
+        if (age < TimeSpan.FromHours(1)) return $"Hace {(int)age.TotalMinutes} minutos";
         var days = (now.Date - local.Date).Days;
         return days switch
         {
-            0 => $"today {time}",
-            1 => $"yesterday {time}",
+            0 => $"hoy {time}",
+            1 => $"ayer {time}",
             < 7 => $"{local.ToString("dddd", CultureInfo.InvariantCulture)} {time}",
             _ => local.Year == now.Year
                 ? $"{local.ToString("MMM d", CultureInfo.InvariantCulture)}, {time}"

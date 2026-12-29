@@ -24,6 +24,6 @@ public static class SecondScreenMode
     {
         if (DisabledThisSession) return;
         DisabledThisSession = true;
-        AppLog.Error("second", $"Second screen turned off for this session: {reason}", error);
+        AppLog.Error("second", $"Segunda pantalla desactivada para esta sesión: {reason}", error);
     }
 }

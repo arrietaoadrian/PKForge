@@ -207,7 +207,7 @@ internal sealed partial class CompareFan
     }
 
     /// <summary>A number says what it counts.</summary>
-    private static string Worded(LineupWords row, int mon) => row.Label == "Ribbons" && int.TryParse(row.Values[mon], out var ribbons) ? ribbons == 1 ? "1 ribbon" : $"{ribbons} ribbons" : row.Values[mon];
+    private static string Worded(LineupWords row, int mon) => row.Label == "Ribbons" && int.TryParse(row.Values[mon], out var ribbons) ? ribbons == 1 ? "1 ribbon" : $"{ribbons} cintas" : row.Values[mon];
 
     /// <summary>All that is said of one, three to a line; what it has on the lit row is underlined when the chosen one has it too.</summary>
     private void WordsOf(ChipArt a, int mon, int line, float left, float[] columns, float y, int letters, bool on)

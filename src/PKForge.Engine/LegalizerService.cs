@@ -102,7 +102,7 @@ public sealed partial class LegalizerService : ILegalizerService
             return forcedPlaced is not null
                 ? new GenerationOutcome(false, forcedPlaced)
                 : new GenerationOutcome(true,
-                    "Made with HaX mode. This game doesn't have this Pokémon, so it may not work.");
+                    "Hecho con modo HaX. Este juego no tiene este Pokémon, por lo que es posible que no funcione.");
         }
 
         if (BattleRevolutionTrainers.FormRefusal(save, set.Species, FormAsked(set, options)) is { } lacks)
@@ -125,13 +125,13 @@ public sealed partial class LegalizerService : ILegalizerService
     {
         var told = !new LegalityAnalysis(made).Valid ? "Created, but it's not legal."
             : save.IsFromTrainer(made) || IsCaughtHere(save, made) ? GenerationOutcome.MadeLegal
-            : TrainerInfoExtensions.IsFromTrainerNoVersion(save, made) ? $"{GenerationOutcome.MadeLegal} It comes from {GameName(made.Version)}."
-            : $"{GenerationOutcome.MadeLegal} Its trainer is the event's.";
+            : TrainerInfoExtensions.IsFromTrainerNoVersion(save, made) ? $"{GenerationOutcome.MadeLegal} Proviene de {GameName(made.Version)}."
+            : $"{GenerationOutcome.MadeLegal} Su entrenador es el del evento.";
         if (BallAsked(save, set) is not { } ball || IsIn(made, ball)) return told;
         var (asked, given) = (A(_strings.balllist[(int)ball]), A(_strings.balllist[made.Ball]));
         // Impossible is only said of a ball no encounter allows: the other choices may be what stops it.
-        return SourcesOf(save, made.Species, made.Form, ball) is null ? $"{told} It can't come in {asked}, so it's in {given}."
-            : $"{told} PKForge couldn't make it in {asked}, so it's in {given}.";
+        return SourcesOf(save, made.Species, made.Form, ball) is null ? $"{told} No puede entrar en {asked}, por lo que está en {given}."
+            : $"{told} PKForge no pudo llegar a {asked}, por lo que está en {given}.";
     }
 
     private static string A(string ball) => ("AEIOU".Contains(char.ToUpperInvariant(ball[0])) ? "an " : "a ") + ball;
@@ -218,7 +218,7 @@ public sealed partial class LegalizerService : ILegalizerService
             save.SetPartySlotAtIndex(repaired, slot, EntityImportSettings.None);
         else
             save.SetBoxSlotAtIndex(repaired, box, slot, EntityImportSettings.None);
-        return new GenerationOutcome(true, WhatChanged(current, repaired) is { } note ? $"Legalized. {note}" : "Legalized.");
+        return new GenerationOutcome(true, WhatChanged(current, repaired) is { } note ? $"Legalizado. {note}" : "Legalized.");
     }
 
     /// <summary>
@@ -404,9 +404,9 @@ public sealed partial class LegalizerService : ILegalizerService
     private static string? OriginNote(PKM before, PKM after)
     {
         if (!before.IsEgg && !before.WasEgg && (after.WasEgg || after.IsEgg))
-            return "No legal version keeps its catch origin, so it is now hatched from an egg.";
+            return "Ninguna versión legal mantiene su origen de captura, por lo que ahora nace de un huevo.";
         if (before.MetLocation != after.MetLocation && !after.WasEgg)
-            return "Its met location changed to one where it can legally appear.";
+            return "Su ubicación reunida cambió a una donde pueda aparecer legalmente.";
         return null;
     }
 
@@ -448,10 +448,10 @@ public sealed partial class LegalizerService : ILegalizerService
 
         return repaired switch
         {
-            > 0 => new GenerationOutcome(true, $"Legalized {repaired} Pokémon." +
-                (stuck > 0 ? $" {stuck} couldn't be and stayed as they were. {string.Join(" ", reasons)}" : string.Empty)),
+            > 0 => new GenerationOutcome(true, $"{repaired} Pokémon legalizados." +
+                (stuck > 0 ? $" {stuck} no pudo ser y se quedó como estaba. {string.Join(" ", reasons)}" : string.Empty)),
             0 when stuck > 0 => new GenerationOutcome(false,
-                stuck == 1 ? reasons[0] : $"None of these {stuck} Pokémon can be made legal. {string.Join(" ", reasons)}"),
+                stuck == 1 ? reasons[0] : $"Ninguno de estos {stuck} Pokémon puede legalizarse. {string.Join(" ", reasons)}"),
             _ => new GenerationOutcome(false, "Nothing to legalize."),
         };
     }
@@ -564,7 +564,7 @@ public sealed partial class LegalizerService : ILegalizerService
             var slot = FindEmptySlot(save);
             if (slot is null)
                 return placed > 0
-                    ? new GenerationOutcome(true, $"Generated {placed}; storage is now full.")
+                    ? new GenerationOutcome(true, $"Generado {placed}; el almacenamiento ahora está lleno.")
                     : new GenerationOutcome(false, "No empty PC slots.");
 
             var name = _strings.specieslist[Math.Clamp(id, 1, _strings.specieslist.Length - 1)];
@@ -573,7 +573,7 @@ public sealed partial class LegalizerService : ILegalizerService
             onProgress?.Invoke(placed, species.Count);
         }
         return placed > 0
-            ? new GenerationOutcome(true, $"Generated {placed} legal Pokémon into empty slots.")
+            ? new GenerationOutcome(true, $"Generaste {placed} Pokémon legales en espacios vacíos.")
             : new GenerationOutcome(false, "PKForge could not make any of those species in this game.");
     }
 
@@ -604,7 +604,7 @@ public sealed partial class LegalizerService : ILegalizerService
             var slot = FindEmptySlot(save);
             if (slot is null)
                 return placed > 0
-                    ? new GenerationOutcome(true, $"Generated {Words.Count(placed, "egg")}; storage is now full.")
+                    ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "huevo")}; el almacenamiento ahora está lleno.")
                     : new GenerationOutcome(false, "No empty PC slots.");
 
             // A real egg, as the Day Care hands it over (the game's egg encounter, unhatched,
@@ -629,7 +629,7 @@ public sealed partial class LegalizerService : ILegalizerService
             onProgress?.Invoke(placed, species.Count);
         }
         return placed > 0
-            ? new GenerationOutcome(true, $"Generated {Words.Count(placed, "egg")} into empty slots.")
+            ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "huevo")} en espacios vacíos.")
             : new GenerationOutcome(false, "PKForge could not make any of those species in this game.");
     }
 
@@ -652,8 +652,8 @@ public sealed partial class LegalizerService : ILegalizerService
         if (form < 0 || BoundlessBlack2.BoundlessBlack2EngineSession.MakingGameFor(request.Species, form) is not { } game)
         {
             refusal = form < 0 && request.Form != 0
-                ? $"PKForge can't make {name} in that form: no official game has it."
-                : $"PKForge can't make {name}: no official game has it.";
+                ? $"PKForge no puede crear {name} de esa forma: ningún juego oficial lo tiene."
+                : $"PKForge no puede crear {name}: ningún juego oficial lo tiene.";
             return null;
         }
         made = request with { Form = form };
@@ -671,7 +671,7 @@ public sealed partial class LegalizerService : ILegalizerService
             if (set.Species == 0) return null;
             if (set.Species <= save.MaxSpeciesID && save.Personal.IsPresentInGame(set.Species, set.Form))
                 return new SaveEngineSession(save, null);
-            refusal = "No official game has this Pokémon, so PKForge can't make it.";
+            refusal = "Ningún juego oficial tiene este Pokémon, por lo que PKForge no puede hacerlo.";
         }
         return null;
     }
@@ -703,12 +703,12 @@ public sealed partial class LegalizerService : ILegalizerService
         var told = adjustments.Count == 0 ? "" : " " + string.Join(" ", adjustments.Distinct());
         if (kind == MadeKind.One)
             return placed == 1
-                ? new GenerationOutcome(true, $"Generated: legal in {GameName(save)}." + (made.Message.Contains(IvsKeptNote, StringComparison.Ordinal) ? IvsKeptNote : "") + told)
+                ? new GenerationOutcome(true, $"Generado: legal en {GameName(save)}." + (made.Message.Contains(IvsKeptNote, StringComparison.Ordinal) ? IvsKeptNote : "") + told)
                 : new GenerationOutcome(false, refused.FirstOrDefault() ?? NothingFound);
         var full = placed == targets.Count && placed > 0 ? " Storage is now full." : "";
-        var left = refused.Count == 0 ? "" : $" {refused.Count} could not come into Boundless Black 2: {string.Join(" ", refused.Distinct())}";
+        var left = refused.Count == 0 ? "" : $" {refused.Count} no pudo entrar en Boundless Black 2: {string.Join(" ", refused.Distinct())}";
         return placed > 0
-            ? new GenerationOutcome(true, $"Generated {placed} Pokémon into empty slots.{full}{left}")
+            ? new GenerationOutcome(true, $"Generaste {placed} Pokémon en espacios vacíos.{full}{left}")
             : new GenerationOutcome(false, left.Length > 0 ? left.Trim() : "PKForge could not make any of those species in this game.");
     }
 
@@ -746,7 +746,7 @@ public sealed partial class LegalizerService : ILegalizerService
             if (hack.EggLineOf(species[i]) is not { } line || !lines.Add(line)) continue;
             if (!free.TryPeek(out var slot))
                 return placed > 0
-                    ? new GenerationOutcome(true, $"Generated {Words.Count(placed, "egg")}; storage is now full.")
+                    ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "huevo")}; el almacenamiento ahora está lleno.")
                     : new GenerationOutcome(false, "No empty PC slots.");
             var request = new GenerationRequest(line.Species, null, options.Shiny, null, null, null, null, line.Form,
                 Ivs: options.MaxIv ? GeneratedIvMode.Perfect : GeneratedIvMode.Random);
@@ -766,7 +766,7 @@ public sealed partial class LegalizerService : ILegalizerService
             onProgress?.Invoke(i + 1, species.Count);
         }
         return placed > 0
-            ? new GenerationOutcome(true, $"Generated {Words.Count(placed, "egg")} into empty slots.")
+            ? new GenerationOutcome(true, $"Generado {Words.Count(placed, "huevo")} en espacios vacíos.")
             : new GenerationOutcome(false, "PKForge could not make any of those species in this game.");
     }
 
@@ -781,7 +781,7 @@ public sealed partial class LegalizerService : ILegalizerService
             cancellationToken.ThrowIfCancellationRequested();
             if (!free.TryPeek(out var slot))
                 return placed > 0
-                    ? new GenerationOutcome(true, $"Generated {placed}; storage is now full.")
+                    ? new GenerationOutcome(true, $"Generado {placed}; el almacenamiento ahora está lleno.")
                     : new GenerationOutcome(false, "No empty PC slots.");
             if (Generate(hack, slot.Box, slot.Slot, new GenerationRequest(id, null, false, null, null, null, null)).Success)
             {
@@ -791,7 +791,7 @@ public sealed partial class LegalizerService : ILegalizerService
             onProgress?.Invoke(placed, species.Count);
         }
         return placed > 0
-            ? new GenerationOutcome(true, $"Generated {placed} Pokémon into empty slots.")
+            ? new GenerationOutcome(true, $"Generaste {placed} Pokémon en espacios vacíos.")
             : new GenerationOutcome(false, "PKForge could not make any of those species in this game.");
     }
 
@@ -956,8 +956,8 @@ public sealed partial class LegalizerService : ILegalizerService
         return games.Count == 0 ? null : new(games, groups);
     }
 
-    private const string LevelRaisedNote = " No encounter in this game allows level 50, so it is level 100.";
-    private const string EvsLoweredNote = " EVs lowered to 100 per stat: a Pokémon this new can only have vitamin EVs in Gen 3/4.";
+    private const string LevelRaisedNote = " Ningún encuentro en este juego permite el nivel 50, por lo que es el nivel 100.";
+    private const string EvsLoweredNote = " Los EV se redujeron a 100 por estadística: un Pokémon tan nuevo solo puede tener EV de vitaminas en Gen 3/4.";
     private const string NameLeftOutNote = " This game can't write its nickname, so it has none.";
     private const string IvsKeptNote = " Its IVs stay as its encounter sets them.";
 
@@ -1289,7 +1289,7 @@ public sealed partial class LegalizerService : ILegalizerService
         if (session is not (SaveEngineSession or BoundlessBlack2.BoundlessBlack2EngineSession))
             return new GenerationOutcome(false, HackRefusal.Unsupported);
         if (compressedBundle is not { Length: > 0 })
-            return new GenerationOutcome(false, "PKForge has no living dex for this game. Nothing was written.");
+            return new GenerationOutcome(false, "PKForge no tiene destreza viviente para este juego. No se escribió nada.");
 
         var capacity = session is SaveEngineSession engineSession
             ? engineSession.SaveFile.BoxCount * engineSession.SaveFile.BoxSlotCount
@@ -1309,7 +1309,7 @@ public sealed partial class LegalizerService : ILegalizerService
         onProgress?.Invoke(placed, capacity);
         return placed == 0
             ? new GenerationOutcome(false, "None of these Pokémon fit this game. Nothing was written.")
-            : new GenerationOutcome(true, $"Living dex: {placed} Pokémon placed.");
+            : new GenerationOutcome(true, $"Dex viviente: {placed} Pokémon colocados.");
     }
 
     /// <summary>
@@ -1353,15 +1353,15 @@ public sealed partial class LegalizerService : ILegalizerService
         }
         text.AppendLine(speciesName);
         if (request.Level is { } level)
-            text.AppendLine($"Level: {Math.Clamp(level, 1, 100)}");
+            text.AppendLine($"Nivel: {Math.Clamp(level, 1, 100)}");
         if (request.Shiny)
             text.AppendLine("Shiny: Yes");
         if (request.Nature is { } nature && nature < _strings.natures.Length)
-            text.AppendLine($"{_strings.natures[nature]} Nature");
+            text.AppendLine($"{_strings.natures[nature]} Naturaleza");
         if (request.Ability is { } ability && ability < _strings.abilitylist.Length)
-            text.AppendLine($"Ability: {_strings.abilitylist[ability]}");
+            text.AppendLine($"Habilidad: {_strings.abilitylist[ability]}");
         if (request.Ball is { } ball && ball < _strings.balllist.Length)
-            text.AppendLine($"Ball: {_strings.balllist[ball]}");
+            text.AppendLine($"Bola: {_strings.balllist[ball]}");
         foreach (var move in request.Moves ?? [])
         {
             if (move > 0 && move < _strings.movelist.Length)

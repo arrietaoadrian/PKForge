@@ -310,7 +310,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
             {
                 // Said out loud: the player would otherwise save a nature that never changed.
                 if (!TrySetPidDerived(entity, (Nature)nature, null))
-                    throw new InvalidOperationException("No personality gives it this nature and keeps its shine, gender and ability.");
+                    throw new InvalidOperationException("Ninguna personalidad le da esta naturaleza y mantiene su brillo, género y habilidad.");
                 changed = true;
             }
             else
@@ -574,15 +574,15 @@ public sealed class SaveEngineSession : ISaveEngineSession
             throw new InvalidOperationException("Cannot edit an empty slot.");
 
         var ribbon = RibbonInfo.GetRibbonInfo(entity).SingleOrDefault(r => r.Name == id)
-            ?? throw new ArgumentException($"Ribbon '{id}' is not stored by this Pokémon format.", nameof(id));
+            ?? throw new ArgumentException($"La cinta '{id}' no se almacena en este formato de Pokémon.", nameof(id));
         // Gen 3's memory ribbon counts are totals of its contest and battle ribbons, not
         // stored values: refused before anything is touched (GetRibbons marks them read-only).
         if (!IsWritableRibbon(entity.GetType(), id))
-            throw new InvalidOperationException($"{GetRibbonName(id)} is worked out from other ribbons in this game; change those instead.");
+            throw new InvalidOperationException($"{GetRibbonName(id)} se obtiene a partir de otras cintas de este juego; cámbielos en su lugar.");
         var max = ribbon.Type == RibbonValueType.Boolean ? 1 : ribbon.MaxCount;
         value = Math.Clamp(value, 0, max);
         if (!ReflectUtil.SetValue(entity, id, ribbon.Type == RibbonValueType.Boolean ? value != 0 : (byte)value))
-            throw new InvalidOperationException($"Ribbon '{id}' is read-only in this Pokémon format.");
+            throw new InvalidOperationException($"La cinta '{id}' es de solo lectura en este formato de Pokémon.");
 
         // Memory ribbons have a separate presence bit in Gen 6+.
         if (entity is IRibbonSetMemory6 memory)
@@ -716,11 +716,11 @@ public sealed class SaveEngineSession : ISaveEngineSession
         if (entity.Species == 0)
             throw new InvalidOperationException("Cannot edit an empty slot.");
         if (entity is not (IRibbonSetAffixed affixed and IRibbonIndex ribbons))
-            throw new NotSupportedException("This Pokémon format cannot display an affixed ribbon or mark.");
+            throw new NotSupportedException("Este formato de Pokémon no puede mostrar una cinta o marca adherida.");
         if (ribbonIndex < AffixedRibbon.None || ribbonIndex > AffixedRibbon.Max)
             throw new ArgumentOutOfRangeException(nameof(ribbonIndex));
         if (ribbonIndex != AffixedRibbon.None && !ribbons.GetRibbon(ribbonIndex))
-            throw new ArgumentException("A Pokémon can only display a ribbon or mark it already owns.", nameof(ribbonIndex));
+            throw new ArgumentException("Un Pokémon sólo puede mostrar una cinta o marca que ya posee.", nameof(ribbonIndex));
 
         affixed.AffixedRibbon = (sbyte)ribbonIndex;
         StoreEntity(box, slot, entity);
@@ -1207,9 +1207,9 @@ public sealed class SaveEngineSession : ISaveEngineSession
     public string GetBoxName(int box)
     {
         ThrowIfDisposed();
-        if ((uint)box >= (uint)_save.BoxCount) return $"BOX {box + 1:00}";
+        if ((uint)box >= (uint)_save.BoxCount) return $"CAJA {box + 1:00}";
         var name = _save is IBoxDetailName details ? details.GetBoxName(box) : null;
-        return string.IsNullOrWhiteSpace(name) ? $"BOX {box + 1:00}" : name;
+        return string.IsNullOrWhiteSpace(name) ? $"CAJA {box + 1:00}" : name;
     }
 
     public void SwapBoxes(int a, int b)
@@ -1775,7 +1775,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
             return new GenerationOutcome(false, lacks);
         placed = BattleRevolutionTrainers.Native(_save, placed);
         if (placed.Species == 0 || !new LegalityAnalysis(placed).Valid)
-            return new GenerationOutcome(false, "The converted Pokémon would not be legal, so nothing was changed.");
+            return new GenerationOutcome(false, "Los Pokémon convertidos no serían legales, por lo que no se cambió nada.");
 
         if (targetBox == -1)
         {
@@ -1791,8 +1791,8 @@ public sealed class SaveEngineSession : ISaveEngineSession
 
         var card = EncounterDatabase.ToCard(enc);
         var name = SpeciesName.GetSpeciesName(placed.Species, (int)LanguageID.English);
-        var where = string.IsNullOrEmpty(card.Location) ? card.Kind.ToLowerInvariant() : $"from {card.Location}";
-        return new GenerationOutcome(true, $"Placed a legal {name} {where}.");
+        var where = string.IsNullOrEmpty(card.Location) ? card.Kind.ToLowerInvariant() : $"de {card.Location}";
+        return new GenerationOutcome(true, $"Colocó un {name} {where} legal.");
     }
 
     public void ReleaseSlot(int box, int slot)
@@ -1850,7 +1850,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
             (conversion, trip) = PokemonHistoryService.Apply(history, imported, conversion, _save);
         if (conversion.Backwards && !allowBackwards)
         {
-            refusal = "Only the transfer flow can take a Pokémon back to an older game, because it shows what the downgrade changes.";
+            refusal = "Sólo el flujo de transferencia puede llevar a un Pokémon a un juego anterior, porque muestra los cambios de degradación.";
             return null;
         }
         if (box == -1)
@@ -2025,7 +2025,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
         else
             _save.SetBoxSlotAtIndex(entity, box, slot, ImportNone);
         var ownerName = profile?.DisplayName ?? _save.OT;
-        return new GenerationOutcome(true, $"Made yours using {ownerName}.");
+        return new GenerationOutcome(true, $"Hizo el suyo usando {ownerName}.");
     }
 
     /// <summary>Rewrites one entity's ownership in place. The caller must clone first
@@ -2036,7 +2036,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
         var before = new LegalityAnalysis(entity);
         if (!IsPlayerOriginalTrainer(before.EncounterOriginal))
         {
-            failure = "This Pokémon has a fixed event or in-game-trade OT and cannot be made yours legally.";
+            failure = "Este Pokémon tiene un evento fijo o OT de intercambio dentro del juego y no puede hacerse tuyo legalmente.";
             return false;
         }
 
@@ -2093,7 +2093,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
             var first = after.Report(verbose: false)
                 .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .FirstOrDefault() ?? "no legal combination";
-            failure = $"That ownership change would make this Pokémon illegal ({first}), so nothing was changed.";
+            failure = $"Ese cambio de propiedad haría que este Pokémon fuera ilegal ({first}), por lo que no se cambió nada.";
             return false;
         }
         return true;
@@ -2191,7 +2191,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
         ThrowIfDisposed();
         var bag = _save.Inventory;
         var pouch = bag.Pouches.FirstOrDefault(p => p.Type.ToString() == pouchName)
-            ?? throw new InvalidOperationException($"No pouch named {pouchName}.");
+            ?? throw new InvalidOperationException($"Ninguna bolsa llamada {pouchName}.");
         count = bag.Clamp(pouch.Type, itemId, count);
 
         var existing = pouch.Items.FirstOrDefault(i => i.Index == itemId);
@@ -2255,7 +2255,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
                 item.Index,
                 (uint)item.Index < (uint)names.Length && !string.IsNullOrWhiteSpace(names[item.Index])
                     ? names[item.Index]
-                    : $"Underground item {item.Index}",
+                    : $"Objeto subterráneo {item.Index}",
                 item.Type.ToString(),
                 Math.Clamp(item.Count, 0, item.MaxValue),
                 item.MaxValue))
@@ -2312,7 +2312,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
             }
 
             result.Add(new DaycareFacility(
-                facilities.Count == 1 ? "Day Care" : $"Day Care {facilityIndex + 1}",
+                facilities.Count == 1 ? "Day Care" : $"Guardería {facilityIndex + 1}",
                 facility is IDaycareEggState egg && egg.IsEggAvailable,
                 slots));
         }
@@ -2333,7 +2333,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
         if (entity.Species == 0)
             throw new InvalidOperationException("That Day Care slot contains no valid Pokémon.");
         if (!TryGetFirstEmptyBoxSlot(out var destinationBox, out var destinationSlot))
-            throw new InvalidOperationException("Every PC box is full. Free a box slot before withdrawing this Pokémon.");
+            throw new InvalidOperationException("Cada caja de PC está llena. Libera un espacio en la caja antes de retirar este Pokémon.");
 
         // The entity is already native to this save. Suppress import-side dex, record,
         // and handler changes; this is the same operation as withdrawing in-game.
@@ -2382,7 +2382,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
             // PKHeX's X/Y routine writes the fixed "everything owned" pattern, which keeps
             // the unused and unobtainable bits clear.
             case SAV6XY xy: xy.Fashion.UnlockAllAccessories(); break;
-            default: throw new NotSupportedException("Legal wardrobe unlocks are supported for Pokémon X, Y, Sword and Shield only.");
+            default: throw new NotSupportedException("Los desbloqueos de vestuario legales solo son compatibles con Pokémon X, Y, Espada y Escudo.");
         }
     }
 
@@ -2423,7 +2423,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
 
             var title = gift.CardTitle.Replace('\u3000', ' ').Trim();
             if (string.IsNullOrWhiteSpace(title))
-                title = $"Card {slot + 1}";
+                title = $"Tarjeta {slot + 1}";
             cards.Add(new MysteryGiftCard(
                 slot,
                 gift.CardID,
@@ -2627,7 +2627,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
                 return;
             default:
                 throw new NotSupportedException(
-                    "RTC repair is available for Gen 2 (Gold/Silver/Crystal) and Gen 3 (Ruby/Sapphire/Emerald) saves only.");
+                    "La reparación de RTC está disponible solo para guardados Gen 2 (Oro/Plata/Cristal) y Gen 3 (Rubí/Zafiro/Esmeralda).");
         }
     }
 
@@ -2824,7 +2824,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
         {
             var ability = personal.GetAbilityAtIndex(i);
             var name = (uint)ability < (uint)abilityNames.Length ? abilityNames[ability] : $"#{ability}";
-            var label = (uint)i < (uint)AbilitySlotLabels.Length ? AbilitySlotLabels[i] : $"Slot {i + 1}";
+            var label = (uint)i < (uint)AbilitySlotLabels.Length ? AbilitySlotLabels[i] : $"Ranura {i + 1}";
             slots.Add(new NamedChoice(i, $"{label} · {name}"));
         }
 
@@ -3058,7 +3058,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
 
         var permit = shop.Permit;
         if ((uint)edit.Index >= (uint)permit.RecordCountUsed || !permit.IsRecordPermitted(edit.Index))
-            throw new ArgumentOutOfRangeException(nameof(edit), "The requested move is not available from this Pokémon's Move Shop list.");
+            throw new ArgumentOutOfRangeException(nameof(edit), "El movimiento solicitado no está disponible en la lista de la Tienda de movimientos de este Pokémon.");
 
         if (edit.Purchased is { } purchased)
             shop.SetPurchasedRecordFlag(edit.Index, purchased);
@@ -3215,7 +3215,7 @@ public sealed class SaveEngineSession : ISaveEngineSession
         SetEntityCore(box, slot, e);
     }
 
-    internal static string MarkingName(int index) => (uint)index < (uint)MarkingNames.Length ? MarkingNames[index] : $"Mark {index + 1}";
+    internal static string MarkingName(int index) => (uint)index < (uint)MarkingNames.Length ? MarkingNames[index] : $"Marca {index + 1}";
     private static byte ClampByte(int value) => (byte)Math.Clamp(value, byte.MinValue, byte.MaxValue);
 
     private int[] GetTypes(ushort species, byte form)
@@ -3390,11 +3390,11 @@ public sealed class SaveEngineSession : ISaveEngineSession
         if (box == -1)
         {
             if ((uint)slot >= 6u)
-                throw new ArgumentOutOfRangeException($"Party slot {slot} is outside this save's storage.");
+                throw new ArgumentOutOfRangeException($"El espacio para grupo {slot} está fuera del almacenamiento de este guardado.");
             return;
         }
         if ((uint)box >= (uint)_save.BoxCount || (uint)slot >= (uint)_save.BoxSlotCount)
-            throw new ArgumentOutOfRangeException($"Box/slot {box}/{slot} is outside this save's storage.");
+            throw new ArgumentOutOfRangeException($"La caja/ranura {box}/{slot} está fuera del almacenamiento de este guardado.");
     }
 
     private void ThrowIfDisposed()

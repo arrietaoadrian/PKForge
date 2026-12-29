@@ -123,7 +123,7 @@ public sealed partial class BackupHistoryPage
         var many = _shelf.Count > 1;
         var x = many ? 118f : 74;
         var twin = _shelf.Count(entry => entry.Game == here.Game) > 1;
-        var under = here.Points.Count == 1 ? "1 restore point" : $"{here.Points.Count} restore points";
+        var under = here.Points.Count == 1 ? "1 restore point" : $"{here.Points.Count} puntos de restauración";
         if (twin && here.Save?.TrainerName is { Length: > 0 } who) under += $" · {who}";
         var (name, size) = TouchArt.Sized(Name(here), 260);
         var wide = MathF.Max(150, 62 + MathF.Max(ChipArt.Measure(name, size), ChipArt.Measure(under)) + 26);
@@ -343,7 +343,7 @@ public sealed partial class BackupHistoryPage
         var middle = (x + p.Width - 6) / 2 + 12;
         SaveDial.Icon(a, "art_reset", middle - 68, foot + 24, TouchArt.InkOf(look), 2);
         a.Text("Restore", middle - 42, foot + 14, TouchArt.InkOf(look), 24, shade: SaveDial.Under);
-        a.Text(undone == 1 ? "Undoes 1 change" : $"Undoes {undone} changes", middle - 45, foot + 37, TouchArt.InkOf(look), shade: SaveDial.Under);
+        a.Text(undone == 1 ? "Undoes 1 change" : $"Deshace {undone} cambios", middle - 45, foot + 37, TouchArt.InkOf(look), shade: SaveDial.Under);
         b.Hit(shape, act);
     }
 

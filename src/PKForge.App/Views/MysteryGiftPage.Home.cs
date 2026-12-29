@@ -43,7 +43,7 @@ internal sealed partial class MysteryGiftPage
     {
         0 => "None of your games takes it",
         1 => "One of your games takes it",
-        var n => $"{n} of your games take it",
+        var n => $"{n} de tus juegos lo aceptan",
     };
 
     /// <summary>Asks which game receives the open gift; that save is then opened with the gift at hand.</summary>

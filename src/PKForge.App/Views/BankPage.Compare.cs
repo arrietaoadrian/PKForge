@@ -95,7 +95,7 @@ public sealed partial class BankPage : ICompareHost
         _anchor = null;
         foreach (var entry in here) _marked.Add((entry.Box, entry.Slot));
         JumpTo(here[0]);
-        _boxViewModel.Status = $"{here.Count} marked.";
+        _boxViewModel.Status = $"{here.Count} marcado.";
         return Task.CompletedTask;
     }
 

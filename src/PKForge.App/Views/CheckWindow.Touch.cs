@@ -100,7 +100,7 @@ internal sealed partial class CheckWindow
             var (x0, x1) = TouchArt.Across(shape, y + 23);
             var (word, size) = TouchArt.Sized(first.On.Name, x1 - x0 - 16);
             a.A.Text(word, x0 + 11, y + 23, t.Rim, size, shade: t.Shade);
-            a.A.Text($"{first.All.Count} times", TouchArt.Across(shape, y + 44).Left + 11, y + 44, TouchArt.Soft);
+            a.A.Text($"{first.All.Count} veces", TouchArt.Across(shape, y + 44).Left + 11, y + 44, TouchArt.Soft);
         }
         var here = Math.Min(Copies, first.All.Count - first.Number + 1);
         // Two copies share the line; past three, every line has three places.
@@ -112,7 +112,7 @@ internal sealed partial class CheckWindow
             var shape = ToolPieces.Column(v => Parts.Left + name + p.E(v), v => right + p.E(v), j, across, y, bottom);
             a.A.Plate(shape, i == on ? DialPlate.Gloss : DialPlate.Cold, shadow: i == on);
             _dial.Small(a, copy.On.Slot.Look, ToolPieces.MiddleAt(shape, y + 22), y + 22);
-            var place = copy.On.Slot.Box < 0 ? $"Party {copy.On.Slot.Slot + 1}" : $"B{copy.On.Slot.Box + 1}-{copy.On.Slot.Slot + 1}";
+            var place = copy.On.Slot.Box < 0 ? $"Equipo {copy.On.Slot.Slot + 1}" : $"B{copy.On.Slot.Box + 1}-{copy.On.Slot.Slot + 1}";
             a.A.Text(place, ToolPieces.MiddleAt(shape, y + 48), y + 48, i == on ? t.Ink : t.ColdInk, align: SKTextAlign.Center, shade: i == on ? SaveDial.Under : null);
             a.Hit(shape, () => Safely(() => Pick($"c{i}", i < _clones!.Count && ReferenceEquals(_clones[i], copy))));
         }

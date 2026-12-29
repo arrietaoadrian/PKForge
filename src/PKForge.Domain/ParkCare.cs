@@ -147,13 +147,13 @@ public static class ParkTaste
             return known != 0 ? "eats anything" : "loves ??? · dislikes ???";
         var love = (known & 1) != 0 ? NatureFacts.FlavorNames[liked] : "???";
         var hate = (known & 2) != 0 ? NatureFacts.FlavorNames[disliked] : "???";
-        return $"loves {love} · dislikes {hate}";
+        return $"le encanta {love} · no le gusta {hate}";
     }
 
     /// <summary>"loves Sweet · dislikes Dry", or "eats anything" for a neutral nature.</summary>
     public static string Describe(int nature) =>
         NatureFacts.LikedFlavor(nature) is { } liked && NatureFacts.DislikedFlavor(nature) is { } disliked
-            ? $"loves {NatureFacts.FlavorNames[liked]} · dislikes {NatureFacts.FlavorNames[disliked]}"
+            ? $"le encanta {NatureFacts.FlavorNames[liked]} · no le gusta {NatureFacts.FlavorNames[disliked]}"
             : "eats anything";
 
     /// <summary>+1 a berry of that flavor is a favorite, −1 it is disliked, 0 otherwise.</summary>

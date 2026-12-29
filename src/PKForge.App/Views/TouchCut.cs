@@ -300,7 +300,7 @@ internal sealed class TouchCovers
     {
         SKImage? image = null;
         try { image = await GameIcons.OfAsync(save); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { AppLog.Warn("art", $"A cover could not be read: {error.Message}"); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { AppLog.Warn("art", $"No se pudo leer una portada: {error.Message}"); }
         _covers[key] = (image, true);
         ready();
     }

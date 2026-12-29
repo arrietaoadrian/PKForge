@@ -119,14 +119,14 @@ internal sealed class EliteReduxData
     /// suffix in the Showdown style <see cref="RomhackForms"/> reads.</summary>
     public string SpeciesName(int species)
     {
-        if (Find(species) is not { } entry) return $"Species {species}";
-        var name = entry.Name.Length > 0 ? entry.Name : $"Species {species}";
+        if (Find(species) is not { } entry) return $"Especie {species}";
+        var name = entry.Name.Length > 0 ? entry.Name : $"Especie {species}";
         return entry.Form.Length > 0 ? $"{name}-{entry.Form}" : name;
     }
 
     /// <summary>The species' name without its form, and the form's own name ("" for a base form).</summary>
     public (string Name, string Form) NameOf(int species) =>
-        Find(species) is { Name.Length: > 0 } entry ? (entry.Name, entry.Form) : ($"Species {species}", string.Empty);
+        Find(species) is { Name.Length: > 0 } entry ? (entry.Name, entry.Form) : ($"Especie {species}", string.Empty);
 
     public int[] BaseStats(int species) => Find(species)?.Stats ?? [0, 0, 0, 0, 0, 0];
 
@@ -166,16 +166,16 @@ internal sealed class EliteReduxData
     // ── Moves, items, abilities ──
 
     public bool IsKnownMove(int move) => move == 0 || _moves.ContainsKey(move);
-    public string MoveName(int move) => _moves.TryGetValue(move, out var entry) ? entry.Name : $"Move {move}";
+    public string MoveName(int move) => _moves.TryGetValue(move, out var entry) ? entry.Name : $"Mover {move}";
     public int MovePp(int move) => _moves.TryGetValue(move, out var entry) ? entry.Pp : 0;
     public int MoveToNational(int move) => move == 0 ? 0 : _moveBridge.ToNational(move);
     public int MoveFromNational(int move) => move == 0 ? 0 : _moveBridge.FromNational(move);
 
-    public string AbilityName(int ability) => _abilities.TryGetValue(ability, out var name) ? name : $"Ability {ability}";
+    public string AbilityName(int ability) => _abilities.TryGetValue(ability, out var name) ? name : $"Habilidad {ability}";
     public int AbilityToNational(int ability) => ability == 0 ? 0 : _abilityBridge.ToNational(ability);
 
     public bool IsKnownItem(int item) => item == 0 || _items.ContainsKey(item);
-    public string ItemName(int item) => item == 0 ? "None" : _items.TryGetValue(item, out var entry) ? entry.Name : $"Item {item}";
+    public string ItemName(int item) => item == 0 ? "None" : _items.TryGetValue(item, out var entry) ? entry.Name : $"Objeto {item}";
 
     /// <summary>The PKHeX id of an item by name: 0 for none, -1 for one PKHeX does not have.</summary>
     public int ItemToNational(int item) => item == 0 ? 0 : _itemBridge.Value.ToNational(item) is > 0 and var national ? national : -1;

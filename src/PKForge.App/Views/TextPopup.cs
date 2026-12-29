@@ -60,7 +60,7 @@ public static partial class TextPopup
     }
 
     /// <summary>The Showdown set shown in an empty paste field.</summary>
-    public const string ShowdownExample = "Pikachu @ Light Ball\nAbility: Static\nLevel: 50\nShiny: Yes\n- Thunderbolt\n…";
+    public const string ShowdownExample = "Pikachu @ bola de luz\nHabilidad: estática\nNivel: 50\nVariocolor: Sí\n- Rayo\n…";
 
     private sealed partial class Prompt : IBirthSheet
     {
@@ -98,7 +98,7 @@ public static partial class TextPopup
             _host = host;
             _title = title;
             _hint = kind == PromptKind.Number && min is { } low && max is { } high && string.IsNullOrWhiteSpace(hint)
-                ? $"{low.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} to {high.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}"
+                ? $"{low.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} a {high.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}"
                 : hint;
             _confirm = confirm;
             _kind = kind;

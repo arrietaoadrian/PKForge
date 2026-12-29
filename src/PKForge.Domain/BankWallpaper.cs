@@ -24,7 +24,7 @@ public sealed record BankWallpaper
         index >= 0 ? new BankWallpaper(index, null) : throw new ArgumentOutOfRangeException(nameof(index));
 
     public static BankWallpaper Art(string asset) =>
-        IsAssetName(asset) ? new BankWallpaper(null, asset) : throw new ArgumentException($"Not a wallpaper asset name: {asset}", nameof(asset));
+        IsAssetName(asset) ? new BankWallpaper(null, asset) : throw new ArgumentException($"No es un nombre de recurso de fondo de pantalla: {asset}", nameof(asset));
 
     /// <summary>Reads a stored id; anything malformed reads as "no wallpaper chosen".</summary>
     public static BankWallpaper? Parse(string? id)

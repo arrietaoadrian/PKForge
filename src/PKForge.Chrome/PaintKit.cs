@@ -96,6 +96,7 @@ internal static class PaintKit
 
     internal static string Fitted(string text, SKFont font, float max)
     {
+        text = Loc.T(text);
         if (max <= 0 || font.MeasureFallback(text) <= max) return text;
         while (text.Length > 1 && font.MeasureFallback(text + "…") > max) text = text[..^1];
         return text.TrimEnd() + "…";
@@ -104,6 +105,7 @@ internal static class PaintKit
     /// <summary>Breaks <paramref name="text"/> into lines no wider than <paramref name="max"/>.</summary>
     internal static IEnumerable<string> Wrap(string text, SKFont font, float max)
     {
+        text = Loc.T(text);
         var line = "";
         foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -120,18 +122,21 @@ internal static class PaintKit
 
     internal static void Text(SKCanvas c, string text, float x, float mid, SKFont font, SKColor color, float max)
     {
+        text = Loc.T(text);
         using var paint = new SKPaint { Color = color, IsAntialias = false };
         c.DrawTextFallback(Fitted(text, font, max), x, Baseline(mid, font), SKTextAlign.Left, font, paint);
     }
 
     internal static void Right(SKCanvas c, string text, float x, float mid, SKFont font, SKColor color)
     {
+        text = Loc.T(text);
         using var paint = new SKPaint { Color = color, IsAntialias = false };
         c.DrawTextFallback(text, x, Baseline(mid, font), SKTextAlign.Right, font, paint);
     }
 
     internal static void Centered(SKCanvas c, string text, float x, float mid, SKFont font, SKColor color)
     {
+        text = Loc.T(text);
         using var paint = new SKPaint { Color = color, IsAntialias = false };
         c.DrawTextFallback(text, x, Baseline(mid, font), SKTextAlign.Center, font, paint);
     }

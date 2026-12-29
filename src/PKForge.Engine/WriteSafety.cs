@@ -146,7 +146,7 @@ internal static class WriteSafety
         if (UnsupportedKnownHack(bytes) is { } known)
             return new LayoutRisk(LayoutRiskKind.CorruptingLayout, known);
         if (CorruptingLayout(bytes, save) is { } corrupting)
-            return new LayoutRisk(LayoutRiskKind.CorruptingLayout, "it looks like a ROM hack PKForge doesn't know, and writing would break it.", corrupting);
+            return new LayoutRisk(LayoutRiskKind.CorruptingLayout, "parece un truco de ROM que PKForge no conoce y escribirlo lo rompería.", corrupting);
         if (ForeignSpecies(save) is { } hack)
             return new LayoutRisk(LayoutRiskKind.SuspectedHack, hack.Reason, hack.Detail);
         if (RetailWindowMismatch(bytes, save) is { } windows)
@@ -213,8 +213,8 @@ internal static class WriteSafety
         }
         return mismatched.Count == 0
             ? null
-            : $"section {string.Join(", ", mismatched.Order())} of this save is checksummed over more bytes than vanilla {save.Version} " +
-              "writes, so a ROM hack built on its layout most likely wrote it.";
+            : $"la sección {string.Join(", ", mismatched.Order())} de este guardado tiene una suma de verificación de más bytes que la vainilla {save.Version} " +
+              "escribe, por lo que lo más probable es que lo haya escrito un hack de ROM basado en su diseño.";
     }
 
     /// <summary>The slot PKHeX reads (SAV3.GetActiveSlot): the one holding all 14 ids,
@@ -289,7 +289,7 @@ internal static class WriteSafety
         }
         return anomalies < 2
             ? null
-            : $"{anomalies} bag entries hold items or quantities vanilla {save.Version} cannot have, " +
+            : $"{anomalies} entradas de bolsa contienen objetos o cantidades que {save.Version} no puede tener, " +
               "so this is most likely a ROM hack built on its layout.";
     }
 
@@ -314,8 +314,8 @@ internal static class WriteSafety
         }
         return foreign == 0
             ? null
-            : ($"{foreign} of its Pokémon {(foreign == 1 ? "doesn't" : "don't")} exist in the original game, so it's probably a ROM hack.",
-              $"{foreign} of {readable} Pokémon carry species ids that do not exist in vanilla {save.Version}, " +
+            : ($"{foreign} de sus Pokémon {(foreign == 1 ? "no" : "no")} existen en el juego original, por lo que probablemente sea un hack de ROM.",
+              $"{foreign} de {readable} Pokémon tienen identificadores de especies que no existen en vainilla {save.Version}, " +
               "so this is most likely a ROM hack built on its layout.");
     }
 
@@ -337,8 +337,8 @@ internal static class WriteSafety
         using (var session = new SaveEngineSession(bytes))
         {
             if (!session.ValidateUnchangedRoundTrip())
-                return $"this save does not round-trip as vanilla {save.Version}: its sector checksums follow a different layout, " +
-                       "so it is most likely a ROM hack PKForge does not recognize, and writing it as vanilla would corrupt it.";
+                return $"este guardado no es de ida y vuelta como el básico {save.Version}: las sumas de verificación de sus sectores siguen un diseño diferente, " +
+                       "por lo que lo más probable es que PKForge no reconozca un truco de ROM y escribirlo como vainilla lo corrompería.";
         }
 
         // (2) Retail Gen 3 mons always carry a valid checksum (bad eggs are the only
@@ -346,12 +346,12 @@ internal static class WriteSafety
         var images = StockImages(save);
         var party = images.Where(i => i.Slot.Box == -1 && i.Slot.Slot < SaveParser.PartySlots(save) && i.Bytes.Any(b => b != 0)).ToList();
         if (party.Count > 0 && party.Count(i => !i.Valid) * 2 > party.Count)
-            return $"{party.Count(i => !i.Valid)} of {party.Count} party Pokémon do not decode as vanilla {save.Version} data, " +
-                   "so this is most likely a ROM hack PKForge does not recognize.";
+            return $"{party.Count(i => !i.Valid)} de {party.Count} Pokémon del grupo no se decodifican como datos básicos de {save.Version} " +
+                   "por lo que lo más probable es que se trate de un hack de ROM que PKForge no reconoce.";
         var boxes = images.Where(i => i.Slot.Box >= 0 && !i.Empty).ToList();
         if (boxes.Count >= 3 && boxes.Count(i => !i.Valid) * 2 > boxes.Count)
-            return $"{boxes.Count(i => !i.Valid)} of {boxes.Count} PC Pokémon do not decode as vanilla {save.Version} data, " +
-                   "so this is most likely a ROM hack PKForge does not recognize.";
+            return $"{boxes.Count(i => !i.Valid)} de {boxes.Count} Pokémon de PC no se decodifican como datos básicos de {save.Version} " +
+                   "por lo que lo más probable es que se trate de un hack de ROM que PKForge no reconoce.";
         return null;
     }
 
@@ -417,7 +417,7 @@ internal static class WriteSafety
             var old = a[i];
             var now = b[i];
             if (old.Valid && !old.Empty && !now.Valid)
-                return $"{Label(old.Slot)} would have been damaged.";
+                return $"{Label(old.Slot)} habría resultado dañado.";
             if (scope is null)
                 continue;
             var changed = old.Empty != now.Empty || (!(old.Empty && now.Empty) && !old.Bytes.AsSpan().SequenceEqual(now.Bytes));
@@ -425,18 +425,18 @@ internal static class WriteSafety
                 continue;
             var allowed = scope.Slots.Contains(old.Slot) || (old.Slot.Box == -1 && partyInScope) || listBoxes.Contains(old.Slot.Box);
             if (!allowed)
-                return $"{Label(old.Slot)} would have changed too.";
+                return $"{Label(old.Slot)} también habría cambiado.";
         }
         foreach (var box in listBoxes)
         {
             var held = b.Where(image => image.Slot.Box == box && !image.Empty).Select(image => Convert.ToHexString(image.Bytes)).ToList();
             foreach (var image in a.Where(image => image.Slot.Box == box && !image.Empty && !scope!.Slots.Contains(image.Slot)))
                 if (!held.Remove(Convert.ToHexString(image.Bytes)))
-                    return $"Box {box + 1} would have lost a Pokémon.";
+                    return $"La caja {box + 1} habría perdido un Pokémon.";
         }
         return null;
     }
 
     private static string Label(SlotRef slot) =>
-        slot.Box == -1 ? $"Party slot {slot.Slot + 1}" : $"Box {slot.Box + 1}, slot {slot.Slot + 1}";
+        slot.Box == -1 ? $"Ranura del equipo {slot.Slot + 1}" : $"Caja {slot.Box + 1}, ranura {slot.Slot + 1}";
 }

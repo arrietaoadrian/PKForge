@@ -141,7 +141,7 @@ public sealed partial class PokeparkPage
                 catch (Exception error) when (error is IOException or InvalidOperationException or InvalidDataException or UnauthorizedAccessException)
                 {
                     // Kept for the next look: every step already done is recorded, nothing is banked twice.
-                    Set(() => Say($"The walk could not end yet. {Domain.ErrorText.Plain(error)}"));
+                    Set(() => Say($"La caminata aún no podía terminar. {Domain.ErrorText.Plain(error)}"));
                 }
             }
             if (_closed) return;
@@ -221,9 +221,9 @@ public sealed partial class PokeparkPage
             }
             if (button == PadButton.Y)
             {
-                P.Speak(null, "Send a resident on a walk and take real steps: 20 make a watt. Watts open new courses. " +
-                    "Courses 9 to 20 also need a synced HeartGold or SoulSilver save with the National Dex. " +
-                    "The Pokémon gains one EXP a step, up to one level, when it comes home.", "Normal");
+                P.Speak(null, "Envíe a un residente a caminar y dé pasos reales: 20 hacen un vatio. Watts abre nuevos cursos. " +
+                    "Los niveles 9 a 20 también necesitan una partida guardada HeartGold o SoulSilver sincronizada con National Dex. " +
+                    "El Pokémon gana una EXP por paso, hasta un nivel, cuando regresa a casa.", "Normal");
                 return;
             }
 #if DIAGNOSTIC
@@ -296,18 +296,18 @@ public sealed partial class PokeparkPage
             Set(() =>
             {
                 (_state, _background, _source, Sel) = (state, background, WalkerSteps.Source, 0);
-                Say($"{mon.Name} sets off on {course.Name}!");
+                Say($"¡{mon.Name} parte el {course.Name}!");
                 // Android 13 and later: asked once, as the first walk counted with the app closed starts.
                 if (!WalkerClosedCounting.ShouldAskNotifications || !_background.CountsClosed(_state) || _source != WalkerStepSource.Pedometer) return;
-                _ask = new Question("Show the walk in your notifications?", $"A silent notification shows {mon.Name}'s steps and watts while PKForge is closed.", "Allow",
+                _ask = new Question("Show the walk in your notifications?", $"Una notificación silenciosa muestra los pasos y vatios de {mon.Name} mientras PKForge está cerrado.", "Allow",
                     async () => { await WalkerClosedCounting.RequestNotificationsAsync(); await Task.Run(WalkerClosedCounting.Sync); },
                     () => Task.Run(() => { WalkerClosedCounting.Save(WalkerClosedCounting.Settings with { NotificationsAsked = true }); WalkerClosedCounting.Sync(); }), Clock);
             });
-            if (_ask is null) P.Outside(() => WidgetMenu.OfferOnceAsync(P._host, HomeWidgetKind.Walker, $"The Pocket Pokéwalker widget shows {mon.Name}'s steps and watts on your home screen."));
+            if (_ask is null) P.Outside(() => WidgetMenu.OfferOnceAsync(P._host, HomeWidgetKind.Walker, $"El widget Pocket Pokéwalker muestra los pasos y vatios de {mon.Name} en tu pantalla de inicio."));
         }
 
         /// <summary>Asks for the physical activity permission; granted, the walk counts from now on.</summary>
-        private void AskSteps(Func<Task>? then) => _ask = new Question("Count your steps?", "PKForge reads the number of steps and nothing else. It stays on your device.", "Allow", async () =>
+        private void AskSteps(Func<Task>? then) => _ask = new Question("Count your steps?", "PKForge lee el número de pasos y nada más. Permanece en tu dispositivo.", "Allow", async () =>
         {
             await WalkerSteps.RequestAsync();
             Set(() => { _source = WalkerSteps.Source; Say(WalkerRules.StepSourceProblem(_source) ?? ""); });
@@ -321,8 +321,8 @@ public sealed partial class PokeparkPage
         {
             if (_state.Walk is not { } walk) return;
             var held = walk.Catches.Count + walk.Items.Count;
-            _ask = new Question($"Bring {walk.Name} home?",
-                $"{Number(walk.Steps)} steps on {WalkerCourses.Find(walk.Course)?.Name}{(held > 0 ? $", with {held} find{(held == 1 ? "" : "s")}" : "")}. The walk ends here.", "Come home", async () =>
+            _ask = new Question($"¿Traer a {walk.Name} a casa?",
+                $"{Number(walk.Steps)} pasos en {WalkerCourses.Find(walk.Course)?.Name}{(held > 0 ? $", with {held} find{(held == 1 ? "" : "s")}" : "")}. El paseo termina aquí.", "Ven a casa", async () =>
                 {
                     await Written(); // the last search lands before the walk ends, never after
                     var line = await _strolls.ComeHomeAsync(Folk.FirstOrDefault(r => r.Id == walk.ResidentId));
@@ -374,8 +374,8 @@ public sealed partial class PokeparkPage
                 _radar = null;
                 switch (outcome)
                 {
-                    case WalkerRadarOutcome.Caught: Say($"Caught {name}! It goes to your Bank when the walk ends.", $"CAUGHT {name}!"); break;
-                    case WalkerRadarOutcome.Fled: Say($"{name} got away.", $"{name} FLED..."); break;
+                    case WalkerRadarOutcome.Caught: Say($"¡Atrapado {name}! Va a tu Banco cuando finaliza el paseo.", $"¡ATRAPADO {name}!"); break;
+                    case WalkerRadarOutcome.Fled: Say($"{name} se escapó.", $"{name} HUYÓ..."); break;
                     case WalkerRadarOutcome.Full: Say("It carries three already.", "NO ROOM"); break;
                     default: Say("Nothing in that bush.", "NOTHING THERE"); break;
                 }
@@ -386,11 +386,11 @@ public sealed partial class PokeparkPage
                 _dowsing = outcome is WalkerDowsingOutcome.Close or WalkerDowsingOutcome.Far ? left : null;
                 switch (outcome)
                 {
-                    case WalkerDowsingOutcome.Found: Say($"Found {dig.Item}! It goes to your Item Bank when the walk ends.", $"FOUND {dig.Item}!"); break;
+                    case WalkerDowsingOutcome.Found: Say($"¡Encontrado {dig.Item}! Va a tu banco de objetos cuando finaliza la caminata.", $"¡ENCONTRADO {dig.Item}!"); break;
                     case WalkerDowsingOutcome.Close: Say("Close: it's in the next patch.", "CLOSE! 1 TRY LEFT"); break;
                     case WalkerDowsingOutcome.Far: Say("Far from it.", "FAR... 1 TRY LEFT"); break;
                     case WalkerDowsingOutcome.Full: Say("It carries three already.", "NO ROOM"); break;
-                    default: Say($"It was {dig.Item}, hidden in another patch.", "NOTHING FOUND"); break;
+                    default: Say($"Era {dig.Item}, escondido en otro parche.", "NOTHING FOUND"); break;
                 }
             }
             Persist();
@@ -401,10 +401,10 @@ public sealed partial class PokeparkPage
 
         private string ValueOf(WalkerPage page) => page switch
         {
-            WalkerPage.Walk => _state.Walk is { } w ? _source == WalkerStepSource.NeedsPermission ? "Not counting" : $"{Number(w.Steps)} steps" : "Start",
+            WalkerPage.Walk => _state.Walk is { } w ? _source == WalkerStepSource.NeedsPermission ? "Not counting" : $"{Number(w.Steps)} pasos" : "Start",
             WalkerPage.Radar => $"{WalkerRules.RadarCost} W",
             WalkerPage.Dowsing => $"{WalkerRules.DowsingCost} W",
-            WalkerPage.Bag => $"{(_state.Walk is { } w ? w.Catches.Count + w.Items.Count : 0)} of {2 * WalkerRules.MaxHeld}",
+            WalkerPage.Bag => $"{(_state.Walk is { } w ? w.Catches.Count + w.Items.Count : 0)} de {2 * WalkerRules.MaxHeld}",
             WalkerPage.Sync => PokewalkerStrolls.CanSync(_saves?.CurrentSession) ? "Sync" : "No save open",
             _ => !_background.CountWhenClosed ? "Off" : _background.StoppedForWalk(_state) ? "Off for this walk" : "On",
         };
@@ -419,7 +419,7 @@ public sealed partial class PokeparkPage
             return Page switch
             {
                 WalkerPage.Walk when _source == WalkerStepSource.NoSensor => "This device has no step counter.",
-                WalkerPage.Walk when _state.Walk is { } w => $"{w.Name} is on {WalkerCourses.Find(w.Course)?.Name}.",
+                WalkerPage.Walk when _state.Walk is { } w => $"{w.Name} está en {WalkerCourses.Find(w.Course)?.Name}.",
                 WalkerPage.Radar => "Rarer Pokémon show after more steps.",
                 WalkerPage.Bag when _state.Walk is { } w && w.Catches.Count + w.Items.Count > 0 =>
                     string.Join(", ", w.Catches.Select(slot => WalkerService.SlotName(w.Course, slot)).Concat(w.Items)),
@@ -432,7 +432,7 @@ public sealed partial class PokeparkPage
 
         public override void Draw()
         {
-            Pen.Headline("Pokéwalker", $"{Number(_state.Watts)} watts · {Number(_state.LifetimeSteps)} steps in all", Come(0));
+            Pen.Headline("Pokéwalker", $"{Number(_state.Watts)} vatios · {Number(_state.LifetimeSteps)} pasos en total", Come(0));
             var y = 62f;
             for (var i = 0; i < Pages.Length; i++)
             {
@@ -464,7 +464,7 @@ public sealed partial class PokeparkPage
                 {
                     WalkerPage.Walk => _state.Walk is null ? "Start a walk" : _source == WalkerStepSource.NeedsPermission ? "Count my steps" : null,
                     WalkerPage.Radar or WalkerPage.Dowsing => "Search",
-                    WalkerPage.Bag => "Come home",
+                    WalkerPage.Bag => "Ven a casa",
                     WalkerPage.Sync => "Sync",
                     _ => "Change",
                 };
@@ -487,8 +487,8 @@ public sealed partial class PokeparkPage
             Pen.Blade(x, 274, wide, 14, new ParkBlade(Fill: (at * (wide - 40) + 40) / wide));
             if (_state.Walk is { } walk)
                 P.Icon(new SpriteLook(walk.Species, walk.Form, walk.Shiny), x + 34 + at * (wide - 40), 264 - MathF.Abs(Pen.Wave(180)) * 3);
-            var text = next is null ? "Every course is open" : _state.LifetimeWatts >= next.Watts ? $"{next.Name} needs a synced HeartGold or SoulSilver save"
-                : $"{next.Name} opens in {Number(next.Watts - _state.LifetimeWatts)} W";
+            var text = next is null ? "Every course is open" : _state.LifetimeWatts >= next.Watts ? $"{next.Name} necesita una partida guardada HeartGold o SoulSilver sincronizada"
+                : $"{next.Name} abre en {Number(next.Watts - _state.LifetimeWatts)} W";
             if (P._words is not null) return;
             var hint = Hint();
             Pen.Air(16 - (1 - k) * 380, 301, text);
@@ -534,8 +534,8 @@ public sealed partial class PokeparkPage
             var bottom = _lcd.Length > 0 ? _lcd : Page switch
             {
                 WalkerPage.Walk => walk is null ? "START A WALK" : _source == WalkerStepSource.NeedsPermission ? "ALLOW STEPS" : "",
-                WalkerPage.Radar => _rustle >= 0 ? "WATCH THE GRASS" : _radar is not null ? "WHICH BUSH?" : $"SEARCH {WalkerRules.RadarCost}W",
-                WalkerPage.Dowsing => _dowsing is { } d ? $"TRIES: {d.TriesLeft}" : $"SEARCH {WalkerRules.DowsingCost}W",
+                WalkerPage.Radar => _rustle >= 0 ? "WATCH THE GRASS" : _radar is not null ? "WHICH BUSH?" : $"BUSCAR {WalkerRules.RadarCost}W",
+                WalkerPage.Dowsing => _dowsing is { } d ? $"INTENTOS: {d.TriesLeft}" : $"BUSCAR {WalkerRules.DowsingCost}W",
                 WalkerPage.Bag => walk is null ? "" : "COME HOME",
                 WalkerPage.Sync => PokewalkerStrolls.CanSync(_saves?.CurrentSession) ? "SYNC" : "NO HG/SS SAVE",
                 _ => _background.CountsClosed(_state) ? "COUNTING: ON" : "COUNTING: OFF",
@@ -543,7 +543,7 @@ public sealed partial class PokeparkPage
             var scene = new WalkerScene(Pages, Math.Clamp(Sel, 0, Pages.Length - 1), art, frame, WalkerPaint.SceneryFor(walk?.Course ?? 0), walk?.Steps ?? _state.LifetimeSteps, _state.Watts,
                 walk?.Catches.Select(slot => WalkerService.SlotName(walk.Course, slot)).ToArray() ?? [], walk?.Items ?? [],
                 Searching ? _radar is not null ? WalkerRules.Bushes : WalkerRules.Patches : 0, _target, _rustle, _radar?.Marks ?? 0, bottom, course?.Name ?? "Pokéwalker", [], "",
-                Notes: [course?.Name ?? "NO WALK", $"WATTS {_state.Watts}", next is null ? "ALL COURSES OPEN" : $"NEXT {next.Name}",
+                Notes: [course?.Name ?? "NO WALK", $"VATIOS {_state.Watts}", next is null ? "ALL COURSES OPEN" : $"SIGUIENTE {next.Name}",
                     _source switch { WalkerStepSource.NoSensor => "NO STEP COUNTER", WalkerStepSource.NeedsPermission => "STEPS NOT ALLOWED", _ => "PEDOMETER" }]);
             var lcd = new WalkerLcd();
             _targets = WalkerPaint.ComposeLcd(lcd, scene);
@@ -585,7 +585,7 @@ public sealed partial class PokeparkPage
             Pen.Rect(0, 258, Pen.W, 70, Paper);
             var mon = Folk[Math.Min(s.Mon, Folk.Count - 1)];
             var count = s.Where ? open.Count : Folk.Count;
-            Pen.Text(18, 273, s.Where ? $"Where to, {mon.Name}?" : "Who goes for a walk?", PaperSoft);
+            Pen.Text(18, 273, s.Where ? $"¿Adónde, {mon.Name}?" : "Who goes for a walk?", PaperSoft);
             var slide = Pen.Go(s.Where ? "swhere" : "swho", s.Where ? s.Course : s.Mon, 500, 40, s.Where ? s.Course : s.Mon);
             for (var i = 0; i < count; i++)
             {
@@ -661,7 +661,7 @@ public sealed partial class PokeparkPage
                 var buttons = WalkerDevice.ButtonFiles.Select(Load).ToArray();
                 var pressed = WalkerDevice.PressedFiles.Select(Load).ToArray();
                 if (WalkerDevice.Fits(shell, buttons, pressed)) return new WalkerDeviceArt(shell, buttons, pressed);
-                AppLog.Warn("walker", "The Pokéwalker PNGs do not match the sizes in WalkerDevice; showing the LCD alone.");
+                AppLog.Warn("walker", "Los PNG de Pokéwalker no coinciden con los tamaños en WalkerDevice; mostrando solo la pantalla LCD.");
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { }
             foreach (var image in loaded) image.Dispose();

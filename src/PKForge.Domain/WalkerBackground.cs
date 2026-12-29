@@ -127,11 +127,11 @@ public sealed record WalkerGoal(string Label, string Left, long Done, long Total
             if (wattsLeft * WalkerRules.StepsPerWatt < toThousand)
             {
                 var from = WalkerCourses.All.Where(c => c.Watts <= state.LifetimeWatts).Select(c => (long)c.Watts).DefaultIfEmpty(0).Max();
-                return new WalkerGoal($"NEXT: {course.Name.ToUpperInvariant()}", $"{Num(wattsLeft)} W TO GO",
+                return new WalkerGoal($"SIGUIENTE: {course.Name.ToUpperInvariant()}", $"{Num(wattsLeft)} QUIÉN IR",
                     state.LifetimeWatts - from, course.Watts - from);
             }
         }
-        return new WalkerGoal($"NEXT: {Num(next)} STEPS", $"{Num(toThousand)} TO GO", steps % WalkerBackground.StepMilestone, WalkerBackground.StepMilestone);
+        return new WalkerGoal($"SIGUIENTE: {Num(next)} PASOS", $"{Num(toThousand)} PARA IR", steps % WalkerBackground.StepMilestone, WalkerBackground.StepMilestone);
     }
 
     private static string Num(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
@@ -150,15 +150,15 @@ public sealed record WalkerNotice(string Name, string Course, int WalkSteps, lon
     public bool Alert => CanRadar || CanDowse;
 
     /// <summary>The title, the name as the device's LCD writes it.</summary>
-    public string Title => $"{Name.ToUpperInvariant()} is on a walk";
+    public string Title => $"{Name.ToUpperInvariant()} está de paseo";
 
     /// <summary>The one line of the folded notification: the walk's steps, today's, the watts.</summary>
     public string Text
     {
         get
         {
-            var today = TodaySteps > 0 ? $" · {Num(TodaySteps)} today" : "";
-            return $"{(Alert ? "! " : "")}{Num(WalkSteps)} steps{today} · {Num(Watts)} W";
+            var today = TodaySteps > 0 ? $" · {Num(TodaySteps)} hoy" : "";
+            return $"{(Alert ? "! " : "")}{Num(WalkSteps)} pasos{today} · {Num(Watts)} O";
         }
     }
 
@@ -170,12 +170,12 @@ public sealed record WalkerNotice(string Name, string Course, int WalkSteps, lon
         {
             var lines = new List<string>
             {
-                $"{Num(WalkSteps)} steps this walk" + (TodaySteps > 0 ? $", {Num(TodaySteps)} today" : ""),
-                $"{Num(Watts)} watts",
+                $"{Num(WalkSteps)} pasos en este camino" + (TodaySteps > 0 ? $", {Num(TodaySteps)} hoy" : ""),
+                $"{Num(Watts)} vatios",
             };
             if (CanRadar && CanDowse) lines.Add("! The Poké Radar and Dowsing are ready.");
-            else if (CanRadar) lines.Add($"! The Poké Radar is ready ({WalkerRules.RadarCost} W).");
-            else if (CanDowse) lines.Add($"! Dowsing is ready ({WalkerRules.DowsingCost} W).");
+            else if (CanRadar) lines.Add($"! El Poké Radar está listo ({WalkerRules.RadarCost} W).");
+            else if (CanDowse) lines.Add($"! La radiestesia está lista ({WalkerRules.DowsingCost} W).");
             return string.Join("\n", lines);
         }
     }

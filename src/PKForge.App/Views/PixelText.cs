@@ -20,6 +20,33 @@ public static class PixelText
         ButtonHandler.Mapper.AppendToMapping(nameof(PixelText), (h, _) => Crisp(h.PlatformView));
         EntryHandler.Mapper.AppendToMapping(nameof(PixelText), (h, _) => Crisp(h.PlatformView));
         EditorHandler.Mapper.AppendToMapping(nameof(PixelText), (h, _) => Crisp(h.PlatformView));
+        // Spanish for the native MAUI labels and buttons (the painted screens translate in Loc.T).
+        LabelHandler.Mapper.AppendToMapping("SpanishText", (h, view) =>
+        {
+            if (view is Label { FormattedText: null }) Localize(h.PlatformView);
+        });
+        LabelHandler.Mapper.AppendToMapping(nameof(Label.Text), (h, view) =>
+        {
+            if (view is Label { FormattedText: null }) Localize(h.PlatformView);
+        });
+        ButtonHandler.Mapper.AppendToMapping("SpanishText", (h, _) => Localize(h.PlatformView));
+        ButtonHandler.Mapper.AppendToMapping(nameof(Button.Text), (h, _) => Localize(h.PlatformView));
+        EntryHandler.Mapper.AppendToMapping(nameof(Entry.Placeholder), (h, _) => LocalizeHint(h.PlatformView));
+        EditorHandler.Mapper.AppendToMapping(nameof(Editor.Placeholder), (h, _) => LocalizeHint(h.PlatformView));
+    }
+
+    private static void Localize(Android.Widget.TextView? view)
+    {
+        if (view?.Text is not { Length: > 0 } text) return;
+        var spanish = Loc.T(text);
+        if (!string.Equals(spanish, text, StringComparison.Ordinal)) view.Text = spanish;
+    }
+
+    private static void LocalizeHint(Android.Widget.TextView? view)
+    {
+        if (view?.Hint is not { Length: > 0 } hint) return;
+        var spanish = Loc.T(hint);
+        if (!string.Equals(spanish, hint, StringComparison.Ordinal)) view.Hint = spanish;
     }
 
     private static void Crisp(Android.Widget.TextView? view)

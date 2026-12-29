@@ -90,7 +90,7 @@ internal sealed partial class DexHunter(Grid host, BoxBrowserViewModel viewModel
     public DexHunt Scene(Action ready) => new(
         [.. _games.Select(g => new DexGame(Short(g.Listing.GameName), AutopilotArt.Game(g.Listing.GameName.Split(" / ")[0], ready), g.Ways.Count, g.Own))],
         _game, [.. (Game?.Ways ?? []).Select(w => new DexWay(w.Title, w.Under, w.Card.Kind, w.Card.ShinyGuaranteed))], _way, _atWays,
-        _loading ? "Looking through every game…" : _games.Count == 0 ? $"No game data says how to get {name(_species, _form)}." : "Not in this game.");
+        _loading ? "Looking through every game…" : _games.Count == 0 ? $"Ningún dato del juego dice cómo obtener {name(_species, _form)}." : "Not in this game.");
 
     public IReadOnlyList<(string Key, string Text)> Keys(string back)
     {
@@ -105,7 +105,7 @@ internal sealed partial class DexHunter(Grid host, BoxBrowserViewModel viewModel
 
     /// <summary>What the way under the cursor does not have room for: when it comes, and what is special about it.</summary>
     public string? Left => Way is not { } way ? _forms.Count > 1 ? _forms.FirstOrDefault(f => f.Form == _form)?.Name : null
-        : way.Note is { } note ? $"Probably later: {note}" : (way.Card.Kind == "Wild" ? null : way.Detail) ?? (Game!.Catchable ? null : $"Open {Short(Game.Listing.GameName)} to catch it");
+        : way.Note is { } note ? $"Probablemente más tarde: {note}" : (way.Card.Kind == "Wild" ? null : way.Detail) ?? (Game!.Catchable ? null : $"Abre {Short(Game.Listing.GameName)} para atraparlo");
 
     /// <summary>True when something was caught: the collection is another.</summary>
     public async Task<bool> PressAsync(PadButton button)

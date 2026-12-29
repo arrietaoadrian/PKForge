@@ -135,7 +135,7 @@ public static class MusicPlaces
             case MusicSourceKind.Tracks:
                 var titles = PkforgeMusic.Tracks.Concat(library).Where(t => source.Tracks.Contains(t.DocumentId)).Select(t => t.Title).ToArray();
                 if (titles.Length == 1) return titles[0];
-                if (titles.Length > 1) return $"{titles.Length} tracks";
+                if (titles.Length > 1) return $"{titles.Length} pistas";
                 break;
         }
         return FollowsMenus(place, source) ? "Same as menus" : PkforgeMusic.For(place).Title;

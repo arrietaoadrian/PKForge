@@ -31,8 +31,8 @@ internal sealed class QuetzalEntity : IHackRecord
         QuetzalBoxFormat.All.Any(f => f.RecordSize + OwnerSize == bytes.Length) ? bytes.Length - OwnerSize : 0;
 
     public string? HomeRefusal(byte[] bytes) => bytes.Length == QuetzalFormat.PartyRecordSize
-        ? "It left from the party, so it can only go back into a party with a free slot."
-        : "It left from a box, so it can only go into a box. The save must be of the same Quetzal version, with at least one Pokémon in its boxes.";
+        ? "Salió del grupo, por lo que solo puede regresar a un grupo con un espacio libre."
+        : "Salió de una caja, por lo que sólo puede entrar en una caja. El guardado debe ser de la misma versión de Quetzal, con al menos un Pokémon en sus cajas.";
 
     public static byte[] Pack(QuetzalBoxRecord record, ReadOnlySpan<byte> trainerId, ReadOnlySpan<byte> trainerName, byte trainerGender) =>
         [.. record.Bytes, record.Format.PackedNature ? (byte)1 : (byte)0, .. trainerId, .. trainerName, trainerGender];

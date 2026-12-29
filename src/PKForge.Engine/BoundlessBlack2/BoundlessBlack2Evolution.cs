@@ -32,7 +32,7 @@ internal sealed partial class BoundlessBlack2EngineSession
         var options = _tables.Evolutions(mon.Species, mon.Form).Select((way, id) => (way, id)).Where(entry => entry.way.Method != ShedinjaWay)
             .Select(entry => Describe(mon, entry.way, entry.id, hax)).ToList();
         return new EvolutionPlan(detail.Species, detail.Form, detail.SpeciesName, detail.Nickname, mon.IsShiny, detail.Level, 5,
-            moves, options, options.Count == 0 ? $"{detail.SpeciesName} does not evolve in {GameName}." : null, detail.Traits)
+            moves, options, options.Count == 0 ? $"{detail.SpeciesName} no evoluciona en {GameName}." : null, detail.Traits)
         {
             Types = _tables.Types(mon.Species, mon.Form), Nicknamed = mon.IsNicknamed, Ability = AbilityOf(mon),
             Bar = options.Count == 0 ? EvolutionBar.NoEvolution : EvolutionBar.None,
@@ -71,10 +71,10 @@ internal sealed partial class BoundlessBlack2EngineSession
         Store(box, slot, mon);
         Register(mon, caught: true);
         var name = _tables.SpeciesName(mon.Species);
-        return new GenerationOutcome(true, $"{before} evolved into {name}!"
-            + (option.ConsumedItem is { } used ? $" {used} was used up." : string.Empty)
-            + (left.Count > 0 && met is not null ? $" There was no room for {string.Join(" and ", left.Select(_tables.MoveName))} beside {_tables.MoveName(met.Taught)}." : string.Empty)
-            + (mon.IsNicknamed ? $" It is still called {mon.Nickname}." : string.Empty));
+        return new GenerationOutcome(true, $"¡{before} evolucionó a {name}!"
+            + (option.ConsumedItem is { } used ? $" {used} estaba agotado." : string.Empty)
+            + (left.Count > 0 && met is not null ? $" No había espacio para {string.Join(" y ", left.Select(_tables.MoveName))} al lado de {_tables.MoveName(met.Taught)}." : string.Empty)
+            + (mon.IsNicknamed ? $" Todavía se llama {mon.Nickname}." : string.Empty));
     }
 
     /// <summary>A copy to work on: the record stays as it was until the evolution is stored.</summary>
@@ -227,7 +227,7 @@ internal sealed partial class BoundlessBlack2EngineSession
     private string Requirement(BoundlessBlack2Mon mon, Evolution way)
     {
         var p = way.Parameter;
-        var level = $"Level {LevelOfWay(way)}";
+        var level = $"Nivel {LevelOfWay(way)}";
         return way.Method switch
         {
             1 or 39 => "Level up with high friendship",
@@ -235,35 +235,35 @@ internal sealed partial class BoundlessBlack2EngineSession
             3 or 37 => "Level up with high friendship at night",
             4 or 14 => level,
             5 => "Trade",
-            6 => $"Trade holding {_tables.ItemName(p)}",
+            6 => $"Participación comercial {_tables.ItemName(p)}",
             7 => _tables.NationalIdOf(mon.Species) == Karrablast ? "Trade with Shelmet" : "Trade with Karrablast",
-            8 or 44 => $"Use {_tables.ItemName(p)}",
-            9 => $"{level} with Attack > Defense",
-            10 => $"{level} with Attack = Defense",
-            11 => $"{level} with Defense > Attack",
-            12 or 13 => $"{level} (personality decides which)",
+            8 or 44 => $"Utilice {_tables.ItemName(p)}",
+            9 => $"{level} con Ataque > Defensa",
+            10 => $"{level} con Ataque = Defensa",
+            11 => $"{level} con Defensa > Ataque",
+            12 or 13 => $"{level} (la personalidad decide cuál)",
             16 => "Level up with high Beauty",
-            17 => $"Use {_tables.ItemName(p)} (male)",
-            18 => $"Use {_tables.ItemName(p)} (female)",
-            19 => $"Level up holding {_tables.ItemName(p)} by day",
-            20 => $"Level up holding {_tables.ItemName(p)} at night",
-            21 => $"Level up knowing {_tables.MoveName(p)}",
-            22 => $"Level up with {_tables.SpeciesName(p)} in the party",
-            23 => $"{level} (male)",
-            24 => $"{level} (female)",
+            17 => $"Utilice {_tables.ItemName(p)} (masculino)",
+            18 => $"Utilice {_tables.ItemName(p)} (mujer)",
+            19 => $"Sube de nivel manteniendo {_tables.ItemName(p)} por día",
+            20 => $"Sube de nivel manteniendo pulsado {_tables.ItemName(p)} por la noche",
+            21 => $"Sube de nivel sabiendo {_tables.MoveName(p)}",
+            22 => $"Sube de nivel con {_tables.SpeciesName(p)} en el grupo",
+            23 => $"{level} (masculino)",
+            24 => $"{level} (mujer)",
             25 => "Level up at a magnetic field",
             26 => "Level up near a Moss Rock",
             27 => "Level up near an Ice Rock",
-            32 => $"{level} by day",
-            33 => $"{level} at night",
-            34 => $"{level} with a Dark-type in the party",
-            35 => $"{level} in the rain",
-            38 => $"Level up after walking {p:N0} steps with it",
-            41 => $"Use {_tables.ItemName(p)} under a full moon",
+            32 => $"{level} por día",
+            33 => $"{level} por la noche",
+            34 => $"{level} con un tipo Oscuro en el grupo",
+            35 => $"{level} bajo la lluvia",
+            38 => $"Sube de nivel después de caminar {p:N0} pasos con él",
+            41 => $"Utilice {_tables.ItemName(p)} bajo luna llena",
             42 => "Level up with high friendship knowing a Fairy move",
-            43 => $"{level} at dusk",
-            45 => $"{level} (nature decides the form)",
-            _ => $"A condition of {GameName}'s own",
+            43 => $"{level} al anochecer",
+            45 => $"{level} (la naturaleza decide la forma)",
+            _ => $"Una condición propia de {GameName}",
         };
     }
 
@@ -303,7 +303,7 @@ internal sealed partial class BoundlessBlack2EngineSession
     /// <summary>The part of a way only the game can tell, in the words that follow "Level up"; null when PKForge can see all of it.</summary>
     private (EvolutionNeedKind Kind, string Words)? InTheGame(Evolution way) => way.Method switch
     {
-        22 => (EvolutionNeedKind.Party, $"with {_tables.SpeciesName(way.Parameter)} along"),
+        22 => (EvolutionNeedKind.Party, $"con {_tables.SpeciesName(way.Parameter)} junto"),
         25 => (EvolutionNeedKind.Place, "at a magnetic field"),
         26 => (EvolutionNeedKind.Place, "near a Moss Rock"),
         27 => (EvolutionNeedKind.Place, "near an Ice Rock"),
@@ -312,7 +312,7 @@ internal sealed partial class BoundlessBlack2EngineSession
         33 => (EvolutionNeedKind.Time, "at night"),
         34 => (EvolutionNeedKind.Party, "with a Dark teammate"),
         35 => (EvolutionNeedKind.Time, "in the rain"),
-        38 => (EvolutionNeedKind.Other, $"after {way.Parameter:N0} steps"),
+        38 => (EvolutionNeedKind.Other, $"después de {way.Parameter:N0} pasos"),
         42 => (EvolutionNeedKind.Move, "knowing a Fairy move"),
         43 => (EvolutionNeedKind.Time, "at dusk"),
         45 => (EvolutionNeedKind.Nature, "with the right nature"),

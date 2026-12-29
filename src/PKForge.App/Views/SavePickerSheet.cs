@@ -74,13 +74,13 @@ public static class SavePickerSheet
         if (!string.IsNullOrEmpty(save.TrainerName) && !string.IsNullOrEmpty(save.PlayTime)) who += $" · {save.PlayTime}";
         if (save.Language is { } language) who += $" · {language}";
         // A backup copy put back on Home says so first, so it never passes for the live save.
-        return save.IsCopy ? $"Backup · {who}" : who;
+        return save.IsCopy ? $"Copia de seguridad · {who}" : who;
     }
 
     private static string RowDetail(DetectedSave save)
     {
         var detail = ViewModels.SaveDescriptions.Detail(save);
         detail = string.IsNullOrEmpty(save.TrainerName) ? detail : $"{save.FileName} · {detail}";
-        return save.IsCopy ? $"Backup copy · {detail}" : detail;
+        return save.IsCopy ? $"Copia de seguridad · {detail}" : detail;
     }
 }

@@ -98,11 +98,11 @@ public sealed class WalkerStepService : Service
         catch (Java.Lang.IllegalStateException refused)
         {
             // ForegroundServiceStartNotAllowedException (12+) is one; so is "Not allowed to start service" (8-11).
-            AppLog.Warn("walker", $"Android refused to start the step service now: {refused.Message}");
+            AppLog.Warn("walker", $"Android se negó a iniciar el servicio de pasos ahora: {refused.Message}");
         }
         catch (Java.Lang.SecurityException refused)
         {
-            AppLog.Warn("walker", $"The step service may not start: {refused.Message}");
+            AppLog.Warn("walker", $"Es posible que el servicio de pasos no se inicie: {refused.Message}");
         }
     }
 
@@ -131,7 +131,7 @@ public sealed class WalkerStepService : Service
         {
             // "Stop counting": this walk counts only while PKForge is open; what was heard is written first.
             WalkerClosedCounting.StopForWalk(state);
-            AppLog.Info("walker", "Counting with the app closed stopped for this walk (notification)");
+            AppLog.Info("walker", "Contando con la app cerrada parada para este paseo (notificación)");
             Finish();
             return StartCommandResult.NotSticky;
         }
@@ -186,7 +186,7 @@ public sealed class WalkerStepService : Service
         {
             // Started again by Android from the background (12+), or the activity permission revoked
             // (14+ wants it for a health service): counting waits for PKForge to open.
-            AppLog.Warn("walker", $"The step service could not come to the foreground: {refused.Message}");
+            AppLog.Warn("walker", $"El servicio de pasos no pudo pasar al primer plano: {refused.Message}");
             return false;
         }
     }
@@ -205,10 +205,10 @@ public sealed class WalkerStepService : Service
         var latency = (int)WalkerBackground.ReportLatency.TotalMicroseconds;
         if (!manager.RegisterListener(_listener, sensor, SensorDelay.Normal, latency, _handler))
         {
-            AppLog.Warn("walker", "The step counter refused the step service's listener");
+            AppLog.Warn("walker", "El contador de pasos rechazó al oyente del servicio de pasos.");
             return false;
         }
-        AppLog.Info("walker", $"Step service holds the {(sensor.IsWakeUpSensor ? "wakeup" : "plain")} step counter, batched up to {WalkerBackground.ReportLatency.TotalMinutes:0} min");
+        AppLog.Info("walker", $"El servicio de pasos contiene el contador de pasos {(sensor.IsWakeUpSensor ? "activación" : "normal")}, agrupado hasta {WalkerBackground.ReportLatency.TotalMinutes:0} min.");
         return true;
     }
 
@@ -238,7 +238,7 @@ public sealed class WalkerStepService : Service
         WriteHeard();
         // No walk to count any more (or Android refused): the boot receiver only while one counts.
         try { WalkerBootReceiver.Enable(this, WalkerClosedCounting.ShouldRun()); }
-        catch (Java.Lang.Exception error) { AppLog.Warn("walker", $"Boot receiver left as it was: {error.Message}"); }
+        catch (Java.Lang.Exception error) { AppLog.Warn("walker", $"El receptor de arranque se dejó como estaba: {error.Message}"); }
         ServiceCompat.StopForeground(this, ServiceCompat.StopForegroundRemove);
         StopSelf();
     }
@@ -298,7 +298,7 @@ public sealed class WalkerStepService : Service
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or Java.Lang.Exception)
         {
-            AppLog.Error("walker", "The step service could not handle a batch", error);
+            AppLog.Error("walker", "El servicio de pasos no pudo manejar un lote", error);
         }
     }
 
@@ -317,7 +317,7 @@ public sealed class WalkerStepService : Service
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            AppLog.Error("walker", "The step service could not write the walk", error);
+            AppLog.Error("walker", "El servicio de paso no pudo escribir el paseo.", error);
         }
     }
 
@@ -330,9 +330,9 @@ public sealed class WalkerStepService : Service
     private static void CreateChannel(Context context)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(26) || context.GetSystemService(NotificationService) is not NotificationManager manager) return;
-        using var channel = new NotificationChannel(ChannelId, "Pokéwalker walk", NotificationImportance.Low)
+        using var channel = new NotificationChannel(ChannelId, "Paseo del Pokéwalker", NotificationImportance.Low)
         {
-            Description = "Shown while a Pokémon is on a walk and PKForge counts your steps with the app closed. Silent.",
+            Description = "Se muestra mientras un Pokémon camina y PKForge cuenta tus pasos con la aplicación cerrada. Silencioso.",
         };
         channel.SetShowBadge(false);
         channel.EnableVibration(false);
@@ -347,7 +347,7 @@ public sealed class WalkerStepService : Service
         builder.SetSmallIcon(Resource.Drawable.walker_notification);
         // The text stays, for accessibility and for a device that does not draw the custom views.
         builder.SetContentTitle(notice?.Title ?? "Pokéwalker");
-        builder.SetContentText(notice?.Text ?? "Counting your steps");
+        builder.SetContentText(notice?.Text ?? "Contando tus pasos");
         builder.SetOngoing(true);
         builder.SetOnlyAlertOnce(true);
         builder.SetSilent(true);
@@ -362,8 +362,8 @@ public sealed class WalkerStepService : Service
         builder.SetForegroundServiceBehavior(NotificationCompat.ForegroundServiceImmediate);
         // The tap opens the Pokéwalker through the widgets' deep link (WidgetLinks).
         builder.SetContentIntent(HomeWidgets.OpenIntent(this, "walker", NoticeId));
-        builder.AddAction(Resource.Drawable.walker_notification, "Come home", HomeWidgets.OpenIntent(this, "walkerhome", NoticeId));
-        builder.AddAction(Resource.Drawable.walker_notification, "Stop counting", StopIntent());
+        builder.AddAction(Resource.Drawable.walker_notification, "Ven a casa", HomeWidgets.OpenIntent(this, "walkerhome", NoticeId));
+        builder.AddAction(Resource.Drawable.walker_notification, "Deja de contar", StopIntent());
         if (notice is not null)
         {
             builder.SetSubText(notice.Course);
@@ -483,7 +483,7 @@ public sealed class WalkerStepService : Service
             }
             catch (Exception error) when (error is IOException or InvalidOperationException or Java.Lang.Exception)
             {
-                AppLog.Warn("walker", $"The walk notification's Pokémon could not be drawn: {error.Message}");
+                AppLog.Warn("walker", $"No se pudo extraer el Pokémon de la notificación de paseo: {error.Message}");
             }
         });
     }

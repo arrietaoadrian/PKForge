@@ -269,7 +269,7 @@ public sealed class SecondScreenBoxPage : ContentPage
 
     private static void LowerScreenFailed(string what, Exception error)
     {
-        SecondScreenMode.DisableForSession($"the lower screen's {what} failed", error);
+        SecondScreenMode.DisableForSession($"el {what} de la pantalla inferior falló", error);
         var host = IPlatformApplication.Current?.Services.GetService<ISecondaryDisplayHost>();
         try { _ = host?.DismissAsync(); }
         catch (Exception dismiss) when (dismiss is InvalidOperationException or Java.Lang.Exception)
@@ -358,7 +358,7 @@ public sealed class SecondScreenBoxPage : ContentPage
 
         // The Thor's top panel; on panels Android cannot tell apart (Gamma OS), the main one.
         var arrangement = IPlatformApplication.Current?.Services.GetService<ISecondaryDisplayHost>()?.Arrangement ?? ScreenArrangement.MainOnTop;
-        PksmPaint.CenterText(canvas, $"SUMMARY ON {DualScreenLayout.MainScreenCaps(arrangement)}  ·  L / R  NEXT POKéMON  ·  B  CLOSE",
+        PksmPaint.CenterText(canvas, $"RESUMEN SOBRE {DualScreenLayout.MainScreenCaps(arrangement)} · L / R SIGUIENTE POKéMON · B CERRAR",
             info.Width / 2f, info.Height - hintHeight / 2, small, Pksm.PanelWhite, shadow, SKTextAlign.Center);
     }
 

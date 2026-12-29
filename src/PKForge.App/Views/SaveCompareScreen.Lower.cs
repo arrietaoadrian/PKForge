@@ -75,7 +75,7 @@ internal sealed partial class SaveCompareScreen
         var left = 40f;
         if (rider.Read is not null)
         {
-            var title = box == Team ? "Party" : rider.Read.OwnNameOf(box) ?? $"Box {box + 1}";
+            var title = box == Team ? "Party" : rider.Read.OwnNameOf(box) ?? $"Caja {box + 1}";
             left = a.Banner(title, -9, 5, 36, DialPlate.Gloss, 24, SKTextAlign.Left, 110)[1].X;
         }
         var size = DialShapes.SizeFor(rider.Name, 112, 24);

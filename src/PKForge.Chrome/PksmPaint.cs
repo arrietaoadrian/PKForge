@@ -283,12 +283,12 @@ public static class PksmPaint
     {
         var total = 0f;
         foreach (var (key, label) in prompts)
-            total += Math.Max(font.Size * 1.3f, font.MeasureFallback(key) + font.Size * 0.9f) + 8 + font.MeasureFallback(label) + font.Size * 1.4f;
+            total += KeyWidth(font, key) + 8 + font.MeasureFallback(label) + font.Size * 1.4f;
         var x = bar.MidX - (total - font.Size * 1.4f) / 2;
         var rects = new List<SKRect>(prompts.Count);
         foreach (var (key, label) in prompts)
         {
-            var kw = Math.Max(font.Size * 1.3f, font.MeasureFallback(key) + font.Size * 0.9f);
+            var kw = KeyWidth(font, key);
             var width = kw + 8 + font.MeasureFallback(label);
             // Half the gap on each side belongs to the prompt: no dead strip between two targets.
             rects.Add(new SKRect(x - font.Size * 0.7f, bar.Top, x + width + font.Size * 0.7f, bar.Bottom));
@@ -297,23 +297,87 @@ public static class PksmPaint
         return rects;
     }
 
-    /// <summary>Bottom hint rail: a device panel carrying cyan key discs and pale labels.</summary>
+    private static string ShownKey(string key) => key switch
+    {
+        "L" => "L1",
+        "R" => "R1",
+        "LR" => "L1R1",
+        _ => key,
+    };
+
+    private static float KeyWidth(SKFont font, string key) =>
+        Math.Max(font.Size * 1.3f, font.MeasureFallback(ShownKey(key)) + font.Size * 0.9f);
+
+    /// <summary>Bottom hint rail: a device panel carrying cyan PS5 key discs and pale labels.</summary>
     public static void HintBar(SKCanvas c, SKRect bar, IReadOnlyList<(string Key, string Label)> prompts, SKFont font)
     {
         Panel(c, SKRect.Inflate(bar, -3, -3));
         var total = 0f;
         foreach (var (key, label) in prompts)
-            total += Math.Max(font.Size * 1.3f, font.MeasureFallback(key) + font.Size * 0.9f) + 8 + font.MeasureFallback(label) + font.Size * 1.4f;
+            total += KeyWidth(font, key) + 8 + font.MeasureFallback(label) + font.Size * 1.4f;
         var x = bar.MidX - (total - font.Size * 1.4f) / 2;
         using var disc = Paint(Pksm.LogoCyan);
         foreach (var (key, label) in prompts)
         {
-            var kw = Math.Max(font.Size * 1.3f, font.MeasureFallback(key) + font.Size * 0.9f);
+            var kw = KeyWidth(font, key);
             var pill = new SKRect(x, bar.MidY - font.Size * 0.62f, x + kw, bar.MidY + font.Size * 0.62f);
             c.DrawRoundRectPx(pill, pill.Height / 2, pill.Height / 2, disc);
-            CenterText(c, key, pill.MidX - 1, bar.MidY, font, Pksm.AccentInk, SKColors.Transparent, SKTextAlign.Center);
+            DrawKeyGlyph(c, key, pill, font);
             CenterText(c, label, pill.Right + 8 - 2, bar.MidY, font, Pksm.Ink, SKColors.Transparent);
             x += kw + 8 + font.MeasureFallback(label) + font.Size * 1.4f;
         }
+    }
+
+    /// <summary>Dibuja los glifos de PS5 (✕ ○ □ △, L1/R1, Options ≡ y Create) dentro de la píldora.</summary>
+    private static void DrawKeyGlyph(SKCanvas c, string key, SKRect pill, SKFont font)
+    {
+        var ink = Pksm.AccentInk;
+        if (key is "A" or "B" or "X" or "Y" or "+" or "-" or "−")
+        {
+            var cx = pill.MidX;
+            var cy = pill.MidY;
+            var r = Math.Min(pill.Width, pill.Height) * 0.24f;
+            using var stroke = new SKPaint
+            {
+                Color = ink, IsAntialias = true, Style = SKPaintStyle.Stroke,
+                StrokeWidth = MathF.Max(1.5f, pill.Height * 0.11f), StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round,
+            };
+            switch (key)
+            {
+                case "A":
+                    c.DrawLine(cx - r, cy - r, cx + r, cy + r, stroke);
+                    c.DrawLine(cx + r, cy - r, cx - r, cy + r, stroke);
+                    break;
+                case "B":
+                    c.DrawCircle(cx, cy, r, stroke);
+                    break;
+                case "X":
+                    c.DrawRect(new SKRect(cx - r, cy - r, cx + r, cy + r), stroke);
+                    break;
+                case "Y":
+                    using (var path = new SKPath())
+                    {
+                        path.MoveTo(cx, cy - r * 1.05f);
+                        path.LineTo(cx + r * 1.05f, cy + r * 0.9f);
+                        path.LineTo(cx - r * 1.05f, cy + r * 0.9f);
+                        path.Close();
+                        c.DrawPath(path, stroke);
+                    }
+                    break;
+                case "+":
+                    c.DrawLine(cx - r, cy - r * 0.62f, cx + r, cy - r * 0.62f, stroke);
+                    c.DrawLine(cx - r, cy, cx + r, cy, stroke);
+                    c.DrawLine(cx - r, cy + r * 0.62f, cx + r, cy + r * 0.62f, stroke);
+                    break;
+                default:
+                    c.DrawRect(new SKRect(cx - r, cy - r * 0.55f, cx + r, cy + r * 0.9f), stroke);
+                    c.DrawLine(cx, cy + r * 0.7f, cx, cy - r * 1.05f, stroke);
+                    c.DrawLine(cx, cy - r * 1.05f, cx - r * 0.6f, cy - r * 0.4f, stroke);
+                    c.DrawLine(cx, cy - r * 1.05f, cx + r * 0.6f, cy - r * 0.4f, stroke);
+                    break;
+            }
+            return;
+        }
+        CenterText(c, ShownKey(key), pill.MidX - 1, pill.MidY, font, ink, SKColors.Transparent, SKTextAlign.Center);
     }
 }

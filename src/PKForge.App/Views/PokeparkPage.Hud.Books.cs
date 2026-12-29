@@ -220,7 +220,7 @@ public sealed partial class PokeparkPage
         private readonly Dictionary<string, SKImage> _whole = [], _thumbs = [];
         private readonly HashSet<string> _reading = [];
         private List<ParkAlbumStore.Photo> _photos;
-        private bool _asking, _closed, _sharing;
+        private bool _asking, _closed;
         private long _slideAt = -10_000;
         private int _slideWay = 1, _was;
 
@@ -290,7 +290,7 @@ public sealed partial class PokeparkPage
             if (button == PadButton.B)
             {
                 if (_asking) _asking = false;
-                else P.OpenPark(PageToday, P.Goals().Goals.Count + 1);
+                else P.OpenPark(PageToday, P.Goals().Goals.Count + 2);
                 return;
             }
             if (_photos.Count == 0) return;
@@ -306,28 +306,7 @@ public sealed partial class PokeparkPage
             }
         }
 
-        // A copy with a readable name goes to Android's share sheet, its caption as the message.
-        private void Share()
-        {
-            if (_sharing) return;
-            _sharing = true;
-            var photo = _photos[Sel];
-            MainThread.BeginInvokeOnMainThread(async () =>
-            {
-                try
-                {
-                    var copy = Path.Combine(FileSystem.CacheDirectory, $"Poképark {photo.TakenAt:yyyy-MM-dd HH-mm-ss}.jpg");
-                    File.Copy(photo.Path, copy, overwrite: true);
-                    await Microsoft.Maui.ApplicationModel.DataTransfer.Share.Default.RequestAsync(new ShareFileRequest { Title = photo.Caption, File = new ShareFile(copy, "image/jpeg") });
-                }
-                catch (Exception error) when (error is not OutOfMemoryException)
-                {
-                    AppLog.Warn("album", $"Sharing a photo: {error.Message}");
-                    P.Failed(error);
-                }
-                finally { _sharing = false; }
-            });
-        }
+        private void Share() => P.SharePhoto(_photos[Sel].Path, _photos[Sel].Caption, _photos[Sel].TakenAt);
 
         private int First(int fit) => Math.Clamp(Sel - fit / 2, 0, Math.Max(0, _photos.Count - fit));
         private static int Fit(float wide) => Math.Max(1, (int)((wide - 40) / (Small + 9)));
@@ -418,7 +397,7 @@ public sealed partial class PokeparkPage
                 var index = i;
                 pen.Hit(x, y, w, h, () => To(index));
             }
-            pen.Text(8, pen.H - 16, _photos.Count == 1 ? "1 photo" : $"{_photos.Count} photos", pen.T.Soft);
+            pen.Text(8, pen.H - 16, _photos.Count == 1 ? "1 photo" : $"{_photos.Count} fotos", pen.T.Soft);
             return true;
         }
     }
@@ -460,7 +439,7 @@ public sealed partial class PokeparkPage
 
         public override void Press(PadButton button, int way)
         {
-            if (button == PadButton.B) { P.OpenPark(PageToday, P.Goals().Goals.Count + 2); return; }
+            if (button == PadButton.B) { P.OpenPark(PageToday, P.Goals().Goals.Count + 3); return; }
             if (button is PadButton.L or PadButton.R && _keepsakes.Length > 0) { (_shelf, Sel, _since) = (!_shelf, 0, Clock); return; }
             if (_shelf) { if (way is 0 or 2) Sel = Math.Clamp(Sel + (way == 2 ? 1 : -1), 0, _keepsakes.Length - 1); return; }
             if (way is 0 or 2)
@@ -500,7 +479,7 @@ public sealed partial class PokeparkPage
             P.Keys(true, [.. keys]);
         }
 
-        private string Known => $"{Layers.SelectMany(l => l).Count(t => _found.GetValueOrDefault(t.Name) > 0)} of {Layers.Sum(l => l.Length)} kinds";
+        private string Known => $"{Layers.SelectMany(l => l).Count(t => _found.GetValueOrDefault(t.Name) > 0)} de {Layers.Sum(l => l.Length)} tipos";
 
         private void Ground(float dy, Func<int, float> edge)
         {
@@ -561,7 +540,7 @@ public sealed partial class PokeparkPage
         // What the wild ones and the park's guests left: no item of the games, so their names.
         private void Shelf()
         {
-            Pen.Headline("Keepsakes", _keepsakes.Length == 1 ? "1 gift" : $"{_keepsakes.Length} gifts", 1, 24);
+            Pen.Headline("Keepsakes", _keepsakes.Length == 1 ? "1 gift" : $"{_keepsakes.Length} regalos", 1, 24);
             const int fit = 9;
             var first = Math.Clamp(Sel - fit + 2, 0, Math.Max(0, _keepsakes.Length - fit));
             for (var i = first; i < Math.Min(_keepsakes.Length, first + fit); i++)
@@ -637,15 +616,10 @@ public sealed partial class PokeparkPage
 
         private void Invite(ParkPokemon mon)
         {
-            var parts = mon.Id.Split(':');
-            var sent = parts is ["bank", var guid, ..] && Guid.TryParse(guid, out var id) ? P._park.AddBankVisitors([id])
-                : parts is ["save", _, var box, var slot, ..] && int.TryParse(box, out var b) && int.TryParse(slot, out var s) ? P._park.AddSaveVisitors([(b, s)]) : null;
-            if (sent is null) return;
-            if (sent.Joined.Count == 0) { P.Refuse(sent.Message); return; }
+            if (P.Welcome(mon) is not { } id) return;
             _joined = (mon.Name, Clock);
-            P.Reload();
             _here.UnionWith(Living());
-            P.Aim(sent.Joined[0].Id, false);
+            P.Aim(id, false);
         }
 
         public override void Draw()
@@ -689,10 +663,10 @@ public sealed partial class PokeparkPage
             var count = P._scene.Residents.Count;
             x = Edge(y + 14) + (1 - Come(7)) * 320;
             Pen.Blade(x, y + 2, 370, 24, new ParkBlade(Slope: Slope, Fill: count / (float)PokeparkService.MaximumResidents * (Pen.W - x) / 370));
-            Pen.Text(x + 20, y + 14, $"{count} of {PokeparkService.MaximumResidents} in the park", T.Text, shade: T.Halo, outline: true);
+            Pen.Text(x + 20, y + 14, $"{count} de {PokeparkService.MaximumResidents} en el parque", T.Text, shade: T.Halo, outline: true);
             var gate = P.U(Gate.X, Gate.Y);
-            if (_joined is { } j && Clock - j.At < 1700) Pen.Air(gate.X, 60, $"{j.Name} moved in", 2, SKTextAlign.Center, Math.Clamp((1700 - Clock + j.At) / 200f, 0, 1));
-            else if (Chosen is { } mon && Here(mon)) Pen.Air(gate.X, gate.Y + 16, $"{mon.Name} already lives here", align: SKTextAlign.Center);
+            if (_joined is { } j && Clock - j.At < 1700) Pen.Air(gate.X, 60, $"{j.Name} se mudó", 2, SKTextAlign.Center, Math.Clamp((1700 - Clock + j.At) / 200f, 0, 1));
+            else if (Chosen is { } mon && Here(mon)) Pen.Air(gate.X, gate.Y + 16, $"{mon.Name} ya vive aquí", align: SKTextAlign.Center);
             else if (Chosen is { } guest) Stand(guest, gate);
             if (Chosen is { } able && !Here(able)) P.Keys(true, Key(KeyA, "Invite", PadButton.A), Key(KeyB, "Back", PadButton.B));
             else P.Keys(true, Key(KeyB, "Back", PadButton.B));
@@ -790,7 +764,7 @@ public sealed partial class PokeparkPage
                 {
                     (_busy, _typed) = (false, typed.Trim());
                     if (found is null) { P.Refuse("Could not search right now: are you online?"); return; }
-                    if (found.Count == 0) { P.Refuse($"No town called {_typed} was found"); return; }
+                    if (found.Count == 0) { P.Refuse($"No se encontró ninguna ciudad llamada {_typed}"); return; }
                     (_places, _labels, Sel) = (found, [.. ParkRealWeather.PlaceLabels(found)], 2);
                 }
             });
@@ -814,7 +788,7 @@ public sealed partial class PokeparkPage
             P.KeepSky(P._scene.PhaseOverride, null);
             var city = P._weather.City;
             P.OpenPark(PageSky, 1);
-            Later(P.RefreshWeatherAsync, reading => P._scene.Notify(reading is null ? $"No weather from {city} right now" : $"{city}: {reading.Weather}"));
+            Later(P.RefreshWeatherAsync, reading => P._scene.Notify(reading is null ? $"No hay tiempo meteorológico de {city} en este momento" : $"{city}: {reading.Weather}"));
         }
 
         public override void Draw()
@@ -827,7 +801,7 @@ public sealed partial class PokeparkPage
             Pen.Plate(-30 + dx, y, 330 + field * 12, 28, field > 0.5f ? T.Lit : Paper);
             Pen.Icon("art_search", 26 + dx, y + 14, PaperSoft);
             Pen.Text(42 + dx, y + 14, _busy ? "Searching…" : _typed.Length > 0 ? ParkPen.Cut(_typed, 170) : "Search for a town", _typed.Length > 0 ? PaperInk : PaperSoft);
-            if (_places.Count > 1) Pen.Text(286 + dx, y + 14, $"{_places.Count} towns", PaperSoft, align: SKTextAlign.Right);
+            if (_places.Count > 1) Pen.Text(286 + dx, y + 14, $"{_places.Count} ciudades", PaperSoft, align: SKTextAlign.Right);
             Pen.Hit(0, y, 320, 28, () => { if (Sel == 0) P.PressNow(PadButton.A); else Sel = 0; });
             y += 36;
             var count = 1 + _places.Count;
@@ -844,7 +818,7 @@ public sealed partial class PokeparkPage
                 Pen.Icon(i == 0 ? "px_refresh" : "art_origin", x + 56, y + 19, soft);
                 var place = i == 0 ? null : _places[i - 1];
                 Pen.Text(x + 74, y + 12, ParkPen.Cut(place is null ? "This device" : _labels[i - 1], w - 84), Pen.On(on));
-                Pen.Text(x + 71, y + 27, place is null ? "About a kilometer" : ParkPen.Cut(string.Join("  ·  ", new[] { place.District, place.Population is long people and > 0 ? $"{people:N0} people" : null, place.Coordinates }.Where(s => !string.IsNullOrEmpty(s))), w - 84), soft);
+                Pen.Text(x + 71, y + 27, place is null ? "About a kilometer" : ParkPen.Cut(string.Join("  ·  ", new[] { place.District, place.Population is long people and > 0 ? $"{people:N0} personas" : null, place.Coordinates }.Where(s => !string.IsNullOrEmpty(s))), w - 84), soft);
                 Pen.Hit(0, y, w - 20, h, () => { if (Sel == index) P.PressNow(PadButton.A); else Sel = index; });
                 y += h + 3;
             }
@@ -859,21 +833,21 @@ public sealed partial class PokeparkPage
 
     private static readonly ParkLesson[] Lessons =
     [
-        new("Meet a Pokémon", "Press A, or tap it: its four needs open around it. A again, or a finger held on it, pats it.", ParkMode.Rose, 4200, null, (300, KeyA)),
-        new("Give it what it needs", "One direction, one gesture. Food, energy, fun and friends fall with time. Left hungry and tired too long, it falls unwell: a berry cures it.", ParkMode.Rose, 5600,
+        new("Meet a Pokémon", "Presione A o tóquelo: sus cuatro necesidades se abren a su alrededor. Una vez más, o un dedo sobre él, le da una palmadita.", ParkMode.Rose, 4200, null, (300, KeyA)),
+        new("Give it what it needs", "Una dirección, un gesto. La comida, la energía, la diversión y los amigos disminuyen con el tiempo. Si se le deja demasiado tiempo hambriento y cansado, se enferma: una baya lo cura.", ParkMode.Rose, 5600,
             (p, t) => { if (t is > 1500 and < 1800) (p._pressed, p._pressedAt) = (Lowest(p.Aimed!), p.Clock); }, (1500, "▲")),
-        new("Feed it", "The hungry ones show it. Its nature decides which berry it likes.", ParkMode.Carry, 5200, (p, t) => p._berry = (int)(t / 900 % 5), (900, KeyLr), (1800, KeyLr), (2700, KeyLr), (3600, KeyLr)),
-        new("Play", "Six games. Whether it plays depends on its temperament and your bond.", ParkMode.Games, 5400, (p, t) => p._sel = (int)(t / 900 % 6), (900, "▼"), (1800, "▼"), (2700, "▼"), (3600, "▼"), (4500, "▼")),
-        new("Look around", "Left stick or a finger moves the park, right stick or a pinch zooms. L and R go to the next place, ◀ ▶ to the next Pokémon.", ParkMode.Explore, 5600, null, (900, KeyLr), (3000, KeyLr)),
-        new("Go where it happens", "When something happens, it waits on the edge: X goes there. Leave the pad alone and the camera goes by itself.", ParkMode.Explore, 5200, null, (2200, KeyX)),
-        new("Take a photo", "X lines it up, A takes it. The photos are in +, Today, Photo album.", ParkMode.Photo, 4600, null, (400, KeyX), (2300, KeyA)),
-        new("Call it over", "Hold your finger on the grass. The Pokémon you picked comes if it trusts you.", ParkMode.Explore, 4200,
+        new("Feed it", "Los hambrientos lo demuestran. Su naturaleza decide qué baya le gusta.", ParkMode.Carry, 5200, (p, t) => p._berry = (int)(t / 900 % 5), (900, KeyLr), (1800, KeyLr), (2700, KeyLr), (3600, KeyLr)),
+        new("Play", "Seis juegos. Que juegue depende de su temperamento y de su vínculo.", ParkMode.Games, 5400, (p, t) => p._sel = (int)(t / 900 % 6), (900, "▼"), (1800, "▼"), (2700, "▼"), (3600, "▼"), (4500, "▼")),
+        new("Look around", "El joystick izquierdo o un dedo mueven el parque, el joystick derecho o un pellizco hacen zoom. L y R van al siguiente lugar, ◀ ▶ al siguiente Pokémon.", ParkMode.Explore, 5600, null, (900, KeyLr), (3000, KeyLr)),
+        new("Go where it happens", "Cuando sucede algo, espera en el borde: X va allí. Deje la almohadilla en paz y la cámara funcionará sola.", ParkMode.Explore, 5200, null, (2200, KeyX)),
+        new("Take a photo", "X lo alinea, A lo toma. Las fotos están en +, Hoy, Álbum de fotos; las escenas especiales también llenan el Cuaderno.", ParkMode.Photo, 4600, null, (400, KeyX), (2300, KeyA)),
+        new("Call it over", "Mantenga su dedo sobre la hierba. El Pokémon que elegiste viene si confía en ti.", ParkMode.Explore, 4200,
             (p, t) => { if (p.Aimed is { } a && t is > 1000 and < 1040) p._called = (new ParkPoint(a.X + 44, a.Y + 6), p.Clock); }),
-        new("Know it", "X opens everything about it and its friends. Talk, Snack and Relax raise your bond a little each day, up to five hearts.", ParkMode.About, 5200, null, (300, KeyX)),
-        new("Wild visitors", "Say hello, or befriend one with a berry, a ball or patience, and bring it to your Bank.", ParkMode.Rose, 5200, null, (900, KeyA)),
-        new("They need you", "A Snorlax asleep in the way: open it and play the Poké Flute. A Psyduck in trouble in the water: pull it out.", ParkMode.Explore, 5600),
-        new("Every day", "+, Today gives three things to do. Do all three to find something rare.", ParkMode.Park, 4600, null, (300, KeyPlus)),
-        new("While you are away", "Residents partly look after themselves, and the park tells you what happened when you come back.", ParkMode.Explore, 4600),
+        new("Know it", "X abre todo sobre él y sus amigos. Habla, Merienda y Relájate aumenta tu vínculo un poco cada día, hasta cinco corazones.", ParkMode.About, 5200, null, (300, KeyX)),
+        new("Wild visitors", "Saluda o hazte amigo de uno con una baya, una pelota o paciencia, y tráelo a tu banco.", ParkMode.Rose, 5200, null, (900, KeyA)),
+        new("They need you", "Un Snorlax dormido en el camino: ábrelo y toca la Poké Flauta. Un Psyduck en problemas en el agua: sácalo.", ParkMode.Explore, 5600),
+        new("Every day", "+, Hoy da tres cosas que hacer. Haz las tres cosas para encontrar algo raro.", ParkMode.Park, 4600, null, (300, KeyPlus)),
+        new("While you are away", "Los residentes se cuidan en parte y el parque te cuenta lo que pasó cuando regresas.", ParkMode.Explore, 4600),
     ];
 
     private (int Index, long At)? _lesson;
@@ -887,7 +861,7 @@ public sealed partial class PokeparkPage
 
         public override void Press(PadButton button, int way)
         {
-            if (button == PadButton.B) P.OpenPark(PageMore, 2);
+            if (button == PadButton.B) P.OpenPark(PageMore, 3);
             else if (way is 0 or 2) Sel = (Sel + (way == 2 ? 1 : Lessons.Length - 1)) % Lessons.Length;
             else if (button == PadButton.A) P.Teach(Sel);
         }
@@ -980,7 +954,7 @@ public sealed partial class PokeparkPage
 
     private sealed partial class CreditsWindow : ParkWindow
     {
-        private readonly bool _menu;
+        private readonly bool _menu, _statueMenu;
         private IReadOnlyList<ParkCreditsPaint.Section> _sections = [];
         private float _roll;
         private long _last;
@@ -988,8 +962,9 @@ public sealed partial class PokeparkPage
 
         /// <param name="page">The park.</param>
         /// <param name="menu">Opened from the menu, where B goes back; otherwise from the statue itself.</param>
-        public CreditsWindow(PokeparkPage page, bool menu) : base(page)
+        public CreditsWindow(PokeparkPage page, bool menu, bool statueMenu = false) : base(page)
         {
+            _statueMenu = statueMenu;
             _menu = menu;
             Look(545, 872, 6);
             Later(page.CreditsAsync, made => _sections = made);
@@ -1001,7 +976,7 @@ public sealed partial class PokeparkPage
 
         public override void Press(PadButton button, int way)
         {
-            if (button is PadButton.A or PadButton.B) { if (_menu) P.OpenPark(PageMore, 3); else P.LeavePark(); }
+            if (button is PadButton.A or PadButton.B) { if (_menu) P.OpenPark(PageMore, 4); else P.Go(ParkMode.Window, new StatueWindow(P, _statueMenu)); }
             else if (way is 0 or 2) (_roll, _held) = (Math.Max(0, _roll + (way == 2 ? 40 : -40)), true);
         }
 

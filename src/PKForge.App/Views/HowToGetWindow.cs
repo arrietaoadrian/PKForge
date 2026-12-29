@@ -105,10 +105,10 @@ internal sealed partial class HowToGetWindow : DialWindow
             {
                 var g = games[i];
                 var count = EncounterGallery.WaysOf(g, null).Count;
-                return (Cell("", EditKind.Game) with { Label = $"Generation {g.Generation}", Value = g.GameName, Picture = g.GameName.Split(" / ")[0], End = !g.Obtainable ? "" : count == 1 ? "1 way" : $"{count} ways", Dark = !g.Obtainable },
+                return (Cell("", EditKind.Game) with { Label = $"Generación {g.Generation}", Value = g.GameName, Picture = g.GameName.Split(" / ")[0], End = !g.Obtainable ? "" : count == 1 ? "1 way" : $"{count} formas", Dark = !g.Obtainable },
                     new Stop(g.Obtainable ? () => { Read(g); MenuSounds.Play(MenuSound.Open); return Task.CompletedTask; } : null, g.GameName, g.Obtainable ? string.Join(", ", g.Cards.Select(c => Kind(c.Kind).Name.ToLowerInvariant()).Distinct()) + "." : "never has it.", Verb: "Its ways"));
             });
-            if (games.Count == 0) _empty = $"No game data says how to get {_name}.";
+            if (games.Count == 0) _empty = $"Ningún dato del juego dice cómo obtener {_name}.";
         }
         else
         {
@@ -117,9 +117,9 @@ internal sealed partial class HowToGetWindow : DialWindow
             {
                 var w = shown[i];
                 return (Cell("", EditKind.Line) with { Icon = Kind(w.Card.Kind).Icon, Value = w.Title, Note = w.Under.Replace(" · ", ", "), End = w.Card.ShinyGuaranteed ? "Shiny" : "" },
-                    new Stop(Catches ? () => CatchAsync(w) : null, w.Title, Mine ? w.Note is { } note ? $"probably later: {note}." : "" : $"in {_open.GameName}.", Verb: "Catch it"));
+                    new Stop(Catches ? () => CatchAsync(w) : null, w.Title, Mine ? w.Note is { } note ? $"probablemente más tarde: {note}." : "" : $"en {_open.GameName}.", Verb: "Catch it"));
             });
-            if (shown.Count == 0) _empty = $"{_name} can't be had in {_open.GameName}." + (_own is not null ? " Every game shows where it can." : "");
+            if (shown.Count == 0) _empty = $"{_name} no se puede obtener en {_open.GameName}." + (_own is not null ? " Every game shows where it can." : "");
             if (Catches) Do("Catch it here", "px_ball", () => Way is { } way ? CatchAsync(way) : Task.CompletedTask, "A", "Catch it", off: Way is null);
         }
         if (_another) Do("Another Pokémon", "art_dex", () => { _again = true; Close(Changed); }, "X", "Another");
@@ -135,7 +135,7 @@ internal sealed partial class HowToGetWindow : DialWindow
         if (Way is { } way)
         {
             var c = way.Card;
-            facts.Add(("Level", c.LevelMin == c.LevelMax ? $"{c.LevelMin}" : $"{c.LevelMin} to {c.LevelMax}"));
+            facts.Add(("Level", c.LevelMin == c.LevelMax ? $"{c.LevelMin}" : $"{c.LevelMin} a {c.LevelMax}"));
             if (c.ShinyLocked) facts.Add(("Shiny", "Never"));
             note = way.Detail ?? "";
         }

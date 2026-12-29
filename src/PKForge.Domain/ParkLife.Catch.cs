@@ -43,9 +43,9 @@ public static class ParkCatch
     /// <summary>What the player can see of a temperament before trying: it names the liked approach.</summary>
     public static string Hint(string name, ParkPersonality personality) => Likes(personality) switch
     {
-        ParkApproach.Ball => $"The {name} keeps bouncing on the spot, as if it wanted to play.",
-        ParkApproach.Wait => $"The {name} keeps its distance and watches you quietly.",
-        _ => $"The {name} keeps sniffing the air, curious about your bag.",
+        ParkApproach.Ball => $"El {name} sigue rebotando en el lugar, como si quisiera jugar.",
+        ParkApproach.Wait => $"El {name} mantiene la distancia y te observa en silencio.",
+        _ => $"El {name} sigue olfateando el aire, curioso por tu bolso.",
     };
 
     /// <summary>The chance, out of 100, that an approach wins it over on a given try (0-based).</summary>
@@ -124,23 +124,23 @@ public sealed partial class ParkLife
                 Burst(ParkEffectKind.Hearts, visitor);
                 if (!_leaving.Contains(id)) _leaving.Add(id);
                 _catchTries.Remove(id);
-                _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, id, "", $"A wild {name} chose to come along with you."));
+                _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, id, "", $"Un {name} salvaje eligió acompañarte."));
                 return new(outcome, approach switch
                 {
-                    ParkApproach.Ball => $"The {name} bats the ball back, then hops into it on its own. It wants to come with you!",
-                    ParkApproach.Wait => $"You wait. Little by little the {name} comes closer, and at last it nuzzles your hand. It wants to come with you!",
-                    _ => $"The {name} takes the berry from your palm and stays by your side. It wants to come with you!",
+                    ParkApproach.Ball => $"El {name} batea la pelota hacia atrás y luego salta hacia ella por sí solo. ¡Quiere venir contigo!",
+                    ParkApproach.Wait => $"Espera. Poco a poco el {name} se acerca y por fin acaricia tu mano. ¡Quiere venir contigo!",
+                    _ => $"El {name} toma la baya de tu palma y se queda a tu lado. ¡Quiere venir contigo!",
                 }, target);
             case ParkCatchOutcome.Fled:
                 visitor.LeaveAt = 0;
                 Add(visitor, new Label("Running off", "Scared"), new Act(ParkPose.Cringe, 500, 0, ParkEmote.Exclaim));
                 Depart(visitor, hurry: true);
                 _catchTries.Remove(id);
-                return new(outcome, $"The {name} startles and darts off the way it came. Maybe another one will come by.", target);
+                return new(outcome, $"El {name} se sobresalta y sale disparado por donde vino. Quizás venga otro.", target);
             default:
                 Add(visitor, new Label("Not sure about you", "Curious"), new Act(ParkPose.LookUp, 900, 0, ParkEmote.Question));
                 visitor.LeaveAt = Math.Max(visitor.LeaveAt, Now + 60_000);
-                return new(outcome, $"The {name} hesitates and backs off a step, but it doesn't run. {ParkCatch.Tries - attempt - 1} {(ParkCatch.Tries - attempt - 1 == 1 ? "try" : "tries")} left.",
+                return new(outcome, $"El {name} duda y retrocede un paso, pero no corre. {ParkCatch.Tries - attempt - 1} {(ParkCatch.Tries - attempt - 1 == 1 ? "intento" : "intentos")} queda.",
                     target with { TriesLeft = ParkCatch.Tries - attempt - 1 });
         }
     }

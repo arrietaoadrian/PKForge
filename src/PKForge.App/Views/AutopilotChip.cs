@@ -179,7 +179,7 @@ internal sealed class AutopilotChip(ISpriteService sprites, Action redraw)
                     if (s.Chosen is { } place)
                     {
                         Game(a, place, Lean(x[2], 150) + 52, 150, 32);
-                        if (place.Dex is var (before, after, target)) { a.Text(before == after ? $"{before}" : $"{before} to {after}", Lean(x[2], 190) + 54, 190, align: SKTextAlign.Center); a.Text($"of {target}", Lean(x[2], 206) + 54, 206, a.T.Soft, align: SKTextAlign.Center); }
+                        if (place.Dex is var (before, after, target)) { a.Text(before == after ? $"{before}" : $"{before} a {after}", Lean(x[2], 190) + 54, 190, align: SKTextAlign.Center); a.Text($"de {target}", Lean(x[2], 206) + 54, 206, a.T.Soft, align: SKTextAlign.Center); }
                     }
                     break;
                 case 2:
@@ -331,7 +331,7 @@ internal sealed class AutopilotChip(ISpriteService sprites, Action redraw)
             a.Text("Working it out...", Lean(l, y + 47) + 62, y + 47, t.Soft);
             return;
         }
-        var count = after > before ? $"{before} to {after} of {target}" : $"{before} of {target}";
+        var count = after > before ? $"{before} a {after} de {target}" : $"{before} de {target}";
         var says = ChipArt.Measure(count);
         a.Text(count, Lean(r, y + 47) - 12, y + 47, t.Soft, align: SKTextAlign.Right);
         Line(a, p.Dex, l + 62, r - l - 62 - says - 26, y + 43, y + 51);
@@ -726,7 +726,7 @@ internal sealed class AutopilotLower : ILowerPage
         }
         if (place.Dex is not var (before, after, target)) return;
         var gain = after - before;
-        a.Text(_held >= 0 ? _name(_held) : _done ? $"{after} of {target}" : gain > 0 ? $"{before} to {after} of {target}" : $"{before} of {target}", 64, 42, _held >= 0 ? t.Ink : t.Soft);
+        a.Text(_held >= 0 ? _name(_held) : _done ? $"{after} de {target}" : gain > 0 ? $"{before} a {after} de {target}" : $"{before} de {target}", 64, 42, _held >= 0 ? t.Ink : t.Soft);
         if (gain > 0) a.Text($"+{gain}", page.Width - 12, 28, size: 36, align: SKTextAlign.Right);
 
         // The largest marks that let the whole dex in at once.
@@ -746,8 +746,8 @@ internal sealed class AutopilotLower : ILowerPage
             if (mark == Mark.Coming && !_done && i != _held && h > 6) Bit(y + h - 3, y + h - 1, t.OnDark);
         }
         var there = _marks.Count(m => m == Mark.There) + (_done ? gain : 0);
-        List<(SKColor Color, string Text)> words = [(t.Lit, $"{there} there"), (t.Plate, $"{target - (_done ? after : before) - (_done ? 0 : gain)} still to come")];
-        if (gain > 0 && !_done) words.Insert(0, (t.On, $"{gain} arriving"));
+        List<(SKColor Color, string Text)> words = [(t.Lit, $"{there} allí"), (t.Plate, $"{target - (_done ? after : before) - (_done ? 0 : gain)} aún por llegar")];
+        if (gain > 0 && !_done) words.Insert(0, (t.On, $"{gain} llegando"));
         for (var i = 0; i < words.Count; i++)
         {
             var x = 14 + i * 124;

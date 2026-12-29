@@ -56,7 +56,7 @@ internal sealed partial class MysteryGiftPage
         }
         g.On(GiftPlane.Lean);
         g.Text(x, 106, "Gift database", Said(0), 6);
-        g.Text(x, 134, _restReady ? $"{Count(_events.Values.Sum(), "event")}, Gen 4 to Gen 9" : FromHome ? "Gen 4 to Gen 9" : Count(_own.Spool.Page.Total, "event"), Low(0));
+        g.Text(x, 134, _restReady ? $"{Count(_events.Values.Sum(), "evento")}, generación 4 a generación 9" : FromHome ? "Gen 4 to Gen 9" : Count(_own.Spool.Page.Total, "event"), Low(0));
 
         // The gift of the day.
         x = 306 + side;
@@ -65,7 +65,7 @@ internal sealed partial class MysteryGiftPage
             var e = today.Entry;
             var room = PaintToday(g, e, left, dark: Lit(1) ? 0 : 0.45f) - 8 - x;
             g.On(GiftPlane.Lean);
-            var years = today.Years == 1 ? "1 year ago" : $"{today.Years} years ago";
+            var years = today.Years == 1 ? "1 year ago" : $"Hace {today.Years} años";
             g.Text(x, 280, years + (today.DaysAgo switch { 0 => " today", 1 => " yesterday", < 7 => " this week", _ => "" }), Lit(1) ? Pink : new SKColor(170, 80, 130));
             var name = NameOf(e);
             var wide = room - (e.Gift.Shiny ? 16 : 0);
@@ -83,7 +83,7 @@ internal sealed partial class MysteryGiftPage
         if (FromHome && GiftCloth.IconOf("px_community") is { } crowd)
             g.Picture(crowd, SKRect.Create(crowd.Width, crowd.Height), 32, 190, 1, alpha: Lit(2) ? 1 : 0.5f, tint: Pale);
         var kept = _cards.Count(c => !c.Empty);
-        g.Text(16, 163, FromHome ? "Event boxes for your Bank" : !_keeps ? "This game keeps no cards." : _cards.Count == 0 ? "No card yet." : _writes ? $"{Count(kept, "card")} of {_cards.Count}" : Count(kept, "card"), Low(2));
+        g.Text(16, 163, FromHome ? "Event boxes for your Bank" : !_keeps ? "This game keeps no cards." : _cards.Count == 0 ? "No card yet." : _writes ? $"{Count(kept, "tarjeta")} de {_cards.Count}" : Count(kept, "card"), Low(2));
         g.Text(16, 292, "Received", Said(3), 6);
         g.Text(16, 316, Count(_receivedCount, "gift"), _touch ? Low(3) : _corner == 3 ? Gold : new SKColor(170, 130, 80));
         g.On(GiftPlane.Flat);
@@ -344,10 +344,10 @@ internal sealed partial class MysteryGiftPage
         {
             g.On(GiftPlane.Lean);
             g.Text(Cross(g, Sel) + 12, Sel + 1, _cards.Count == 0 ? "No card" : "Empty", GiftInk.Ink, 6);
-            if (card is not null) g.Text(Cross(g, Sel + 36) + 12, Sel + 36, $"Takes a {card.Format} card.", White);
+            if (card is not null) g.Text(Cross(g, Sel + 36) + 12, Sel + 36, $"Toma una tarjeta {card.Format}.", White);
         }
         var kept = _cards.Count(c => !c.Empty);
-        Head(g, new Heading("In this save", _writes ? $"{kept} of {_cards.Count}" : Count(kept, "card"), Icon: "art_storedgifts"));
+        Head(g, new Heading("In this save", _writes ? $"{kept} de {_cards.Count}" : Count(kept, "card"), Icon: "art_storedgifts"));
         var keys = new List<Cap>();
         if (CanKeep)
         {
@@ -516,12 +516,12 @@ internal sealed partial class MysteryGiftPage
             if (check.Refusal is { } refusal) { await PadMenu.ShowAsync(_host, check.Title, refusal, "OK"); return; }
             if (check.FreeSlot is null)
             {
-                if (check.Replaceable.Count == 0) { await PadMenu.ShowAsync(_host, check.Title, $"No {check.Format} slot can take this card.", "OK"); return; }
-                if (await PickerMenu.ShowAsync(_host, "Every slot is taken. Replace which?", [.. check.Replaceable.Select(i => new PickItem(i, _cards.FirstOrDefault(c => c.Slot == i)?.Title ?? $"Slot {i + 1}", Detail: $"Slot {i + 1}"))]) is not { } picked) return;
+                if (check.Replaceable.Count == 0) { await PadMenu.ShowAsync(_host, check.Title, $"Ninguna ranura {check.Format} puede aceptar esta tarjeta.", "OK"); return; }
+                if (await PickerMenu.ShowAsync(_host, "Every slot is taken. Replace which?", [.. check.Replaceable.Select(i => new PickItem(i, _cards.FirstOrDefault(c => c.Slot == i)?.Title ?? $"Ranura {i + 1}", Detail: $"Ranura {i + 1}"))]) is not { } picked) return;
                 replace = picked.Id;
             }
             // A card chosen in the database was seen; a file's name says little.
-            else if (!sure && !await PadMenu.ConfirmAsync(_host, "Add this card?", $"{check.Title}. The delivery person will have it.", "Add")) return;
+            else if (!sure && !await PadMenu.ConfirmAsync(_host, "Add this card?", $"{check.Title}. El repartidor lo tendrá.", "Add")) return;
             place = replace ?? check.FreeSlot;
         }
         finally { _busy = false; _canvas.InvalidateSurface(); }
@@ -598,7 +598,7 @@ internal sealed partial class MysteryGiftPage
                 break;
             case PadButton.A when CanKeep && _number < _flagged.Count:
                 var card = _flagged[_number];
-                _ = GiveAsync(s => MysteryGiftSlotService.SetReceivedFlag(s, card, false), $"{card:0000} can be received again");
+                _ = GiveAsync(s => MysteryGiftSlotService.SetReceivedFlag(s, card, false), $"{card:0000} se puede recibir nuevamente");
                 break;
             case PadButton.L or PadButton.R or PadButton.B: (Seen, _told) = (View.InSave, null); break;
         }

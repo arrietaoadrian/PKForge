@@ -96,7 +96,7 @@ public static class LivingDexBundles
         {
             var version = reader.ReadInt32();
             if (version != FormatVersion)
-                throw new InvalidOperationException($"This living dex file uses format {version}, which this version of PKForge cannot read.");
+                throw new InvalidOperationException($"Este archivo living dex utiliza el formato {version}, que esta versión de PKForge no puede leer.");
             bundleContext = (EntityContext)reader.ReadInt32();
         }
         else
@@ -105,7 +105,7 @@ public static class LivingDexBundles
         }
         if (bundleContext != context)
             throw new InvalidOperationException(
-                $"This living dex was made for {Describe(bundleContext)}, not {Describe(context)}.");
+                $"Este dex viviente fue creado para {Describe(bundleContext)}, no para {Describe(context)}.");
 
         var count = reader.ReadInt32();
         if (count is < 0 or > 10_000)
@@ -148,6 +148,6 @@ public static class LivingDexBundles
         EntityContext.Gen9 => "Scarlet/Violet",
         EntityContext.Gen9a => "Legends: Z-A",
         EntityContext.None => "an unknown game",
-        _ => $"generation {context.Generation}",
+        _ => $"generación {context.Generation}",
     };
 }

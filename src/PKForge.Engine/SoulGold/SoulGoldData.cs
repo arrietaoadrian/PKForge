@@ -56,10 +56,10 @@ internal sealed class SoulGoldData
     private static Dictionary<int, T> Load<T>(string file)
     {
         using var stream = Assembly.GetExecutingAssembly()
-            .GetManifestResourceStream($"soulgold.{file}") ?? throw new InvalidOperationException($"Missing soulgold.{file}.");
+            .GetManifestResourceStream($"soulgold.{file}") ?? throw new InvalidOperationException($"Falta soulgold.{file}.");
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         return JsonSerializer.Deserialize<Dictionary<int, T>>(stream, options)
-               ?? throw new InvalidOperationException($"soulgold.{file} is empty.");
+               ?? throw new InvalidOperationException($"soulgold.{file} está vacío.");
     }
 
     // ── Species ──
@@ -79,7 +79,7 @@ internal sealed class SoulGoldData
             return entry.Name;
         var national = NationalIdOf(species);
         var names = GameInfo.GetStrings("en").specieslist;
-        return national > 0 && national < names.Length && names[national].Length > 0 ? names[national] : $"Species {species}";
+        return national > 0 && national < names.Length && names[national].Length > 0 ? names[national] : $"Especie {species}";
     }
 
     /// <summary>The form a species id stands for ("Alola"), as the game's own constant names it; empty for a base form.</summary>
@@ -162,7 +162,7 @@ internal sealed class SoulGoldData
     public bool IsKnownMove(int move) => move == 0 || _moves.ContainsKey(move);
 
     public string MoveName(int move) =>
-        _moves.TryGetValue(move, out var entry) ? entry.Name : $"Move {move}";
+        _moves.TryGetValue(move, out var entry) ? entry.Name : $"Mover {move}";
 
     /// <summary>Raw move ids up to this one are the national ones (Hyperspace Fury); past it
     /// the expansion leaves out the Z-moves, so Shore Up is 622 here and 659 in PKHeX.</summary>
@@ -190,7 +190,7 @@ internal sealed class SoulGoldData
     public bool IsKnownItem(int item) => item == 0 || _items.ContainsKey(item);
 
     public string ItemName(int item) =>
-        item <= 0 ? string.Empty : _items.TryGetValue(item, out var entry) ? entry.Name : $"Item {item}";
+        item <= 0 ? string.Empty : _items.TryGetValue(item, out var entry) ? entry.Name : $"Objeto {item}";
 
     /// <summary>The PKHeX id of an item, by name, or 0 when PKHeX has none.</summary>
     public int ItemToNational(int item) => _itemBridge.Value.ToNational(item);
@@ -199,7 +199,7 @@ internal sealed class SoulGoldData
         _items.TryGetValue(item, out var entry) ? entry.Pocket : string.Empty;
 
     public string AbilityName(int ability) =>
-        _abilities.TryGetValue(ability, out var name) ? name : $"Ability {ability}";
+        _abilities.TryGetValue(ability, out var name) ? name : $"Habilidad {ability}";
 
 
     public IReadOnlyList<string> ItemNames()

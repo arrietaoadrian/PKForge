@@ -169,7 +169,7 @@ public sealed class DexEntryView : SKCanvasView
             using var band = new SKPaint { Color = ColorTheme.Current.CardRow };
             c.DrawRectPx(new SKRect(27, cardTop + 194, 587, cardTop + 286), band);
             SummaryInk.Draw(c, "Region", 60, SummaryInk.Center(cardTop + 240, 40), 40, LabelInk);
-            SummaryInk.Draw(c, $"{region.Name} · Gen {region.Roman}", 560, SummaryInk.Center(cardTop + 240, 40), 40, ValueInk, align: SKTextAlign.Right);
+            SummaryInk.Draw(c, $"{region.Name} · Generación {region.Roman}", 560, SummaryInk.Center(cardTop + 240, 40), 40, ValueInk, align: SKTextAlign.Right);
         }
     }
 
@@ -212,7 +212,7 @@ public sealed class DexEntryView : SKCanvasView
             {
                 if (y > height - 80) break;
                 var name = (uint)ability.Id < (uint)_abilityNames.Count ? _abilityNames[ability.Id] : $"#{ability.Id}";
-                Row(ability.Slot == "Hidden" ? "Hidden" : $"Slot {ability.Slot}", name, ability.Slot == "Hidden" ? Pksm.ShinyGold : null);
+                Row(ability.Slot == "Hidden" ? "Hidden" : $"Ranura {ability.Slot}", name, ability.Slot == "Hidden" ? Pksm.ShinyGold : null);
             }
             if (card.Gender is { } gender && y <= height - 80)
                 SummaryInk.Draw(c, SummaryInk.Fit(gender.Label, 30, right - left - 20), (left + right) / 2, SummaryInk.Center(y + 30, 30), 30, SubInk, align: SKTextAlign.Center);

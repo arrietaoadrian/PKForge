@@ -20,7 +20,7 @@ public static class HomeNews
     public static event Action? Changed;
 
     /// <summary>"3 new", "99+ new", or nothing.</summary>
-    public static string? Text(int count) => count <= 0 ? null : count > 99 ? "99+ new" : $"{count} new";
+    public static string? Text(int count) => count <= 0 ? null : count > 99 ? "99+ new" : $"{count} nuevo";
 
     /// <summary>Pokémon that just reached the Bank from somewhere the player wasn't looking.</summary>
     public static void BankArrived(IEnumerable<Guid> ids)

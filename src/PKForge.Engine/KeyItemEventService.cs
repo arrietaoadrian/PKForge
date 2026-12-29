@@ -213,7 +213,7 @@ public static class KeyItemEventService
         ((IEventFlagArray)save).GetEventFlag(flag) ? null : "Needs the Hall of Fame cleared before the ferry sails.";
 
     private static string? VermilionSeagallop(SaveFile save) =>
-        ((SAV3)save).GetWork(0x7E) >= 3 ? null : "The Seagallop only runs after the S.S. Anne has left Vermilion.";
+        ((SAV3)save).GetWork(0x7E) >= 3 ? null : "El Seagallop solo funciona después de que el S.S. Anne haya abandonado Vermilion.";
 
     /// <summary>True when the session is a retail game with a known event table.</summary>
     public static bool IsSupported(ISaveEngineSession session) => DefinitionsFor(session).Length != 0;
@@ -235,7 +235,7 @@ public static class KeyItemEventService
             return new GenerationOutcome(false, "That event is not available for this game.");
 
         if (definition.Item is { } item && !HasItem(session, item) && session.SetItemCount(KeyPouch, item, 1) < 1)
-            return new GenerationOutcome(false, $"This save's Key Items pouch cannot hold the {definition.Title}.");
+            return new GenerationOutcome(false, $"La bolsa de elementos clave de esta partida guardada no puede contener el {definition.Title}.");
 
         var flags = Flags(save);
         foreach (var flag in definition.EnableFlags)
@@ -247,7 +247,7 @@ public static class KeyItemEventService
                 work!.SetWork(value.Index, value.Value);
         }
         definition.Extra?.Set(save, true);
-        return new GenerationOutcome(true, $"{definition.Title} event enabled: {definition.Destination}.");
+        return new GenerationOutcome(true, $"{definition.Title} evento habilitado: {definition.Destination}.");
     }
 
     /// <summary>Takes the item and clears the distribution flags/vars. History (shown/caught
@@ -266,7 +266,7 @@ public static class KeyItemEventService
         foreach (var value in definition.EnableWork.Where(value => !value.OnlyIfZero))
             work!.SetWork(value.Index, 0);
         definition.Extra?.Set(save, false);
-        return new GenerationOutcome(true, $"{definition.Title} event disabled.");
+        return new GenerationOutcome(true, $"{definition.Title} evento deshabilitado.");
     }
 
     private static KeyItemEventStatus Read(ISaveEngineSession session, SaveFile save, IReadOnlyList<string> names, Definition definition)

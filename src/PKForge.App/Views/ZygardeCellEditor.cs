@@ -21,7 +21,7 @@ public static class ZygardeCellEditor
     {
         if (!ZygardeCellService.IsSupported(session))
         {
-            await EditorMenu.ShowAsync(host, "Zygarde Cells", "Zygarde Cells exist only in Sun, Moon, Ultra Sun and Ultra Moon.", "OK");
+            await EditorMenu.ShowAsync(host, "Zygarde Cells", "Las células de Zygarde existen sólo en el Sol, la Luna, el Ultrasol y la Ultraluna.", "OK");
             return;
         }
 
@@ -29,7 +29,7 @@ public static class ZygardeCellEditor
         while (true)
         {
             var cells = ZygardeCellService.Get(session);
-            var summary = $"Picked up {cells.PickedUp}/{cells.Spots.Count} · in the Cube {cells.Collected} · collected in all {cells.Total}";
+            var summary = $"Recogido {cells.PickedUp}/{cells.Spots.Count} · en el Cubo {cells.Collected} · recogido en todo {cells.Total}";
             var options = new List<PadOption> { new(Browse) };
             var blocked = HardcoreMode.Blocks(Action, out var status);
             if (blocked)
@@ -51,12 +51,12 @@ public static class ZygardeCellEditor
                     break;
                 case CollectAll:
                     if (!await viewModel.RunMutationAsync(s => new GenerationOutcome(true,
-                            $"{Words.Count(ZygardeCellService.CollectAll(s), "Zygarde Cell")} collected."), slot, refreshSlot: false, action: Action))
+                            $"{Words.Count(ZygardeCellService.CollectAll(s), "Célula de Zygarde")} recopilado."), slot, refreshSlot: false, action: Action))
                         return;
                     break;
                 case PutBack:
                     if (!await viewModel.RunMutationAsync(s => new GenerationOutcome(true,
-                            $"{Words.Count(ZygardeCellService.Reset(s), "Zygarde Cell")} put back."), slot, refreshSlot: false, action: Action))
+                            $"{Words.Count(ZygardeCellService.Reset(s), "Célula de Zygarde")} volver a colocar."), slot, refreshSlot: false, action: Action))
                         return;
                     break;
             }

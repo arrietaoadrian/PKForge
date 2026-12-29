@@ -24,7 +24,7 @@ internal sealed partial class PokedexPicker
         List<TouchSlice> slices = [new(_query.Length > 0 ? $"\"{_query}\"" : "Search", "art_search", Doing(SearchAsync))];
         if (all) slices.Add(new("Show all", "px_clear", DeedNamed("Show them all")));
         slices.Add(new("Choose", "art_legal", on is null ? null : () => Safely(() => { if (Chosen == on) { _picked = on; Close(true); } }), on is null ? TouchLook.Off : TouchLook.Lit));
-        slices.Add(new(Filters == 0 ? "Filters" : $"Filters, {Filters} on", "px_filter", DeedNamed(Filters == 0 ? "Filters" : $"Filters, {Filters} on")));
+        slices.Add(new(Filters == 0 ? "Filters" : $"Filtros, {Filters} activado", "px_filter", DeedNamed(Filters == 0 ? "Filters" : $"Filtros, {Filters} activado")));
         return slices;
     }
 

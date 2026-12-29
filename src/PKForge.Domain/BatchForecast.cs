@@ -96,7 +96,7 @@ public static class BatchForecast
     }
 
     private static string Spread(IEnumerable<int> values) => string.Join("/", values.Select(Num));
-    private static string Lv(int level) => "Lv. " + Num(level);
+    private static string Lv(int level) => "Nv. " + Num(level);
     private static string Num(int value) => value.ToString(CultureInfo.InvariantCulture);
     private static string ItemText(int item, Func<int, string>? name) =>
         item == 0 ? "none" : name?.Invoke(item) is { Length: > 0 } text ? text : "item " + Num(item);

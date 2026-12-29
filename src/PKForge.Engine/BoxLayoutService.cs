@@ -60,7 +60,7 @@ public static class BoxLayoutService
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)box, (uint)boundless.BoxTotal, nameof(box));
             var stored = boundless.GetWallpaper(box);
             var picture = (uint)stored < (uint)BoundlessWallpapers.Count ? BoundlessWallpapers[stored] : null;
-            return new BoxLayoutEntry(box, session.GetBoxName(box), stored, picture?.Name ?? $"Wallpaper {stored + 1}", picture?.AssetName);
+            return new BoxLayoutEntry(box, session.GetBoxName(box), stored, picture?.Name ?? $"Fondo de pantalla {stored + 1}", picture?.AssetName);
         }
         var save = Require(session);
         ArgumentOutOfRangeException.ThrowIfNegative(box);
@@ -71,7 +71,7 @@ public static class BoxLayoutService
         var index = ((IBoxDetailWallpaper)save).GetBoxWallpaper(box);
         var options = GetWallpapers(session);
         var option = (uint)index < (uint)options.Count ? options[index] : null;
-        return new BoxLayoutEntry(box, name, index, option?.Name ?? $"Wallpaper {index + 1}", option?.AssetName);
+        return new BoxLayoutEntry(box, name, index, option?.Name ?? $"Fondo de pantalla {index + 1}", option?.AssetName);
     }
 
     /// <summary>Renames a box. Blank names are refused (the games never store one); the name is
@@ -133,13 +133,13 @@ public static class BoxLayoutService
         // SAV_BoxLayout: SWSH and SV use placeholders ("Wallpaper N") rather than the Gen 3-7 names.
         var named = save.Generation < 8 || save is SAV8BS;
         return Enumerable.Range(0, count).Select(i => new BoxWallpaperOption(i,
-            named && i < names.Length ? names[i] : $"Wallpaper {i + 1}",
+            named && i < names.Length ? names[i] : $"Fondo de pantalla {i + 1}",
             HasPicture(save.Version, i) ? GetWallpaperResourceName(save.Version, i) : null)).ToArray();
     }
 
     /// <summary>Black 2's 24 wallpapers, which the hack keeps for all 40 boxes.</summary>
     private static readonly IReadOnlyList<BoxWallpaperOption> BoundlessWallpapers =
-        [.. Enumerable.Range(0, 24).Select(i => new BoxWallpaperOption(i, GameInfo.GetStrings("en").wallpapernames is var names && i < names.Length ? names[i] : $"Wallpaper {i + 1}",
+        [.. Enumerable.Range(0, 24).Select(i => new BoxWallpaperOption(i, GameInfo.GetStrings("en").wallpapernames is var names && i < names.Length ? names[i] : $"Fondo de pantalla {i + 1}",
             GetWallpaperResourceName(B2, i)))];
 
     /// <summary>SAV_BoxLayout.LoadWallpapers counts per generation.</summary>

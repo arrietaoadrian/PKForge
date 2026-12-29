@@ -147,7 +147,7 @@ public static class ParkDaycareService
             egg.RefreshChecksum();
             return new ParkDaycareEgg(Bytes(egg), EntityBytes.FormatOf(egg), egg.Species, egg.Form);
         }
-        why = report.Length == 0 ? "No egg of this line can be found in its game." : "No legal egg could be made for this pair: " + report;
+        why = report.Length == 0 ? "No egg of this line can be found in its game." : "No se pudo hacer ningún huevo legal para esta pareja: " + report;
         return null;
     }
 

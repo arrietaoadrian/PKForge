@@ -45,7 +45,7 @@ internal sealed partial class HallPage
 
     private float TitleAt => _history.Count > 1 ? 110 : 14;
 
-    private string Which(int at) => string.Join(" · ", new[] { DayOf(at), _history.Count > 1 ? $"{at + 1} of {_history.Count}" : "" }.Where(p => p.Length > 0));
+    private string Which(int at) => string.Join(" · ", new[] { DayOf(at), _history.Count > 1 ? $"{at + 1} de {_history.Count}" : "" }.Where(p => p.Length > 0));
 
     private void TouchNames(GiftCloth g, int at, IReadOnlyList<HallStand> team, int chosen, float alpha)
     {
@@ -66,7 +66,7 @@ internal sealed partial class HallPage
         g.Text(x + 10, foot + 65, GiftCloth.Cut(_trainer, end - x - 10), new SKColor(214, 230, 255), shade: shade);
         if (_says.Length > 0) { g.Text(14, foot + 86, GiftCloth.Cut(_says, end - 14), White); return; }
         x = 14;
-        foreach (var (what, value) in new[] { ("Champion", _info.ClearCount is { } count ? $"{count} time{(count == 1 ? "" : "s")}" : ""), ("Played", _played), ("Badges", _badges) })
+        foreach (var (what, value) in new[] { ("Champion", _info.ClearCount is { } count ? $"{count} vez{(count == 1 ? "" : "s")}" : ""), ("Played", _played), ("Badges", _badges) })
         {
             if (value.Length == 0 || x + GiftCloth.Wide(what) + 5 + GiftCloth.Wide(value) > end) continue;
             x = g.Text(x, foot + 86, what, Soft);

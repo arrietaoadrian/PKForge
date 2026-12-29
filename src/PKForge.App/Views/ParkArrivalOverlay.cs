@@ -80,7 +80,7 @@ internal static class ParkArrivalOverlay
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            AppLog.Warn("scene", $"The park's arch could not be read: {error.Message}");
+            AppLog.Warn("scene", $"No se pudo leer el arco del parque: {error.Message}");
             return null;
         }
     }

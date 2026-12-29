@@ -83,15 +83,15 @@ internal sealed partial class CheckWindow : SaveWindow
     private Found Of(SlotSummary s)
     {
         var species = PokemonForms.Called(SpeciesOf(s.Species ?? 0), s.Species ?? 0, s.Form);
-        return new(s, s.Nickname is { Length: > 0 } nick ? nick : species, (s.Box < 0 ? s.Slot : s.Also?.Slot) is { } place ? $"Party, place {place + 1}" : $"{BoxOf(s.Box)}, slot {s.Slot + 1}");
+        return new(s, s.Nickname is { Length: > 0 } nick ? nick : species, (s.Box < 0 ? s.Slot : s.Also?.Slot) is { } place ? $"Equipo, lugar {place + 1}" : $"{BoxOf(s.Box)}, espacio {s.Slot + 1}");
     }
 
     /// <summary>A box by the name the game gives it.</summary>
     private string BoxOf(int box)
     {
         if (box < 0) return "Party";
-        try { return Session.GetBoxName(box) is { Length: > 0 } name ? name : $"Box {box + 1}"; }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException) { return $"Box {box + 1}"; }
+        try { return Session.GetBoxName(box) is { Length: > 0 } name ? name : $"Caja {box + 1}"; }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException) { return $"Caja {box + 1}"; }
     }
 
     private string SpeciesOf(int id) => (uint)id < (uint)_data.SpeciesNames.Count ? _data.SpeciesNames[id] : $"No. {id}";
@@ -180,7 +180,7 @@ internal sealed partial class CheckWindow : SaveWindow
             var name = detail.Nickname is { Length: > 0 } ? detail.Nickname : detail.SpeciesName;
             // Gen 1/2 have no PID: every Pokémon of a trainer would share one fingerprint.
             found.Add((new(rng.Pid, rng.EncryptionConstant, detail.OriginalTrainer, session.GetMetInfo(s.Box, s.Slot).TID,
-                s.Box == -1 ? $"Party {s.Slot + 1}" : $"B{s.Box + 1}-{s.Slot + 1}", name,
+                s.Box == -1 ? $"Equipo {s.Slot + 1}" : $"B{s.Box + 1}-{s.Slot + 1}", name,
                 session.Generation <= 2 ? MonFingerprint.GameBoy(detail.Species, detail.Level, rng.IVs, name) : null), (s.Box, s.Slot)));
         }
         return found;
@@ -229,19 +229,19 @@ internal sealed partial class CheckWindow : SaveWindow
             {
                 var name = ItemName(_items[i].Id);
                 return (Cell("", EditKind.Tile) with { Item = name, Value = name, End = $"{_items[i].Count}" },
-                    new Stop(() => { _item = _items[i].Id; MenuSounds.Play(MenuSound.Open); (_cursor, _spot, _row) = ("", "", 0); return Task.CompletedTask; }, name, _items[i].Count == 1 ? "one holds it." : $"{_items[i].Count} hold it.", Verb: "Who holds it"));
+                    new Stop(() => { _item = _items[i].Id; MenuSounds.Play(MenuSound.Open); (_cursor, _spot, _row) = ("", "", 0); return Task.CompletedTask; }, name, _items[i].Count == 1 ? "one holds it." : $"{_items[i].Count} mantenlo.", Verb: "Who holds it"));
             });
             if (At("i") is { } on && on < _items.Count)
             {
                 var id = _items[on].Id;
-                Do(_items[on].Count == 1 ? "Mark its holder" : $"Mark the {_items[on].Count}", "px_selectall", () => Mark(HeldItemSearch.Find(ViewModel.AllSlots, id).Select(Of)), "Y", "Mark");
+                Do(_items[on].Count == 1 ? "Mark its holder" : $"Marca el {_items[on].Count}", "px_selectall", () => Mark(HeldItemSearch.Find(ViewModel.AllSlots, id).Select(Of)), "Y", "Mark");
             }
             return;
         }
         var holders = Holders;
         Many("h", holders.Count, 1, 44, Foot, 36, i =>
-            (Cell("", EditKind.Line) with { Look = holders[i].Slot.Look, Value = holders[i].Name, Note = holders[i].Where, End = _item is null ? ItemName(holders[i].Slot.HeldItem) : "" }, To(holders[i], $"holds {ItemName(holders[i].Slot.HeldItem)}.")));
-        Do(holders.Count == 1 ? "Mark it" : $"Mark the {holders.Count}", "px_selectall", () => Mark(holders), "Y", "Mark");
+            (Cell("", EditKind.Line) with { Look = holders[i].Slot.Look, Value = holders[i].Name, Note = holders[i].Where, End = _item is null ? ItemName(holders[i].Slot.HeldItem) : "" }, To(holders[i], $"tiene {ItemName(holders[i].Slot.HeldItem)}.")));
+        Do(holders.Count == 1 ? "Mark it" : $"Marca el {holders.Count}", "px_selectall", () => Mark(holders), "Y", "Mark");
     }
 
     private void LayRanks()
@@ -266,7 +266,7 @@ internal sealed partial class CheckWindow : SaveWindow
     private void LayIllegal()
     {
         Verdicts("v");
-        if (_illegal.Count == 0) _empty = _sweep!.Count == 0 ? "This save holds no Pokémon." : _sweep.Count == 1 ? "The one Pokémon here is legal." : $"All {_sweep.Count} are legal.";
+        if (_illegal.Count == 0) _empty = _sweep!.Count == 0 ? "This save holds no Pokémon." : _sweep.Count == 1 ? "The one Pokémon here is legal." : $"Todos los {_sweep.Count} son legales.";
         else Repairs();
     }
 
@@ -277,12 +277,12 @@ internal sealed partial class CheckWindow : SaveWindow
     {
         var off = _legalizer is null || ReadOnly;
         if (Verdict is { } on) Do("Legalize this one", "px_fix", () => LegalizeAsync([on]), "X", "Legalize", off);
-        if (_illegal.Count > 1) Do($"Legalize all {_illegal.Count}", ByTouch ? "art_legal" : "px_all", () => LegalizeAsync(_illegal), "+", "All", off);
+        if (_illegal.Count > 1) Do($"Legalizar todo {_illegal.Count}", ByTouch ? "art_legal" : "px_all", () => LegalizeAsync(_illegal), "+", "All", off);
     }
 
     private void LayAudit()
     {
-        Tabs("Audit", [$"Clones {_groups}", $"Illegal {_illegal.Count}"], _auditTab, i => _auditTab = i);
+        Tabs("Audit", [$"Clones {_groups}", $"Ilegal {_illegal.Count}"], _auditTab, i => _auditTab = i);
         if (_auditTab == 1)
         {
             Verdicts("v");
@@ -293,7 +293,7 @@ internal sealed partial class CheckWindow : SaveWindow
         {
             var clones = _clones!;
             Many("c", clones.Count, 1, 44, Foot, 38, i =>
-                (Cell("", EditKind.Line) with { Look = clones[i].On.Slot.Look, Value = clones[i].On.Name, Note = clones[i].On.Where, End = $"{clones[i].Number} of {clones[i].All.Count}", On = clones[i].Number == 1 }, To(clones[i].On, ByTouch ? "" : clones[i].On.Where + ".")));
+                (Cell("", EditKind.Line) with { Look = clones[i].On.Slot.Look, Value = clones[i].On.Name, Note = clones[i].On.Where, End = $"{clones[i].Number} de {clones[i].All.Count}", On = clones[i].Number == 1 }, To(clones[i].On, ByTouch ? "" : clones[i].On.Where + ".")));
             if (clones.Count == 0) _empty = "No Pokémon stands here twice.";
             else if (At("c") is { } on && on < clones.Count) Do("Release this copy", "art_release", () => ReleaseAsync(clones[on]), "X", "Release", Blocked(SaveAction.Release));
         }
@@ -303,13 +303,13 @@ internal sealed partial class CheckWindow : SaveWindow
     private void LayRoutes()
     {
         var broken = _routes!.Count(r => r.Skip(1).Any());
-        Tabs("Nuzlocke", ["All", $"Broken rule {broken}"], _broken ? 1 : 0, i => _broken = i == 1);
+        Tabs("Nuzlocke", ["All", $"Regla rota {broken}"], _broken ? 1 : 0, i => _broken = i == 1);
         var routes = Routes;
         Many("n", routes.Count, 1, 44, Foot, 35, i =>
         {
             var met = routes[i].ToList();
             return (Cell("", EditKind.Met) with { Value = routes[i].Key, Mons = [.. met.Select(m => new SlotSummary(0, 0, m.Species, m.Name, false, true))] },
-                new Stop(null, routes[i].Key, met.Count == 1 ? "one catch, as the rule says." : $"{met.Count} caught, {met.Count - 1} too many."));
+                new Stop(null, routes[i].Key, met.Count == 1 ? "one catch, as the rule says." : $"{met.Count} atrapado, {met.Count - 1} demasiados."));
         });
         if (routes.Count == 0) _empty = _broken ? "One catch a place, everywhere." : "This save tells nothing of its catches.";
     }
@@ -341,15 +341,15 @@ internal sealed partial class CheckWindow : SaveWindow
                 if (At("r") is { } r && _ranks is { } ranks && r < ranks.Count)
                     scene = With(ranks[r].On) with
                     {
-                        Facts = [("Where", ranks[r].On.Where), ("Total", $"{ranks[r].Total} of {_ivMax * ranks[r].Ivs.Count}"), ($"At {_ivMax}", $"{ranks[r].Ivs.Count(v => v >= _ivMax)} of {ranks[r].Ivs.Count}")],
+                        Facts = [("Where", ranks[r].On.Where), ("Total", $"{ranks[r].Total} de {_ivMax * ranks[r].Ivs.Count}"), ($"En {_ivMax}", $"{ranks[r].Ivs.Count(v => v >= _ivMax)} de {ranks[r].Ivs.Count}")],
                     };
                 break;
             case CheckTool.Legality or CheckTool.Audit:
-                scene = scene with { Emblem = Tool == CheckTool.Audit ? "art_audit" : "art_legality", Aside = Tool == CheckTool.Legality && _illegal.Count > 0 ? $"{_illegal.Count} of {_sweep!.Count} illegal" : "", Name = _empty is null ? "" : Tool == CheckTool.Audit && _auditTab == 0 ? "No clones" : "All good" };
+                scene = scene with { Emblem = Tool == CheckTool.Audit ? "art_audit" : "art_legality", Aside = Tool == CheckTool.Legality && _illegal.Count > 0 ? $"{_illegal.Count} de {_sweep!.Count} ilegal" : "", Name = _empty is null ? "" : Tool == CheckTool.Audit && _auditTab == 0 ? "No clones" : "All good" };
                 if (Verdict is { } on && (Tool == CheckTool.Legality || _auditTab == 1))
                     scene = With(on.On) with { Legal = false, Note = ReadOnly ? Refused : on.Verdict.Problem.StartsWith("Invalid: ", StringComparison.Ordinal) ? on.Verdict.Problem[9..] : on.Verdict.Problem };
                 else if (_auditTab == 0 && Tool == CheckTool.Audit && At("c") is { } c && c < _clones!.Count)
-                    scene = ByTouch ? With(_clones[c].On) with { Facts = [("Copy", $"{_clones[c].Number} of {_clones[c].All.Count}"), ("Where", _clones[c].On.Where), ("Same", _clones[c].Group.KeyKind.Replace(" + ", ", "))] }
+                    scene = ByTouch ? With(_clones[c].On) with { Facts = [("Copy", $"{_clones[c].Number} de {_clones[c].All.Count}"), ("Where", _clones[c].On.Where), ("Same", _clones[c].Group.KeyKind.Replace(" + ", ", "))] }
                         : With(_clones[c].On) with { Facts = [("Same", _clones[c].Group.KeyKind.Replace(" + ", ", "))], Changes = Rows(_clones[c].All) };
                 break;
             default:
@@ -403,13 +403,13 @@ internal sealed partial class CheckWindow : SaveWindow
 
     private async Task LegalizeAsync(IReadOnlyList<(Found On, SlotLegality Verdict)> who)
     {
-        if (!await PadMenu.ConfirmAsync(_host, who.Count == 1 ? $"Legalize {who[0].On.Name}?" : $"Legalize all {who.Count}?", "PID, nature or IVs may change. Restore points can undo it.", "Legalize")) return;
+        if (!await PadMenu.ConfirmAsync(_host, who.Count == 1 ? $"¿Legalizar {who[0].On.Name}?" : $"¿Legalizar todo {who.Count}?", "PID, nature or IVs may change. Restore points can undo it.", "Legalize")) return;
         var targets = who.Select(v => (v.Verdict.Box, v.Verdict.Slot)).ToList();
         var overlay = LoadingOverlay.Show(_host, "Legalizing…");
         try
         {
             var done = await ViewModel.RunMutationAsync(s => _legalizer!.LegalizeSlots(s, targets, (at, total) => overlay.Report(at, total)),
-                Math.Max(0, ViewModel.SelectedSlot), refreshSlot: false, changeDescription: $"Legalize {targets.Count} flagged Pokémon", action: SaveAction.EditMon);
+                Math.Max(0, ViewModel.SelectedSlot), refreshSlot: false, changeDescription: $"Legalizar {targets.Count} Pokémon marcados", action: SaveAction.EditMon);
             ViewModel.RefreshAllSlots();
             if (!done) { Close(Changed); return; }
             (Changed, _status) = (true, ViewModel.Status);
@@ -422,10 +422,10 @@ internal sealed partial class CheckWindow : SaveWindow
     {
         var (box, slot) = (copy.On.Slot.Box, copy.On.Slot.Slot);
         if (box < 0 || copy.On.Slot.Also is not null) { await PadMenu.ShowAsync(_host, "It's in your party", "Release the copy in the boxes.", "OK"); return; }
-        if (_locked(box, slot)) { await PadMenu.ShowAsync(_host, "It's locked", $"{copy.On.Name} is locked against release.", "OK"); return; }
-        if (!await SureAsync($"Release {copy.On.Name}?", "Release", $"{copy.On.Where}. {(copy.All.Count == 2 ? "The other copy stays." : $"{copy.All.Count - 1} copies stay.")} Restore points can undo it.")) return;
+        if (_locked(box, slot)) { await PadMenu.ShowAsync(_host, "It's locked", $"{copy.On.Name} está bloqueado contra la liberación.", "OK"); return; }
+        if (!await SureAsync($"¿Liberar {copy.On.Name}?", "Release", $"{copy.On.Where}. {(copy.All.Count == 2 ? "La otra copia se queda." : $"{copy.All.Count - 1} copies stay.")} Los puntos de restauración pueden deshacerlo.")) return;
         if (!await ViewModel.BulkReleaseAsync([(box, slot)])) { Close(Changed); return; }
-        (Changed, _status) = (true, $"{copy.On.Name} was released.");
+        (Changed, _status) = (true, $"{copy.On.Name} fue liberado.");
         await ReadAgainAsync();
     }
 
@@ -438,14 +438,14 @@ internal sealed partial class CheckWindow : SaveWindow
 
     private async Task ShareAsync()
     {
-        var lines = new List<string> { $"{_sweep!.Count} Pokémon looked at in this save.", "", _groups == 0 ? "No clones." : $"Clones, {_groups} {(_groups == 1 ? "group" : "groups")}" };
+        var lines = new List<string> { $"{_sweep!.Count} Pokémon vistos en esta partida guardada.", "", _groups == 0 ? "No clones." : $"Clones, {_groups} {(_groups == 1 ? "grupo" : "grupos")}" };
         foreach (var c in _clones!)
         {
-            if (c.Number == 1) lines.Add($"{c.Group.KeyKind}, {c.All.Count} times:");
+            if (c.Number == 1) lines.Add($"{c.Group.KeyKind}, {c.All.Count} veces:");
             lines.Add($"   {c.On.Where}: {c.On.Name}");
         }
         lines.Add("");
-        lines.Add(_illegal.Count == 0 ? "No impossible values." : $"Impossible values, {_illegal.Count}");
+        lines.Add(_illegal.Count == 0 ? "No impossible values." : $"Valores imposibles, {_illegal.Count}");
         lines.AddRange(_illegal.Select(x => $"   {x.On.Where}: {x.On.Name}. {x.Verdict.Problem}"));
         try
         {

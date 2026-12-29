@@ -49,7 +49,7 @@ public static class WidgetLinks
     {
         if (!Queued.Add(target))
         {
-            AppLog.Info("widgets", $"Link {target} already on its way");
+            AppLog.Info("widgets", $"El enlace {target} ya está en camino");
             return;
         }
         _ = RunAsync(target);
@@ -62,15 +62,15 @@ public static class WidgetLinks
         {
             if (!await HomeReadyAsync())
             {
-                AppLog.Warn("widgets", $"Link {target} dropped: Home never showed");
+                AppLog.Warn("widgets", $"Enlace {target} caído: la casa nunca se mostró");
                 return;
             }
-            AppLog.Info("widgets", $"Opening {target} from {Top?.GetType().Name ?? "nothing"}");
+            AppLog.Info("widgets", $"Abriendo {target} desde {Top?.GetType().Name ?? "nada"}");
             await OpenAsync(target);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or ArgumentException or FormatException)
         {
-            AppLog.Error("widgets", $"Could not open {target}", ex);
+            AppLog.Error("widgets", $"No se pudo abrir {target}", ex);
         }
         finally
         {
@@ -107,7 +107,7 @@ public static class WidgetLinks
             case "egg": await EggAsync(); break;
             case "bank": await BankAsync(); break;
             case "lastsave": await LastSaveAsync(); break;
-            default: AppLog.Warn("widgets", $"Unknown link {target}"); break;
+            default: AppLog.Warn("widgets", $"Enlace desconocido {target}"); break;
         }
     }
 
@@ -170,7 +170,7 @@ public static class WidgetLinks
             catch (InvalidOperationException error)
             {
                 // The display went away during the wait (lid closed, cable pulled).
-                AppLog.Error("second", "The lower screen could not come back after a widget opened the park", error);
+                AppLog.Error("second", "La pantalla inferior no pudo volver después de que un widget abrió el parque", error);
             }
         }
     }
@@ -199,7 +199,7 @@ public static class WidgetLinks
         var summaries = services.GetRequiredService<IMonSummaryService>();
         var bank = services.GetRequiredService<IBankService>();
         Func<int, bool, Task<MonSummary?>> load;
-        var caption = $"Partner · {partner.Origin}";
+        var caption = $"Socio · {partner.Origin}";
         if (partner.BankId is { } id && bank.GetAll().FirstOrDefault(e => e.Id == id) is { } entry)
             load = (_, legality) => SummaryLoaders.FromBank(bank, engine, summaries, entry, legality);
         else if (partner.Data is { } base64)
@@ -215,7 +215,7 @@ public static class WidgetLinks
         }
         else
         {
-            await PadMenu.ShowAsync(host, "Partner", $"Pick {partner.Name} again from its box.", "OK");
+            await PadMenu.ShowAsync(host, "Partner", $"Elija {partner.Name} nuevamente de su cuadro.", "OK");
             return;
         }
         var deck = new SummaryDeck(1, slot => slot == 0, 0, load, caption);

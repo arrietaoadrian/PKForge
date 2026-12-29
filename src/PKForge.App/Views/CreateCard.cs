@@ -47,7 +47,7 @@ internal static class CreateCard
                 c.DrawRectPx(cell, fill);
             var hidden = ability.Slot == "Hidden";
             MenuPaint.Shadowed(c, SummaryInk.Fit(name, 40, r.Width - 240), cell.Left + 24, SummaryInk.Center(cell.Top + 36, 40), 40, Pksm.Ink);
-            MenuPaint.Shadowed(c, hidden ? "Hidden" : $"Slot {ability.Slot}", cell.Right - 24, SummaryInk.Center(cell.Top + 36, 30), 30,
+            MenuPaint.Shadowed(c, hidden ? "Hidden" : $"Ranura {ability.Slot}", cell.Right - 24, SummaryInk.Center(cell.Top + 36, 30), 30,
                 hidden ? Pksm.ShinyGold : Pksm.InkSoft, SKTextAlign.Right);
             for (var i = 0; i < lines.Count; i++)
                 MenuPaint.Shadowed(c, lines[i], cell.Left + 24, SummaryInk.Center(cell.Top + 82 + i * 38, 30), 30, lit ? Pksm.Ink : Pksm.InkSoft);

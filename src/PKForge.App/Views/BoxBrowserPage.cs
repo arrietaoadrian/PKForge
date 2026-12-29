@@ -227,7 +227,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
 
     /// <summary>The idle status line, carrying the marker so the mode is visible on the screen it gates.</summary>
     private void ShowReady() => _viewModel.Status = HardcoreMode.IsOn
-        ? $"Ready · {HardcoreMode.StatusLine}"
+        ? $"Listo · {HardcoreMode.StatusLine}"
         : LayoutMarker ?? "Ready";
 
     // ── Layout risk (ROM hacks on a retail layout) ────────────────────────────
@@ -273,7 +273,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             catch (Exception) { return; } // the writer re-judges on every write; the notice is advisory
             if (DocumentId != documentId) return;
             _layoutRisk = risk;
-            if (risk is not null) AppLog.Info("open", $"Layout not trusted ({risk.Kind}): {risk.Detail ?? risk.Reason}");
+            if (risk is not null) AppLog.Info("open", $"Diseño no confiable ({risk.Kind}): {risk.Detail ?? risk.Reason}");
             _canvas.InvalidateSurface(); // the key bar says when the save is read-only
             await ExplainLayoutRiskAsync(documentId, risk);
             if (DocumentId != documentId) return;
@@ -296,7 +296,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 break;
             case LayoutRiskKind.CorruptingLayout when CorruptingExplained.Add(documentId):
                 await PadMenu.ShowAsync(_hostGrid, RomHackNotice.CorruptingTitle,
-                    $"This save can only be viewed: {risk.Reason}", "OK");
+                    $"Este guardado solo se puede ver: {risk.Reason}", "OK");
                 break;
         }
     }
@@ -441,13 +441,13 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 if (_viewModel.MarksEmptyTheParty(moving: true)) { _viewModel.Status = PartyNeedsOne; return; }
                 if (_viewModel.OneList)
                 {
-                    if (await PadMenu.ConfirmAsync(_hostGrid, $"Move {count} Pokémon?", "They go after your last Pokémon: Let's Go leaves no empty spaces.", "Move"))
+                    if (await PadMenu.ConfirmAsync(_hostGrid, $"¿Mover {count} Pokémon?", "Van tras tu último Pokémon: Let's Go no deja espacios vacíos.", "Move"))
                         await _viewModel.BulkMoveAsync(new SlotRef(0, 0));
                     return;
                 }
                 var slots = _viewModel.AllSlots;
                 if (await StartSlotPicker.PickAsync(_hostGrid, "Move to which box?", slots, count) is not { } start) return;
-                if (!await PadMenu.ConfirmAsync(_hostGrid, $"Move {count} Pokémon?", StartSlotPicker.Describe(slots, start, count) + ".", "Move"))
+                if (!await PadMenu.ConfirmAsync(_hostGrid, $"¿Mover {count} Pokémon?", StartSlotPicker.Describe(slots, start, count) + ".", "Move"))
                     return;
                 await _viewModel.BulkMoveAsync(start);
                 break;
@@ -484,11 +484,11 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                     Title = $"{paths.Count} Pokémon",
                     Files = paths.Select(p => new ShareFile(p)).ToList(),
                 });
-                _viewModel.Status = $"Exported {paths.Count} Pokémon.";
+                _viewModel.Status = $"{paths.Count} Pokémon exportados.";
                 break;
             }
             case "Save .pk files to a folder":
-                await SavePkFilesAsync(_viewModel.MarkedSlots, $"{count} marked");
+                await SavePkFilesAsync(_viewModel.MarkedSlots, $"{count} marcado");
                 break;
             case "Release":
                 await ReleaseSelectionAsync();
@@ -626,7 +626,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             }
             return new GenerationOutcome(cloned > 0,
                 cloned == 0 ? "No Pokémon could be duplicated. Check free storage."
-                : $"{cloned} Pokémon duplicated." + (cloned < sources.Length ? $" {sources.Length - cloned} couldn't be duplicated." : ""));
+                : $"{cloned} Pokémon duplicados." + (cloned < sources.Length ? $" {sources.Length - cloned} no se pudo duplicar." : ""));
         }, Math.Max(0, _viewModel.SelectedSlot), action: SaveAction.Duplicate);
         _viewModel.RefreshAllSlots();
         if (!ok) return;
@@ -653,7 +653,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             var export = session.ExportSlot(box, markedSlot);
             if (engine.TryDescribeEntity(export.Data, _viewModel.ConnectedName, export.Format) is not { } info)
             {
-                _viewModel.Status = $"Nothing was sent: {BoxBrowserViewModel.SlotLabel(box, markedSlot)} couldn't be read for the Bank.";
+                _viewModel.Status = $"No se envió nada: {BoxBrowserViewModel.SlotLabel(box, markedSlot)} no se pudo leer para el banco.";
                 return;
             }
             deposits.Add(new BankDeposit(export.Data, info));
@@ -681,11 +681,11 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             {
                 _viewModel.Status = locked.Count == 1
                     ? "A marked Pokémon is locked. Unlock or unmark it."
-                    : $"{locked.Count} marked Pokémon are locked. Unlock or unmark them.";
+                    : $"{locked.Count} Pokémon marcados están bloqueados. Desbloquearlos o desmarcarlos.";
                 return;
             }
         }
-        var confirmed = await PadMenu.ConfirmAsync(_hostGrid, $"Release {_viewModel.MarkedCount} Pokémon?",
+        var confirmed = await PadMenu.ConfirmAsync(_hostGrid, $"¿Liberar {_viewModel.MarkedCount} Pokémon?",
             "Restore points can undo it.",
             "Release all");
         if (!confirmed) return;
@@ -724,7 +724,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 else failed++;
             }
             return new GenerationOutcome(imported > 0,
-                $"Imported {imported} Pokémon." + (failed > 0 ? $" {Words.Count(failed, "file")} not recognized." : ""));
+                $"{imported} Pokémon importados." + (failed > 0 ? $" {Words.Count(failed, "archivo")} no reconocido." : ""));
         }, Math.Max(0, _viewModel.SelectedSlot), action: SaveAction.CreateMon);
         _viewModel.RefreshAllSlots();
         _canvas.InvalidateSurface();
@@ -773,7 +773,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             return;
         }
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Generate living dex?",
-            "This replaces every box with one legal Pokémon of each species. " +
+            "Esto reemplaza cada caja con un Pokémon legal de cada especie. " +
             "Restore points can undo it.",
             "Fill my boxes");
         if (!confirmed) return;
@@ -824,7 +824,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         if (text.Length == 0) { _viewModel.Status = "This box is empty"; return; }
         var path = Path.Combine(FileSystem.CacheDirectory, $"box-{_viewModel.BoxIndex + 1:00}-showdown.txt");
         File.WriteAllText(path, text);
-        await Share.Default.RequestAsync(new ShareFileRequest { Title = $"Box {_viewModel.BoxIndex + 1:00} Showdown", File = new ShareFile(path) });
+        await Share.Default.RequestAsync(new ShareFileRequest { Title = $"Cuadro {_viewModel.BoxIndex + 1:00} Enfrentamiento", File = new ShareFile(path) });
     }
 
     private Task ImportShowdownSetsToBoxAsync() => ImportShowdownPreviewedAsync("Import Showdown sets");
@@ -849,10 +849,10 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         {
             var message = string.Join('\n',
                 $"PID: {rng.Pid:X8}",
-                rng.EncryptionConstant is { } ec ? $"EC: {ec:X8}" : "EC: not in this generation",
-                $"IVs: {string.Join("/", rng.IVs)}",
-                $"Nature: {data.NatureNames[Math.Clamp(rng.Nature, 0, data.NatureNames.Count - 1)]}",
-                $"Shiny: {(rng.Shiny ? "Yes" : "No")}");
+                rng.EncryptionConstant is { } ec ? $"CE: {ec:X8}" : "EC: not in this generation",
+                $"IV: {string.Join("/", rng.IVs)}",
+                $"Naturaleza: {data.NatureNames[Math.Clamp(rng.Nature, 0, data.NatureNames.Count - 1)]}",
+                $"Variocolor: {(rng.Shiny ? "Sí" : "No")}");
             // A nature reroll edits the mon, so Hardcore mode hides the affordance and leaves
             // the read-out (PID, EC, IVs) alone - viewing stays, editing does not.
             if (HardcoreMode.IsOn) message += "\n" + HardcoreMode.StatusLine;
@@ -884,7 +884,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         if (session is null || legalizer is null) return;
 
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Legalize all illegal?",
-            $"{illegal.Count} Pokémon. Their PID, nature or IVs may change. " +
+            $"{illegal.Count}Pokémon. Su PID, naturaleza o IV pueden cambiar. " +
             "Restore points can undo it.", "Legalize");
         if (!confirmed) return;
 
@@ -896,7 +896,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 s => legalizer.LegalizeSlots(s, targets, (done, total) => overlay.Report(done, total)),
                 Math.Max(0, _viewModel.SelectedSlot),
                 refreshSlot: false,
-                changeDescription: $"Legalize {targets.Count} flagged Pokémon",
+                changeDescription: $"Legalizar {targets.Count} Pokémon marcados",
                 action: SaveAction.EditMon);
             _viewModel.RefreshAllSlots();
             _canvas.InvalidateSurface();
@@ -940,8 +940,8 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         var caps = session.GetTrainingCaps();
         var statKind = caps.IvMax == 15 ? "DVs" : "IVs";
         // Both are a yes or a no; backing out of either makes no egg.
-        var perfect = $"Yes, 6{(caps.IvMax == 15 ? "DV" : "IV")}";
-        if (await PadMenu.ShowAsync(_hostGrid, $"Perfect {statKind}?", $"Every egg gets {caps.IvMax} {statKind} in all six stats.", perfect, "No, random") is not { } ivs) return;
+        var perfect = $"Sí, 6{(caps.IvMax == 15 ? "DV" : "IV")}";
+        if (await PadMenu.ShowAsync(_hostGrid, $"¿Perfecto {statKind}?", $"Cada huevo obtiene {caps.IvMax} {statKind} en las seis estadísticas.", perfect, "No, random") is not { } ivs) return;
         if (await PadMenu.ShowAsync(_hostGrid, "Shiny eggs?", "Every egg hatches shiny.", "Yes, shiny", "No") is not { } sparkle) return;
         var (maxIv, shiny) = (ivs == perfect, sparkle == "Yes, shiny");
 
@@ -1014,14 +1014,14 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         }
 
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, $"{choice}?",
-            $"Applies to {what}.", choice);
+            $"Se aplica a {what}.", choice);
         if (!confirmed) return;
 
         await _viewModel.RunMutationAsync(s =>
         {
             var touched = s.BatchApply(instructions, boxes);
             return touched > 0
-                ? new GenerationOutcome(true, $"{choice} applied to {touched} Pokémon.")
+                ? new GenerationOutcome(true, $"{choice} aplicado a {touched} Pokémon.")
                 : new GenerationOutcome(false, "Nothing to edit there.");
         }, Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.BatchEdit);
         _viewModel.RefreshAllSlots();
@@ -1051,7 +1051,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         catch (Exception error)
         {
             AppLog.Error("save-data", "Save data could not be shown", error);
-            _viewModel.Status = $"Save data couldn't be opened. {Domain.ErrorText.Plain(error)}";
+            _viewModel.Status = $"No se pudieron abrir los datos guardados. {Domain.ErrorText.Plain(error)}";
             return 0;
         }
     }
@@ -1121,7 +1121,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
 
     /// <summary>A menu opened from a button stopped on an error: say so instead of doing nothing.</summary>
     private void ReportScreenError(Exception error) =>
-        _viewModel.Status = $"That screen couldn't be opened. {Domain.ErrorText.Plain(error)}";
+        _viewModel.Status = $"Esa pantalla no se pudo abrir. {Domain.ErrorText.Plain(error)}";
 
     /// <summary>
     /// What Save data offers for this save. Each probe is fenced: a service that cannot read
@@ -1167,7 +1167,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             try { return probe(); }
             catch (Exception error)
             {
-                AppLog.Warn("save-data", $"{what} probe failed, entry hidden: {error.GetType().Name}: {error.Message}");
+                AppLog.Warn("save-data", $"{what} sonda fallida, entrada oculta: {error.GetType().Name}: {error.Message}");
                 return fallback;
             }
         }
@@ -1198,7 +1198,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             var fame = details is { HallOfFameDate.Supported: true } ? Day(details.HallOfFameDate) ?? "" : null;
             // No date on the profile, yet teams on record (added here, say): the first one's day, else how many.
             if (fame is "" && Engine.HallOfFameService.IsSupported(session) && Engine.HallOfFameService.Get(session).Teams is { Count: > 0 } teams)
-                fame = teams.FirstOrDefault(t => t.Date is not null)?.Date?.ToString("yyyy-MM-dd", inv) ?? (teams.Count == 1 ? "1 team" : $"{teams.Count} teams");
+                fame = teams.FirstOrDefault(t => t.Date is not null)?.Date?.ToString("yyyy-MM-dd", inv) ?? (teams.Count == 1 ? "1 team" : $"{teams.Count} equipos");
             // The game's own date of its last save, else the file's.
             var last = details is not null && Set(details.LastSaved) is { } saved ? When(saved, details.LastSaved.HasTime)
                 : (_viewModel.WrittenAt ?? game?.LastModified) is { } modified ? When(modified.LocalDateTime, true) : null;
@@ -1271,11 +1271,11 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 Title = "Export modified save",
                 File = new ShareFile(path),
             });
-            _viewModel.Status = $"Exported {Path.GetFileName(path)}";
+            _viewModel.Status = $"Exportado {Path.GetFileName(path)}";
         }
         catch (Exception error)
         {
-            _viewModel.Status = $"Save export failed. {Domain.ErrorText.Plain(error)}";
+            _viewModel.Status = $"Error al guardar la exportación. {Domain.ErrorText.Plain(error)}";
         }
     }
 
@@ -1312,13 +1312,13 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
 
             var ok = await _viewModel.RunMutationAsync(s =>
                 s.SetCompassSetting(setting.Id, picked.Id)
-                    ? new GenerationOutcome(true, $"{setting.Name} set to {label}.")
+                    ? new GenerationOutcome(true, $"{setting.Name} establecido en {label}.")
                     : new GenerationOutcome(false, "That Compass setting couldn't be changed."),
                 Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false,
-                changeDescription: $"Compass: {setting.Name} -> {label}",
+                changeDescription: $"Brújula: {setting.Name} -> {label}",
                 action: SaveAction.EditTrainer);
             if (ok)
-                _viewModel.Status = $"Compass: {setting.Name} = {label}";
+                _viewModel.Status = $"Brújula: {setting.Name} = {label}";
         }
     }
 
@@ -1373,7 +1373,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
     {
         var choice = await PadMenu.ShowAsync(_hostGrid, "Fashion", Note(null),
             new PadOption("Unlock all clothes", IconPath: "box"),
-            new PadOption("Max Style", IconPath: "trainer", Detail: $"Now {session.GetStylePoints()} of {byte.MaxValue}. Opens the Lumiose boutiques."));
+            new PadOption("Max Style", IconPath: "trainer", Detail: $"Ahora {session.GetStylePoints()} de {byte.MaxValue}. Abre las boutiques Lumiose."));
         switch (choice)
         {
             case "Unlock all clothes":
@@ -1431,7 +1431,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 var name = await TextPopup.ShowLineAsync(_hostGrid, "Profile name", "Profile name");
                 if (string.IsNullOrWhiteSpace(name)) continue;
                 store.Save(name, session.GetTrainer());
-                _viewModel.Status = $"Trainer profile \"{name.Trim()}\" saved.";
+                _viewModel.Status = $"Perfil de entrenador \"{name.Trim()}\" guardado.";
                 continue;
             }
             if (choice.StartsWith("Generated Pokémon obey trainer:", StringComparison.Ordinal))
@@ -1623,7 +1623,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         (_grabbedAt, _grabTravelled) = (Environment.TickCount64, false);
         _groupAwaitsRelease = true; // pad or finger, the press that picked them up is still down
         RefreshFooter();
-        _viewModel.Status = $"Carrying {count} Pokémon.";
+        _viewModel.Status = $"Llevando {count} Pokémon.";
         RepaintStorage();
     }
 
@@ -1645,7 +1645,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             case PadButton.Select:
                 _groupHeld = false;
                 RefreshFooter();
-                _viewModel.Status = $"Put back. {_viewModel.MarkedCount} still marked.";
+                _viewModel.Status = $"Volver. {_viewModel.MarkedCount} todavía marcado.";
                 break;
         }
         RepaintStorage();
@@ -1658,7 +1658,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         if (!_groupHeld) return;
         if (_viewModel.BoxIndex < 0)
         {
-            _viewModel.Status = TouchMode.On ? "Move them into your party one at a time." : "A group can't be set down in the party. Turn to a box with L/R.";
+            _viewModel.Status = TouchMode.On ? "Move them into your party one at a time." : "No se puede formar un grupo en el grupo. Gire a una caja con L/R.";
             return;
         }
         // The whole party may leave when someone takes a place in it.
@@ -1789,7 +1789,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             i => i < slots.Count && slots[i].Species is not null,
             slot,
             (i, legality) => SummaryLoaders.FromSlot(session, summaries, box, i, legality),
-            box == -1 ? "Party" : $"Box {box + 1:00}",
+            box == -1 ? "Party" : $"Caja {box + 1:00}",
             CanEdit: true,
             Icon: i => i < slots.Count && slots[i].Species is int species ? new SlotIcon(species, slots[i].Form, slots[i].IsShiny, slots[i].HasItem, slots[i].Traits) : null,
             Moved: i =>
@@ -1852,7 +1852,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
     {
         if (!await SettledHereAsync()) return;
         var here = _viewModel.BoxIndex;
-        var nickname = _viewModel.Selected?.Nickname is { Length: > 0 } nick ? nick : $"slot {slot + 1}";
+        var nickname = _viewModel.Selected?.Nickname is { Length: > 0 } nick ? nick : $"ranura {slot + 1}";
         // An illegal mon leads with its repairs; the sweep's cached verdict answers
         // instantly, otherwise this one slot is analyzed before the menu opens.
         var verdict = taken is null or "Explain legality" ? await CurrentLegalityAsync(slot) : null;
@@ -1873,7 +1873,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         switch (choice)
         {
             case "Retrieve from Poképark":
-                if (parkVisitor is not null && park.RemoveVisitor(parkVisitor)) _viewModel.Status = $"{nickname} came back from the Poképark";
+                if (parkVisitor is not null && park.RemoveVisitor(parkVisitor)) _viewModel.Status = $"{nickname} regresó del Poképark";
                 return;
             case "Explain legality":
             {
@@ -1954,7 +1954,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 if (PKForge.Engine.EntityBytes.RomHackGame(export.Format) is { } hack)
                 {
                     await PadMenu.ShowAsync(_hostGrid, ".pk QR",
-                        $"Pokémon from {hack} can't travel by .pk QR. Use Send to Bank or Export .pk file instead.", "OK");
+                        $"Los Pokémon de {hack} no pueden viajar por QR .pk. Usa Enviar al Banco o Exportar archivo .pk.", "OK");
                     return;
                 }
                 var detail = session.ReadEntity(_viewModel.BoxIndex, slot);
@@ -2040,7 +2040,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         using var scene = Duplicated([(box, slot)]);
         var ok = await _viewModel.RunMutationAsync(s =>
             s.DuplicateSlot(box, slot, free.Box, free.Slot)
-                ? new GenerationOutcome(true, $"{name} duplicated.")
+                ? new GenerationOutcome(true, $"{name} duplicado.")
                 : new GenerationOutcome(false, "Could not duplicate into that slot."), free.Slot, action: SaveAction.Duplicate, lands: free);
         if (!ok)
         {
@@ -2050,7 +2050,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         _viewModel.RefreshAllSlots(includeEmptyPartySlots: box == -1);
         _viewModel.SelectSlot(_viewModel.SelectedSlot);
         _canvas.InvalidateSurface();
-        await scene.PlayAsync(_hostGrid, $"{name} duplicated.");
+        await scene.PlayAsync(_hostGrid, $"{name} duplicado.");
     }
 
     /// <summary>
@@ -2066,7 +2066,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
 
         var scope = _viewModel.MarkedCount > 0
             ? await PadMenu.ShowAsync(_hostGrid, "Apply to…", null,
-                $"Marked Pokémon ({_viewModel.MarkedCount})", "This box", "All boxes", "Cancel")
+                $"Pokémon marcados ({_viewModel.MarkedCount})", "This box", "All boxes", "Cancel")
             : await PadMenu.ShowAsync(_hostGrid, "Apply to…", null, "This box", "All boxes", "Cancel");
         if (scope is null or "Cancel") return;
 
@@ -2087,8 +2087,8 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         var affected = slots?.Count(x => !session.ReadEntity(x.Item1, x.Item2).IsEmpty) ?? -1;
 
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Apply to all of them?",
-            $"{op} · {(affected < 0 ? "every box" : $"{affected} Pokémon")}" +
-            (session.SupportsLegalityAnalysis ? "\nTheir legality is not checked again." : ""), "Apply");
+            $"{op} · {(affected < 0 ? "todas las cajas" : $"{affected} Pokémon")}" +
+            (session.SupportsLegalityAnalysis ? "\nNo se vuelve a comprobar su legalidad." : ""), "Apply");
         if (!confirmed) return;
 
         var overlay = LoadingOverlay.Show(_hostGrid, "Applying…");
@@ -2099,7 +2099,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 await _viewModel.RunMutationAsync(s =>
                 {
                     var touched = slots is null ? s.BatchApply(["IsNicknamed=false"]) : s.BatchApplySlots(slots, ["IsNicknamed=false"]);
-                    return new GenerationOutcome(touched > 0, $"Nicknames reset for {touched} Pokémon.");
+                    return new GenerationOutcome(touched > 0, $"Se restablecen los apodos para {touched} Pokémon.");
                 }, Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.BatchEdit);
             }
             else
@@ -2114,7 +2114,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                     var touched = 0;
                     foreach (var (box, monSlot) in targets)
                         if (s.ReadEntity(box, monSlot).Species > 0 && s.MakeMine(box, monSlot, profile).Success) touched++;
-                    return new GenerationOutcome(touched > 0, $"You are now the original trainer of {touched} Pokémon.");
+                    return new GenerationOutcome(touched > 0, $"Ahora eres el entrenador original de {touched} Pokémon.");
                 }, Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.BatchEdit);
             }
             _viewModel.RefreshAllSlots();
@@ -2185,7 +2185,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         var options = new RandomTeamOptions(count, lo, hi, noLegendaries, noDuplicates, AllowNfe: true);
         var team = RandomTeamPlanner.Plan(pool, new HashSet<int>(), options, Random.Shared);
 
-        var roster = string.Join(", ", team.Select(t => $"{data.SpeciesNames[t.Species]} Lv{t.Level}"));
+        var roster = string.Join(", ", team.Select(t => $"{data.SpeciesNames[t.Species]} Nivel{t.Level}"));
         var placement = await PadMenu.ShowAsync(_hostGrid, "Roll this team?",
             roster, "Into the party", "Into first empty box slots", "Cancel");
         if (placement is null or "Cancel") return;
@@ -2204,7 +2204,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             }
             if (generated.Count == 0) { _viewModel.Status = "PKForge couldn't make this team legal."; return; }
             // Said after the write: the player rolled six and must know which ones are not there.
-            var shortfall = missed.Count == 0 ? "" : $" Could not be built for this game: {string.Join(", ", missed)}.";
+            var shortfall = missed.Count == 0 ? "" : $" No se pudo crear para este juego: {string.Join(", ", missed)}.";
 
             if (placement == "Into the party")
             {
@@ -2218,9 +2218,9 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                         joined++;
                     }
                     return joined == 0
-                        ? new GenerationOutcome(false, "The party is full. Move a Pokémon to a box first, or roll into the boxes.")
+                        ? new GenerationOutcome(false, "El equipo está lleno. Primero mueve un Pokémon a una caja o rueda hacia las cajas.")
                         : new GenerationOutcome(true, (joined < generated.Count
-                            ? $"{joined} of {generated.Count} joined the party, then it was full."
+                            ? $"{joined} de {generated.Count} se unió al equipo y luego se llenó."
                             : $"Random team of {joined} now in the party.") + shortfall);
                 }, Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.CreateMon);
                 if (!ok) return;
@@ -2230,17 +2230,17 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 var empties = SlotPlanning.FreeSlotsFrom(_viewModel.LiveSlots, null).Take(generated.Count).ToArray();
                 if (empties.Length < generated.Count)
                 {
-                    _viewModel.Status = $"Not enough empty box slots ({generated.Count} needed).";
+                    _viewModel.Status = $"No hay suficientes espacios para cajas vacías (se necesitan {generated.Count}).";
                     return;
                 }
                 var ok = await _viewModel.RunMutationAsync(s =>
                 {
                     // Checked again on the save itself: a roll never replaces a stored Pokémon.
                     if (empties.Any(room => !s.ReadEntity(room.Box, room.Slot).IsEmpty))
-                        return new GenerationOutcome(false, "The boxes changed while the team was being built. Roll again.");
+                        return new GenerationOutcome(false, "Las cajas cambiaron mientras se construía el equipo. Rueda de nuevo.");
                     for (var i = 0; i < generated.Count; i++)
                         s.ImportSlot(empties[i].Box, empties[i].Slot, generated[i].Data, generated[i].Format);
-                    return new GenerationOutcome(true, $"Random team of {generated.Count} placed in the boxes." + shortfall);
+                    return new GenerationOutcome(true, $"Equipo aleatorio de {generated.Count} colocado en las cajas." + shortfall);
                 }, Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.CreateMon);
                 if (!ok) return;
             }
@@ -2275,16 +2275,16 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         }
         var folder = await picker.PickFolderAsync();
         if (folder is null) return;
-        var overlay = LoadingOverlay.Show(_hostGrid, "Saving .pk files…", $"Writing to {folder.DisplayName}.");
+        var overlay = LoadingOverlay.Show(_hostGrid, "Saving .pk files…", $"Escribiendo a {folder.DisplayName}.");
         try
         {
             var exports = slots.Select(s => session.ExportSlot(s.Box, s.Slot)).Select(e => new PkFile(e.FileName, e.Data)).ToArray();
             var written = await Task.Run(() => PkFileExport.WriteAsync(files, folder.TreeId, exports));
-            _viewModel.Status = $"{written} .pk file{(written == 1 ? "" : "s")} from {label} saved to {folder.DisplayName}.";
+            _viewModel.Status = $"{written} archivo{(written == 1 ? "" : "s")} .pk de {label} guardado en {folder.DisplayName}.";
         }
         catch (Exception error)
         {
-            _viewModel.Status = $"Saving failed. {Domain.ErrorText.Plain(error)}";
+            _viewModel.Status = $"Error al guardar. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {
@@ -2307,11 +2307,11 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 Title = export.FileName,
                 File = new ShareFile(path),
             });
-            _viewModel.Status = $"Exported {export.FileName}";
+            _viewModel.Status = $"Exportado {export.FileName}";
         }
         catch (Exception error)
         {
-            _viewModel.Status = $"Export failed. {Domain.ErrorText.Plain(error)}";
+            _viewModel.Status = $"La exportación falló. {Domain.ErrorText.Plain(error)}";
         }
     }
 
@@ -2363,7 +2363,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         var info = engine.TryDescribeEntity(export.Data, _viewModel.ConnectedName, export.Format);
         if (info is null)
         {
-            _viewModel.Status = $"{nickname} couldn't be read for the Bank. Nothing was sent.";
+            _viewModel.Status = $"{nickname} no se pudo leer para el banco. No se envió nada.";
             return;
         }
 
@@ -2371,7 +2371,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         if (copyInsteadOfMove)
         {
             bank.Add(export.Data, info);
-            _viewModel.ReportWrite($"{nickname} copied to the Bank.");
+            _viewModel.ReportWrite($"{nickname} copiada al Banco.");
             PlayPortal(leaving);
             return;
         }
@@ -2382,8 +2382,8 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             async () => await _viewModel.RunMutationAsync(s =>
             {
                 s.ReleaseSlot(box, slot);
-                return new GenerationOutcome(true, $"{nickname} deposited in the Bank.");
-            }, slot, changeDescription: $"Deposit {nickname} in the Bank ({BoxBrowserViewModel.SlotLabel(box, slot)})",
+                return new GenerationOutcome(true, $"{nickname} depositado en el Banco.");
+            }, slot, changeDescription: $"Depositar {nickname} en el Banco ({BoxBrowserViewModel.SlotLabel(box, slot)})",
                 action: SaveAction.Move) ? null : _viewModel.Status);
         if (outcome.Success)
         {
@@ -2403,7 +2403,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             var rng = session.GetRngInfo(_viewModel.BoxIndex, slot);
             if (!Protection.CanRelease(docId, _viewModel.BoxIndex, slot, rng.Pid, _viewModel.OneList))
             {
-                _viewModel.Status = $"{nickname} is locked. Unlock it first.";
+                _viewModel.Status = $"{nickname} está bloqueado. Desbloquéalo primero.";
                 return;
             }
         }
@@ -2412,7 +2412,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         Task<bool> Release() => _viewModel.RunMutationAsync(session =>
         {
             session.ReleaseSlot(box, slot);
-            return new GenerationOutcome(true, toWilds ? $"{nickname} went to live in the Wilds." : $"{nickname} was released. Bye-bye!");
+            return new GenerationOutcome(true, toWilds ? $"{nickname} se fue a vivir a la Tierra Salvaje." : $"{nickname} fue liberado. ¡Adiós!");
         }, slot, action: SaveAction.Release);
         if (toWilds && session is not null && WildFriendOf(session, box, slot) is { } friend)
         {
@@ -2427,7 +2427,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
             return;
         }
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Release?",
-            $"{nickname}. Restore points can undo it.",
+            $"{nickname}. Los puntos de restauración pueden deshacerlo.",
             "Release");
         if (!confirmed) return;
         await Release();
@@ -2470,7 +2470,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         var host = IPlatformApplication.Current?.Services.GetService<ISecondaryDisplayHost>();
         if (host?.IsAvailable != true) return;
         try { _ = host.ShowAsync(); }
-        catch (Exception error) { AppLog.Warn("second", $"The lower screen could not be shown: {error.Message}"); }
+        catch (Exception error) { AppLog.Warn("second", $"No se pudo mostrar la pantalla inferior: {error.Message}"); }
     }
 
     protected override void OnDisappearing()
@@ -2562,8 +2562,8 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException)
         {
             // A change the format refuses is said, never a crash.
-            AppLog.Warn("editor", $"Sub-editor refused a change: {error.Message}");
-            await EditorMenu.ShowAsync(_hostGrid, "Not changed", $"This change can't be made. {Domain.ErrorText.Plain(error)}", "OK");
+            AppLog.Warn("editor", $"El subeditor rechazó un cambio: {error.Message}");
+            await EditorMenu.ShowAsync(_hostGrid, "Not changed", $"Este cambio no se puede realizar. {Domain.ErrorText.Plain(error)}", "OK");
             return;
         }
         if (changed)
@@ -2650,7 +2650,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
                 var bytes = (await access.ReadAsync(document.DocumentId)).ToArray();
                 await _viewModel.RunMutationAsync(session =>
                     session.ImportSlot(box, slot, bytes, document.DisplayName) // extension names the format
-                        ? new GenerationOutcome(true, $"Imported {document.DisplayName}.")
+                        ? new GenerationOutcome(true, $"Importado {document.DisplayName}.")
                         : new GenerationOutcome(false, "That file isn't a recognizable Pokémon."), slot, action: SaveAction.CreateMon);
                 _canvas.InvalidateSurface();
                 return;

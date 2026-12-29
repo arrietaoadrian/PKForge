@@ -115,8 +115,8 @@ public static class Matchup
         relations.Sort((x, y) => y.Factor != x.Factor ? y.Factor.CompareTo(x.Factor) : x.Type.CompareTo(y.Type));
         List<string> notes = changed.Count == 0 ? [] : ability switch
         {
-            WonderGuard => [$"{name}: only super-effective moves hit it."],
-            Filter or SolidRock or PrismArmor => [$"{name}: super-effective hits deal ×0.75 of their damage."],
+            WonderGuard => [$"{name}: solo lo logran movimientos súper efectivos."],
+            Filter or SolidRock or PrismArmor => [$"{name}: los golpes súper efectivos infligen ×0,75 de su daño."],
             _ => [$"{name}: " + string.Join(", ", changed.Select(c => $"{TypeFacts.Name(c.Type)} {FactorLabel(c.From)} → {FactorLabel(c.To)}")) + "."],
         };
         return new DefenseCard(era, relations, notes);
@@ -137,8 +137,8 @@ public static class Matchup
     {
         foreach (var (type, was, now) in Changes(before, after))
         {
-            if (was == 0 && before.Immune.First(relation => relation.Type == type).Ability is { } lost) return $"Without {lost}, {TypeFacts.Name(type)} moves land";
-            if (now == 0 && after.Immune.First(relation => relation.Type == type).Ability is not null) return $"{TypeFacts.Name(type)} moves do nothing to it now";
+            if (was == 0 && before.Immune.First(relation => relation.Type == type).Ability is { } lost) return $"Sin {lost}, {TypeFacts.Name(type)} mueve tierra";
+            if (now == 0 && after.Immune.First(relation => relation.Type == type).Ability is not null) return $"{TypeFacts.Name(type)} movimientos no le hacen nada ahora";
         }
         return null;
     }

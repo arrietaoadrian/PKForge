@@ -50,5 +50,5 @@ public static class DualScreenLayout
 
     /// <summary>The second screen as the main screen's text names it.</summary>
     public static string SecondScreenName(ScreenArrangement arrangement) =>
-        arrangement == ScreenArrangement.MainOnTop ? "the lower screen" : "the second screen";
+        arrangement == ScreenArrangement.MainOnTop ? "la pantalla inferior" : "la segunda pantalla";
 }

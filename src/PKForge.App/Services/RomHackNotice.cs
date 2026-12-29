@@ -15,8 +15,8 @@ public static class RomHackNotice
     public const string Title = "Unsupported ROM hack";
 
     public const string Warning =
-        "This looks like a ROM hack PKForge doesn't support. " +
-        "Pokémon, moves or items may show wrong, and editing can damage the save.";
+        "Esto parece un truco de ROM que PKForge no admite. " +
+        "Los Pokémon, movimientos u objetos pueden mostrarse mal y la edición puede dañar la partida guardada.";
 
     public const string ReadOnlyOption = "Browse read-only";
     public const string EditOption = "Edit at my own risk";
@@ -25,7 +25,7 @@ public static class RomHackNotice
     public const string Marker = "ROM HACK · UNSUPPORTED";
 
     /// <summary>The marker plus how to lift read-only, for a save the user has not accepted.</summary>
-    public const string ReadOnlyStatus = Marker + " · READ-ONLY until you edit at your own risk";
+    public const string ReadOnlyStatus = Marker + " · SÓLO LECTURA hasta que edites bajo tu propia responsabilidad";
 
     /// <summary>A corrupting layout is never editable; this explains why nothing is offered.</summary>
     public const string CorruptingTitle = "This save is read-only";

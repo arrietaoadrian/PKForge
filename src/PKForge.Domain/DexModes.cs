@@ -10,8 +10,8 @@ public sealed record DexHolder(string SourceId, string SourceLabel, int Box, int
 
     /// <summary>"Bank · box 03 slot 12", "Emerald · party 2".</summary>
     public string Describe() => Box < 0
-        ? $"{SourceLabel} · party {Slot + 1}"
-        : $"{SourceLabel} · box {Box + 1:00} slot {Slot + 1:00}";
+        ? $"{SourceLabel} · equipo {Slot + 1}"
+        : $"{SourceLabel} · caja {Box + 1:00} ranura {Slot + 1:00}";
 }
 
 /// <summary>
@@ -232,12 +232,12 @@ public static class ExtendedDex
                     list.Add((new DexSlot(species.Species, 0, DexSlotVariant.Female), DexFormCategories.GenderDifferences, "♀"));
                 if (species.GigantamaxForms?.Contains(form.Form) == true && categories.HasFlag(DexFormCategories.Gigantamax))
                     list.Add((new DexSlot(species.Species, form.Form, DexSlotVariant.Gigantamax), DexFormCategories.Gigantamax,
-                        form.Form == 0 ? "Gigantamax" : $"{form.Name} Gigantamax"));
+                        form.Form == 0 ? "Gigantamax" : $"{form.Name} Gigamax"));
                 for (var sweet = 1; sweet < sweets; sweet++)
                 {
-                    var name = sweet < SweetNames.Length ? SweetNames[sweet] : $"Sweet {sweet}";
+                    var name = sweet < SweetNames.Length ? SweetNames[sweet] : $"Dulce {sweet}";
                     list.Add((new DexSlot(species.Species, form.Form, DexSlotVariant.Sweet, sweet), DexFormCategories.AlcremieSweets,
-                        form.Form == 0 ? $"{name} Sweet" : $"{form.Name} · {name} Sweet"));
+                        form.Form == 0 ? $"{name} Dulce" : $"{form.Name} · {name} Dulce"));
                 }
             }
         }
@@ -397,7 +397,7 @@ public static class DexBoxPlanner
         var region = Enumerable.Range(startBox, layout.Count).ToHashSet();
         var hit = region.Where(locked.Contains).Order().DefaultIfEmpty(-1).First();
         if (hit >= 0)
-            return new DexBankArrangement([], startBox, layout.Count, 0, 0, $"Box {hit + 1:00} is locked and lies in the plan's boxes.");
+            return new DexBankArrangement([], startBox, layout.Count, 0, 0, $"La casilla {hit + 1:00} está bloqueada y se encuentra en las casillas del plan.");
 
         var byId = bank.ToDictionary(e => e.Id);
         var placements = new List<(Guid Id, int Box, int Slot)>();

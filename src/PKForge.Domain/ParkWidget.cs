@@ -122,7 +122,7 @@ public static class ParkWidget
             ? [Fit(EmptyLine, characters)]
             : snapshot.Moments.Where(m => !string.IsNullOrWhiteSpace(m)).Take(lineCount).Select(m => Fit(m, characters)).ToList();
         if (lines.Count == 0 && snapshot.Residents.Length > 0)
-            lines.Add(Fit(snapshot.Residents.Length == 1 ? $"{snapshot.Residents[0].Name} lives in the park" : $"{snapshot.Residents.Length} Pokémon live in the park", characters));
+            lines.Add(Fit(snapshot.Residents.Length == 1 ? $"{snapshot.Residents[0].Name} vive en el parque" : $"{snapshot.Residents.Length} Pokémon viven en el parque", characters));
         var title = size == ParkWidgetSize.Small ? "Park" : "Poképark";
         return new(size, width, height, ParkCare.PhaseAt(local), ParkCare.WeatherAt(local), horizon, placements, lines, title);
 

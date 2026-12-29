@@ -70,8 +70,8 @@ public sealed record MuseumHall(
 
     /// <summary>"First clear 2026-03-02", "First clear at 12:34 played", or "Not champion yet".</summary>
     public string FirstClearLine =>
-        Reading.FirstClearDate is { } date ? $"First clear {date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}"
-        : Reading.FirstClearPlayTime is { } time ? $"First clear at {time} played"
+        Reading.FirstClearDate is { } date ? $"Primero borre {date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}"
+        : Reading.FirstClearPlayTime is { } time ? $"Primer despeje en {time} jugado"
         : IsChampion ? "Champion"
         : "Not champion yet";
 }

@@ -111,13 +111,13 @@ public sealed partial class ParkLife
             visitor.LeaveAt = 0;
             Add(visitor, new Label("Running off", "Scared"), new Act(ParkPose.Cringe, 500, 0, ParkEmote.Exclaim));
             Depart(visitor, hurry: true);
-            return new(false, $"The wild {name} startles and darts off the way it came. Maybe next time.", "Surprised");
+            return new(false, $"El salvaje {name} se sobresalta y sale disparado por donde vino. Tal vez la próxima vez.", "Surprised");
         }
         Burst(ParkEffectKind.Coin, visitor);
         Add(visitor, new Label("Making friends", "Friendly"), new Act(ParkPose.Nod, 1400, 0, ParkEmote.Heart), new Act(ParkPose.Hop, 1000));
         var gift = visitor.Random.Next(3) switch { 0 => "an Oran Berry", 1 => "a Pecha Berry", _ => "a smooth pebble" };
-        return new(true, $"The wild {name} sniffs your hand, decides you are all right, and drops {gift} at your feet as thanks.", "Happy",
-            Gift: new ParkTreasure($"{gift} (a gift from a wild {name})", 1));
+        return new(true, $"El salvaje {name} huele tu mano, decide que estás bien y deja caer a {gift} a tus pies como agradecimiento.", "Happy",
+            Gift: new ParkTreasure($"{gift} (un regalo de un {name} salvaje)", 1));
     }
 
     /// <summary>The anniversary of the day the player met a resident: everyone awake gathers round
@@ -131,7 +131,7 @@ public sealed partial class ParkLife
         if (hero.IsAsleep) { Interrupt(hero); Wake(hero); hero.GrudgeUntil = 0; }
         else Interrupt(hero);
         Add(hero, new Label("Celebrating with everyone", "Joyful"), new Spark(ParkEffectKind.Sparkle), new Act(ParkPose.Pose, 2000, 0, ParkEmote.Sparkle),
-            new Spark(ParkEffectKind.Hearts), new Act(ParkPose.Dance, 5000, 0, ParkEmote.Note), new Gain(ParkNeed.Fun, 25, 6), new Gain(ParkNeed.Social, 25));
+            new Spark(ParkEffectKind.Hearts), new Act(ParkPose.Dance, 30_000, 0, ParkEmote.Note), new Gain(ParkNeed.Fun, 25, 6), new Gain(ParkNeed.Social, 25));
         // The guests stand round the hero where there is room, the nearest first: two rings of
         // places, so a party by a hedge or a wall still finds space.
         var places = Enumerable.Range(0, 16).Select(i => (Angle: i * MathF.PI * 2 / 8 + (i >= 8 ? MathF.PI / 8 : 0), Far: i >= 8))
@@ -145,12 +145,13 @@ public sealed partial class ParkLife
             var spot = places[index];
             places.RemoveAt(index);
             Interrupt(guest);
-            Add(guest, new Label($"At {name}'s party", "Joyful"), new GoTo(spot, 1.5f), new Face(id), new Act(ParkPose.Hop, 1500, Emote: ParkEmote.Note),
-                new Act(ParkPose.Dance, 4000), new Gain(ParkNeed.Fun, 15), new Gain(ParkNeed.Social, 15));
+            Add(guest, new Label($"En la fiesta de {name}", "Joyful"), new GoTo(spot, 1.5f), new Face(id), new Act(ParkPose.Hop, 1500, Emote: ParkEmote.Note),
+                new Act(ParkPose.Dance, 26_000), new Gain(ParkNeed.Fun, 15), new Gain(ParkNeed.Social, 15));
         }
-        var when = years <= 0 ? "today" : years == 1 ? "one year ago today" : $"{years} years ago today";
-        _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, id, "", $"The park threw a party for {name}: you met it {when}."));
-        return new(true, $"You met {name} {when}! The whole park gathers round to celebrate, and {name} cannot stop dancing.", "Joyous");
+        Highlight(hero, $"¡Todo el parque le está organizando una fiesta a {name}!", 2, 40_000, scene: "party");
+        var when = years <= 0 ? "hoy" : years == 1 ? "hace un año" : $"hace {years} años";
+        _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, id, "", $"El parque organizó una fiesta para {name}: lo conociste {when}."));
+        return new(true, $"¡Conociste a {name} {when}! Todo el parque se reúne para celebrar y {name} no puede parar de bailar.", "Joyous");
     }
 
     private void UpdateVisitors(long now)
@@ -176,7 +177,8 @@ public sealed partial class ParkLife
                 Shiny: friend.Shiny, Form: friend.Form);
             if (Arrive(back, now + _random.Next(300_000, 480_000), HomePlace(back).Id, now) is not { } returning) return;
             returning.Plan.Enqueue(new Label("Back from the Wilds", "Joyful"));
-            Highlight(returning, $"{friend.Name} is back from the Wilds to visit!", 2, 60_000, "A Familiar Face");
+            SwimIn(returning);
+            Highlight(returning, $"¡{friend.Name} ha vuelto de la Tierra Salvaje para visitarnos!", 2, 60_000, "A Familiar Face", scene: "familiar-face");
             returning.Plan.Enqueue(new Act(ParkPose.LookUp, 1200, 0, ParkEmote.Exclaim));
             returning.Plan.Enqueue(new Act(ParkPose.Hop, 1200, 0, ParkEmote.Heart));
             returning.Plan.Enqueue(new Journal(ParkWilds.Arrival(friend, Today)));
@@ -210,14 +212,15 @@ public sealed partial class ParkLife
         if (Arrive(new ParkLifeResident($"{VisitorPrefix}{wild.Species}:{now}", wild.Name, wild.Species, wild.Types, wild.Personality, Shiny: shiny),
             now + _random.Next(180_000, 360_000), place, now) is not { } visitor) return;
         DogsBark(visitor);
-        Highlight(visitor, shiny ? $"A shiny {wild.Name} wandered into {(_map.Regions.FirstOrDefault(r => r.Id == place)?.Name ?? "the park")}!"
-            : $"A wild {wild.Name} wandered in", shiny ? 3 : 1, shiny ? 90_000 : 30_000, shiny ? "A Shiny Visitor" : null, secret: shiny);
+        Highlight(visitor, shiny ? $"¡Un {wild.Name} variocolor entró en {(_map.Regions.FirstOrDefault(r => r.Id == place)?.Name ?? "el parque")}!"
+            : $"Un {wild.Name} salvaje entró", shiny ? 3 : 1, shiny ? 90_000 : 30_000, shiny ? "A Shiny Visitor" : null, secret: shiny, scene: shiny ? "shiny-visitor" : null);
         var where = _map.Regions.FirstOrDefault(r => r.Id == place)?.Name ?? "the park";
         visitor.Plan.Enqueue(new Label("Wandered in from outside", "Curious"));
+        SwimIn(visitor);
         visitor.Plan.Enqueue(new Act(ParkPose.LookUp, 1500, 0, ParkEmote.Question));
         visitor.Plan.Enqueue(new Journal(shiny
-            ? $"A shiny {wild.Name} wandered into {where}{(Phase == ParkDayPhase.Night ? " tonight" : "")}. Its colors were all wrong, and everyone stared."
-            : $"A wild {wild.Name} wandered into {where}{(Phase == ParkDayPhase.Night ? " tonight" : "")}."));
+            ? $"Un {wild.Name} variocolor entró en {where}{(Phase == ParkDayPhase.Night ? " esta noche" : "")}. Todos sus colores estaban mal y todos se quedaron mirando."
+            : $"Un {wild.Name} salvaje entró en {where}{(Phase == ParkDayPhase.Night ? " esta noche" : "")}."));
     }
 
     private const int ShinyOdds = 100;
@@ -245,13 +248,29 @@ public sealed partial class ParkLife
         }
     }
 
+    // Where the ones that never leave the water come in: far out, at the open sea's southern edge.
+    private ParkPoint? SeaEdge(ParkNavigator navigator)
+    {
+        var edge = navigator.OpenCells.Select(navigator.Center).Where(p => p.Y >= _map.Height - 4 * ParkMap.Cell).ToArray();
+        return edge.Length > 0 ? edge[_random.Next(edge.Length)] : null;
+    }
+
+    // From the sea's edge, a water-bound visitor swims up to the coast (a giant stays out at sea).
+    private void SwimIn(ParkActor visitor)
+    {
+        if (!visitor.Resident.WaterBound) return;
+        var place = visitor.Resident.Leviathan ? HomePlace(visitor.Resident) : _map.Regions.FirstOrDefault(r => r.Id == "coast");
+        if (FreePoint(visitor.Navigator, visitor.Random, visitor, water: true, place: place, deep: visitor.Resident.Leviathan) is { } point)
+            visitor.Plan.Enqueue(new GoTo(point));
+    }
+
     // A visitor comes in at a gate of the place, on foot; a flyer comes over the trees from the
-    // nearest edge of the map and lands there.
+    // nearest edge of the map and lands there; a fish comes in from the open sea.
     private ParkActor? Arrive(ParkLifeResident resident, long leaveAt, string place, long now)
     {
         var navigator = ParkNavigator.For(_map, resident.Traversal);
-        if (Gateway(place) is not { } gate || !navigator.CanStand(gate.X, gate.Y)) return null;
-        var gateway = new ParkPoint(gate.X, gate.Y);
+        var entry = resident.WaterBound ? SeaEdge(navigator) : Gateway(place) is { } gate ? new ParkPoint(gate.X, gate.Y) : null;
+        if (entry is not { } gateway || !navigator.CanStand(gateway.X, gateway.Y)) return null;
         var flies = CanFly(resident);
         var start = flies ? Outside(gateway) : gateway;
         var visitor = new ParkActor(resident, navigator, new Random(_random.Next()), start.X, start.Y) { Facing = 0, LeaveAt = leaveAt, Gateway = gateway, Place = place };

@@ -230,13 +230,13 @@ public static class PalParkService
             return (Refuse("There is no Pokémon there.", ""), null, null);
         var name = Name(pk.Species);
         if (pk.IsEgg)
-            return (Refuse("An egg cannot be migrated: only hatched Pokémon go to the Pal Park.", name), null, null);
+            return (Refuse("Un huevo no se puede migrar: sólo los Pokémon eclosionados van al Pal Park.", name), null, null);
         if (pk.Species > MaxSpecies)
-            return (Refuse($"{name} is not one of the 493 Pokémon the Pal Park knows.", name), null, null);
+            return (Refuse($"{name} no es uno de los 493 Pokémon que conoce Pal Park.", name), null, null);
 
         var fromGba = pk.Format == 3 || (pk is PK4 already && already.Generation == 3);
         if (!fromGba && !allowNonGba)
-            return (Refuse("A Pal Park Pokémon has to come from a GBA game (Ruby, Sapphire, Emerald, FireRed, LeafGreen, Colosseum or XD). Turn on HaX mode to put it in anyway.", name), null, null);
+            return (Refuse("Un Pokémon de Pal Park tiene que provenir de un juego de GBA (Ruby, Sapphire, Emerald, FireRed, LeafGreen, Colosseum o XD). Active el modo HaX para ponerlo de todos modos.", name), null, null);
 
         var warnings = new List<string>();
         PK4 result;
@@ -253,7 +253,7 @@ public static class PalParkService
             warnings.AddRange(converted.Warnings);
         }
         if (!fromGba)
-            warnings.Insert(0, "Not from a GBA game: a Pal Park Pokémon must have migrated from Ruby, Sapphire, Emerald, FireRed, LeafGreen, Colosseum or XD to be legal. It will be flagged.");
+            warnings.Insert(0, "No de un juego de GBA: un Pokémon de Pal Park debe haber migrado de Rubí, Zafiro, Esmeralda, Rojo Fuego, Verde Hoja, Coliseo o XD para ser legal. Será marcado.");
 
         result.ResetPartyStats();
         result.RefreshChecksum();
@@ -271,7 +271,7 @@ public static class PalParkService
             .Where(check => check.Judgement == LegalityJudgement.Invalid)
             .SelectMany(check => check.Reasons.Select(r => $"{check.Name}: {r}"))
             .FirstOrDefault();
-        return (false, reason is null ? "Not legal" : $"Not legal. {reason}");
+        return (false, reason is null ? "Not legal" : $"No legal. {reason}");
     }
 
     private static PalParkSlot Describe(int index, PK4 pk)
@@ -302,5 +302,5 @@ public static class PalParkService
     private static SAV4 Require(ISaveEngineSession session) => TryGetSave(session) ?? throw Unsupported();
 
     private static NotSupportedException Unsupported() =>
-        new("The Pal Park exists only in Diamond, Pearl, Platinum, HeartGold and SoulSilver.");
+        new("El Pal Park sólo existe en Diamond, Pearl, Platinum, HeartGold y SoulSilver.");
 }

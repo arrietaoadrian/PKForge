@@ -22,30 +22,30 @@ public static class ParkWilds
         var temperament = ParkLore.TemperamentOf(friend.Species, friend.Personality);
         if (friend.Hearts >= 4)
             return Pick(random,
-                $"{name} will not go at first. It keeps coming back to your feet. In the end you walk it to the edge of the woods, and it slips between the trees without looking back, because looking back would be too hard.",
-                $"{name} presses its head against your hand for a long moment, then turns and runs for the trees. At the edge of the woods it stops, and calls out once.");
+                $"{name} no irá al principio. Sigue volviendo a tus pies. Al final lo llevas hasta el borde del bosque y se desliza entre los árboles sin mirar atrás, porque mirar atrás sería demasiado difícil.",
+                $"{name} presiona su cabeza contra tu mano durante un largo momento, luego se da vuelta y corre hacia los árboles. Al borde del bosque se detiene y grita una vez.");
         return temperament switch
         {
             ParkTemperament.Timid => Pick(random,
-                $"{name} hesitates at the edge of the park, peeks at the wild lands, then at you. A gentle nod is all it needs. It tiptoes off into the Wilds.",
-                $"{name} hides behind your legs for a while. Then something rustles out in the grass, something friendly, and it goes to see."),
+                $"{name} duda en el borde del parque, mira las tierras salvajes y luego a ti. Un suave asentimiento es todo lo que necesita. Se adentra de puntillas en la naturaleza.",
+                $"{name} se esconde detrás de tus piernas por un rato. Entonces algo cruje en la hierba, algo amistoso, y va a ver."),
             ParkTemperament.Fierce or ParkTemperament.Feisty => Pick(random,
-                $"{name} does not need to be told twice. It charges off into the woods and you hear it roar somewhere far off, very pleased with itself.",
-                $"{name} gives you one hard look, as if to say it was always going to be fine on its own, and strides out into the Wilds."),
-            ParkTemperament.Aloof => $"{name} walks off without ceremony. At the edge of the trees it flicks its tail at you. That is a lot, for {name}.",
-            ParkTemperament.Mischievous => $"{name} snatches one last berry from your bag on its way out, and you hear it laughing all the way across the field.",
-            ParkTemperament.Lazy => $"{name} yawns, ambles to the edge of the woods, and lies down in the first patch of sun on the other side. The Wilds can wait until after its nap.",
-            _ when friend.Types.Contains(ParkType.Water) => $"{name} swims out past the end of the pier, splashing as it goes, until it is only a ripple on the sea.",
-            _ when friend.Types.Contains(ParkType.Flying) => $"{name} circles the Summit twice, low over your head, then climbs and climbs until it is a dot over the Wilds.",
+                $"No hace falta decírselo dos veces a {name}. Se adentra en el bosque y se le oye rugir a lo lejos, muy satisfecho de sí mismo.",
+                $"{name} te mira fijamente, como diciendo que siempre todo estará bien por sí solo, y se adentra en la Tierra Salvaje."),
+            ParkTemperament.Aloof => $"{name} se marcha sin ceremonias. En el borde de los árboles te mueve la cola. Eso es mucho para {name}.",
+            ParkTemperament.Mischievous => $"{name} agarra una última baya de tu bolsa al salir y la oyes reír por todo el campo.",
+            ParkTemperament.Lazy => $"{name} bosteza, deambula hasta el borde del bosque y se tumba en el primer rayo de sol del otro lado. Las tierras salvajes pueden esperar hasta después de su siesta.",
+            _ when friend.Types.Contains(ParkType.Water) => $"{name} nada más allá del final del muelle, chapoteando a medida que avanza, hasta que es solo una onda en el mar.",
+            _ when friend.Types.Contains(ParkType.Flying) => $"{name} da dos vueltas a la Cumbre, por encima de tu cabeza, luego sube y sube hasta que es un punto sobre la Tierra Salvaje.",
             _ => Pick(random,
-                $"{name} takes a few steps toward the trees, looks back at you once, then runs off to see what is out there.",
-                $"{name} sniffs the air from the wild lands, wags its whole body, and bounds off into the Wilds.")
+                $"{name} da unos pasos hacia los árboles, te mira una vez y luego sale corriendo para ver qué hay ahí afuera.",
+                $"{name} huele el aire de las tierras salvajes, mueve todo su cuerpo y salta hacia las tierras salvajes.")
         };
     }
 
     /// <summary>Its arrival, for the journal.</summary>
     public static string Arrival(ParkWildFriend friend, DateOnly today) =>
-        $"{friend.Name}, who you let go {Ago(friend, today)}, came back from the Wilds to visit.";
+        $"{friend.Name}, a quien dejaste ir {Ago(friend, today)}, regresó de Wilds para visitarte.";
 
     /// <summary>What the player sees when it walks in: how the Wilds have changed it.</summary>
     public static string Greeting(ParkWildFriend friend, DateOnly today, Random random)
@@ -59,12 +59,12 @@ public static class ParkWilds
                 friend.Types.Contains(ParkType.Grass) ? "A wildflower is caught on it." :
                 friend.Types.Contains(ParkType.Fire) ? "There is soot on its nose, and it looks proud of it." :
                 friend.Types.Contains(ParkType.Flying) ? "Its feathers are ruffled from the wind up high." : "There are burrs stuck all over it.",
-            < 90 => "It is stronger now, and a little wilder. It has scars it did not have before, and stories with them.",
-            _ => "It has been a long time. It is not the Pokémon you let go anymore, but its eyes light up when it sees you."
+            < 90 => "Ahora es más fuerte y un poco más salvaje. Tiene cicatrices que antes no tenía e historias con ellas.",
+            _ => "Ha pasado mucho tiempo. Ya no es el Pokémon que sueltas, pero sus ojos se iluminan cuando te ve."
         };
         var greet = friend.Hearts >= 3
-            ? Pick(random, $"It's {name}! It runs straight to you and nearly knocks you over.", $"It's {name}! It nuzzles your hand like it never left.")
-            : Pick(random, $"It's {name}! It stops a few steps away and looks at you, then comes closer.", $"It's {name}! It sniffs your hand. It remembers.");
+            ? Pick(random, $"¡Es {name}! Corre directo hacia ti y casi te derriba.", $"¡Es {name}! Acaricia tu mano como si nunca la hubiera dejado.")
+            : Pick(random, $"¡Es {name}! Se detiene a unos pasos y te mira, luego se acerca.", $"¡Es {name}! Huele tu mano. Recuerda.");
         return $"{greet} {change}";
     }
 
@@ -76,24 +76,24 @@ public static class ParkWilds
             : friend.Types.Contains(ParkType.Flying) ? ["a Pretty Feather", "a twig for a nest", "a Sharp Beak"]
             : friend.Types.Contains(ParkType.Rock) || friend.Types.Contains(ParkType.Ground) ? ["a Hard Stone", "a Soft Sand pouch", "a shiny pebble"]
             : ["an Apricorn", "a Tiny Mushroom", "a wild Oran Berry"];
-        return new ParkTreasure($"{finds[random.Next(finds.Length)]} (from {friend.Name}, back from the Wilds)", 2);
+        return new ParkTreasure($"{finds[random.Next(finds.Length)]} (de {friend.Name}, de regreso de la Tierra Salvaje)", 2);
     }
 
     /// <summary>A sighting, for the story of your absence.</summary>
     public static string Sighting(ParkWildFriend friend, Random random) => friend.Name + " " + (friend.Types.Contains(ParkType.Water)
         ? Pick(random, "was seen swimming upstream with a school of wild Pokémon.", "was spotted sunning itself on a rock by the far river.")
         : friend.Types.Contains(ParkType.Flying) ? Pick(random, "was seen flying with a wild flock over the hills.", "was spotted on the Summit at dawn, watching the park.")
-        : Pick(random, "was seen at the edge of the woods, watching the park for a while.", "was spotted out in the Wilds, leading a little group of wild Pokémon.",
-            "left footprints at the edge of the woods. Nobody saw it come or go."));
+        : Pick(random, "Fue visto al borde del bosque, observando el parque por un rato.", "fue visto en la naturaleza, liderando un pequeño grupo de Pokémon salvajes.",
+            "Dejó huellas en el borde del bosque. Nadie lo vio venir o irse."));
 
     public static string Ago(ParkWildFriend friend, DateOnly today) => Days(friend, today) switch
     {
         0 => "earlier today",
         1 => "yesterday",
-        < 14 and var d => $"{d} days ago",
-        < 60 and var d => $"{d / 7} weeks ago",
-        < 365 and var d => $"{d / 30} months ago",
-        var d => d < 730 ? "over a year ago" : $"{d / 365} years ago"
+        < 14 and var d => $"Hace {d} días",
+        < 60 and var d => $"Hace {d / 7} semanas",
+        < 365 and var d => $"Hace {d / 30} meses",
+        var d => d < 730 ? "over a year ago" : $"Hace {d / 365} años"
     };
 
     /// <summary>Adds a newly released friend, keeping the most recent <see cref="Capacity"/>.</summary>

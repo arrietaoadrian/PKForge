@@ -137,7 +137,7 @@ public static class GiftTitles
         if (source is not null && TranslateEventName(source.Name) is { Length: > 0 } eventName)
             return eventName.StartsWith("Item ", StringComparison.Ordinal) && eventName.Length > 5 ? eventName[5..] : eventName;
         if (GiftLanguages.IsReadable(own)) return own;
-        return $"{fallbackSubject} gift";
+        return $"{fallbackSubject} regalo";
     }
 
     /// <summary>Titles cut at the card's title width end on a colon ("Trusted Pokémon
@@ -536,7 +536,7 @@ public static class WonderCardAlbum
         WonderCardGrouping.Series => e.Series,
         WonderCardGrouping.Games => e.Source?.Games is { Length: > 0 } games ? games : "Other",
         WonderCardGrouping.Species => e.Gift.Kind == EventGiftKind.Item ? "Items" : e.SpeciesName,
-        WonderCardGrouping.Generation => $"Gen {e.Gift.Generation}",
+        WonderCardGrouping.Generation => $"Generación {e.Gift.Generation}",
         _ => "",
     };
 }

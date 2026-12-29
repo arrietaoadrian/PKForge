@@ -135,16 +135,16 @@ internal sealed partial class SendScreen
     {
         if (Here.Read is not { } read) return ("", "", false);
         var slots = SlotPlanning.FreeSlotsFrom(read.Slots, new SlotRef(_box, _slot)).Take(read.Going.Count).ToList();
-        if (slots.Count == 0) return (Closes ? $"{Named(read, _box)} is full" : $"Slot {_slot + 1} is taken", "and there's no free slot after it.", true);
-        if (Closes && slots[0].Box == _box) return ($"{Named(read, _box)} closes up", One ? "so it goes last." : "so they go last.", false);
-        if (!One && slots.Count < read.Going.Count) return ($"{slots.Count} of {read.Going.Count}", "fit from there on.", false);
+        if (slots.Count == 0) return (Closes ? $"{Named(read, _box)} está lleno" : $"El espacio {_slot + 1} está ocupado", "and there's no free slot after it.", true);
+        if (Closes && slots[0].Box == _box) return ($"{Named(read, _box)} se cierra", One ? "so it goes last." : "so they go last.", false);
+        if (!One && slots.Count < read.Going.Count) return ($"{slots.Count} de {read.Going.Count}", "fit from there on.", false);
         var (lands, taken) = (slots[0], slots[0] != new SlotRef(_box, _slot));
-        if (!taken) return ($"Slot {_slot + 1}", "is free.", false);
-        return (Closes ? $"{Named(read, _box)} is full" : $"Slot {_slot + 1} is taken",
-            lands.Box == _box ? $"so {(One ? "it goes" : "they start")} to slot {lands.Slot + 1}." : $"so {(One ? "it goes" : "they go")} to {Named(read, lands.Box)}.", false);
+        if (!taken) return ($"Ranura {_slot + 1}", "is free.", false);
+        return (Closes ? $"{Named(read, _box)} está lleno" : $"El espacio {_slot + 1} está ocupado",
+            lands.Box == _box ? $"entonces {(One ? "va" : "empiezan")} al espacio {lands.Slot + 1}." : $"entonces {(One ? "va" : "van")} a {Named(read, lands.Box)}.", false);
     }
 
-    private static string Named(TransferRehearsal read, int box) => box < read.BoxNames.Count ? read.BoxNames[box] : $"Box {box + 1}";
+    private static string Named(TransferRehearsal read, int box) => box < read.BoxNames.Count ? read.BoxNames[box] : $"Caja {box + 1}";
 
     /// <summary>Who would stand where in the open box, were they to land from the cursor on.</summary>
     private List<(int Slot, SlotSummary Mon)> Coming(TransferRehearsal read) =>
@@ -196,7 +196,7 @@ internal sealed partial class SendScreen
         var size = DialShapes.SizeFor(name, 130, 20);
         name = Short(name, 130, size);
         var from = Here.Icon is null ? 11 : 36;
-        var (box, slot) = landing is { } at && Here.Read is { } read ? (ChipArt.Fit(Named(read, at.Box), 70), $"Slot {at.Slot + 1}") : ("", "");
+        var (box, slot) = landing is { } at && Here.Read is { } read ? (ChipArt.Fit(Named(read, at.Box), 70), $"Ranura {at.Slot + 1}") : ("", "");
         var end = from + ChipArt.Measure(name, size) + (box.Length > 0 ? 16 + MathF.Max(ChipArt.Measure(box), ChipArt.Measure(slot)) : 4);
         a.Plate(Bar(-9, end + 8, 294, 324, 4), Here.Barred ? DialPlate.Rest : DialPlate.Cold);
         if (Here.Icon is { } icon) a.PictureAt(icon, new(19, 309), 0, 22);

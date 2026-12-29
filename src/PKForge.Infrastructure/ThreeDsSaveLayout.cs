@@ -54,7 +54,7 @@ public static class ThreeDsSaveLayout
             }
             if (current is not null)
             {
-                trace?.Invoke($"3DS layout matched {string.Join('/', path)}");
+                trace?.Invoke($"El diseño de 3DS coincide con {string.Join('/', path)}");
                 return current;
             }
         }
@@ -77,7 +77,7 @@ public static class ThreeDsSaveLayout
         if (FindNintendoThreeDs(root, rootName, list, trace) is { } known) return EnumerateMainSaves(known, list, cancellationToken);
         if (Search(root, list, cancellationToken) is { } found)
         {
-            trace?.Invoke("3DS layout: found Nintendo 3DS by searching below the granted folder");
+            trace?.Invoke("Diseño de 3DS: encontré Nintendo 3DS buscando debajo de la carpeta otorgada");
             return EnumerateMainSaves(found, list, cancellationToken);
         }
         return Below(root, rootName, list, trace, cancellationToken);
@@ -130,7 +130,7 @@ public static class ThreeDsSaveLayout
         if (Child(root, "title", list) is not null) return FromId1(root, list, cancellationToken);
         var id1s = list(root).Where(x => x.IsDirectory && Child(x.Node, "title", list) is not null).ToList();
         if (id1s.Count > 0) return id1s.SelectMany(id1 => FromId1(id1.Node, list, cancellationToken));
-        trace?.Invoke("3DS layout: nothing under the granted folder looks like a 3DS save tree");
+        trace?.Invoke("Diseño 3DS: nada debajo de la carpeta otorgada parece un árbol guardado de 3DS");
         return [];
     }
 

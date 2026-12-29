@@ -74,13 +74,13 @@ public sealed class SafeSaveWriter(
     private UnsafeSaveWriteException? Refusal(string documentId, SaveSnapshot original) => AccessOf(documentId, original) switch
     {
         { Kind: SaveAccessKind.NoEngine } => new UnsafeSaveWriteException(
-            "PKForge can show this ROM hack but can't edit it. Nothing was written."),
+            "PKForge puede mostrar este truco de ROM pero no puede editarlo. No se escribió nada."),
         { Kind: SaveAccessKind.Corrupting } access => new UnsafeSaveWriteException(
-            $"{Capital(access.Reason)} Nothing was written."),
+            $"{Capital(access.Reason)} No se escribió nada."),
         { Kind: SaveAccessKind.Locked } => new UnsafeSaveWriteException(
-            "Read-only: you turned it on in this save's card. Nothing was written."),
+            "Sólo lectura: lo activaste en la tarjeta de este guardado. No se escribió nada."),
         { Kind: SaveAccessKind.SuspectedHack } access => new UnsafeSaveWriteException(
-            $"Read-only: {access.Reason} To edit anyway, choose \"Edit at my own risk\" when PKForge asks, or turn Read-only off on its card. " +
+            $"Solo lectura: {access.Reason} Para editar de todos modos, elija \"Editar bajo mi propio riesgo\" cuando PKForge lo solicite, o desactive Solo lectura en su tarjeta. " +
             "The original was not touched.", requiresConfirmation: true),
         _ => null,
     };
@@ -153,7 +153,7 @@ public sealed class SafeSaveWriter(
                 Changed: false);
 
         if (!engine.Validate(candidate))
-            throw new InvalidDataException("The new save didn't pass PKForge's checks, so nothing was written.");
+            throw new InvalidDataException("El nuevo guardado no pasó las comprobaciones de PKForge, por lo que no se escribió nada.");
 
         // Structural safety net. A whole-file restore (Unrestricted) is the recovery path
         // and must stay open; every other write is refused when the engine is not sure of
@@ -164,10 +164,14 @@ public sealed class SafeSaveWriter(
             if (Refusal(documentId, original) is { } refusal)
                 throw refusal;
             if (engine.CheckWriteSafety(original.OriginalBytes, candidate, scope) is { } unsafeDiff)
-                throw new UnsafeSaveWriteException($"PKForge stopped this write: {unsafeDiff} Nothing was written.");
+                throw new UnsafeSaveWriteException($"PKForge detuvo esta escritura: {unsafeDiff} No se escribió nada.");
             // Last, so that as little time as possible is left for the game to save in between.
             await RefuseIfBehindAsync(documentId, original.OriginalBytes, cancellationToken).ConfigureAwait(false);
         }
+
+        // Also before a restore: the owner's unfinished write would undo it just the same.
+        if (await access.WhyWriteIsUnsafeAsync(documentId, cancellationToken).ConfigureAwait(false) is { } unsafeNow)
+            throw new UnsafeSaveWriteException(unsafeNow);
 
         var backup = await backups.CreateAsync(original, changeDescription, documentId, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
@@ -218,7 +222,7 @@ public sealed class SafeSaveWriter(
         if (now.Span.SequenceEqual(original.Span)) return;
         // The write it lacks is PKForge's own, and opening the save again would not show it yet.
         if (ServedLate(documentId) is { } late && late == Print.Of(original))
-            throw new InvalidOperationException("This save's last change isn't in its folder yet. Try again in a moment.");
+            throw new InvalidOperationException("El último cambio de este guardado aún no está en su carpeta. Inténtalo de nuevo en un momento.");
         throw new SaveChangedOutsideException();
     }
 
@@ -230,7 +234,7 @@ public sealed class SafeSaveWriter(
         {
             await access.WriteAtomicallyAsync(documentId, candidate, cancellationToken).ConfigureAwait(false);
             if (await HoldsAsync(documentId, candidate, before).ConfigureAwait(false)) return;
-            cut = new SaveWriteInterruptedException("The save could not be written.");
+            cut = new SaveWriteInterruptedException("No se pudo escribir el guardado.");
         }
         catch (SaveWriteInterruptedException error) { cut = error; }
 
@@ -242,7 +246,7 @@ public sealed class SafeSaveWriter(
             back = (await access.ReadAsync(documentId, CancellationToken.None).ConfigureAwait(false)).Span.SequenceEqual(before.Span);
         }
         catch (Exception error) { (back, second) = (false, error); }
-        if (!back) throw new SaveWriteInterruptedException("The save file may be damaged. Put it back from Restore points.", second ?? cut);
+        if (!back) throw new SaveWriteInterruptedException("Es posible que el archivo de partida esté dañado. Vuelve a colocarlo desde los puntos de restauración.", second ?? cut);
         throw new IOException(cut.Message, cut);
     }
 
@@ -254,7 +258,7 @@ public sealed class SafeSaveWriter(
         try { held = await access.ReadAsync(documentId, CancellationToken.None).ConfigureAwait(false); }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            warn?.Invoke($"A written save could not be read back: {error.Message}");
+            warn?.Invoke($"No se pudo volver a leer un guardado escrito: {error.Message}");
             return true;
         }
         var written = held.Span.SequenceEqual(candidate.Span);

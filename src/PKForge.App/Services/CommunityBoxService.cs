@@ -19,7 +19,7 @@ public sealed class CommunityBoxService
 
     private static readonly string[] EntityExtensions =
         [".pkm", ".pk1", ".pk2", ".pk3", ".pk4", ".pk5", ".pk6", ".pk7", ".pk8", ".pk9",
-         ".pb7", ".pb8", ".pa8", ".ck3", ".xk3", ".bk4"];
+         ".pb7", ".pb8", ".pa8", ".pa9", ".ck3", ".xk3", ".bk4"];
 
     private readonly HttpClient _http;
     private readonly string _cacheRoot;
@@ -81,8 +81,8 @@ public sealed class CommunityBoxService
             return await File.ReadAllTextAsync(cacheFile, cancellationToken); // rate-limited: stale beats nothing
         if (!response.IsSuccessStatusCode)
             throw new HttpRequestException(response.StatusCode == System.Net.HttpStatusCode.Forbidden
-                ? "GitHub's hourly limit was reached. Already-visited folders still work; try new ones in a while."
-                : $"GitHub answered {(int)response.StatusCode}.");
+                ? "Se alcanzó el límite por hora de GitHub. Las carpetas ya visitadas siguen funcionando; Pruebe otros nuevos en un tiempo."
+                : $"GitHub respondió {(int)response.StatusCode}.");
         var json = await response.Content.ReadAsStringAsync(cancellationToken);
         await File.WriteAllTextAsync(cacheFile, json, cancellationToken);
         return json;

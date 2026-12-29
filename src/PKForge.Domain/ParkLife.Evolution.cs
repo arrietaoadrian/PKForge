@@ -59,17 +59,18 @@ public sealed partial class ParkLife
         var name = actor.Resident.Name;
         var wild = IsVisitor(actor.Resident.Id) ? "The wild " : "";
         var text = stops
-            ? $"Huh? {name} stopped evolving! It looks rather pleased with itself."
-            : $"{wild}{name} evolved into {into.Name}! Everyone came to look.";
+            ? $"¿Eh? ¡{name} dejó de evolucionar! Parece bastante satisfecho consigo mismo."
+            : $"¡{wild}{name} evolucionó a {into.Name}! Todos vinieron a mirar.";
         _highlights.RemoveAll(h => h.ActorId == actor.Resident.Id);
         var highlight = new ParkHighlight(actor.Resident.Id, text, 3, Now, Now + 60_000,
-            stops ? $"{name} stopped evolving" : $"{name} evolved into {into.Name}!")
+            stops ? $"{name} dejó de evolucionar" : $"¡{name} evolucionó a {into.Name}!")
         {
             Cast = [actor.Resident.Id],
+            Scene = stops ? "not-today" : "growing-up",
             EvolvesInto = into.Species,
             EvolvesIntoName = into.Name,
             StopsEvolving = stops,
-            Before = $"What? {wild}{name} is evolving!",
+            Before = $"¿Qué? ¡{wild}{name} está evolucionando!",
         };
         _highlights.Add(highlight);
         _newHighlights.Enqueue(highlight);
@@ -79,7 +80,7 @@ public sealed partial class ParkLife
             new Spark(ParkEffectKind.Shine), new Act(ParkPose.Charge, 1600), new Spark(ParkEffectKind.Shine));
         if (stops)
             Add(actor, new Label("Wondering why it stopped evolving", "Confused"), new Act(ParkPose.LookUp, 1800, Emote: ParkEmote.Question),
-                new Journal($"{name} started to evolve, glowing all over, and then stopped. Nobody pressed anything."),
+                new Journal($"{name} comenzó a evolucionar, brillando por todas partes y luego se detuvo. Nadie presionó nada."),
                 new Act(ParkPose.Hop, 900, Emote: ParkEmote.Note));
         else
         {
@@ -87,7 +88,7 @@ public sealed partial class ParkLife
             // nothing that interrupts it later can undo what was announced.
             actor.Resident = into;
             _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, actor.Resident.Id, "",
-                $"{wild}{name} evolved into {into.Name} right in the middle of the park. Everyone came to look."));
+                $"{wild}{name} evolucionó a {into.Name} justo en el medio del parque. Todos vinieron a mirar."));
             Add(actor, new Label("Showing off its new form", "Proud"), new Act(ParkPose.Pose, 1500, Emote: ParkEmote.Sparkle));
         }
     }

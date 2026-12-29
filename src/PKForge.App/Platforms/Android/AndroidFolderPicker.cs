@@ -14,9 +14,9 @@ public sealed class AndroidFolderPicker : Java.Lang.Object, IFolderPicker
     public ValueTask<PickedFolder?> PickFolderAsync(CancellationToken cancellationToken = default)
     {
         if (_pending is not null)
-            throw new InvalidOperationException("A folder picker is already open.");
+            throw new InvalidOperationException("Ya hay un selector de carpetas abierto.");
 
-        var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("PKForge has to be on screen to pick a folder.");
+        var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("PKForge tiene que estar en la pantalla para elegir una carpeta.");
         _pending = new TaskCompletionSource<PickedFolder?>(TaskCreationOptions.RunContinuationsAsynchronously);
         _cancellationRegistration = cancellationToken.Register(() =>
         {
@@ -55,7 +55,7 @@ public sealed class AndroidFolderPicker : Java.Lang.Object, IFolderPicker
         try
         {
             AndroidSafFileAccess.PersistPermission(uri, data);
-            var treeId = uri.ToString() ?? throw new InvalidOperationException("Android didn't give PKForge this folder. Choose it again.");
+            var treeId = uri.ToString() ?? throw new InvalidOperationException("Android no le dio a PKForge esta carpeta. Elígelo de nuevo.");
             pending.TrySetResult(new PickedFolder(treeId, PickedFolder.NameOf(uri.LastPathSegment)));
         }
         catch (Exception error)

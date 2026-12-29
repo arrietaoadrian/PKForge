@@ -32,7 +32,7 @@ public sealed class SaveEngine : IFormatAwareSaveEngine
         if (route == format)
             return OpenHack(route.Value, bytes, displayName);
         throw new InvalidDataException(
-            $"This save was set to open as {FormatName(format)}, but it's from {FormatName(route ?? SaveFormat.Standard)}. " +
+            $"Este guardado se configuró para abrirse como {FormatName(format)}, pero es de {FormatName(route ?? SaveFormat.Standard)}. " +
             "Change the game from the save's card on Home.");
     }
 
@@ -180,7 +180,7 @@ public sealed class SaveEngine : IFormatAwareSaveEngine
         var converted = BattleRevolutionTrainers.Convert(entity, blank.PKMType, out var result);
         if (converted is null)
             throw new InvalidOperationException("PKForge can't edit this Pokémon.",
-                new InvalidOperationException($"This {entity.Context} Pokémon could not be loaded into a {blank.Version} editor ({result})."));
+                new InvalidOperationException($"Este {entity.Context} Pokémon no se pudo cargar en un {blank.Version} editor ({result})."));
         converted.RefreshChecksum();
         // Surgical: seeding the editor must not dex-mark or rewrite handler data on
         // the loose entity being edited.
@@ -407,14 +407,14 @@ public sealed class SaveEngine : IFormatAwareSaveEngine
         if (data.Length == 0) return "empty file";
         // A cartridge that was never saved in game holds erased SRAM, not a save.
         if (data.AsSpan().IndexOfAnyExcept(data[0]) < 0)
-            return $"{data.Length} bytes all 0x{data[0]:X2}: blank memory, never saved in game";
-        if (data.Length != 0x8000) return $"{data.Length} bytes: not a known save size once padding is set aside";
+            return $"{data.Length} bytes todos 0x{data[0]:X2}: memoria en blanco, nunca guardada en el juego";
+        if (data.Length != 0x8000) return $"{data.Length} bytes: no es un tamaño de guardado conocido una vez que se deja de lado el relleno";
         // Gen 1 international: the game itself trusts one checksum over 0x2598-0x3522.
         byte sum = 0;
         for (var i = 0x2598; i < 0x3523; i++) sum += data[i];
         return (byte)~sum == data[0x3523]
-            ? "Game Boy size and a valid Gen 1 checksum, but its party or box list is not a valid list"
-            : "Game Boy size, but neither a Gen 1 nor a Gen 2 layout (checksum and lists do not match)";
+            ? "Tamaño de Game Boy y suma de verificación Gen 1 válida, pero su lista de grupos o cajas no es una lista válida"
+            : "Tamaño de Game Boy, pero ni diseño Gen 1 ni Gen 2 (la suma de comprobación y las listas no coinciden)";
     }
 
     private static SaveDescription Describe(byte[] raw, SaveFile save)
@@ -490,7 +490,7 @@ public sealed class SaveEngine : IFormatAwareSaveEngine
         var versionIndex = (int)save.Version;
         var gameName = versionIndex > 0 && versionIndex < strings.gamelist.Length && strings.gamelist[versionIndex].Length > 0
             ? strings.gamelist[versionIndex]
-            : EditionPair(save.Version, strings) ?? $"Generation {save.Generation}";
+            : EditionPair(save.Version, strings) ?? $"Generación {save.Generation}";
         return new SaveDescription(gameName, save.Generation, save.OT, PlayTime(save), LanguageTag(save));
     }
 

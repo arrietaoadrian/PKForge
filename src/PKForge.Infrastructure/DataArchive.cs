@@ -212,16 +212,16 @@ public static class DataArchive
         {
             foreach (var entry in zip.Entries)
                 if (UnsafeReason(entry.FullName) is { } reason)
-                    throw new DataArchiveException($"The archive was refused: \"{entry.FullName}\" {reason}");
+                    throw new DataArchiveException($"El archivo fue rechazado: \"{entry.FullName}\" {reason}");
 
             var manifest = Read<DataArchiveManifest>(zip, ManifestEntry)
-                ?? throw new DataArchiveException("This is not a PKForge data archive: it has no manifest.json.");
+                ?? throw new DataArchiveException("Este no es un archivo de datos de PKForge: no tiene manifest.json.");
             if (manifest.Format != FormatName || manifest.Sections is null)
-                throw new DataArchiveException("This is not a PKForge data archive: its manifest describes something else.");
+                throw new DataArchiveException("Este no es un archivo de datos de PKForge: su manifiesto describe algo más.");
             if (manifest.FormatVersion > CurrentFormatVersion)
-                throw new DataArchiveException($"This archive was made by a newer PKForge ({manifest.AppVersion}). Update PKForge, then import it again.");
+                throw new DataArchiveException($"Este archivo fue creado por un PKForge más nuevo ({manifest.AppVersion}). Actualice PKForge y luego impórtelo nuevamente.");
             if (manifest.FormatVersion < 1)
-                throw new DataArchiveException("This archive's manifest is damaged: it has no format version.");
+                throw new DataArchiveException("El manifiesto de este archivo está dañado: no tiene versión de formato.");
             var preferences = Read<List<PreferenceValue>>(zip, PreferencesEntry) ?? [];
             if (preferences.Any(p => string.IsNullOrEmpty(p.Key) || p.Type is not ("string" or "bool" or "int" or "long" or "float") || p.Value is null))
                 throw new DataArchiveException("This archive's preferences are damaged.");
@@ -261,7 +261,7 @@ public static class DataArchive
         }
         catch (Exception error) when (error is JsonException or InvalidDataException or NotSupportedException)
         {
-            throw new DataArchiveException($"The archive's {name} is damaged and cannot be read.");
+            throw new DataArchiveException($"El {name} del archivo está dañado y no se puede leer.");
         }
     }
 
@@ -466,7 +466,7 @@ public static class DataArchive
         var target = Path.GetFullPath(Path.Combine(directory, entry.Name));
         // Names were checked on open; this is the second lock on the same door.
         if (!target.StartsWith(directory + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            throw new DataArchiveException($"The archive was refused: \"{entry.FullName}\" has a path that points outside PKForge's data.");
+            throw new DataArchiveException($"El archivo fue rechazado: \"{entry.FullName}\" tiene una ruta que apunta fuera de los datos de PKForge.");
         Directory.CreateDirectory(directory);
         var temporary = target + ".tmp";
         entry.ExtractToFile(temporary, overwrite: true);
@@ -585,7 +585,7 @@ public sealed class DataArchiveReader : IDisposable
         }
         catch (Exception error) when (error is JsonException or InvalidDataException or NotSupportedException)
         {
-            throw new DataArchiveException($"The archive's {file} is damaged and cannot be read.");
+            throw new DataArchiveException($"El {file} del archivo está dañado y no se puede leer.");
         }
     }
 

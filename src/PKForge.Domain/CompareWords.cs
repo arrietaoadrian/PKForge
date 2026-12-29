@@ -33,12 +33,12 @@ public static class CompareWords
             Stat("More HP", mine[0], theirs[0]);
         }
         var attacks = one.Moves.Count(m => m.Power > 0) - other.Moves.Count(m => m.Power > 0);
-        if (attacks > 0) said.Add($"{(attacks switch { 1 => "One", 2 => "Two", 3 => "Three", _ => "Four" })} more attack{(attacks == 1 ? "" : "s")}");
-        if (one.HeldItemName is { Length: > 0 } item && other.Generation > 1 && other.HeldItemName is null) said.Add($"Holds {WithArticle(item)}");
+        if (attacks > 0) said.Add($"{(attacks switch { 1 => "Uno", 2 => "Dos", 3 => "Tres", _ => "Cuatro" })} ataque más{(attacks == 1 ? "" : "s")}");
+        if (one.HeldItemName is { Length: > 0 } item && other.Generation > 1 && other.HeldItemName is null) said.Add($"Tiene {WithArticle(item)}");
         if (MonComparison.RibbonsOf(one) is { } own && MonComparison.RibbonsOf(other) is { } its && own > its) said.Add(Many(own - its, "ribbon", "more"));
         return [.. said.Take(most)];
 
-        void Stat(string what, int a, int b) { if (a > b) said.Add($"{what}, {a} to {b}"); }
+        void Stat(string what, int a, int b) { if (a > b) said.Add($"{what}, {a} a {b}"); }
     }
 
     private static string Many(int count, string what, string how) => $"{count} {what}{(count == 1 ? "" : "s")} {how}";

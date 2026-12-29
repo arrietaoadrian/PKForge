@@ -245,7 +245,7 @@ public sealed partial class BankSearchPage : IPadPagingHandler, IPadRightStickHa
     {
         var generations = _all.Select(e => e.Info.Generation).Distinct().Order().ToList();
         var options = new List<PadOption> { new("All generations") };
-        options.AddRange(generations.Select(gen => new PadOption($"GEN {Roman(gen)}")));
+        options.AddRange(generations.Select(gen => new PadOption($"GENERACIÓN {Roman(gen)}")));
         var choice = await PadMenu.ShowAsync(_host, "Generation", "Of its data, not where it was caught.", options.ToArray());
         if (choice is null) return false;
         _filter = _filter with { Generation = choice == "All generations" ? null : RomanToNumber(choice) };
@@ -362,7 +362,7 @@ public sealed partial class BankSearchPage : IPadPagingHandler, IPadRightStickHa
     private async Task<bool> PickLevelAsync(bool lowest)
     {
         var options = new List<PadOption> { new(lowest ? "Any lowest level" : "Any highest level") };
-        options.AddRange(Enumerable.Range(1, MaxLevel).Select(level => new PadOption($"Lv.{level}")));
+        options.AddRange(Enumerable.Range(1, MaxLevel).Select(level => new PadOption($"Nivel{level}")));
         var choice = await PadMenu.ShowAsync(_host, lowest ? "Lowest level" : "Highest level",
             null, options.ToArray());
         if (choice is null) return false;
@@ -516,7 +516,7 @@ public sealed partial class BankSearchPage : IPadPagingHandler, IPadRightStickHa
             var summary = _summaryFor == entry.Id ? _summary : null;
             shown = new BankMonCard.Shown(entry, SpeciesName(entry.Info.Species), summary, _dex.Value.Lines, false);
             cry = summary is not null && CryButton.Shows(entry.Info.Species, entry.Info.Form, entry.Info.Generation, entry.Info.Traits?.Gigantamax == true, summary.IsEgg);
-            left = $"In box {entry.Box + 1:00}, row {entry.Slot / Columns + 1}";
+            left = $"En el cuadro {entry.Box + 1:00}, fila {entry.Slot / Columns + 1}";
         }
         var pages = Pages;
         // The same list while nothing changed: the page under it is kept as it was painted.

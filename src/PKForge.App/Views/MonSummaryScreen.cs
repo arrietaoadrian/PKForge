@@ -138,7 +138,7 @@ public sealed class MonSummaryScreen : IPadPagingHandler
         var slot = _slot;
         var (position, total) = SummaryNavigation.Position(slot, _deck.Count, _deck.Occupied);
         var context = total > 0 ? $"{_deck.Context} · {position} / {total}" : _deck.Context;
-        _title.Text = $"Summary · {context}";
+        _title.Text = $"Resumen · {context}";
         if (_secondScreen is not null)
             _secondScreen.Overview = new SummaryOverview(_deck.Context, _deck.Count, slot, _icons, position, total);
         bool Wanted() => sequence == _sequence && !_closed;
@@ -175,7 +175,7 @@ public sealed class MonSummaryScreen : IPadPagingHandler
         catch (Exception error)
         {
             if (!Wanted()) return;
-            _view.Show(null, emptyText: $"Can't read this Pokémon\n{Domain.ErrorText.Plain(error)}");
+            _view.Show(null, emptyText: $"No puedo leer este Pokémon\n{Domain.ErrorText.Plain(error)}");
         }
     }
 

@@ -180,8 +180,8 @@ internal static class CfruCrossing
         {
             var national = from.SpeciesToNational(source.Species);
             refusal = national > 0 && to.SpeciesFromNational(national) > 0 && !from.IsBase(source.Species)
-                ? $"{name} is in a form {to.Name} does not have."
-                : $"{name} does not exist in {to.Name}.";
+                ? $"{name} tiene una forma que {to.Name} no tiene."
+                : $"{name} no existe en {to.Name}.";
             return null;
         }
 
@@ -194,8 +194,8 @@ internal static class CfruCrossing
             {
                 var move = from.MoveName(moves[i]);
                 refusal = move.StartsWith('#')
-                    ? $"{name} knows a newer move of {from.Name}'s ({move}) with no match in {to.Name}."
-                    : $"{name} knows {move}, a move {to.Name} does not have.";
+                    ? $"{name} conoce un movimiento más reciente de {from.Name} ({move}) sin coincidencia en {to.Name}."
+                    : $"{name} sabe {move}, un movimiento {to.Name} no tiene.";
                 return null;
             }
             moves[i] = landed;
@@ -207,7 +207,7 @@ internal static class CfruCrossing
             item = Counterpart(source.HeldItem, from.ItemToNational, to.ItemFromNational, from.ItemName, to.ItemName);
             if (item <= 0)
             {
-                refusal = $"{name} holds {from.ItemName(source.HeldItem)}, which {to.Name} does not have.";
+                refusal = $"{name} tiene {from.ItemName(source.HeldItem)}, que {to.Name} no tiene.";
                 return null;
             }
         }
@@ -215,7 +215,7 @@ internal static class CfruCrossing
         var (a1, a2, hidden) = to.Abilities(species);
         if (a1 == 0)
         {
-            refusal = $"{name} has no ability in {to.Name}'s data.";
+            refusal = $"{name} no tiene habilidad en los datos de {to.Name}.";
             return null;
         }
 
@@ -231,8 +231,8 @@ internal static class CfruCrossing
             var strings = GameInfo.GetStrings("en").abilitylist;
             var landed = strings[Active((a1, a2, hidden), target)];
             adjustments?.Add(ability != 0
-                ? $"Its ability {strings[ability]} becomes {landed}: {name} cannot have it in {to.Name}."
-                : $"Its ability becomes {landed}, the one {to.Name} gives {name}.");
+                ? $"Su habilidad {strings[ability]} pasa a ser {landed}: {name} no puede tenerla en {to.Name}."
+                : $"Su habilidad pasa a ser {landed}, la que {to.Name} da {name}.");
         }
         if (slot is { } wanted && Active((a1, a2, hidden), target) == ability) slot = null; // its own PID already picks it
 

@@ -856,7 +856,7 @@ internal abstract partial class DialWindow
     private string Naming(EditScene s)
     {
         if (Chosen(_cursor) is not { } cell) return s.Name;
-        if (cell.Kind == EditKind.Number && _cells.Find(c => c.Kind == EditKind.Stat && On(c, _cursor)) is { } row) return $"{row.Label} {(cell.Key.StartsWith("iv", StringComparison.Ordinal) ? "IV" : "EV")}";
+        if (cell.Kind == EditKind.Number && _cells.Find(c => c.Kind == EditKind.Stat && On(c, _cursor)) is { } row) return $"{row.Label} {(cell.Key.StartsWith("IV", StringComparison.Ordinal) ? "IV" : "EV")}";
         return cell.Kind == EditKind.Bar || cell.Label.Length > 0 ? cell.Label : cell.Value;
     }
 

@@ -1,4 +1,5 @@
 using PKForge.App.Services;
+using PKForge.Chrome;
 using PKForge.Domain;
 using SkiaSharp;
 
@@ -43,10 +44,10 @@ internal sealed partial class EvolutionWheel
     private EvolutionKnownMove? Under => _place == Without ? null : _lesson!.Slots[SlotAt(_place)];
 
     private IReadOnlyList<(string Key, string Text)> LessonKeys =>
-        [("A", _place == Without ? _lesson!.Full ? "Keep all four" : "Go without it" : Under is { } known ? $"Forget {known.Name}" : $"Learn {_lesson!.Asked!.Name}"), ("B", "Back")];
+        [("A", _place == Without ? _lesson!.Full ? "Keep all four" : "Go without it" : Under is { } known ? $"Olvídate de {known.Name}" : $"Aprende {_lesson!.Asked!.Name}"), ("B", "Back")];
 
     private string LessonTold(EvolutionMoveOffer offer) =>
-        _place == Without ? $"It goes without {offer.Name}" : Under is null ? $"{offer.Name} takes the free place" : $"{offer.Name} takes its place";
+        _place == Without ? $"Va sin {offer.Name}" : Under is null ? $"{offer.Name} ocupa el lugar libre" : $"{offer.Name} toma su lugar";
 
     private void PressLesson(PadButton button)
     {
@@ -229,7 +230,7 @@ internal sealed partial class EvolutionWheel
     }
 
     private static string Said(EvolutionKnownMove move) =>
-        $"{TypeFacts.Name(move.Fact.Type)}   {(move.Fact.Category == MoveCategory.Status ? "No damage" : move.Fact.Power > 1 ? $"Power {move.Fact.Power}" : "Power varies")}   {move.MaxPP} PP";
+        $"{TypeFacts.Name(move.Fact.Type)} {(move.Fact.Category == MoveCategory.Status ? "Sin daño" : move.Fact.Power > 1 ? $"Power {move.Fact.Power}" : "Potencia variable")} {move.MaxPP} PP";
 
     /// <summary>The new move in the window: what it is, what it does, and which ones come after it.</summary>
     private void PaintOffer(ChipArt a, EvolutionMoveOffer offer, IReadOnlyList<EvolutionMoveOffer> next)
@@ -254,7 +255,7 @@ internal sealed partial class EvolutionWheel
         if (next.Count == 0) return;
         var left = Row(a, Near, NearRows, y, y + 18, end, DialPlate.Cold);
         a.Say("Then", left + 9, y + 9, t.Best);
-        var more = next.Count > 1 ? $" and {next.Count - 1} more" : "";
+        var more = next.Count > 1 ? $" y {next.Count - 1} más" : "";
         var from = left + 16 + ChipArt.Measure("Then");
         a.Say(ChipArt.Fit(next[0].Name, end - from - ChipArt.Measure(more)) + more, from, y + 9, t.Ink);
     }
@@ -262,6 +263,7 @@ internal sealed partial class EvolutionWheel
     /// <summary>A text on the lines there are: the sentences that don't fit are left out, and only a first one too long is cut.</summary>
     private static List<string> Wrapped(string text, float room, int most)
     {
+        text = Loc.T(text);
         while (SaveDial.Wrap(text, room).ToList() is { Count: > 0 } lines)
         {
             if (lines.Count <= most) return lines;

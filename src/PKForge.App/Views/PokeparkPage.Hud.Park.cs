@@ -67,7 +67,7 @@ public sealed partial class PokeparkPage
 
     // ── What each page holds ───────────────────────────────────────────────
 
-    private static readonly (PokeparkSource Source, string Name)[] Fills = [(PokeparkSource.Both, "Save + Bank"), (PokeparkSource.Save, "This save"), (PokeparkSource.Bank, "Bank"), (PokeparkSource.Disabled, "Off")];
+    private static readonly (PokeparkSource Source, string Name)[] Fills = [(PokeparkSource.Both, "Save + Bank"), (PokeparkSource.Save, "This save"), (PokeparkSource.Bank, "Banco"), (PokeparkSource.Disabled, "Off")];
     private static readonly int[] Sizes = [.. new[] { 3, 6, 9, 12, 15, 18, 24, PokeparkService.MaximumResidents }.Distinct().Where(n => n <= PokeparkService.MaximumResidents)];
 
     private List<ParkRow> RowsOf(string page)
@@ -78,7 +78,8 @@ public sealed partial class PokeparkPage
                 var goals = Goals();
                 var rows = goals.Goals.Select((g, i) => new ParkRow(g.Text, goals.Done(i) ? "Done" : $"{goals.Progress[i]}/{g.Count}", Fill: Math.Min(1, goals.Progress[i] / (float)g.Count))).ToList();
                 rows.Add(new ParkRow("Park news", _counts.News == 0 ? null : _counts.News.ToString(), "art_tickets", Open: () => Go(ParkMode.Window, new NewsWindow(this))));
-                rows.Add(new ParkRow("Photo album", _counts.Photos.ToString(), "px_show", Open: () => Go(ParkMode.Window, new AlbumWindow(this))));
+                rows.Add(new ParkRow("Notebook", $"{_notebook.Filled} of {ParkNotebook.Scenes.Count}", "px_show", Open: () => Go(ParkMode.Window, new NotebookWindow(this))));
+                rows.Add(new ParkRow("Photo album", _counts.Photos.ToString(), "px_all", Open: () => Go(ParkMode.Window, new AlbumWindow(this))));
                 rows.Add(new ParkRow("Treasures", $"{_counts.Kinds}", "art_underground", Open: () => Go(ParkMode.Window, new TreasureWindow(this))));
                 return rows;
             case PageSky:
@@ -93,7 +94,7 @@ public sealed partial class PokeparkPage
                         _scene.ShowCaptions = !_scene.ShowCaptions;
                         Preferences.Default.Set(CaptionsKey, _scene.ShowCaptions);
                     }),
-                    new("Screensaver", ScreensaverMinutes == 0 ? "Off" : $"{ScreensaverMinutes} minutes", "px_hide", Turn: d => ScreensaverMinutes = Next(ParkScreensaver.Choices, ScreensaverMinutes, d)),
+                    new("Screensaver", ScreensaverMinutes == 0 ? "Off" : $"{ScreensaverMinutes} minutos", "px_hide", Turn: d => ScreensaverMinutes = Next(ParkScreensaver.Choices, ScreensaverMinutes, d)),
                     new("Drawing", Preferences.Default.Get(ParkCanvas.RendererKey, ParkCanvas.UsesGpu ? "gpu" : "cpu") == "gpu" ? "GPU" : "CPU", "art_settings", Turn: _ =>
                     {
                         var gpu = Preferences.Default.Get(ParkCanvas.RendererKey, ParkCanvas.UsesGpu ? "gpu" : "cpu") != "gpu";
@@ -111,6 +112,7 @@ public sealed partial class PokeparkPage
                 [
                     new("Pokéwalker", null, "art_origin", Open: () => Go(ParkMode.Window, new WalkerWindow(this, false))),
                     new("Home-screen widgets", null, "px_box", Open: () => Outside(() => WidgetMenu.ShowAsync(_host, HomeWidgetTab.Pokepark))),
+                    new("Statue", _notebook.Statue.ToString(), "px_rarity", Open: () => Go(ParkMode.Window, new StatueWindow(this, true)), See: () => new ParkPoint(505, 880)),
                     new("How to play", null, "art_info", Open: () => Go(ParkMode.Window, new HelpWindow(this))),
                     new("Credits", null, "art_records", Open: () => Go(ParkMode.Window, new CreditsWindow(this, true)), See: () => new ParkPoint(505, 880)),
                 ];
@@ -130,7 +132,7 @@ public sealed partial class PokeparkPage
                         if (_fillAt == 0) _refill = false;
                         _fillAt = Clock;
                     }),
-                    new("Blissey's Daycare", $"{Guests.Count} of {PokeparkDaycareService.Capacity}", "art_daycare", Open: () => Go(ParkMode.Window, new YardWindow(this, 0)), See: () => new ParkPoint(860, 880)),
+                    new("Blissey's Daycare", $"{Guests.Count} de {PokeparkDaycareService.Capacity}", "art_daycare", Open: () => Go(ParkMode.Window, new YardWindow(this, 0)), See: () => new ParkPoint(860, 880)),
                     new("Empty the park", null, "art_quit", Open: _scene.Residents.Count == 0 ? null : () => Go(ParkMode.Window, new EmptyWindow(this))),
                 ];
         }
@@ -171,7 +173,7 @@ public sealed partial class PokeparkPage
                 Failed(error);
                 return;
             }
-            if (arrived > 0) _scene.Notify(arrived == 1 ? "1 new resident moved in" : $"{arrived} new residents moved in");
+            if (arrived > 0) _scene.Notify(arrived == 1 ? "1 new resident moved in" : $"{arrived} nuevos residentes se mudaron");
         });
     }
 
@@ -273,7 +275,7 @@ public sealed partial class PokeparkPage
         var folk = _scene.Residents;
         var grid = page == PageResidents;
         _pen.Air(16 - (1 - Come(0)) * 80, 26, page, 2);
-        if (grid) _pen.Air(30 + ParkPen.Wide(page, 2), 30, $"{folk.Count} of {PokeparkService.MaximumResidents}", a: Come(1));
+        if (grid) _pen.Air(30 + ParkPen.Wide(page, 2), 30, $"{folk.Count} de {PokeparkService.MaximumResidents}", a: Come(1));
         var y = 48f;
         var line = 1;
         if (grid && folk.Count > 0)
@@ -337,7 +339,7 @@ public sealed partial class PokeparkPage
             y += h + 3;
         }
         if (page == PageToday && Goals() is { } goals)
-            _pen.Air(18, y + 10, goals.Rewarded ? "All done. New goals tomorrow." : $"All three: {ParkGoals.RewardFor(goals.Day).Name}", a: Come(8));
+            _pen.Air(18, y + 10, goals.Rewarded ? "All done. New goals tomorrow." : $"Los tres: {ParkGoals.RewardFor(goals.Day).Name}", a: Come(8));
         if (PickedResident is { } picked && _scene.Life[picked.Id] is { } shown && Outside(shown)) Tag(shown);
         var keys = new List<ParkKey>();
         if (_sel < 0) keys.Add(K(KeyA, "Open", PadButton.A));
@@ -358,10 +360,10 @@ public sealed partial class PokeparkPage
         var life = _scene.Life;
         Rose(new RoseBox(_pen.MidX, _pen.MidY - 8, 78, 58),
         [
-            new(PageResidents, Icon: "art_park", Big: 2, Sub: $"{_scene.Residents.Count} of {PokeparkService.MaximumResidents}", Fill: _scene.Residents.Count / (float)PokeparkService.MaximumResidents),
+            new(PageResidents, Icon: "art_park", Big: 2, Sub: $"{_scene.Residents.Count} de {PokeparkService.MaximumResidents}", Fill: _scene.Residents.Count / (float)PokeparkService.MaximumResidents),
             new(PageSky, Icon: "px_palette", Big: 2, Sub: $"{life.Phase} · {life.Weather}", Fill: life.Phase switch { ParkDayPhase.Morning => 0.15f, ParkDayPhase.Day => 0.45f, ParkDayPhase.Evening => 0.75f, _ => 1 }),
             new(PageMore, Icon: "art_tree", Big: 2, Sub: "Walker, widgets"),
-            new(PageToday, Icon: "px_calendar", Big: 2, Sub: $"{done} of {goals.Goals.Count} goals", Fill: goals.Goals.Count == 0 ? 0 : goals.Goals.Select((g, i) => Math.Min(1, goals.Progress[i] / (float)g.Count)).Average()),
+            new(PageToday, Icon: "px_calendar", Big: 2, Sub: $"{done} de {goals.Goals.Count} objetivos", Fill: goals.Goals.Count == 0 ? 0 : goals.Goals.Select((g, i) => Math.Min(1, goals.Progress[i] / (float)g.Count)).Average()),
         ], "root", 178, 46);
         Keys(true, K(KeyB, "Back to the park", PadButton.B));
     }

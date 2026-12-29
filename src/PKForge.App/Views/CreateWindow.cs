@@ -104,7 +104,7 @@ internal sealed partial class CreateWindow : DialWindow, IBirthSheet
             {
                 var facts = _moves[i] is { } id ? FactsOf(id) : null;
                 return (Cell("", EditKind.Move) with { Value = _moves[i] is { } move ? Named(_data.MoveNames, move) : "", Note = "Auto", Type = facts?.Type ?? -1, Facts = facts, Numbers = [facts?.PP ?? 0, 0] },
-                    new Stop(() => MoveAsync(i), _moves[i] is { } on ? Named(_data.MoveNames, on) : $"Move {i + 1}", _moves[i] is null ? "a legal one is picked." : facts?.Effect ?? ""));
+                    new Stop(() => MoveAsync(i), _moves[i] is { } on ? Named(_data.MoveNames, on) : $"Mover {i + 1}", _moves[i] is null ? "a legal one is picked." : facts?.Effect ?? ""));
             });
         }
         else
@@ -139,7 +139,7 @@ internal sealed partial class CreateWindow : DialWindow, IBirthSheet
     }
 
     private static string Leaning(int nature) => NatureFacts.Raised(nature) is { } up && NatureFacts.Lowered(nature) is { } down
-        ? $"more {NatureFacts.StatNames[up]}, less {NatureFacts.StatNames[down]}." : "changes no stat.";
+        ? $"más {NatureFacts.StatNames[up]}, menos {NatureFacts.StatNames[down]}." : "changes no stat.";
 
     protected override EditScene Dress(EditScene scene)
     {
@@ -150,7 +150,7 @@ internal sealed partial class CreateWindow : DialWindow, IBirthSheet
             var s = card.BaseStats;
             facts.AddRange([("HP", $"{s.Hp}"), ("Attack", $"{s.Atk}"), ("Defense", $"{s.Def}"), ("Sp. Atk", $"{s.SpA}"), ("Sp. Def", $"{s.SpD}"), ("Speed", $"{s.Spe}"), ("Total", $"{card.Total}")]);
             if (card.Gender is { } gender)
-                facts.Add(("Gender", gender.Genderless ? "None" : gender.MaleOnly ? "Always male" : gender.FemaleOnly ? "Always female" : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{gender.FemalePercent:0.#}% female")));
+                facts.Add(("Gender", gender.Genderless ? "None" : gender.MaleOnly ? "Always male" : gender.FemaleOnly ? "Always female" : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{gender.FemalePercent:0.#}% mujeres")));
         }
         if (Refused is { } no)
         {
@@ -253,7 +253,7 @@ internal sealed partial class CreateWindow : DialWindow, IBirthSheet
 
     private async Task MoveAsync(int index)
     {
-        if (await InfoPickers.ShowMovesAsync(_host, $"Move {index + 1}", _data, _session, IMonInfoService.NoSlot, 0, _moves[index], _species, _form) is { } picked)
+        if (await InfoPickers.ShowMovesAsync(_host, $"Mover {index + 1}", _data, _session, IMonInfoService.NoSlot, 0, _moves[index], _species, _form) is { } picked)
             _moves[index] = picked.Id > 0 ? picked.Id : null;
     }
 

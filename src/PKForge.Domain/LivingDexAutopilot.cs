@@ -254,7 +254,7 @@ public static class LivingDexPlanner
         var destination = sources.FirstOrDefault(s => s.Id == options.DestinationId)
             ?? throw new ArgumentException("The destination is not one of the sources.", nameof(options));
         if (destination.IsExcluded)
-            throw new InvalidOperationException($"{destination.Label} cannot be the destination: {destination.ExclusionReason ?? destination.Exclusion.ToString()}");
+            throw new InvalidOperationException($"{destination.Label} no puede ser el destino: {destination.ExclusionReason ?? destination.Exclusion.ToString()}");
 
         var skipped = sources.Where(s => s.IsExcluded)
             .Select(s => new LivingDexSkippedSource(s.Id, s.Label, s.Exclusion, s.ExclusionReason ?? Describe(s.Exclusion)))
@@ -416,7 +416,7 @@ public static class LivingDexPlanner
             {
                 steps.Add(next < free.Count
                     ? step with { Destination = free[next++] }
-                    : step with { Blocked = $"No free box slot left in {destination.Label}." });
+                    : step with { Blocked = $"No queda ningún espacio libre en {destination.Label}." });
             }
         }
         else

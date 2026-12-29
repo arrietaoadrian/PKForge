@@ -199,7 +199,7 @@ public sealed class LowerMonView : ContentView
         else if (s.TeraTypeName is { } teraName) lines.Add(new("Tera", teraName));
         if (s.Battle is { } battle)
         {
-            if (battle.Speed is { } speed) lines.Add(new("Speed", $"{speed.Speed} at Lv. {battle.SpeedLevel}", Open: "speed"));
+            if (battle.Speed is { } speed) lines.Add(new("Speed", $"{speed.Speed} en el nivel {battle.SpeedLevel}", Open: "speed"));
             if (battle.Tier is { } tier) lines.Add(new("Tier", tier, Open: "tier"));
         }
         return lines;
@@ -249,9 +249,9 @@ public sealed class LowerMonView : ContentView
             }));
         }
         if (s.Battle?.Coverage is { } reach)
-            lines.Add(new("Hits hard", reach.SuperEffective.Count switch { 0 => "Nothing", 1 => "1 type", var n => $"{n} types" }, Open: reach.HasAttacks ? "coverage" : null));
+            lines.Add(new("Hits hard", reach.SuperEffective.Count switch { 0 => "Nothing", 1 => "1 type", var n => $"{n} tipos" }, Open: reach.HasAttacks ? "coverage" : null));
         if (s.RelearnMoves.Count > 0)
-            lines.Add(new("Relearn", s.RelearnMoves.Count == 1 ? "1 move" : $"{s.RelearnMoves.Count} moves", Open: "relearn", Wrong: s.MoveVerdicts?.Relearn.Any(v => !v.Valid) == true));
+            lines.Add(new("Relearn", s.RelearnMoves.Count == 1 ? "1 move" : $"{s.RelearnMoves.Count} movimientos", Open: "relearn", Wrong: s.MoveVerdicts?.Relearn.Any(v => !v.Valid) == true));
         if (s.Fields?.TechRecordCount is { } records) lines.Add(new("Records", records == 0 ? "None" : records.ToString(CultureInfo.InvariantCulture), Open: records > 0 ? "records" : null));
         return lines;
     }
@@ -274,7 +274,7 @@ public sealed class LowerMonView : ContentView
         else lines.Add(new("Met at", "Not readable"));
         if (HistoryOf(s) is { Trips.Count: > 0 } history) lines.Add(new("Trips", history.Trips.Count.ToString(CultureInfo.InvariantCulture), Open: "trips"));
         if (s.Met is { LanguageName.Length: > 0 } spoken) lines.Add(new("Language", spoken.LanguageName));
-        lines.Add(new("Format", $"{s.Format.ToUpperInvariant()}, Gen {s.Generation}"));
+        lines.Add(new("Format", $"{s.Format.ToUpperInvariant()}, generación {s.Generation}"));
         if (s.Fields?.Pid is { } pid) lines.Add(new("PID", pid.ToString("X8", CultureInfo.InvariantCulture), Open: s.Fields.EncryptionConstant is null ? null : "pid"));
         var awards = s.RibbonCount + s.MarkCount;
         lines.Add(new("Ribbons", awards == 0 ? "None" : "", awards == 0 ? null : (c, x, y) =>
@@ -306,7 +306,7 @@ public sealed class LowerMonView : ContentView
             {
                 var (word, sign, tone) = check.Judgement switch
                 {
-                    LegalityJudgement.Invalid => (check.Reasons.Count > 1 ? $"{check.Reasons.Count} wrong" : "1 wrong", '✗', Pksm.OnDark(Pksm.Ink)),
+                    LegalityJudgement.Invalid => (check.Reasons.Count > 1 ? $"{check.Reasons.Count} incorrecto" : "1 wrong", '✗', Pksm.OnDark(Pksm.Ink)),
                     LegalityJudgement.Fishy => ("Unusual", '●', Odd),
                     _ => ("Valid", '✓', Pksm.Legal),
                 };
@@ -359,7 +359,7 @@ public sealed class LowerMonView : ContentView
             case "speed": return s.Battle is { Speed: { } speed } fast ? new("Speed", SpeedBlocks(fast, speed)) : null;
             case "tier":
                 return s.Battle is { Tier: { } tier } ranked
-                    ? new(tier, [Para($"Its Smogon tier in {ranked.GameKey switch { "7b" => "Let's Go", "8b" => "BDSP", var gen => $"Gen {gen}" }}."), Para($"Usage of {ranked.Month}.", LabelInk)])
+                    ? new(tier, [Para($"Su nivel Smogon en {ranked.GameKey switch { "7b" => "Let's Go", "8b" => "BDSP", var gen => $"Gen {gen}" }}."), Para($"Uso de {ranked.Month}.", LabelInk)])
                     : null;
             case "friendship":
             {
@@ -373,7 +373,7 @@ public sealed class LowerMonView : ContentView
                     _ => "It is still getting used to you.",
                 })];
                 if (f?.WithHandler == true && f.OtFriendship is { } first) bond.Add(Pair("With its OT", $"{first}"));
-                if (f?.HandlerFriendship is { } second && f.HandlerName is { } who) bond.Add(Pair($"With {who}", $"{second}"));
+                if (f?.HandlerFriendship is { } second && f.HandlerName is { } who) bond.Add(Pair($"Con {who}", $"{second}"));
                 return new("Friendship", bond);
             }
             case "pokerus":
@@ -448,7 +448,7 @@ public sealed class LowerMonView : ContentView
                 return 78;
             },
             Pair("Power", InfoKit.Power(move.Power)), Pair("Accuracy", InfoKit.Accuracy(move.Accuracy)),
-            Pair("PP", move.PPUps > 0 ? $"{move.PP}/{move.MaxPP}, {move.PPUps} PP Up{(move.PPUps > 1 ? "s" : "")}" : $"{move.PP}/{move.MaxPP}"),
+            Pair("PP", move.PPUps > 0 ? $"{move.PP}/{move.MaxPP}, {move.PPUps} PP arriba{(move.PPUps > 1 ? "s" : "")}" : $"{move.PP}/{move.MaxPP}"),
         ];
         if (Said(move.Effect)) { blocks.Add((_, _) => 18); blocks.Add(Para(move.Effect)); }
         if (VerdictsOf(s)[slot] is { } verdict)
@@ -482,11 +482,11 @@ public sealed class LowerMonView : ContentView
 
     private static List<Block> SpeedBlocks(MonBattleInfo battle, SpeedPlacement speed)
     {
-        string List(IEnumerable<SpeedBenchmark> list) => string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Scarf)" : "")} {b.Speed}"));
-        List<Block> blocks = [Pair($"At Lv. {battle.SpeedLevel}", $"{speed.Speed}")];
+        string List(IEnumerable<SpeedBenchmark> list) => string.Join(", ", list.Select(b => $"{battle.Names.GetValueOrDefault(b.Mon, "?")}{(b.Scarf ? " (Pañuelo)" : "")} {b.Speed}"));
+        List<Block> blocks = [Pair($"En Lv. {battle.SpeedLevel}", $"{speed.Speed}")];
         foreach (var (title, list) in new[] { ("Faster than", speed.Outspeeds), ("As fast as", speed.Ties), ("Slower than", speed.OutspedBy) })
             if (list.Count > 0) { blocks.Add(Caption(title)); blocks.Add(Para(List(list))); }
-        blocks.Add(Para($"It beats {speed.BeatenCount} of {speed.Total} common speeds in {battle.FormatLabel}, at 31 IVs and no boosts.", LabelInk));
+        blocks.Add(Para($"Supera a {speed.BeatenCount} de {speed.Total} velocidades comunes en {battle.FormatLabel}, con 31 IV y sin mejoras.", LabelInk));
         return blocks;
     }
 
@@ -504,12 +504,12 @@ public sealed class LowerMonView : ContentView
         foreach (var trip in history.Trips.OrderByDescending(t => t.At).Take(8))
         {
             blocks.Add(Caption(trip.At.LocalDateTime.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)));
-            blocks.Add(Para($"{trip.FromGame} to {trip.ToGame}"));
-            if (trip.Restored) blocks.Add(Para($"Got its {trip.ToGame} data back.", LabelInk));
+            blocks.Add(Para($"{trip.FromGame} a {trip.ToGame}"));
+            if (trip.Restored) blocks.Add(Para($"Recuperé sus datos {trip.ToGame}.", LabelInk));
         }
-        if (history.Trips.Count > 8) blocks.Add(Para($"And {history.Trips.Count - 8} earlier.", LabelInk));
+        if (history.Trips.Count > 8) blocks.Add(Para($"Y {history.Trips.Count - 8} antes.", LabelInk));
         var kept = history.Departures.Select(d => d.Game).Distinct(StringComparer.Ordinal).ToList();
-        if (kept.Count > 0) blocks.Add(Para($"Saved copies: {string.Join(", ", kept)}. Each comes back when it returns there.", LabelInk));
+        if (kept.Count > 0) blocks.Add(Para($"Copias guardadas: {string.Join(", ", kept)}. Cada uno regresa cuando regresa allí.", LabelInk));
         return blocks;
     }
 

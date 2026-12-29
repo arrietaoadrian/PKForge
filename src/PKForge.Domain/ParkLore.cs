@@ -85,15 +85,15 @@ public static class ParkLore
     /// <summary>What a temperament means for the player, in a line.</summary>
     public static string Explain(ParkTemperament temperament) => temperament switch
     {
-        ParkTemperament.Gentle => "Gentle: goes along with nearly anything, and looks sorry when it zaps you by accident.",
+        ParkTemperament.Gentle => "Gentil: va con casi cualquier cosa y parece arrepentido cuando te golpea por accidente.",
         ParkTemperament.Friendly => "Friendly: happy to see you, happy to play.",
-        ParkTemperament.Playful => "Playful: always up for a game, and runs after balls nobody else wants.",
-        ParkTemperament.Aloof => "Aloof: often ignores you and lets the ball roll away. A strong bond changes that.",
+        ParkTemperament.Playful => "Juguetón: siempre dispuesto a jugar y corre detrás de pelotas que nadie más quiere.",
+        ParkTemperament.Aloof => "Distante: muchas veces te ignora y deja que la pelota se escape. Un vínculo fuerte cambia eso.",
         ParkTemperament.Feisty => "Feisty: quick to huff and stomp off, but loves a race.",
-        ParkTemperament.Fierce => "Fierce: often in no mood, may snap, fights others. Patience and a strong bond calm it.",
-        ParkTemperament.Timid => "Timid: hides when rushed, hides best at hide and seek, is easily bullied.",
-        ParkTemperament.Lazy => "Lazy: may not even open its eyes for you, and lies down in the middle of races.",
-        _ => "Mischievous: teases you, steals the ball, and makes trouble for the others."
+        ParkTemperament.Fierce => "Feroz: a menudo no está de humor, puede estallar, pelea con los demás. La paciencia y un vínculo fuerte lo calman.",
+        ParkTemperament.Timid => "Tímido: se esconde cuando hay prisa, se esconde mejor jugando al escondite, se deja intimidar fácilmente.",
+        ParkTemperament.Lazy => "Perezoso: puede que ni siquiera te abra los ojos y se acueste en medio de las carreras.",
+        _ => "Travieso: se burla de ti, te roba el balón y causa problemas a los demás."
     };
 
     /// <summary>Its habits, each with what it means.</summary>
@@ -102,11 +102,11 @@ public static class ParkLore
         var quirks = QuirksOf(species, types);
         var list = new List<(string, string)>();
         void When(ParkQuirk quirk, string habit, string meaning) { if ((quirks & quirk) != 0) list.Add((habit, meaning)); }
-        if (troll) list.Add(("Troublemaker", "steals berries, wakes sleepers, trips others; someone may stand up to it"));
+        if (troll) list.Add(("Troublemaker", "roba bayas, despierta a los que duermen, hace tropezar a otros; alguien puede hacerle frente"));
         When(ParkQuirk.Prankster, "Prankster", "sneaks up on others to scare them");
         When(ParkQuirk.Nocturnal, "Night owl", "up all night, naps during the day");
         When(ParkQuirk.Healer, "Healer", "checks on residents who are low and cheers them up");
-        When(ParkQuirk.Lullaby, "Lullaby", "its song puts everyone nearby to sleep, which makes it furious");
+        When(ParkQuirk.Lullaby, "Lullaby", "Su canción duerme a todos los que están cerca, lo que le pone furioso.");
         When(ParkQuirk.Singer, "Singer", "sings for the park and lifts everyone's mood");
         When(ParkQuirk.MoonDancer, "Moon dancer", "dances by the statue at night");
         When(ParkQuirk.Sleepyhead, "Sleepyhead", "naps far more than the others");
@@ -114,7 +114,7 @@ public static class ParkLore
         When(ParkQuirk.Splasher, "Splash", "splashes around to no effect whatsoever");
         When(ParkQuirk.Slow, "Slow", "moves at half speed and answers much later");
         When(ParkQuirk.DeviceCurious, "Tech-curious", "very interested in your device");
-        When(ParkQuirk.Loner, "Loner", "keeps to the quietest corner it can find; lets one friend sit with it");
+        When(ParkQuirk.Loner, "Loner", "se mantiene en el rincón más tranquilo que puede encontrar; deja que un amigo se siente con él");
         When(ParkQuirk.Headache, "Headache", "holds its head; sometimes a psychic wave escapes");
         When(ParkQuirk.CoinFinder, "Treasure nose", "digs up coins, and digs better for you");
         When(ParkQuirk.PretendTree, "Tree", "pretends to be a tree. Nobody is fooled");
@@ -257,17 +257,17 @@ public static class ParkLore
     /// <summary>What happens to your hand, in a line.</summary>
     public static string AccidentLine(ParkAccident accident, string name) => accident switch
     {
-        ParkAccident.Zap => $"{name}'s cheeks crackle the moment you touch it. Zap! Your hand tingles for a good while. It did not mean to.",
-        ParkAccident.Burn => $"Ouch! {name} runs a little too warm today. You blow on your fingers while it looks very sorry.",
-        ParkAccident.Frost => $"Your fingers come back covered in frost. {name} tilts its head, wondering why you are shivering.",
-        ParkAccident.Poison => $"{name} leans happily into your hand. Your hand will smell funny for the rest of the day.",
-        ParkAccident.Ghost => $"Your hand goes right through {name}. A chill runs up your arm, and {name} giggles.",
-        ParkAccident.Splash => $"{name} shakes itself off right next to you. You are soaked.",
-        ParkAccident.Pollen => $"A puff of pollen rises from {name}. You sneeze three times in a row.",
-        ParkAccident.Sting => $"{name} startles and its spines prickle your palm. Not hard, but enough.",
-        ParkAccident.Bite => $"{name} snaps at your hand! It missed, on purpose. Probably.",
-        ParkAccident.Lick => $"{name} licks your whole hand, then your arm. Thank you, {name}.",
-        ParkAccident.Psychic => $"{name} stares into your eyes as you pat it. For a moment you are sure it knows what you had for breakfast.",
+        ParkAccident.Zap => $"Las mejillas de {name} crujen en el momento en que las tocas. ¡Borrar! Tu mano hormiguea por un buen rato. No fue su intención.",
+        ParkAccident.Burn => $"¡Ay! {name} hace demasiado calor hoy. Te soplas los dedos mientras parece muy arrepentido.",
+        ParkAccident.Frost => $"Tus dedos vuelven cubiertos de escarcha. {name} inclina la cabeza y se pregunta por qué estás temblando.",
+        ParkAccident.Poison => $"{name} se apoya felizmente en tu mano. Tu mano olerá raro por el resto del día.",
+        ParkAccident.Ghost => $"Tu mano pasa por {name}. Un escalofrío recorre tu brazo y {name} se ríe.",
+        ParkAccident.Splash => $"{name} se sacude justo a tu lado. Estás empapado.",
+        ParkAccident.Pollen => $"Una nube de polen se eleva desde {name}. Estornudas tres veces seguidas.",
+        ParkAccident.Sting => $"{name} se sobresalta y sus espinas pican tu palma. No es difícil, pero sí suficiente.",
+        ParkAccident.Bite => $"¡{name} muerde tu mano! Falló a propósito. Probablemente.",
+        ParkAccident.Lick => $"{name} te lame toda la mano y luego el brazo. Gracias, {name}.",
+        ParkAccident.Psychic => $"{name} te mira fijamente a los ojos mientras le das unas palmaditas. Por un momento estás seguro de que sabe lo que desayunaste.",
         _ => ""
     };
 
@@ -307,30 +307,30 @@ public static class ParkLore
     public static string? TalkLine(int species, string name, int roll) => species switch
     {
         137 or 233 or 474 => Pick(roll,
-            $"{name} lightly taps your electronic device out of curiosity. You wonder whether it wants to play with it or go inside it.",
-            $"{name} hovers close to your screen, reading the menus with great interest."),
-        479 => $"{name} eyes your device a little too long. You hold on to it, just in case.",
-        54 => Pick(roll, $"{name} holds its head and stares at you blankly. Its headache is back.",
-            $"{name} tilts its head the other way. Then the first way again. Then it sits down."),
-        79 or 80 or 199 => $"{name} stares at you. ... ... ... It waves, much later, once you had stopped waiting.",
-        129 => $"{name} used Splash! But nothing happened.",
-        104 => Pick(roll, $"{name} hugs its bone and looks at the sky. It seems to be thinking of someone.",
-            $"{name} lets you sit next to it. It does not say anything, but it does not leave either."),
-        778 => Pick(roll, $"{name} turns away so you cannot see under its disguise. It adjusts the drawn face, just in case.",
-            $"{name} stays very still, pretending to be a Pikachu. You decide to play along."),
-        143 => Pick(roll, $"{name} opens one eye, checks whether you brought food, and closes it again.",
-            $"{name}'s stomach rumbles louder than its voice."),
-        185 or 438 => $"{name} stands perfectly still with its arms out. It is a tree. It is very clearly a tree.",
-        132 => $"{name} copies your face. It gets the nose a little wrong.",
-        52 or 53 => $"{name} looks at your pockets, then at you, then back at your pockets.",
-        202 => $"{name}! {name} salutes you very seriously.",
-        25 => Pick(roll, $"{name} hops onto your shoulder for a second. You feel its cheeks fizz against your ear.",
-            $"{name} sniffs your bag for a Poké Ball and makes it clear it is not getting in one."),
-        39 => $"{name} takes a deep breath and gets ready to sing. You might want to stay awake for this one.",
-        150 => $"{name} looks at you for a long moment. A thought that is not yours says: \"Not now.\"",
-        94 => $"{name} grins from your shadow. You were sure it was in front of you a second ago.",
-        122 => $"{name} presses its hands against an invisible wall between you, then pretends to look for a door.",
-        175 => $"{name} giggles at nothing in particular, and somehow everyone nearby feels a little better.",
+            $"{name} toca ligeramente tu dispositivo electrónico por curiosidad. Te preguntas si quiere jugar con él o entrar en él.",
+            $"{name} se sitúa cerca de tu pantalla y lee los menús con gran interés."),
+        479 => $"{name} mira tu dispositivo demasiado tiempo. Guárdalo, por si acaso.",
+        54 => Pick(roll, $"{name} sostiene su cabeza y te mira fijamente sin comprender. Su dolor de cabeza ha vuelto.",
+            $"{name} inclina la cabeza hacia el otro lado. Luego el primer camino otra vez. Luego se sienta."),
+        79 or 80 or 199 => $"{name} te mira fijamente. ... ... ... Saluda, mucho más tarde, una vez que has dejado de esperar.",
+        129 => $"{name} usó Splash! Pero no pasó nada.",
+        104 => Pick(roll, $"{name} abraza su hueso y mira al cielo. Parece estar pensando en alguien.",
+            $"{name} te permite sentarte junto a él. No dice nada, pero tampoco se marcha."),
+        778 => Pick(roll, $"{name} se da vuelta para que no puedas ver bajo su disfraz. Ajusta la cara dibujada, por si acaso.",
+            $"{name} se queda muy quieto, haciéndose pasar por un Pikachu. Decides seguir el juego."),
+        143 => Pick(roll, $"{name} abre un ojo, comprueba si has traído comida y lo vuelve a cerrar.",
+            $"El estómago de {name} retumba más fuerte que su voz."),
+        185 or 438 => $"{name} se queda perfectamente quieto con los brazos extendidos. Es un árbol. Es muy claramente un árbol.",
+        132 => $"{name} copia tu cara. Se pone un poco mal la nariz.",
+        52 or 53 => $"{name} mira tus bolsillos, luego a ti y luego de nuevo a tus bolsillos.",
+        202 => $"{name}! {name} te saluda muy en serio.",
+        25 => Pick(roll, $"{name} salta sobre tu hombro por un segundo. Sientes sus mejillas burbujear contra tu oreja.",
+            $"{name} huele tu bolso en busca de una Poké Ball y deja claro que no va a entrar en ninguna."),
+        39 => $"{name} respira profundamente y se prepara para cantar. Quizás quieras permanecer despierto para este.",
+        150 => $"{name} te mira durante un largo momento. Un pensamiento que no es tuyo dice: \"Ahora no\".",
+        94 => $"{name} sonríe desde tu sombra. Estabas seguro de que estaba frente a ti hace un segundo.",
+        122 => $"{name} presiona sus manos contra una pared invisible entre ustedes y luego finge buscar una puerta.",
+        175 => $"{name} se ríe de nada en particular y de alguna manera todos los que están cerca se sienten un poco mejor.",
         _ => null
     };
 
@@ -339,21 +339,21 @@ public static class ParkLore
     // The aloof, the lazy and the mischievous each turn a game down in their own way.
     private static string? GameRefusal(ParkTemperament temperament, string name, ParkGameKind game) => (temperament, game) switch
     {
-        (ParkTemperament.Aloof, ParkGameKind.HideAndSeek) => $"{name} looks at you as if hide and seek were beneath it.",
-        (ParkTemperament.Aloof, ParkGameKind.Race) => $"{name} watches the starting line from a distance. Racing is for others.",
-        (ParkTemperament.Aloof, ParkGameKind.Brush) => $"{name} steps away from the brush. It grooms itself, thank you.",
-        (ParkTemperament.Aloof, ParkGameKind.Dig) => $"{name} glances at the spot, then at you. It does not dig.",
-        (ParkTemperament.Aloof, ParkGameKind.Spar) => $"{name} does not even raise a paw. You are not worth the effort today.",
-        (ParkTemperament.Lazy, ParkGameKind.HideAndSeek) => $"{name} closes its eyes. It is hiding, it says. Right where it is.",
-        (ParkTemperament.Lazy, ParkGameKind.Race) => $"{name} looks down the track, yawns, and lies back down.",
-        (ParkTemperament.Lazy, ParkGameKind.Brush) => $"{name} falls asleep before the brush even touches it.",
-        (ParkTemperament.Lazy, ParkGameKind.Dig) => $"{name} scratches the ground once and decides that is enough digging for today.",
-        (ParkTemperament.Lazy, ParkGameKind.Spar) => $"{name} yawns at your fists. Maybe tomorrow.",
-        (ParkTemperament.Mischievous, ParkGameKind.HideAndSeek) => $"{name} runs off to hide, and never comes back to play. That was the game, apparently.",
-        (ParkTemperament.Mischievous, ParkGameKind.Race) => $"{name} sets off before the start, laughs, and stops halfway.",
-        (ParkTemperament.Mischievous, ParkGameKind.Brush) => $"{name} grabs the brush and runs off with it.",
-        (ParkTemperament.Mischievous, ParkGameKind.Dig) => $"{name} digs, finds something, and buries it again before you can see it.",
-        (ParkTemperament.Mischievous, ParkGameKind.Spar) => $"{name} bows, then pokes you and runs away.",
+        (ParkTemperament.Aloof, ParkGameKind.HideAndSeek) => $"{name} te mira como si el escondite estuviera debajo.",
+        (ParkTemperament.Aloof, ParkGameKind.Race) => $"{name} observa la línea de salida desde la distancia. Las carreras son para otros.",
+        (ParkTemperament.Aloof, ParkGameKind.Brush) => $"{name} pasos de distancia del cepillo. Se arregla solo, gracias.",
+        (ParkTemperament.Aloof, ParkGameKind.Dig) => $"{name} mira el lugar y luego a ti. No excava.",
+        (ParkTemperament.Aloof, ParkGameKind.Spar) => $"{name} ni siquiera levanta una pata. No vales la pena el esfuerzo hoy.",
+        (ParkTemperament.Lazy, ParkGameKind.HideAndSeek) => $"{name} cierra los ojos. Se esconde, dice. Justo donde está.",
+        (ParkTemperament.Lazy, ParkGameKind.Race) => $"{name} mira hacia la pista, bosteza y se vuelve a tumbar.",
+        (ParkTemperament.Lazy, ParkGameKind.Brush) => $"{name} se queda dormido incluso antes de que el cepillo lo toque.",
+        (ParkTemperament.Lazy, ParkGameKind.Dig) => $"{name} rasca el suelo una vez y decide que ya es suficiente cavar por hoy.",
+        (ParkTemperament.Lazy, ParkGameKind.Spar) => $"{name} bosteza ante tus puños. Quizás mañana.",
+        (ParkTemperament.Mischievous, ParkGameKind.HideAndSeek) => $"{name} sale corriendo para esconderse y nunca vuelve a jugar. Al parecer, ese era el juego.",
+        (ParkTemperament.Mischievous, ParkGameKind.Race) => $"{name} se pone en marcha antes de empezar, se ríe y se detiene a mitad del camino.",
+        (ParkTemperament.Mischievous, ParkGameKind.Brush) => $"{name} agarra el cepillo y sale corriendo con él.",
+        (ParkTemperament.Mischievous, ParkGameKind.Dig) => $"{name} excava, encuentra algo y lo entierra nuevamente antes de que puedas verlo.",
+        (ParkTemperament.Mischievous, ParkGameKind.Spar) => $"{name} hace una reverencia, luego te empuja y sale corriendo.",
         _ => null
     };
 
@@ -362,17 +362,17 @@ public static class ParkLore
     public static string RefusalLine(ParkTemperament temperament, string name, ParkCommand command, int roll, ParkGameKind? game = null) =>
         game is { } kind && GameRefusal(temperament, name, kind) is { } line ? line : (temperament, command) switch
     {
-        (ParkTemperament.Fierce, _) => Pick(roll, $"{name} growls low. You decide to give it some space.",
-            $"{name} bares its teeth without even looking at you. Not today."),
-        (ParkTemperament.Aloof, ParkCommand.Play) => $"{name} watches the ball roll away. It could not care less.",
-        (ParkTemperament.Aloof, _) => Pick(roll, $"{name} glances at you, then looks away as if you were not there.",
-            $"{name} closes its eyes. You have been dismissed."),
-        (ParkTemperament.Lazy, ParkCommand.Play) => $"{name} watches the ball, yawns, and decides it is too far.",
-        (ParkTemperament.Lazy, _) => $"{name} does not move. Maybe it will answer tomorrow.",
-        (ParkTemperament.Timid, _) => $"{name} hides behind the nearest thing and peeks at you. Too much, too soon.",
-        (ParkTemperament.Mischievous, ParkCommand.Play) => $"{name} grabs the ball and runs off with it. That is not how the game works.",
-        (ParkTemperament.Mischievous, _) => $"{name} pretends not to hear you, then sticks out its tongue.",
-        (ParkTemperament.Feisty, _) => Pick(roll, $"{name} huffs and turns its back on you.", $"{name} is in no mood. It stomps off."),
-        _ => $"{name} turns its back on you. Maybe later."
+        (ParkTemperament.Fierce, _) => Pick(roll, $"{name} gruñe en voz baja. Decides darle algo de espacio.",
+            $"{name} enseña los dientes sin siquiera mirarte. Hoy no."),
+        (ParkTemperament.Aloof, ParkCommand.Play) => $"{name} observa cómo la pelota se aleja. No podría importarle menos.",
+        (ParkTemperament.Aloof, _) => Pick(roll, $"{name} te mira y luego aparta la mirada como si no estuvieras allí.",
+            $"{name} cierra los ojos. Has sido despedido."),
+        (ParkTemperament.Lazy, ParkCommand.Play) => $"{name} mira la pelota, bosteza y decide que está demasiado lejos.",
+        (ParkTemperament.Lazy, _) => $"{name} no se mueve. Quizás mañana responda.",
+        (ParkTemperament.Timid, _) => $"{name} se esconde detrás de lo más cercano y te mira. Demasiado, demasiado pronto.",
+        (ParkTemperament.Mischievous, ParkCommand.Play) => $"{name} agarra la pelota y sale corriendo con ella. El juego no funciona así.",
+        (ParkTemperament.Mischievous, _) => $"{name} finge no oírte y luego saca la lengua.",
+        (ParkTemperament.Feisty, _) => Pick(roll, $"{name} resopla y te da la espalda.", $"{name} no está de humor. Se marcha pisando fuerte."),
+        _ => $"{name} te da la espalda. Quizás más tarde."
     };
 }

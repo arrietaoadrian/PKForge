@@ -18,7 +18,7 @@ internal sealed class SinnohUndergroundEditor : SaveWindow
 
     public static async Task ShowAsync(Grid host, ISpriteService sprites, ISaveEngineSession session, BoxBrowserViewModel viewModel)
     {
-        if (!SinnohUndergroundService.IsSupported(session)) await PadMenu.ShowAsync(host, "Underground", "The Underground pouches exist only in Diamond, Pearl and Platinum.", "OK");
+        if (!SinnohUndergroundService.IsSupported(session)) await PadMenu.ShowAsync(host, "Underground", "Las bolsas subterráneas existen sólo en Diamante, Perla y Platino.", "OK");
         else await new SinnohUndergroundEditor(host, sprites, session, viewModel).Completion;
     }
 
@@ -51,10 +51,10 @@ internal sealed class SinnohUndergroundEditor : SaveWindow
         }
         _held = SinnohUndergroundService.GetPocket(Session, Pocket);
         if (Pocket == UndergroundPocket.Treasures)
-            Many("u", _held.Count, 3, 44, Foot, 52, i => (Cell("", EditKind.Tile) with { Item = Art(_held[i].Name), Value = _held[i].Name }, new Stop(null, _held[i].Name, $"slot {_held[i].Slot + 1}.")));
+            Many("u", _held.Count, 3, 44, Foot, 52, i => (Cell("", EditKind.Tile) with { Item = Art(_held[i].Name), Value = _held[i].Name }, new Stop(null, _held[i].Name, $"ranura {_held[i].Slot + 1}.")));
         else
             Many("u", _held.Count, 2, 44, Foot, 34, i => (Cell("", EditKind.Line) with { Value = Spheres ? _held[i].Name.Replace(" Sphere", "") : _held[i].Name, End = Spheres ? $"{_held[i].Count}" : "", Swatch = Spheres ? InkOf(_held[i].Name) : null },
-                new Stop(Spheres && !ReadOnly ? () => SizeAsync(_held[i]) : null, _held[i].Name, Spheres ? $"size {_held[i].Count}." : $"slot {_held[i].Slot + 1}.", Verb: "Size")));
+                new Stop(Spheres && !ReadOnly ? () => SizeAsync(_held[i]) : null, _held[i].Name, Spheres ? $"tamaño {_held[i].Count}." : $"ranura {_held[i].Slot + 1}.", Verb: "Size")));
         if (_held.Count == 0) _empty = "Nothing in this pouch.";
         var full = _held.Count >= SinnohUndergroundService.PocketSize;
         Do("Add one", "px_create", AddAsync, "+", "Add", ReadOnly || full);
@@ -65,13 +65,13 @@ internal sealed class SinnohUndergroundEditor : SaveWindow
 
     protected override EditScene Dress(EditScene scene)
     {
-        scene = scene with { Title = Word, Aside = Records ? "" : $"{_held.Count} of {SinnohUndergroundService.PocketSize}", Emblem = Pages[_page].Icon, Note = ReadOnly ? Refused : "" };
+        scene = scene with { Title = Word, Aside = Records ? "" : $"{_held.Count} de {SinnohUndergroundService.PocketSize}", Emblem = Pages[_page].Icon, Note = ReadOnly ? Refused : "" };
         if (Records) return Said(At("r") is { } r && r < _records.Count ? scene with { Name = _records[r].Name, Facts = [("Count", $"{_records[r].Count:N0}"), ("Most", $"{_records[r].MaxCount:N0}")] } : scene);
         if (Chosen is not { } on) return Said(scene);
         return Said(scene with
         {
             Name = on.Name, Item = Pocket == UndergroundPocket.Treasures ? Art(on.Name) : null, EmblemInk = Spheres ? InkOf(on.Name) : null,
-            Facts = Spheres ? [("Size", $"{on.Count} of {SinnohUndergroundService.MaxSphereSize}")] : [],
+            Facts = Spheres ? [("Size", $"{on.Count} de {SinnohUndergroundService.MaxSphereSize}")] : [],
         });
     }
 
@@ -80,7 +80,7 @@ internal sealed class SinnohUndergroundEditor : SaveWindow
     private async Task AddAsync()
     {
         var choices = SinnohUndergroundService.GetChoices(Pocket);
-        if (await PickerMenu.ShowAsync(_host, $"Add to {Word.ToLowerInvariant()}", [.. choices.Select(x => new PickItem(x.Id, x.Name))]) is not { } picked) return;
+        if (await PickerMenu.ShowAsync(_host, $"Añadir a {Word.ToLowerInvariant()}", [.. choices.Select(x => new PickItem(x.Id, x.Name))]) is not { } picked) return;
         var size = SinnohUndergroundService.MaxSphereSize;
         if (Spheres)
         {
@@ -88,7 +88,7 @@ internal sealed class SinnohUndergroundEditor : SaveWindow
             size = typed;
         }
         var pocket = Pocket;
-        if (await WriteAsync(s => SinnohUndergroundService.Add(s, pocket, picked.Id, size) ? $"{picked.Name} added." : "This pouch is full."))
+        if (await WriteAsync(s => SinnohUndergroundService.Add(s, pocket, picked.Id, size) ? $"{picked.Name} añadido." : "This pouch is full."))
             _cursor = _spot = $"u{SinnohUndergroundService.GetPocket(Session, pocket).Count - 1}";
     }
 
@@ -96,27 +96,27 @@ internal sealed class SinnohUndergroundEditor : SaveWindow
     {
         if (Chosen is not { } on) return;
         var pocket = Pocket;
-        await WriteAsync(s => { SinnohUndergroundService.Remove(s, pocket, on.Slot); return $"{on.Name} taken out."; });
+        await WriteAsync(s => { SinnohUndergroundService.Remove(s, pocket, on.Slot); return $"{on.Name} eliminado."; });
     }
 
     private async Task FillAsync()
     {
         var pocket = Pocket;
-        if (await SureAsync($"Fill the {Word.ToLowerInvariant()}?", "Fill", Spheres ? "Large spheres of size 99." : "One of each you don't have."))
-            await WriteAsync(s => $"{SinnohUndergroundService.Fill(s, pocket)} added.");
+        if (await SureAsync($"¿Rellenar el {Word.ToLowerInvariant()}?", "Fill", Spheres ? "Large spheres of size 99." : "One of each you don't have."))
+            await WriteAsync(s => $"{SinnohUndergroundService.Fill(s, pocket)} añadido.");
     }
 
     private async Task EmptyAsync()
     {
         var pocket = Pocket;
-        if (await SureAsync($"Empty the {Word.ToLowerInvariant()}?", "Empty"))
+        if (await SureAsync($"¿Vaciar el {Word.ToLowerInvariant()}?", "Empty"))
             await WriteAsync(s => { SinnohUndergroundService.Clear(s, pocket); return "The pouch is empty."; });
     }
 
     private async Task SizeAsync(UndergroundSlot on)
     {
         if (await StatsPopup.ShowSingleAsync(_host, on.Name, on.Count, SinnohUndergroundService.MaxSphereSize, min: 1) is not { } size || size == on.Count) return;
-        await WriteAsync(s => $"{on.Name} is now size {SinnohUndergroundService.SetSphereSize(s, on.Slot, size)}.");
+        await WriteAsync(s => $"{on.Name} ahora tiene el tamaño {SinnohUndergroundService.SetSphereSize(s, on.Slot, size)}.");
     }
 
     private async Task RecordAsync(CountedEntry on)

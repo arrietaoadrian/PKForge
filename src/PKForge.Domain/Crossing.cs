@@ -118,12 +118,12 @@ public static class Crossing
             Value(CrossingTopic.Met, Place(before.Met), Place(after.Met), "No place kept", "No place yet");
             if (before.Met is not { } old || after.Met is not { } now) return;
             if (old.MetDate.Length > 0 && now.MetDate.Length > 0 && old.MetDate != now.MetDate)
-                lines.Add(new(CrossingTopic.MetDate, CrossingKind.Changed, $"Met {old.MetDate}", now.MetDate));
+                lines.Add(new(CrossingTopic.MetDate, CrossingKind.Changed, $"Cumplió {old.MetDate}", now.MetDate));
             // Generations 1 and 2 write no game down.
             if (after.ClassicTraining || now.VersionName.Length == 0 || now.Version <= 0) return;
-            if (before.ClassicTraining) lines.Add(new(CrossingTopic.Origin, CrossingKind.Gained, "No game yet", $"From {now.VersionName}"));
+            if (before.ClassicTraining) lines.Add(new(CrossingTopic.Origin, CrossingKind.Gained, "No game yet", $"Desde {now.VersionName}"));
             else if (old.VersionName.Length > 0 && old.Version != now.Version && old.Version > 0)
-                lines.Add(new(CrossingTopic.Origin, CrossingKind.Changed, $"From {old.VersionName}", $"From {now.VersionName}"));
+                lines.Add(new(CrossingTopic.Origin, CrossingKind.Changed, $"Desde {old.VersionName}", $"Desde {now.VersionName}"));
         }
 
         void Training()
@@ -133,14 +133,14 @@ public static class Crossing
                 var (old, now) = (before.ClassicTraining ? "DVs" : "IVs", after.ClassicTraining ? "DVs" : "IVs");
                 lines.Add(old != now ? new(CrossingTopic.Ivs, CrossingKind.Changed, old, now)
                     : before.IVs.SequenceEqual(after.IVs) ? new(CrossingTopic.Ivs, CrossingKind.Kept, old, now)
-                    : new(CrossingTopic.Ivs, CrossingKind.Changed, old, $"Other {now}"));
+                    : new(CrossingTopic.Ivs, CrossingKind.Changed, old, $"Otro {now}"));
             }
             if (before.EVs is { Count: 6 } && after.EVs is { Count: 6 })
             {
                 var (old, now) = (before.Caps.EvMax > 255 ? "Stat Exp" : "EVs", after.Caps.EvMax > 255 ? "Stat Exp" : "EVs");
                 lines.Add(old != now ? new(CrossingTopic.Evs, CrossingKind.Changed, old, now)
                     : before.EVs.SequenceEqual(after.EVs) ? new(CrossingTopic.Evs, CrossingKind.Kept, old, now)
-                    : new(CrossingTopic.Evs, CrossingKind.Changed, old, $"Other {now}"));
+                    : new(CrossingTopic.Evs, CrossingKind.Changed, old, $"Otro {now}"));
             }
         }
 
@@ -149,7 +149,7 @@ public static class Crossing
             if (!before.IsEgg) Value(CrossingTopic.Tera, Tera(before), Tera(after), "No Tera Type there", "No Tera Type yet");
             var gone = before.RibbonNames.Except(after.RibbonNames, StringComparer.Ordinal).ToList();
             if (gone.Count > 0)
-                lines.Add(new(CrossingTopic.Ribbons, CrossingKind.Lost, gone.Count == 1 ? gone[0] : $"{gone.Count} ribbons", "Not kept there"));
+                lines.Add(new(CrossingTopic.Ribbons, CrossingKind.Lost, gone.Count == 1 ? gone[0] : $"{gone.Count} cintas", "Not kept there"));
         }
     }
 

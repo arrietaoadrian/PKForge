@@ -35,10 +35,10 @@ internal sealed partial class BoundlessBlack2EngineSession
         if (!mon.IsEgg) return new GenerationOutcome(false, "Only an egg has a hatch counter.");
         var max = Math.Max(mon.Friendship, _tables.HatchCycles(mon.Species));
         if (cycles < 0 || cycles > max)
-            return new GenerationOutcome(false, $"A {_tables.SpeciesName(mon.Species)} egg holds 0 to {max} cycles.");
+            return new GenerationOutcome(false, $"Un {_tables.SpeciesName(mon.Species)} huevo contiene de 0 a {max} ciclos.");
         mon.Friendship = cycles;
         Store(box, slot, mon);
-        return new GenerationOutcome(true, cycles <= 1 ? "The egg is about to hatch." : $"The egg hatches in {cycles} cycles.");
+        return new GenerationOutcome(true, cycles <= 1 ? "The egg is about to hatch." : $"El huevo eclosiona en {cycles} ciclos.");
     }
 
     /// <summary>Hatches the egg as Black 2 does: the species' name, friendship 120, met where PKHeX
@@ -62,8 +62,8 @@ internal sealed partial class BoundlessBlack2EngineSession
         RefreshPartyTail(mon);
         Store(box, slot, mon);
         Register(mon, caught: true);
-        var where = LocationNames.Of(view, view.MetLocation, false) is { Length: > 0 } place ? $" at {place}" : "";
-        return new GenerationOutcome(true, $"{_tables.SpeciesName(mon.Species)} hatched{where}.");
+        var where = LocationNames.Of(view, view.MetLocation, false) is { Length: > 0 } place ? $" en {place}" : "";
+        return new GenerationOutcome(true, $"{_tables.SpeciesName(mon.Species)} tramado{where}.");
     }
 
     /// <summary>The moves an egg of this species can start with in the hack: its level-1 moves, its egg
@@ -92,15 +92,15 @@ internal sealed partial class BoundlessBlack2EngineSession
         ObjectDisposedException.ThrowIf(_disposed, this);
         RequireWritable();
         var mon = ReadableMon(box, slot);
-        if (!mon.IsEgg) return new GenerationOutcome(false, "Only an egg's starting moves are set here; use the move editor for a hatched Pokémon.");
+        if (!mon.IsEgg) return new GenerationOutcome(false, "Aquí sólo se establecen los movimientos iniciales de un huevo; Usa el editor de movimientos para un Pokémon eclosionado.");
         var set = moves.Where(move => move > 0).Distinct().Take(4).ToArray();
         if (set.Length == 0) return new GenerationOutcome(false, "An egg needs at least one move.");
         var allowed = EggMoveChoices(box, slot).Select(choice => choice.Move).ToHashSet();
         if (set.Where(move => !allowed.Contains(move)).Select(_tables.MoveName).ToList() is { Count: > 0 } bad)
-            return new GenerationOutcome(false, $"An egg cannot start with {string.Join(", ", bad)} here.");
+            return new GenerationOutcome(false, $"Un huevo no puede empezar con {string.Join(", ", bad)} aquí.");
         StartWith(mon, set);
         Store(box, slot, mon);
-        return new GenerationOutcome(true, $"The egg starts with {string.Join(", ", set.Select(_tables.MoveName))}.");
+        return new GenerationOutcome(true, $"El huevo comienza con {string.Join(", ", set.Select(_tables.MoveName))}.");
     }
 
     /// <summary>These moves in order, at full PP, no PP Ups, the rest empty.</summary>
@@ -132,7 +132,7 @@ internal sealed partial class BoundlessBlack2EngineSession
         if (mon.IsEgg) return "It is already an egg.";
         var (species, _) = _tables.BaseOf(mon.Species, mon.Form);
         if (!Breeding.CanHatchAsEgg((ushort)_tables.NationalIdOf(species)))
-            return $"{_tables.SpeciesName(mon.Species)} never comes from an egg.";
+            return $"{_tables.SpeciesName(mon.Species)} nunca proviene de un huevo.";
         if (box == -1 && !Enumerable.Range(0, PartyCount).Where(i => i != slot).Any(i => TryMon(-1, i) is { IsEgg: false }))
             return "The party needs at least one Pokémon that is not an egg.";
         return null;
@@ -194,6 +194,6 @@ internal sealed partial class BoundlessBlack2EngineSession
         RefreshPartyTail(mon);
         Store(box, slot, mon);
         var name = _tables.SpeciesName(species);
-        return new GenerationOutcome(true, $"{before} is now a {name} egg, with its nature, IVs and shininess.");
+        return new GenerationOutcome(true, $"{before} es ahora un huevo {name}, con su naturaleza, IV y brillo.");
     }
 }

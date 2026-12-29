@@ -129,7 +129,7 @@ public sealed record MonComparison(CompareHead Left, CompareHead Right, IReadOnl
                 most.Most, MostInAll(most), effort)) { OneScale = effort },
             new(ComparePage.Stats, "Stats", [], Numbers(stats?.Left ?? left.Stats, stats?.Right ?? right.Stats, null, null, 150, 400, true, left, right)),
             new(ComparePage.Base, "Base", [], Numbers(BaseOf(left), BaseOf(right), 255, 255, 150, 400, true)),
-            new(ComparePage.Moves, "Moves", [.. pairs.Select((p, i) => new CompareRow($"Move {i + 1}", p.Left?.Name ?? Missing, p.Right?.Name ?? Missing,
+            new(ComparePage.Moves, "Moves", [.. pairs.Select((p, i) => new CompareRow($"Mover {i + 1}", p.Left?.Name ?? Missing, p.Right?.Name ?? Missing,
                 p.Shared || (p.Left is null && p.Right is null) ? CompareEdge.Same : CompareEdge.Differs))], []),
             new(ComparePage.Origin, "Origin", Origin(left, right), []),
         ])

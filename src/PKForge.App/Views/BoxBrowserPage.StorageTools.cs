@@ -226,9 +226,9 @@ public sealed partial class BoxBrowserPage
                 var (x, y) = (Left + 6 + i % columns * wide, Dial.BoxTop + 3 + i / columns * tall);
                 var cell = new EditCell($"s{i}", EditKind.Slot, x, x + wide - 2, y, y + tall - 1) { Look = slots[i]?.Mon.Look };
                 Add(cell, slots[i] is not { } on ? new(null)
-                    : new(null, on.Mon.SpeciesName, on.Box == Box && on.Slot == i ? "stays there." : on.Box == Box ? $"from slot {on.Slot + 1}." : $"from {SafeBoxName(on.Box)}, slot {on.Slot + 1}."));
+                    : new(null, on.Mon.SpeciesName, on.Box == Box && on.Slot == i ? "stays there." : on.Box == Box ? $"desde la ranura {on.Slot + 1}." : $"desde {SafeBoxName(on.Box)}, ranura {on.Slot + 1}."));
             }
-            Do(_count == 0 ? "Nothing to sort" : $"Sort {_count} Pokémon", "art_sort", SortAsync, "+", "Sort", _count == 0 || HardcoreMode.Blocks(SaveAction.Move, out _));
+            Do(_count == 0 ? "Nothing to sort" : $"Ordenar {_count} Pokémon", "art_sort", SortAsync, "+", "Sort", _count == 0 || HardcoreMode.Blocks(SaveAction.Move, out _));
             Do(_reverse ? Keys[_key].Reversed : Keys[_key].Normal, "px_reverse", () => { _reverse = !_reverse; Work(); }, "X", "Reverse");
             Scopes();
         }
@@ -243,8 +243,8 @@ public sealed partial class BoxBrowserPage
                 Work();
             }, "-", "Boxes");
             if (_scope != 1) return;
-            Do($"From {SafeBoxName(Math.Min(_from, _to))}", "px_range", () => AskAsync(true));
-            Do($"To {SafeBoxName(Math.Max(_from, _to))}", "px_range", () => AskAsync(false));
+            Do($"Desde {SafeBoxName(Math.Min(_from, _to))}", "px_range", () => AskAsync(true));
+            Do($"A {SafeBoxName(Math.Max(_from, _to))}", "px_range", () => AskAsync(false));
         }
 
         private async Task AskAsync(bool first)
@@ -285,12 +285,12 @@ public sealed partial class BoxBrowserPage
             var (first, last) = (present[0], present[^1]);
             return Keys[_key].Criteria switch
             {
-                SortCriteria.DexNumber => $"#{first.Species:000} to #{last.Species:000}",
-                SortCriteria.LevelDesc => $"Lv. {first.Level} to {last.Level}",
-                SortCriteria.IvTotalDesc => $"IVs {first.IVs.Sum()} to {last.IVs.Sum()}",
-                SortCriteria.ShinyFirst => present.Count(m => m.IsShiny) is var n && n > 0 ? $"{n} shiny" : "No shiny",
-                SortCriteria.OriginalTrainer => $"{first.OriginalTrainer} to {last.OriginalTrainer}",
-                _ => $"{first.SpeciesName} to {last.SpeciesName}",
+                SortCriteria.DexNumber => $"#{first.Species:000} a #{last.Species:000}",
+                SortCriteria.LevelDesc => $"Lv. {first.Level} a {last.Level}",
+                SortCriteria.IvTotalDesc => $"IV de {first.IVs.Sum()} a {last.IVs.Sum()}",
+                SortCriteria.ShinyFirst => present.Count(m => m.IsShiny) is var n && n > 0 ? $"{n} variocolor" : "No shiny",
+                SortCriteria.OriginalTrainer => $"{first.OriginalTrainer} a {last.OriginalTrainer}",
+                _ => $"{first.SpeciesName} a {last.SpeciesName}",
             };
         }
 
@@ -305,8 +305,8 @@ public sealed partial class BoxBrowserPage
 
         private string SafeBoxName(int box)
         {
-            try { return _session.GetBoxName(box) is { Length: > 0 } n ? n : $"BOX {box + 1}"; }
-            catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException) { return $"BOX {box + 1}"; }
+            try { return _session.GetBoxName(box) is { Length: > 0 } n ? n : $"CAJA {box + 1}"; }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException) { return $"CAJA {box + 1}"; }
         }
 
         private async Task SortAsync()
@@ -319,7 +319,7 @@ public sealed partial class BoxBrowserPage
             var scopeText = _scope switch
             {
                 0 => "This box only.",
-                1 => $"Pokémon move between boxes {Math.Min(_from, _to) + 1:00} and {Math.Max(_from, _to) + 1:00}. Locked boxes stay as they are.",
+                1 => $"Los Pokémon se mueven entre las casillas {Math.Min(_from, _to) + 1:00} y {Math.Max(_from, _to) + 1:00}. Las cajas cerradas permanecen como están.",
                 _ => "Pokémon move between boxes. Locked boxes stay as they are.",
             };
             var confirmed = await PadMenu.ConfirmAsync(_host, "Sort now?", $"{Keys[_key].Label}, {(reverse ? Keys[_key].Reversed : Keys[_key].Normal).ToLowerInvariant()}. {scopeText}", "Sort");
@@ -328,7 +328,7 @@ public sealed partial class BoxBrowserPage
             var sorted = await vm.RunMutationAsync(session =>
             {
                 var placed = session.SortBoxes(criteria, boxes, reverse);
-                return new GenerationOutcome(true, $"Sorted {placed} Pokémon{directionNote}.");
+                return new GenerationOutcome(true, $"{placed} Pokémon{directionNote} ordenados.");
             }, Math.Max(0, vm.SelectedSlot), refreshSlot: false, action: SaveAction.Move);
             if (!sorted) { _status = vm.Status; return; }
             vm.RefreshAllSlots();
@@ -376,7 +376,7 @@ public sealed partial class BoxBrowserPage
             try { _itemNames = session.GetItemNames(); }
             catch (Exception e) when (e is InvalidOperationException or NotSupportedException) { _itemNames = []; }
             var vm = page._viewModel;
-            if (vm.MarkedCount > 0) _scopes.Add(($"{vm.MarkedCount} marked", 0));
+            if (vm.MarkedCount > 0) _scopes.Add(($"{vm.MarkedCount} marcado", 0));
             _scopes.Add((vm.BoxIndex == -1 ? "The party" : "This box", 1));
             _scopes.Add(("All boxes", 2));
             _cursor = "o0";
@@ -463,14 +463,14 @@ public sealed partial class BoxBrowserPage
             (string Name, string Icon, string End, string More)[] ops =
             [
                 ("Level", "px_level", "100", "everyone at level 100."),
-                (_caps.IvMax == 15 ? "DVs" : "IVs", "ivs", $"{_caps.IvMax} each", "all six at their best."),
+                (_caps.IvMax == 15 ? "DVs" : "IVs", "ivs", $"{_caps.IvMax} cada uno", "all six at their best."),
                 ("EVs", "art_stats", _spread == 0 ? "As they are" : Spreads[_spread].Summary, Spreads[_spread].Label + "."),
                 ("Heal, PP Max", "px_heal", "", "full HP, no status, PP at the most."),
                 ("Hyper Training", "px_train", _hyperTraining ? "" : "Not in this game", _hyperTraining ? "only where it's legal." : "it came with Sun and Moon."),
                 ("Friendship", "art_friendship", "255", "as fond of you as can be."),
                 ("Nicknames", "px_rename", "Take off", "back to the species' own names."),
                 ("Held items", "art_helditems", "Take off", "the items are lost."),
-                ("Your own lines", "px_code", _expert.Count == 0 ? "" : _expert.Count == 1 ? "1 line" : $"{_expert.Count} lines", "PKHeX style, one change to a line."),
+                ("Your own lines", "px_code", _expert.Count == 0 ? "" : _expert.Count == 1 ? "1 line" : $"{_expert.Count} líneas", "PKHeX style, one change to a line."),
             ];
             Many("o", ops.Length, 1, 44, Foot, 29, i =>
             {
@@ -481,7 +481,7 @@ public sealed partial class BoxBrowserPage
                     i == Evs ? way => Toggle(i, way) : null, Verb: i == Expert ? "Write" : i == Evs ? "Next" : IsOn(i) ? "Turn off" : "Turn on"));
             });
             var held = _blocked is not null || HardcoreMode.Blocks(SaveAction.BatchEdit, out _);
-            Do(_changing == 0 ? "Nothing to change" : $"Change {_changing}", "art_batch", ApplyAsync, "+", "Apply", held || _changing == 0);
+            Do(_changing == 0 ? "Nothing to change" : $"Cambiar {_changing}", "art_batch", ApplyAsync, "+", "Apply", held || _changing == 0);
             Do("Keep as a preset", "art_preset", SaveAsPresetAsync, "Y", "Keep", Plan().Count == 0);
             if (_order.Count > Rows) Do("The next ones", "px_next", () => _first = _first + Rows < _order.Count ? _first + Rows : 0, null, "Next ones");
         }
@@ -513,8 +513,8 @@ public sealed partial class BoxBrowserPage
             var stay = _mons.Count - _changing;
             return scene with
             {
-                Title = "Batch", Emblem = "art_batch", Name = plan.Count == 0 ? $"{_mons.Count} Pokémon" : $"{_changing} change",
-                Note = _mons.Count == 0 ? "Nobody here." : plan.Count == 0 ? "" : stay == 0 ? "All of them." : stay == 1 ? "One stays as it is." : $"{stay} stay as they are.",
+                Title = "Batch", Emblem = "art_batch", Name = plan.Count == 0 ? $"{_mons.Count} Pokémon" : $"{_changing} cambio",
+                Note = _mons.Count == 0 ? "Nobody here." : plan.Count == 0 ? "" : stay == 0 ? "All of them." : stay == 1 ? "One stays as it is." : $"{stay} permanecen como están.",
                 Changes = rows,
                 Told = _status.Length > 0 ? _status : scene.Told, More = _status.Length > 0 ? "" : scene.More,
             };
@@ -531,7 +531,7 @@ public sealed partial class BoxBrowserPage
         private async Task ExpertAsync()
         {
             var text = await TextPopup.ShowAsync(_host, "Expert instructions",
-                $"One per line, PKHeX style, added on top of the ticks (empty clears them):\nLevel=100\nIV_HP={_caps.IvMax}\nShiny=Yes\nEV_ATK={_caps.EvMax}");
+                $"Uno por línea, estilo PKHeX, agregado encima de las marcas (vacío las borra):\nNivel=100\nIV_HP={_caps.IvMax}\nVariocolor=Sí\nEV_ATK={_caps.EvMax}");
             if (text is null) return;
             _expert = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             Work();
@@ -547,7 +547,7 @@ public sealed partial class BoxBrowserPage
             try
             {
                 new MonPresetStore(MonPresetPath).Save(new MonPreset(Guid.NewGuid().ToString("N"), name.Trim(), plan));
-                _status = $"{name.Trim()} is in Presets.";
+                _status = $"{name.Trim()} está en ajustes preestablecidos.";
             }
             catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
             {
@@ -564,10 +564,10 @@ public sealed partial class BoxBrowserPage
             var slots = _slots;
             var boxes = _boxes;
             var scopeText = slots is not null
-                ? $"{slots.Count} marked Pokémon"
+                ? $"{slots.Count} Pokémon marcados"
                 : boxes!.Count == 1
-                    ? (vm.BoxIndex == -1 ? "the party" : $"box {boxes[0] + 1:00}")
-                    : (boxes.Count == vm.BoxCount ? "every box" : $"{boxes.Count} unlocked boxes");
+                    ? (vm.BoxIndex == -1 ? "the party" : $"cuadro {boxes[0] + 1:00}")
+                    : (boxes.Count == vm.BoxCount ? "every box" : $"{boxes.Count} cajas desbloqueadas");
 
             // Dry run first: the plan runs on copies so the confirm can say what would change
             // and what would turn illegal before anything is written.
@@ -589,15 +589,15 @@ public sealed partial class BoxBrowserPage
             }
             if (dryRun is { Targeted: > 0, Affected: 0 })
             {
-                await PadMenu.ShowAsync(_host, "Nothing would change", $"The {dryRun.Targeted} Pokémon in {scopeText} already match every operation.", "OK");
+                await PadMenu.ShowAsync(_host, "Nothing would change", $"Los {dryRun.Targeted} Pokémon en {scopeText} ya coinciden con todas las operaciones.", "OK");
                 return;
             }
             var impact = dryRun is null
-                ? $"{_mons.Count} Pokémon in {scopeText} will change."
-                : $"{dryRun.Affected} of {dryRun.Targeted} Pokémon in {scopeText} would change." +
+                ? $"{_mons.Count} Pokémon en {scopeText} cambiarán."
+                : $"{dryRun.Affected} de {dryRun.Targeted} Pokémon en {scopeText} cambiarían." +
                   // A ROM hack's Pokémon are never judged: no line about legality there.
-                  (!_session.SupportsLegalityAnalysis ? "" : dryRun.BecomeIllegal > 0 ? $"\n⚠ {dryRun.BecomeIllegal} would become illegal." : "\nNone would become illegal.") +
-                  (dryRun.AlreadyIllegal > 0 ? dryRun.AlreadyIllegal == 1 ? "\n1 is already illegal." : $"\n{dryRun.AlreadyIllegal} are already illegal." : "");
+                  (!_session.SupportsLegalityAnalysis ? "" : dryRun.BecomeIllegal > 0 ? $"\n⚠ {dryRun.BecomeIllegal} pasaría a ser ilegal." : "\nNinguno se volvería ilegal.") +
+                  (dryRun.AlreadyIllegal > 0 ? dryRun.AlreadyIllegal == 1 ? "\n1 ya es ilegal." : $"\n{dryRun.AlreadyIllegal} ya son ilegales." : "");
             var confirmed = await PadMenu.ConfirmAsync(_host, dryRun is { BecomeIllegal: > 0 } ? "Apply anyway?" : "Apply batch edit?",
                 $"{impact}\n{string.Join(" · ", plan)}", "Apply");
             if (!confirmed) return;
@@ -606,7 +606,7 @@ public sealed partial class BoxBrowserPage
             {
                 var touched = slots is not null ? s.BatchApplySlots(slots, plan) : s.BatchApply(plan, boxes);
                 return touched > 0
-                    ? new GenerationOutcome(true, $"Batch applied to {touched} Pokémon." + (s.SupportsLegalityAnalysis ? " Their legality was not checked again." : ""))
+                    ? new GenerationOutcome(true, $"Lote aplicado a {touched} Pokémon." + (s.SupportsLegalityAnalysis ? " Their legality was not checked again." : ""))
                     : new GenerationOutcome(false, "Nothing to edit in that scope.");
             }, Math.Max(0, vm.SelectedSlot), refreshSlot: false, action: SaveAction.BatchEdit);
             if (!ok) { _status = vm.Status; return; }
@@ -653,7 +653,7 @@ public sealed partial class BoxBrowserPage
             [
                 new("Level 50 flat", "Level → 50", ["Level=50"], PresetKind.Apply),
                 new("Level 100", "Level → 100", ["Level=100"], PresetKind.Apply),
-                new(perfect, $"Every {(_caps.IvMax == 15 ? "DV" : "IV")} → {_caps.IvMax}", [.. stats.Select(s => $"IV_{s}={_caps.IvMax}")], PresetKind.Apply, Short: _caps.IvMax == 15 ? "6 DVs" : "6 IVs"),
+                new(perfect, $"Cada {(_caps.IvMax == 15 ? "DV" : "IV")} → {_caps.IvMax}", [.. stats.Select(s => $"IV_{s}={_caps.IvMax}")], PresetKind.Apply, Short: _caps.IvMax == 15 ? "6 DVs" : "6 IVs"),
                 new("0 Attack IV (special)", "Attack IV → 0, for special attackers", ["IV_ATK=0"], PresetKind.Apply, Short: "0 Attack IV"),
                 new("0 Speed IV (Trick Room)", "Speed IV → 0, for Trick Room teams", ["IV_SPE=0"], PresetKind.Apply, Short: "0 Speed IV"),
                 new("Reset EVs", "Every EV → 0", [.. stats.Select(s => $"EV_{s}=0")], PresetKind.Apply),
@@ -713,7 +713,7 @@ public sealed partial class BoxBrowserPage
             Many("p", _entries.Count, 2, 44, Foot, 44, i =>
             {
                 var e = _entries[i];
-                var note = _counts[i] is { } n ? n == 0 ? "No change" : $"{n} to change" : e.Kind == PresetKind.New ? "Your own" : e.Countable ? "" : "Where it's legal";
+                var note = _counts[i] is { } n ? n == 0 ? "No change" : $"{n} para cambiar" : e.Kind == PresetKind.New ? "Your own" : e.Countable ? "" : "Where it's legal";
                 return (Cell("", EditKind.Line) with { Value = e.Short ?? e.Title, Note = note, Icon = IconOf(e), Dark = _counts[i] == 0 },
                     new Stop(() => TakeAsync(e), e.Short ?? e.Title, "", Verb: e.Kind == PresetKind.Apply ? "Apply" : "Open"));
             });
@@ -721,7 +721,7 @@ public sealed partial class BoxBrowserPage
             if (on.Kind == PresetKind.Apply)
             {
                 var count = At("p") is { } at ? _counts[at] : null;
-                Do(count is { } n ? n == 0 ? "Nothing to change" : $"Apply to {n}" : "Apply", "art_batch", () => TakeAsync(on), off: count == 0 || HardcoreMode.Blocks(SaveAction.BatchEdit, out _));
+                Do(count is { } n ? n == 0 ? "Nothing to change" : $"Aplicar a {n}" : "Apply", "art_batch", () => TakeAsync(on), off: count == 0 || HardcoreMode.Blocks(SaveAction.BatchEdit, out _));
                 if (_mons.Count > 1) Do("Another Pokémon", "px_next", () => _featured = (_featured + 1) % _mons.Count, null, "Another");
             }
             Do("New preset", "px_create", CreateAsync, "+", "New");
@@ -766,15 +766,15 @@ public sealed partial class BoxBrowserPage
             if (entry.Lines.Count == 0) return;
             var vm = _page0._viewModel;
             var boxes = _boxes;
-            var scopeText = boxes.Count == vm.BoxCount ? "every unlocked box" : _scope == 1 ? $"{boxes.Count} unlocked boxes" : $"box {vm.BoxIndex + 1:00}";
-            var confirmed = await PadMenu.ConfirmAsync(_host, "Apply preset?", $"{entry.Title} on {scopeText}. Restore points can undo it.", "Apply");
+            var scopeText = boxes.Count == vm.BoxCount ? "every unlocked box" : _scope == 1 ? $"{boxes.Count} cajas desbloqueadas" : $"cuadro {vm.BoxIndex + 1:00}";
+            var confirmed = await PadMenu.ConfirmAsync(_host, "Apply preset?", $"{entry.Title} en {scopeText}. Los puntos de restauración pueden deshacerlo.", "Apply");
             if (!confirmed) return;
             var lines = entry.Lines;
             var ok = await vm.RunMutationAsync(s =>
             {
                 var touched = s.BatchApply(lines, boxes);
                 return touched > 0
-                    ? new GenerationOutcome(true, $"Preset applied to {touched} Pokémon.")
+                    ? new GenerationOutcome(true, $"Preajuste aplicado a {touched} Pokémon.")
                     : new GenerationOutcome(false, "Nothing to edit there.");
             }, Math.Max(0, vm.SelectedSlot), refreshSlot: false, action: SaveAction.BatchEdit);
             vm.RefreshAllSlots();
@@ -789,9 +789,9 @@ public sealed partial class BoxBrowserPage
             var name = await TextPopup.ShowLineAsync(_host, "New preset", "Its name.");
             if (string.IsNullOrWhiteSpace(name)) return;
             var lines = await TextPopup.ShowAsync(_host, "Preset lines",
-                $"One per line, PKHeX style:\nLevel=50\nIV_SPE=0\nFriendship=255\nEV_ATK={_caps.EvMax}");
+                $"Uno por línea, estilo PKHeX:\nNivel=50\nIV_SPE=0\nAmistad=255\nEV_ATK={_caps.EvMax}");
             if (string.IsNullOrWhiteSpace(lines)) return;
-            Save(new MonPreset(Guid.NewGuid().ToString("N"), name.Trim(), Split(lines)), $"{name.Trim()} is ready.");
+            Save(new MonPreset(Guid.NewGuid().ToString("N"), name.Trim(), Split(lines)), $"{name.Trim()} está listo.");
         }
 
         private static string[] Split(string text) => text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -831,7 +831,7 @@ public sealed partial class BoxBrowserPage
                     if (!string.IsNullOrWhiteSpace(name)) Save(preset with { Name = name.Trim() }, "Renamed.");
                     break;
                 case "Change its lines":
-                    var lines = await TextPopup.ShowAsync(_host, "Preset lines", $"Its lines now:\n{string.Join("\n", preset.Lines)}");
+                    var lines = await TextPopup.ShowAsync(_host, "Preset lines", $"Sus líneas ahora:\n{string.Join("\n", preset.Lines)}");
                     if (!string.IsNullOrWhiteSpace(lines)) Save(preset with { Lines = Split(lines) }, "Its lines are changed.");
                     break;
                 case "Delete":

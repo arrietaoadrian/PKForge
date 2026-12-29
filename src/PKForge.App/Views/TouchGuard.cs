@@ -39,7 +39,7 @@ public static class TouchGuard
         bool first;
         // Many keys share one area: two failures are the same only when they come from the same place.
         lock (Reported) first = Reported.Add($"{log}/{what}/{error.GetType().Name}/{error.StackTrace?.GetHashCode(StringComparison.Ordinal)}");
-        if (first) AppLog.Error(log, $"{what} failed", error);
+        if (first) AppLog.Error(log, $"{what} falló", error);
         // A held direction fails many times a second.
         var now = Environment.TickCount64;
         if (now - _saidAt < SayEveryMs) return;
@@ -49,6 +49,6 @@ public static class TouchGuard
             if (WidgetLinks.Front is PokeparkPage park) park.Failed(error);
             else if (WidgetLinks.Front?.Content is Grid host) host.Children.OfType<StatusToast>().FirstOrDefault()?.Show(ErrorText.Plain(error), NoticeTone.Problem);
         }
-        catch (Exception unsaid) when (unsaid is not OutOfMemoryException) { AppLog.Warn(log, $"The failure could not be shown: {unsaid.Message}"); }
+        catch (Exception unsaid) when (unsaid is not OutOfMemoryException) { AppLog.Warn(log, $"No se pudo mostrar el error: {unsaid.Message}"); }
     }
 }

@@ -54,7 +54,7 @@ public static class CollectionCenter
             // Community Pokémon arriving in the Bank are fabricated as far as this save's
             // history goes, so Hardcore mode leaves the shelf browsable but offers no deposit.
             if (files.Count > 0 && HardcoreMode.Guard.CanCreateMon)
-                rows.Add(new PickItem(-1, $"Deposit this box in the Bank ({files.Count} Pokémon)"));
+                rows.Add(new PickItem(-1, $"Deposita esta caja en el Banco ({files.Count} Pokémon)"));
             rows.AddRange(dirs.Select((d, i) => new PickItem(i, d.Name)));
 
             if (rows.Count == 0)
@@ -99,12 +99,12 @@ public static class CollectionCenter
         }
         var boxes = (files.Count + FileBankService.SlotsPerBox - 1) / FileBankService.SlotsPerBox;
         var confirmed = await PadMenu.ConfirmAsync(host, "Deposit in the Bank",
-            $"\"{boxName}\" holds {files.Count} Pokémon. They will arrive in {(boxes == 1 ? "a fresh Bank box" : $"{boxes} fresh Bank boxes")}.",
+            $"\"{boxName}\" contiene {files.Count} Pokémon. Llegarán en {(boxes == 1 ? "una caja nueva del Banco" : $"{boxes} fresh Bank boxes")}.",
             "Deposit");
         if (!confirmed) return false;
 
         var overlay = LoadingOverlay.Show(host, "Depositing…",
-            $"Downloading {boxName} into your Bank. Canceling deposits nothing.");
+            $"Descargando {boxName} en su banco. Cancelando depósitos nada.");
         var deposits = new List<BankDeposit>(files.Count);
         var deposited = false;
         string summary;
@@ -117,14 +117,14 @@ public static class CollectionCenter
                 overlay.Report(i, files.Count);
                 var data = await service.DownloadAsync(files[i], overlay.Cancellation.Token);
                 var info = engine.TryDescribeEntity(data, boxName, files[i].Name) // the extension names the format
-                    ?? throw new InvalidDataException($"{files[i].Name} is not a readable Pokémon.");
+                    ?? throw new InvalidDataException($"{files[i].Name} no es un Pokémon legible.");
                 // Fresh boxes after the last one, filled in folder order.
                 deposits.Add(new BankDeposit(data, info, firstBox + i / FileBankService.SlotsPerBox, i % FileBankService.SlotsPerBox));
             }
             overlay.Report(files.Count, files.Count);
             bank.AddMany(deposits);
             deposited = true;
-            summary = $"{deposits.Count} Pokémon arrived in the Bank.";
+            summary = $"{deposits.Count} Pokémon llegaron al Banco.";
         }
         catch (OperationCanceledException)
         {
@@ -132,8 +132,8 @@ public static class CollectionCenter
         }
         catch (Exception error)
         {
-            AppLog.Error("community", $"Deposit of {boxName} failed", error);
-            summary = $"Nothing was deposited. {Domain.ErrorText.Plain(error)}";
+            AppLog.Error("community", $"El depósito de {boxName} falló", error);
+            summary = $"No se depositó nada. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {

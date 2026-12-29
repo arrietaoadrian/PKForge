@@ -62,7 +62,7 @@ internal sealed class KeyItemsWindow : SaveWindow
 
     private async Task SetAsync(KeyItemEventStatus status, bool on)
     {
-        if (!on && !await SureAsync("Disable event?", "Disable", status.NeedsItem ? $"Removes the {status.ItemName} and clears the event flags." : "Clears the event flags.")) return;
+        if (!on && !await SureAsync("Disable event?", "Disable", status.NeedsItem ? $"Elimina el {status.ItemName} y borra los indicadores de eventos." : "Clears the event flags.")) return;
         var id = status.Id;
         // Refused: the save was reopened, this page read the one from before.
         if (!await ViewModel.RunMutationAsync(s => on ? KeyItemEventService.Enable(s, id) : KeyItemEventService.Disable(s, id), Math.Max(0, ViewModel.SelectedSlot), refreshSlot: false, action: SaveAction.InjectEvent)) { Close(Changed); return; }
@@ -137,7 +137,7 @@ internal sealed class KeyItemsWindow : SaveWindow
             x += 28;
         }
         Link("Event flags", e.EventArmed);
-        var detail = KeyItemEventsEditor.StateDetail(e.State) + (e.NeedsItem ? "" : $" The {e.ItemName} is handed over in the game.") + (e.Prerequisite is { } first ? $" {first}" : "");
+        var detail = KeyItemEventsEditor.StateDetail(e.State) + (e.NeedsItem ? "" : $" El {e.ItemName} se entrega en el juego.") + (e.Prerequisite is { } first ? $" {first}" : "");
         var line = y + 112;
         foreach (var words in TouchArt.Words(detail, 300 + (p.Width - TouchPage.Wide), _opened > 160 ? 3 : 2)) { a.A.Text(words, At(line) + 16, line, t.Ink, shade: SaveDial.Under); line += 15; }
 

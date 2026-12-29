@@ -53,7 +53,7 @@ internal static class LegendsZaFlagNames
             foreach (var mission in EncounterEvent.MGDB_G9A.Select(LegendsZaMission.Of).OfType<LegendsZaMission>())
                 One(mission.Flag, $"{mission.Opens}: {mission.Title}", "Gifts", risky: true);
             One("flag_Ev_sys_lucario", "Lucario's ball appeared", "Gifts");
-            Many("flag_ReceiveNPC_", D2, n => $"Item from someone, no. {n}", "Gifts");
+            Many("flag_ReceiveNPC_", D2, n => $"Objeto de alguien, no. {n}", "Gifts");
 
             One("SYS_FLAG_GAME_CLEAR", "Main story finished", "Story", risky: true);
             One("FLAG_REPORT_ENABLE", "Saving and outfits", "Features", risky: true);
@@ -63,42 +63,42 @@ internal static class LegendsZaFlagNames
             One("FLAG_ROLLING_ENABLE", "Rolling", "Features", risky: true);
             One("FLAG_TIPS_ENABLE", "Tourist tips", "Features", risky: true);
 
-            Pairs("flag_FastTravel_a", D2, 20, "_", D2, 100, (a, b) => $"Area {a}, spot {b}", "Fly spots");
-            Pairs("flag_FastTravel_wild_a", D2, 20, "_", D2, 100, (a, b) => $"Wild zone in area {a}, spot {b}", "Fly spots");
-            Many("flag_FastTravel_Cafe_", D2, n => $"Café {n}", "Fly spots");
-            Many("flag_FastTravel_Restaurant", D2, n => $"Restaurant {n}", "Fly spots");
+            Pairs("flag_FastTravel_a", D2, 20, "_", D2, 100, (a, b) => $"Área {a}, lugar {b}", "Fly spots");
+            Pairs("flag_FastTravel_wild_a", D2, 20, "_", D2, 100, (a, b) => $"Zona salvaje en el área {a}, lugar {b}", "Fly spots");
+            Many("flag_FastTravel_Cafe_", D2, n => $"Cafetería {n}", "Fly spots");
+            Many("flag_FastTravel_Restaurant", D2, n => $"Restaurante {n}", "Fly spots");
 
             var items = GameInfo.Strings.GetItemStrings(EntityContext.Gen9a, GameVersion.ZA);
             foreach (var machine in TechnicalMachine9a.TechnicalMachines.OrderBy(m => items[m.ItemID], StringComparer.Ordinal))
-                One(machine.FieldItem, $"{items[machine.ItemID]} picked up", "TMs found");
+                One(machine.FieldItem, $"{items[machine.ItemID]} recogido", "TMs found");
             foreach (var screw in ColorfulScrew9a.GetScrewLocations(save, false).Concat(ColorfulScrew9a.GetScrewLocations(save, true)).OrderBy(s => s.FieldItem, StringComparer.Ordinal))
-                One(screw.FieldItem, $"Screw {screw.FieldItem[4..]}", "Colorful Screws");
-            Pairs("itb_a", D4, 700, "_", D2, D2.Length, (a, b) => $"Item {a}_{b}", "Items on the ground");
-            Pairs("itb_a", D4, 700, "_", D3, 200, (a, b) => $"Item {a}_{b}", "Items on the ground");
-            Pairs("itd_d", D2, 30, "_", D2, 100, (a, b) => $"Item d{a}_{b}", "Items on the ground");
+                One(screw.FieldItem, $"Tornillo {screw.FieldItem[4..]}", "Colorful Screws");
+            Pairs("itb_a", D4, 700, "_", D2, D2.Length, (a, b) => $"Objeto {a}_{b}", "Items on the ground");
+            Pairs("itb_a", D4, 700, "_", D3, 200, (a, b) => $"Objeto {a}_{b}", "Items on the ground");
+            Pairs("itd_d", D2, 30, "_", D2, 100, (a, b) => $"Elemento d{a}_{b}", "Items on the ground");
             for (var place = 0; place < 30; place++)
             {
                 var at = D2[place];
-                Pairs($"itd_d{at}_", D2, 30, "_", D2, 100, (a, b) => $"Item d{at}_{a}_{b}", "Items on the ground");
+                Pairs($"itd_d{at}_", D2, 30, "_", D2, 100, (a, b) => $"Elemento d{at}_{a}_{b}", "Items on the ground");
             }
 
             // Steps of a scene: the game's own numbers, as nobody says what each does.
-            Pairs("flag_Ev_m", D2, 20, "_", D4, D4.Length, (a, b) => $"Event m{a}_{b}", "Story events", risky: true);
-            Pairs("flag_Ev_d", D2, 20, "_", D4, D4.Length, (a, b) => $"Event d{a}_{b}", "Story events", risky: true);
-            Pairs("flag_Ev_sub_", D3, 400, "_", D3, D3.Length, (a, b) => $"Event sub_{a}_{b}", "Story events", risky: true);
+            Pairs("flag_Ev_m", D2, 20, "_", D4, D4.Length, (a, b) => $"Evento m{a}_{b}", "Story events", risky: true);
+            Pairs("flag_Ev_d", D2, 20, "_", D4, D4.Length, (a, b) => $"Evento d{a}_{b}", "Story events", risky: true);
+            Pairs("flag_Ev_sub_", D3, 400, "_", D3, D3.Length, (a, b) => $"Evento sub_{a}_{b}", "Story events", risky: true);
 
-            Pairs("SYS_WORK_MAINQUEST_", D2, 30, "_", D2, 30, (a, b) => $"Main quest {int.Parse(a)}-{int.Parse(b)}", "Main quests", risky: true, quest: true);
-            Many("SYS_WORK_MAINQUEST_", D2, n => $"Main quest {int.Parse(n)}", "Main quests", risky: true, quest: true);
-            Pairs("SYS_WORK_DLCQUEST_", D2, 30, "_", D2, 30, (a, b) => $"Mega Dimension quest {int.Parse(a)}-{int.Parse(b)}", "Mega Dimension", risky: true, quest: true);
+            Pairs("SYS_WORK_MAINQUEST_", D2, 30, "_", D2, 30, (a, b) => $"Misión principal {int.Parse(a)}-{int.Parse(b)}", "Main quests", risky: true, quest: true);
+            Many("SYS_WORK_MAINQUEST_", D2, n => $"Misión principal {int.Parse(n)}", "Main quests", risky: true, quest: true);
+            Pairs("SYS_WORK_DLCQUEST_", D2, 30, "_", D2, 30, (a, b) => $"Misión de megadimensión {int.Parse(a)}-{int.Parse(b)}", "Mega Dimension", risky: true, quest: true);
             One("SYS_WORK_DLCQUEST_03_01_2", "Mega Dimension quest 3-1, part 2", "Mega Dimension", risky: true, quest: true);
             // The game's own numbering, not the one on the player's mission list.
-            Many("SYS_WORK_QUEST_", D1, n => $"Quest {n}", "Side quests", risky: true, quest: true);
-            Pairs("SYS_WORK_MOMIJI_QUEST_", D4, 4000, "_", D4, 100, (a, b) => $"Task {a}-{b}", "Mable's research", risky: true, quest: true);
+            Many("SYS_WORK_QUEST_", D1, n => $"Misión {n}", "Side quests", risky: true, quest: true);
+            Pairs("SYS_WORK_MOMIJI_QUEST_", D4, 4000, "_", D4, 100, (a, b) => $"Tarea {a}-{b}", "Mable's research", risky: true, quest: true);
             return _found;
         }
 
         private void Add(ulong key, string name, string text, string category, bool risky, bool quest) =>
-            _found.TryAdd(key, new Name(name, Doubted.Contains(name) ? $"{text} (maybe unused)" : text, category, risky, _found.Count, quest));
+            _found.TryAdd(key, new Name(name, Doubted.Contains(name) ? $"{text} (tal vez sin usar)" : text, category, risky, _found.Count, quest));
 
         private void One(string name, string text, string category, bool risky = false, bool quest = false)
         {

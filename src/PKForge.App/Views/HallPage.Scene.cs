@@ -15,7 +15,7 @@ internal sealed partial class HallPage
     private HallHour HourAt(float at) => HallHour.At(_history.Count > 1 ? at / (_history.Count - 1) : 0);
 
     private string DayOf(int at) => _history.DayOf(at);
-    private string Crowned => _info.ClearCount is { } count ? $"Champion {count} time{(count == 1 ? "" : "s")}" : "";
+    private string Crowned => _info.ClearCount is { } count ? $"Campeón {count} vez{(count == 1 ? "" : "s")}" : "";
 
     // ── The land ───────────────────────────────────────────────────────────
 
@@ -224,7 +224,7 @@ internal sealed partial class HallPage
     private void AllWords(GiftCloth g, int at, float alpha = 1)
     {
         if (_touch) AllTold(g, at, alpha);
-        else Heading(g, _history.TitleOf(at), DayOf(at), $"{at + 1} of {_history.Count}" + (Crowned.Length > 0 ? $" · {Crowned}" : ""), alpha);
+        else Heading(g, _history.TitleOf(at), DayOf(at), $"{at + 1} de {_history.Count}" + (Crowned.Length > 0 ? $" · {Crowned}" : ""), alpha);
     }
 
     private void PaintAll(GiftCloth g, float at)
@@ -258,13 +258,13 @@ internal sealed partial class HallPage
     private (string Icon, string Title, string Detail) Words(Deed deed)
     {
         var (title, how) = HallHistory.Entering(_info);
-        var many = _history.Count == 1 ? "The only team leaves." : $"All {_history.Count} teams leave.";
+        var many = _history.Count == 1 ? "The only team leaves." : $"Todos los {_history.Count} equipos se van.";
         return deed switch
         {
-            Deed.Add => ("px_create", "Add the party", $"Your party enters as {title}{(how.Length > 0 ? ", " + how : "")}."),
-            Deed.Remove => ("px_clear", $"Remove {_history.TitleOf(_at)}", "Only this team leaves. Restore points can undo it."),
-            Deed.Empty => ("px_delete", "Empty it all", $"{many} Restore points can undo it."),
-            _ => ("art_export", "Share picture", _readOnly ? $"This view, without the {Around}. In Hardcore mode the teams can't be changed." : $"This view, without the {Around}."),
+            Deed.Add => ("px_create", "Add the party", $"Su grupo ingresa como {title}{(how.Length > 0 ? ", " + how : "")}."),
+            Deed.Remove => ("px_clear", $"Eliminar {_history.TitleOf(_at)}", "Only this team leaves. Restore points can undo it."),
+            Deed.Empty => ("px_delete", "Empty it all", $"{many} Los puntos de restauración pueden deshacerlo."),
+            _ => ("art_export", "Share picture", _readOnly ? $"Esta vista, sin el {Around}. En el modo Duro los equipos no se pueden cambiar." : $"Esta vista, sin el {Around}."),
         };
     }
 

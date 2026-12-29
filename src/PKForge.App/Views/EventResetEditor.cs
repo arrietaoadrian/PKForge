@@ -21,20 +21,20 @@ public static class EventResetEditor
             var events = EventResetService.GetEvents(session);
             var options = events.Select(e => new PadOption(e.Title,
                 Accent: e.Done ? null : UiTokens.Green, IconPath: e.Done ? "restore" : "legal",
-                Detail: $"{e.Where} · {(e.Done ? "used up, can come back" : "still available")}")).ToArray();
+                Detail: $"{e.Where} · {(e.Done ? "agotado, puede volver" : "aún disponible")}")).ToArray();
             var choice = await EditorMenu.ShowAsync(host, "Re-arm one-time encounters", Warning, options);
             var index = Array.FindIndex(options, o => o.Label == choice);
             if (index < 0) return;
             var picked = events[index];
 
-            var detail = $"{picked.Where}{Environment.NewLine}{(picked.Done ? "Used up." : "Still waiting for you in the game.")}";
+            var detail = $"{picked.Where}{Environment.NewLine}{(picked.Done ? "Agotado." : "Aún te espera en el juego.")}";
             if (await WorldEventsMenu.BlockedAsync(host, picked.Title, detail)) continue;
             if (!picked.Done)
             {
                 await EditorMenu.ShowAsync(host, picked.Title, detail, "OK");
                 continue;
             }
-            if (!await EditorMenu.ConfirmAsync(host, $"Reset {picked.Title}?", detail + Environment.NewLine + Warning, "Reset"))
+            if (!await EditorMenu.ConfirmAsync(host, $"¿Reiniciar {picked.Title}?", detail + Environment.NewLine + Warning, "Reset"))
                 continue;
             var ok = await viewModel.RunMutationAsync(s => EventResetService.Reset(s, picked.Id),
                 Math.Max(0, viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.EditWorld);

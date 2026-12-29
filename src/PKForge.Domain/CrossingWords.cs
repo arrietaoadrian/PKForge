@@ -18,7 +18,7 @@ public static partial class CrossingNotes
         (new("^(Held item |PKForge can't tell which item)"), CrossingTopic.Item, CrossingKind.Lost, "Its item", "Lost for good"),
         (new("did not exist in .* and cannot be kept|is forgotten\\.$"), CrossingTopic.Move, CrossingKind.Lost, "", ""),
         (new("^(Form |Its .* form .*becomes a regular )"), CrossingTopic.Form, CrossingKind.Changed, "", ""),
-        (new("^(Hidden Ability |Ability |Its (hidden )?ability )|: its ability becomes |can't tell its ability"), CrossingTopic.Ability, CrossingKind.Changed, "", ""),
+        (new("^(Habilidad oculta |Habilidad |Su habilidad (¿oculta)?|: su habilidad se convierte en |no puedo distinguir su habilidad"), CrossingTopic.Ability, CrossingKind.Changed, "", ""),
         (new("^Its nature becomes "), CrossingTopic.Nature, CrossingKind.Changed, "", ""),
         (new(" is (genderless|always female|always male) in "), CrossingTopic.Gender, CrossingKind.Changed, "", ""),
         (new("Poké Ball(\\.$|: )"), CrossingTopic.Ball, CrossingKind.Changed, "", ""),
@@ -75,7 +75,7 @@ public static class CrossingWords
         ArgumentNullException.ThrowIfNull(lines);
         var what = Loses(lines, copy) ?? Changes(lines);
         var illegal = legal == false && legalBefore != false;
-        return what is null ? illegal ? "Nothing lost, but illegal" : "Nothing lost" : illegal ? $"{what}, illegal" : what;
+        return what is null ? illegal ? "Nothing lost, but illegal" : "Nothing lost" : illegal ? $"{what}, ilegal" : what;
     }
 
     /// <summary>The key bar's two halves, for the Pokémon and the game on screen.</summary>
@@ -83,11 +83,11 @@ public static class CrossingWords
     {
         ArgumentNullException.ThrowIfNull(lines);
         if (copy)
-            return ($"{name} stays in {from}", lines.FirstOrDefault(line => line.Topic == CrossingTopic.Item && line.Before.Length > 0) is { } item
-                ? $"with its {item.Before}." : "as it is.");
+            return ($"{name} permanece en {from}", lines.FirstOrDefault(line => line.Topic == CrossingTopic.Item && line.Before.Length > 0) is { } item
+                ? $"con su {item.Before}." : "as it is.");
         var shown = Crossing.Front(lines);
         var hidden = lines.Count(line => line.Kind == CrossingKind.Lost && !shown.Contains(line));
-        var first = hidden > 0 ? hidden == 1 ? "One more thing is lost" : $"{hidden} more things are lost"
+        var first = hidden > 0 ? hidden == 1 ? "One more thing is lost" : $"{hidden} cosas más se pierden"
             : lines.Any(line => line.Kind == CrossingKind.Lost) ? "The rest stays"
             : lines.Any(line => line is { Topic: CrossingTopic.Egg, Kind: CrossingKind.Changed }) ? "It'll hatch"
             : Changes(lines) ?? "Nothing is lost";
@@ -116,9 +116,9 @@ public static class CrossingWords
     {
         if (barred == count) return count == 2 ? "Neither can go" : "None of them can go";
         List<string> parts = [];
-        if (barred > 0) parts.Add($"Takes {count - barred} of {count}");
-        if (lose > 0) parts.Add(lose == count - barred && barred == 0 ? "All lose something" : $"{lose} {(lose == 1 ? "loses" : "lose")} something");
-        if (illegal > 0) parts.Add(illegal == count - barred && barred == 0 ? "all illegal" : $"{illegal} illegal");
+        if (barred > 0) parts.Add($"Toma {count - barred} de {count}");
+        if (lose > 0) parts.Add(lose == count - barred && barred == 0 ? "All lose something" : $"{lose} {(lose == 1 ? "pierde" : "pierde")} algo");
+        if (illegal > 0) parts.Add(illegal == count - barred && barred == 0 ? "all illegal" : $"{illegal} ilegal");
         if (parts.Count == 0) return "Nothing lost";
         var said = string.Join(", ", parts);
         return char.ToUpperInvariant(said[0]) + said[1..];
@@ -132,36 +132,36 @@ public static class CrossingWords
         List<string> said = [];
         if (lines.Any(line => line is { Topic: CrossingTopic.Egg, Kind: CrossingKind.Changed })) said.Add("Hatches on the way");
         var lost = Crossing.InOrder(lines).Where(line => line.Kind == CrossingKind.Lost).ToList();
-        if (lost.Count > 0) said.Add($"{(copy ? "Without" : "Loses")} {(single && lost.Count > 1 ? $"{lost.Count} things" : Named(lost[0]))}");
-        if (lost.Count > 1) said.Add(lost.Count == 2 ? $"and {Named(lost[1])}" : $"and {lost.Count - 1} more things");
+        if (lost.Count > 0) said.Add($"{(copy ? "Sin" : "Pierde")} {(single && lost.Count > 1 ? $"{lost.Count} things" : Named(lost[0]))}");
+        if (lost.Count > 1) said.Add(lost.Count == 2 ? $"y {Named(lost[1])}" : $"y {lost.Count - 1} cosas más");
         var moves = lines.Where(line => line is { Topic: CrossingTopic.Move, Kind: CrossingKind.Changed }).ToList();
         if (moves.Count > 1 || (moves.Count == 1 && said.Count > 0))
             said.Add(moves.Count switch { 1 => "One new move", 2 => "Two new moves", 3 => "Three new moves", _ => "Four new moves" });
         else if (moves.Count == 1) Swapped(moves[0]);
         if (said.Count < 2 && lines.FirstOrDefault(line => line is { Topic: CrossingTopic.Ability, Kind: CrossingKind.Changed, Sentence: false }) is { } ability)
         {
-            if (said.Count == 0) Swapped(ability); else said.Add($"Gets {ability.After}");
+            if (said.Count == 0) Swapped(ability); else said.Add($"Obtiene {ability.After}");
         }
         if (said.Count < 2 && lines.FirstOrDefault(line => line is { Topic: CrossingTopic.Form, Kind: CrossingKind.Changed, Sentence: false }) is { } form)
-            said.Add($"Becomes {form.After}");
+            said.Add($"Se convierte en {form.After}");
         if (said.Count == 0) said.Add(lines.All(line => line.Kept) ? "Nothing changes" : "Nothing is lost");
         return said[..Math.Min(said.Count, single ? 1 : 2)];
 
         // The copy never had the old one.
-        void Swapped(CrossingLine line) => said.AddRange(copy ? [$"Has {line.After}", $"instead of {line.Before}"] : [$"Loses {line.Before}", $"Gets {line.After}"]);
+        void Swapped(CrossingLine line) => said.AddRange(copy ? [$"Tiene {line.After}", $"en lugar de {line.Before}"] : [$"Pierde {line.Before}", $"Obtiene {line.After}"]);
     }
 
     private static string? Loses(IReadOnlyList<CrossingLine> lines, bool copy)
     {
         var lost = Crossing.InOrder(lines).Where(line => line.Kind == CrossingKind.Lost).ToList();
         if (lost.Count == 0) return null;
-        return $"{(copy ? "The copy loses" : "Loses")} {Named(lost[0])}{(lost.Count == 1 ? "" : $" and {lost.Count - 1} more")}";
+        return $"{(copy ? "La copia pierde" : "Pierde")} {Named(lost[0])}{(lost.Count == 1 ? "" : $" and {lost.Count - 1} more")}";
     }
 
     private static string Named(CrossingLine line) => line.Before.Length == 0 ? "something" : line.Topic switch
     {
         CrossingTopic.Shiny => "its color",
-        CrossingTopic.Ability or CrossingTopic.Nature or CrossingTopic.Ball or CrossingTopic.Item => $"its {line.Before}",
+        CrossingTopic.Ability or CrossingTopic.Nature or CrossingTopic.Ball or CrossingTopic.Item => $"es {line.Before}",
         CrossingTopic.Met => "its met place",
         CrossingTopic.Other when line.Before is "Memories" => "its memories",
         CrossingTopic.Other when line.Before is "Moves to relearn" => "moves to relearn",
@@ -172,7 +172,7 @@ public static class CrossingWords
     private static string? Changes(IReadOnlyList<CrossingLine> lines)
     {
         var moves = lines.Count(line => line is { Topic: CrossingTopic.Move, Kind: CrossingKind.Changed });
-        if (moves > 0) return moves == 1 ? "1 move changes" : $"{moves} moves change";
+        if (moves > 0) return moves == 1 ? "1 move changes" : $"{moves} cambio de movimientos";
         if (lines.Any(line => line is { Topic: CrossingTopic.Form, Kind: CrossingKind.Changed })) return "Its form changes";
         return lines.Any(line => line is { Topic: CrossingTopic.Ability, Kind: CrossingKind.Changed }) ? "Its ability changes" : null;
     }

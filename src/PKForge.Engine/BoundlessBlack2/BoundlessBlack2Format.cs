@@ -146,13 +146,13 @@ internal static class BoundlessBlack2Format
 
         string? readOnly = null;
         if (!a || !b || !SameData(image))
-            readOnly = "its two copies of the save differ, as when a save in the game was cut off. Save once in the game, then open it again";
+            readOnly = "sus dos copias del guardado difieren, como cuando se cortó un guardado del juego. Guarda una vez en el juego y luego ábrelo nuevamente.";
         else if (live.Count != 1)
-            readOnly = "no hack data matches its last save, so PKForge cannot seal a change the way the game expects";
+            readOnly = "ningún dato de hack coincide con su último guardado, por lo que PKForge no puede sellar un cambio de la forma esperada por el juego.";
         else if (!Binding(image, copy).AsSpan().SequenceEqual(image.Slice(live[0] + BindingOffset, HashSize))
                  || PayloadLength(image, live[0]) < ExtDexCopy + Blocks[DexBlock].Length
                  || !image.Slice(Payload(live[0]) + ExtDexCopy, Blocks[DexBlock].Length).SequenceEqual(image.Slice(copy + Blocks[DexBlock].Offset, Blocks[DexBlock].Length)))
-            readOnly = "its seal is not the one this version of the hack writes (a newer version, or a save another tool changed). The game would erase a save PKForge resealed";
+            readOnly = "su sello no es el que escribe esta versión del truco (se cambió una versión más nueva o se guardó otra herramienta). El juego borraría un guardado PKForge resellado";
         return new Layout(copy, live.Count == 1 ? live[0] : -1, readOnly);
     }
 

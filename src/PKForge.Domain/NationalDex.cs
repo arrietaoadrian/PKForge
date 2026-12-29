@@ -330,5 +330,5 @@ public static class NationalDex
 
     /// <summary>"HeartGold · Lyra", "Bank".</summary>
     public static string Describe(NationalDexGame game) =>
-        game.IsBank ? "Bank" : game.Trainer.Length > 0 ? $"{(game.Label.Length > 0 ? game.Label : "A game")} · {game.Trainer}" : game.Label.Length > 0 ? game.Label : "A game";
+        game.IsBank ? "Banco" : game.Trainer.Length > 0 ? $"{(game.Label.Length > 0 ? game.Label : "Un juego")} · {game.Trainer}" : game.Label.Length > 0 ? game.Label : "A game";
 }

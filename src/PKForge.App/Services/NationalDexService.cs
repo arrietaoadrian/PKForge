@@ -66,7 +66,7 @@ public sealed class NationalDexService(NationalDexStore store, Func<IBankService
     private bool MergeBank()
     {
         var held = bank().GetAll().Where(entry => entry.Info.Species > 0).Select(entry => (entry.Info.Species, entry.Info.Form)).ToList();
-        return held.Count > 0 && store.Merge(new NationalDexSource(NationalDex.BankId, "Bank", 0), SaveDexDigest.From([], [], held), DateTimeOffset.UtcNow);
+        return held.Count > 0 && store.Merge(new NationalDexSource(NationalDex.BankId, "Banco", 0), SaveDexDigest.From([], [], held), DateTimeOffset.UtcNow);
     }
 
     /// <summary>The shelf's name for a save, when the shelf knows it (resolved late: the picker is built after this service).</summary>
@@ -86,11 +86,11 @@ public sealed class NationalDexService(NationalDexStore store, Func<IBankService
                 try
                 {
                     var watch = System.Diagnostics.Stopwatch.StartNew();
-                    if (merge()) AppLog.Info("natdex", $"National Pokédex grew ({what}, {watch.ElapsedMilliseconds} ms)");
+                    if (merge()) AppLog.Info("natdex", $"La Pokédex Nacional creció ({what}, {watch.ElapsedMilliseconds} ms)");
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
                 {
-                    AppLog.Warn("natdex", $"National Pokédex merge ({what}) failed: {error.Message}");
+                    AppLog.Warn("natdex", $"Error en la fusión de la Pokédex nacional ({what}): {error.Message}");
                 }
             }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
         }

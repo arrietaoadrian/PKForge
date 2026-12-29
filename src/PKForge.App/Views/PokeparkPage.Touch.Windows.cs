@@ -48,7 +48,7 @@ public sealed partial class PokeparkPage
                 Pen.Glyph(_bye > 0 ? ParkGlyph.Heart : ParkGlyph.Huh, box.MidX, box.Top - 10 - (_bye > 0 ? Math.Min(20, (Pen.Now - _bye) / 40f) : 0));
             }
             if (_bye > 0) return;
-            P.Question(_count == 1 ? "Send it home?" : $"Send all {_count} home?", "They go back to their boxes. Nothing happens to the originals.", "Empty the park", "art_quit",
+            P.Question(_count == 1 ? "Send it home?" : $"¿Enviar todos los {_count} a casa?", "Vuelven a sus cajas. A los originales no les pasa nada.", "Empty the park", "art_quit",
                 () => P.PressNow(PadButton.A), _count == 1 ? "Let it stay" : "Let them stay", () => P.PressNow(PadButton.B));
         }
     }
@@ -59,7 +59,7 @@ public sealed partial class PokeparkPage
         {
             if (Age < Shown)
             {
-                var say = _wild ? $"What? The wild {_from} is evolving!" : $"What? {_from} is evolving!";
+                var say = _wild ? $"¿Qué? ¡El salvaje {_from} está evolucionando!" : $"¿Qué? ¡{_from} está evolucionando!";
                 Pen.Air(24, Pen.H - 40, say[..Math.Clamp((int)(Age / 26), 0, say.Length)], 2);
                 P.Answers(new Thumb("Skip", () => P.PressNow(PadButton.B)));
                 return;
@@ -69,7 +69,7 @@ public sealed partial class PokeparkPage
             Pen.Plate(x, y + 4, Pen.W + 80, 46, T.Deep, 0.5f);
             Pen.Plate(x, y, Pen.W + 80, 46, Paper);
             Pen.Plate(x, y + 41, Pen.W + 80, 3, T.Mid);
-            Pen.Text(Pen.MidX - (1 - q) * Pen.W, y + 21, _what.StopsEvolving ? $"Huh? {_from} stopped evolving!" : $"{_from} evolved into {_into}!", PaperInk, 2, SKTextAlign.Center);
+            Pen.Text(Pen.MidX - (1 - q) * Pen.W, y + 21, _what.StopsEvolving ? $"¿Eh? ¡{_from} dejó de evolucionar!" : $"¡{_from} evolucionó a {_into}!", PaperInk, 2, SKTextAlign.Center);
             P.Answers(new Thumb("Close", () => P.PressNow(PadButton.B)));
         }
     }
@@ -78,7 +78,7 @@ public sealed partial class PokeparkPage
     {
         public override void DrawTouch()
         {
-            var face = P._walking.GetPortrait(_caught.Species, 0, _caught.Shiny, "Joyous") is { } p ? SpriteImages.Of(p) : null;
+            var face = P.Portrait(_caught.Species, 0, _caught.Shiny, "Joyous");
             if (_done is { } done)
             {
                 if (done.Length == 0) return;
@@ -148,7 +148,7 @@ public sealed partial class PokeparkPage
                 {
                     Pen.Icon("art_egg", 29, m, on ? T.Low : Laid is null ? T.Soft : ParkTone.Air);
                     Pen.Text(56, m - 8, Laid is null ? "No egg yet" : "An egg", ink);
-                    if (Laid is { } egg) Pen.Text(55, m + 9, ParkPen.Cut($"{egg.First.Name} and {egg.Second.Name}", wide - 60), soft);
+                    if (Laid is { } egg) Pen.Text(55, m + 9, ParkPen.Cut($"{egg.First.Name} y {egg.Second.Name}", wide - 60), soft);
                 }
                 else if (i < guests.Count)
                 {
@@ -156,7 +156,7 @@ public sealed partial class PokeparkPage
                     P.BigIcon(guests[i], 29, m - 1);
                     var level = growth is { } g ? $"Lv. {g.LevelAfter}" : "";
                     Pen.Text(56, m - 8, ParkPen.Cut(guests[i].Name, wide - 68 - ParkPen.Wide(level, 2)), ink);
-                    Pen.Text(55, m + 9, $"Here {Stayed(time)}", soft);
+                    Pen.Text(55, m + 9, $"Aquí {Stayed(time)}", soft);
                     if (growth is not { } grown) { }
                     else
                     {
@@ -444,7 +444,7 @@ public sealed partial class PokeparkPage
             var large = ParkPen.Wide(photo.Caption, 2) <= Pen.W - 210;
             Pen.Air(64, 21, large ? photo.Caption : ParkPen.Cut(photo.Caption, Pen.W - 210), large ? 2 : 1);
             Pen.Air(172, 46, when);
-            Pen.Air(172, 62, _photos.Count == 1 ? "1 photo" : $"{_photos.Count} photos", c: T.Soft);
+            Pen.Air(172, 62, _photos.Count == 1 ? "1 photo" : $"{_photos.Count} fotos", c: T.Soft);
             var column = Pen.H - 46;
             P._rolls.Add((new SKRect(0, 46, Leaf(46), Pen.H), _roll, -1));
             for (var i = 0; i < _photos.Count; i++)
@@ -482,7 +482,7 @@ public sealed partial class PokeparkPage
             float Down(int k) => 108 + k * (Pen.H - 112) / 3;
             Ground(0, Down);
             P.Heading(_shelf ? "Keepsakes" : "Treasures");
-            Pen.Air(63, 44, _shelf ? _keepsakes.Length == 1 ? "1 gift" : $"{_keepsakes.Length} gifts" : Known);
+            Pen.Air(63, 44, _shelf ? _keepsakes.Length == 1 ? "1 gift" : $"{_keepsakes.Length} regalos" : Known);
             if (_shelf) Gifts();
             else
                 for (var k = 0; k < 3; k++)
@@ -582,7 +582,7 @@ public sealed partial class PokeparkPage
             }
             About(wide, foot);
             var gate = P.U(Gate.X, Gate.Y);
-            if (_joined is { } j && Clock - j.At < 1700) Pen.Air(gate.X, 60, $"{j.Name} moved in", 2, SKTextAlign.Center, Math.Clamp((1700 - Clock + j.At) / 200f, 0, 1));
+            if (_joined is { } j && Clock - j.At < 1700) Pen.Air(gate.X, 60, $"{j.Name} se mudó", 2, SKTextAlign.Center, Math.Clamp((1700 - Clock + j.At) / 200f, 0, 1));
             else if (Chosen is { } guest && !Here(guest)) Stand(guest, gate);
         }
 
@@ -656,7 +656,7 @@ public sealed partial class PokeparkPage
             var from = MathF.Round(P.Side(y + h)) + wide + 8;
             var go = Pen.W - 178;
             Pen.Blade(from, y, go - 3 - from, h, new ParkBlade(Slope: Slant));
-            Pen.Text(from + 14 + 34 * Slant, y + 18, $"{count} of {PokeparkService.MaximumResidents} in the park", T.Text);
+            Pen.Text(from + 14 + 34 * Slant, y + 18, $"{count} de {PokeparkService.MaximumResidents} en el parque", T.Text);
             P.Gauge(from + 14 + 10 * Slant, y + 33, go - 42 - from, count / (float)PokeparkService.MaximumResidents, h: 6);
             if (able)
             {
@@ -689,7 +689,7 @@ public sealed partial class PokeparkPage
             Pen.Card(-40, 46, End(46 + h) + 40, h, Paper, 1, Slant);
             Pen.Icon("art_search", 26, 70, PaperSoft);
             Pen.Text(44, 70, _busy ? "Searching…" : _typed.Length > 0 ? ParkPen.Cut(_typed, wide - 150) : "Search for a town", _typed.Length > 0 ? PaperInk : PaperSoft);
-            if (_places.Count > 1) Pen.Text(End(70) - 16, 70, $"{_places.Count} towns", PaperSoft, align: SKTextAlign.Right);
+            if (_places.Count > 1) Pen.Text(End(70) - 16, 70, $"{_places.Count} ciudades", PaperSoft, align: SKTextAlign.Right);
             if (Sel == 0) P.Rim(-40, 46, End(46 + h) + 40, h);
             Pen.Hit(0, 44, End(46 + h), h + 3, () => Act(0));
             var kept = P._weather.Place;
@@ -709,7 +709,7 @@ public sealed partial class PokeparkPage
                     var soft = on ? T.Low : T.Soft;
                     Pen.Icon(i == 0 ? "px_refresh" : "art_origin", 26, y + h / 2, soft);
                     Pen.Text(46, y + 16, ParkPen.Cut(place is null ? "This device" : _labels[i - 1], right - 56), Pen.On(on ? 1 : 0));
-                    Pen.Text(45, y + 33, place is null ? "About a kilometer" : ParkPen.Cut(string.Join("  ·  ", new[] { place.District, place.Population is long people and > 0 ? $"{people:N0} people" : null, place.Coordinates }.Where(s => !string.IsNullOrEmpty(s))), right - 56), soft);
+                    Pen.Text(45, y + 33, place is null ? "About a kilometer" : ParkPen.Cut(string.Join("  ·  ", new[] { place.District, place.Population is long people and > 0 ? $"{people:N0} personas" : null, place.Coordinates }.Where(s => !string.IsNullOrEmpty(s))), right - 56), soft);
                     if (Sel == index) P.Rim(-40, y, right + 40, h);
                     hit(0, y, right, h + 3, () => Act(index));
                 }

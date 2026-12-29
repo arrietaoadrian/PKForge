@@ -121,7 +121,7 @@ public sealed partial class ItemBankPage
         if (way > 0) return line.Bank is null ? "The Bank has none." : null;
         if (_targetTitle is null) return "Choose a game to take items from.";
         if (!HardcoreMode.Guard.CanEditInventory) return HardcoreMode.StatusFor(SaveAction.EditInventory);
-        return line.Bag is null ? $"{Short(_targetTitle)} has none." : line.Bag.Kept;
+        return line.Bag is null ? $"{Short(_targetTitle)} no tiene ninguno." : line.Bag.Kept;
     }
 
     private object? Aimed => _making ? MakeItem : Line;
@@ -229,10 +229,10 @@ public sealed partial class ItemBankPage
         PaintShelf(a, h, views, Cut, op);
         Open(a, h, views.ElementAtOrDefault(At), Cut, D, op);
         Game(a, h, Cut, op);
-        if (_typed is { } typed) SlantArt.Digits(a, h, typed, Cut, "", $"of {MostOf(Way)}");
+        if (_typed is { } typed) SlantArt.Digits(a, h, typed, Cut, "", $"de {MostOf(Way)}");
         else if (Count > 0) Amounts(a, h, Cut, D, op);
         Foot(a, h, Cut);
-        SlantArt.Halls(a, h, _making ? "Make items" : "Bank", 1, [Pokemon.ToString(CultureInfo.InvariantCulture), _bank.Entries.Count.ToString(CultureInfo.InvariantCulture), ""], Hall);
+        SlantArt.Halls(a, h, _making ? "Make items" : "Banco", 1, [Pokemon.ToString(CultureInfo.InvariantCulture), _bank.Entries.Count.ToString(CultureInfo.InvariantCulture), ""], Hall);
         SlantArt.Tools(a, h, ToolsOf());
         a.Back(Leave);
         if (_busy) Stay(a, h, Cut);
@@ -354,7 +354,7 @@ public sealed partial class ItemBankPage
         a.Hit(body, null);
         if (item is null)
         {
-            var (none, size) = TouchArt.Sized(Query.Length > 0 ? $"No \"{Query}\"" : "Nothing here", Right(m) - X(m, 40));
+            var (none, size) = TouchArt.Sized(Query.Length > 0 ? $"Sin \"{Query}\"" : "Nothing here", Right(m) - X(m, 40));
             a.A.Text(none, X(m - 14, 34), m - 14, t.Rim, size, shade: t.Shade);
             var hint = _making ? ["Try part of its name."] : EmptyHint();
             for (var i = 0; i < hint.Count; i++) a.A.Text(hint[i], X(m + 8 + i * 15, 34), m + 8 + i * 15, TouchArt.Soft);
@@ -368,7 +368,7 @@ public sealed partial class ItemBankPage
             var word = count.ToString(CultureInfo.InvariantCulture);
             a.A.Text(word, from - 8 * h.K, m + 10, amount > 0 ? t.Rim : t.Value, ChipArt.Measure(word, 36) <= 70 ? 36 : 24, SKTextAlign.Center, t.Shade);
         }
-        Number("Bank", bank, X(m, 40));
+        Number("Banco", bank, X(m, 40));
         var cell = SlantPage.Quad(y => X(y, 82), y => X(y, 138), op + 8, foot - 8);
         a.A.Plate(cell, DialPlate.Gloss);
         ItemChip.Item(a.A, item.Art, X(m, 110), m, 4, 46, a.Board.Arrived);
@@ -415,7 +415,7 @@ public sealed partial class ItemBankPage
         a.A.Plate(shape, DialPlate.Cold);
         var label = (_makeFamily?.Label ?? "").Split(" / ");
         var (name, under, change) = _making ? (label[0], label.Length > 1 ? label[1] : "", "Change")
-            : _targetTitle is null ? ("No game", "", "Choose") : (Short(_targetTitle), _trainer.Length > 0 ? $"{_trainer}'s bag" : "The bag", "Change");
+            : _targetTitle is null ? ("No game", "", "Choose") : (Short(_targetTitle), _trainer.Length > 0 ? $"bolso de {_trainer}" : "The bag", "Change");
         var m = 4 + tall / 2;
         var icon = _making ? AutopilotArt.Game(label[0], a.Board.Arrived) : _target is { } save ? AutopilotArt.Save(save, a.Board.Arrived) : null;
         var at = cut(m) + 12;
@@ -445,7 +445,7 @@ public sealed partial class ItemBankPage
         float To(float y) => d(y) - 46;
         if (!_making && _targetTitle is not null)
         {
-            var to = $"To {Short(_targetTitle)}";
+            var to = $"A {Short(_targetTitle)}";
             string[] names = ["To the Bank", ChipArt.Measure(to) <= 78 ? to : "To the game"];
             for (var i = 0; i < 2; i++)
             {

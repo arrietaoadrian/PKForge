@@ -24,8 +24,8 @@ public sealed record SaveLibraryRow(SaveLibraryEntry Entry, int Snapshots)
         {
             var parts = new List<string>(3);
             if (Entry.Tag.Length > 0) parts.Add(Entry.Tag);
-            if (Snapshots > 0) parts.Add(Snapshots == 1 ? "1 snapshot" : $"{Snapshots} snapshots");
-            if (Versions.Count > 0) parts.Add(Versions.Count == 1 ? "1 other version" : $"{Versions.Count} other versions");
+            if (Snapshots > 0) parts.Add(Snapshots == 1 ? "1 snapshot" : $"{Snapshots} instantáneas");
+            if (Versions.Count > 0) parts.Add(Versions.Count == 1 ? "1 other version" : $"{Versions.Count} otras versiones");
             return string.Join(" · ", parts);
         }
     }
@@ -102,10 +102,10 @@ public partial class SaveLibraryViewModel(
 
     private string Summary()
     {
-        if (_all.Count == 0) return "No saves yet. Link an emulator folder or open a save file from Home.";
+        if (_all.Count == 0) return "Aún no hay guardados. Vincula una carpeta del emulador o abre un archivo de partida desde Inicio.";
         var offShelf = _all.Count(row => !row.Entry.OnShelf);
-        var total = $"{_all.Count} save {(_all.Count == 1 ? "file" : "files")}";
-        return offShelf == 0 ? $"{total}, all on Home." : $"{total}: {_all.Count - offShelf} on Home, {offShelf} hidden or set aside as copies.";
+        var total = $"{_all.Count} guardar {(_all.Count == 1 ? "archivo" : "archivos")}";
+        return offShelf == 0 ? $"{total}, todo en Inicio." : $"{total}: {_all.Count - offShelf} en Inicio, {offShelf} oculto o reservado como copias.";
     }
 
     private void ApplyFilter()
@@ -142,7 +142,7 @@ public partial class SaveLibraryViewModel(
             var snapshot = await Task.Run(() => engine.Open(bytes, save.EngineHint));
             await backups.CreatePinnedAsync(snapshot, SaveLibrary.SnapshotDescription(name), save.DocumentId);
             await LoadAsync(keepStatus: true);
-            Report($"Snapshot \"{SaveLibrary.SnapshotName(SaveLibrary.SnapshotDescription(name))}\" kept in Restore points.");
+            Report($"Instantánea \"{SaveLibrary.SnapshotName(SaveLibrary.SnapshotDescription(name))}\" guardada en puntos de restauración.");
         }
         catch (Exception error) when (error is not OutOfMemoryException) // a damaged save can fail in any way
         {
@@ -190,7 +190,7 @@ public partial class SaveLibraryViewModel(
         catch (Exception error)
         {
             // Any failure, PKHeX's own on a damaged or exotic save included: a details read is never fatal.
-            AppLog.Warn("saves", $"Reading {save.FileName} for its details failed: {error.GetType().Name}: {error.Message}");
+            AppLog.Warn("saves", $"Error al leer {save.FileName} para conocer sus detalles: {error.GetType().Name}: {error.Message}");
             return null;
         }
     }
@@ -241,7 +241,7 @@ public partial class SaveLibraryViewModel(
         catch (Exception error) when (error is not OperationCanceledException)
         {
             // Any failure, the engine's own on a damaged file included: the page says which of the two it is.
-            AppLog.Warn("saves", $"Reading {save.FileName} to compare it failed: {error.GetType().Name}: {error.Message}");
+            AppLog.Warn("saves", $"Error al leer {save.FileName} para compararlo: {error.GetType().Name}: {error.Message}");
             return null;
         }
     }
@@ -297,7 +297,7 @@ public partial class SaveLibraryViewModel(
         }
         catch (Exception error) when (error is not OutOfMemoryException) // a damaged save can fail in any way
         {
-            AppLog.Warn("saves", $"Reading {save.FileName} for the museum failed: {error.Message}");
+            AppLog.Warn("saves", $"Error al leer {save.FileName} para el museo: {error.Message}");
             return null;
         }
     }
@@ -322,8 +322,8 @@ public partial class SaveLibraryViewModel(
             await LoadAsync(keepStatus: true);
             var place = folder.DisplayName;
             Report(name == save.FileName
-                ? $"Copied to {place}."
-                : $"Copied to {place} as \"{name}\".");
+                ? $"Copiado a {place}."
+                : $"Copiado en {place} como \"{name}\".");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -355,7 +355,7 @@ public partial class SaveLibraryViewModel(
         }
         catch (Exception error) when (error is not OutOfMemoryException) // a damaged save can fail in any way
         {
-            AppLog.Warn("saves", $"Reading what changed in {save.FileName} failed: {error.Message}");
+            AppLog.Warn("saves", $"Error al leer lo que cambió en {save.FileName}: {error.Message}");
             return null;
         }
     }
@@ -385,11 +385,11 @@ public partial class SaveLibraryViewModel(
             var written = await folderFiles.WriteBesideAsync(row.Entry.Save.DocumentId, fileName, bytes);
             await picker.RescanAsync();
             await LoadAsync(keepStatus: true);
-            Report($"Written as \"{written}\" next to {row.Entry.Save.FileName}.");
+            Report($"Escrito como \"{written}\" junto a {row.Entry.Save.FileName}.");
         }
         catch (NotSupportedException error)
         {
-            Report($"{Domain.ErrorText.Plain(error)} Use Copy to a folder on the original instead.");
+            Report($"{Domain.ErrorText.Plain(error)} En su lugar, utilice Copiar a una carpeta del original.");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -406,6 +406,6 @@ public partial class SaveLibraryViewModel(
             ? current with { Hidden = false, KeepShown = save.IsCopy }
             : current with { Hidden = true });
         await LoadAsync(keepStatus: true);
-        Report(onShelf ? $"{save.GameLabel} is back on Home." : $"{save.GameLabel} is hidden from Home.");
+        Report(onShelf ? $"{save.GameLabel} ha vuelto a Inicio." : $"{save.GameLabel} está oculto en Inicio.");
     }
 }

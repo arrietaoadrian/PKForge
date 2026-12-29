@@ -60,8 +60,8 @@ internal static class HexPaint
         var pageSize = rowsFit * Columns;
         var pages = Math.Max(1, (s.Bytes.Length + pageSize - 1) / pageSize);
         var x = card.Right - 18;
-        if (s.Edits.Count > 0) x = Tag(c, x, card.Top - 36, $"{s.Edits.Count} changed", gold: true);
-        x = Tag(c, x, card.Top - 36, $"Page {s.Offset / pageSize + 1} / {pages}", gold: false);
+        if (s.Edits.Count > 0) x = Tag(c, x, card.Top - 36, $"{s.Edits.Count} cambiado", gold: true);
+        x = Tag(c, x, card.Top - 36, $"Página {s.Offset / pageSize + 1}/{pages}", gold: false);
         Tag(c, x, card.Top - 36, $"{s.Bytes.Length:N0} bytes", gold: false);
 
         // The well: header, offsets, bytes, characters.

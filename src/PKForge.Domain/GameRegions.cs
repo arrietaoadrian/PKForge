@@ -12,7 +12,7 @@ public static partial class GameRegions
     private static readonly (string Words, string Region)[] Names =
     [
         ("Unbound", "Borrius"), ("Radical Red|Recharged Yellow|Fire Red Extended", "Kanto"),
-        ("GS Chronicles|Soul Gold|Origin HeartGold|Crystal Advance Redux", "Johto"),
+        ("Crónicas GS|Soul Gold|Origin HeartGold|Crystal Advance Redux", "Johto"),
         ("Boundless Black 2", "Unova"), ("Elite Redux|Quetzal|Emerald Enhanced", "Hoenn"),
         ("Colosseum|XD", "Orre"), ("Battle Revolution", "Poketopia"), ("Omega Ruby|Alpha Sapphire", "Hoenn"),
         ("Brilliant Diamond|Shining Pearl|Diamond|Pearl|Platinum", "Sinnoh"), ("Arceus", "Hisui"), ("Z-A", "Kalos"),

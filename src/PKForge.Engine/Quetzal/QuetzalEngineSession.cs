@@ -193,7 +193,7 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
         mon.Ivs, mon.Evs, mon.IsShiny, ExpansionBalls.ToNational(mon.Ball), mon.TrainerName,
         QuetzalFormat.TypesOf(mon.National, mon.Form), mon.Gender, mon.Friendship, mon.Stats, mon.CurrentHp, 0,
         // A slot the personal data cannot name (a Gen 3 species' third, a species of the hack's own) never reads "(None)".
-        AbilityName: mon.Ability == 0 ? $"Ability slot {mon.AbilitySlot + 1}" : null,
+        AbilityName: mon.Ability == 0 ? $"Espacio de habilidad {mon.AbilitySlot + 1}" : null,
         Traits: mon.Traits,
         FormName: RadicalRed.RomhackForms.Word(mon.National, mon.LookForm, mon.Traits, QuetzalFormat.FormLabel(mon.Species)));
 
@@ -241,7 +241,7 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
         wanted is not { } move || move == QuetzalFormat.MoveToNational(current) ? null
         : move == 0 ? 0
         : QuetzalFormat.MoveFromNational(move) is > 0 and var stored ? stored
-        : throw new InvalidOperationException($"Pokémon Quetzal does not have move {move}.");
+        : throw new InvalidOperationException($"Pokémon Quetzal no tiene movimiento {move}.");
 
     /// <summary>
     /// The editor speaks ability ids; the record keeps a slot. The id shown is a no-op, any
@@ -254,7 +254,7 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
         var species = edit.Species ?? shown.Species;
         if (ability == shown.Ability && species == shown.Species) return null;
         return QuetzalFormat.AbilitySlotOf(species, species == shown.Species ? shown.Form : 0, ability)
-            ?? throw new ArgumentOutOfRangeException(nameof(edit), $"Ability {ability} is not one of this Pokémon's abilities.");
+            ?? throw new ArgumentOutOfRangeException(nameof(edit), $"La habilidad {ability} no es una de las habilidades de este Pokémon.");
     }
 
     private void ApplyPartyEdit(int slot, EntityEdit edit)
@@ -447,14 +447,14 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
     private static int RequireRange(int value, int minimum, int maximum, string what)
     {
         if (value < minimum || value > maximum)
-            throw new InvalidOperationException($"{what} {value} is outside Pokémon Quetzal's {minimum}-{maximum} range.");
+            throw new InvalidOperationException($"{what} {value} está fuera del rango {minimum}-{maximum} de Pokémon Quetzal.");
         return value;
     }
 
     private static void RequireText(string value, int maximum, string what)
     {
         if (value.Length > maximum)
-            throw new InvalidOperationException($"{what} is longer than the {maximum} characters this record stores.");
+            throw new InvalidOperationException($"{what} es más largo que los {maximum} caracteres que almacena este registro.");
     }
 
     /// <summary>Keeps the nature remainder and rewrites only the PID's low byte.</summary>
@@ -643,7 +643,7 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
     public GenerationOutcome MakeMine(int box, int slot, TrainerProfile? profile = null)
     {
         if (!IsParty(box))
-            return new GenerationOutcome(false, "Boxed Pokémon in Pokémon Quetzal do not store an original trainer.");
+            return new GenerationOutcome(false, "Los Pokémon en caja en Pokémon Quetzal no almacenan un entrenador original.");
         if ((uint)slot >= (uint)PartyCount) return new GenerationOutcome(false, "That slot is empty.");
         var trainer = GetTrainer();
         var name = profile?.OriginalTrainer ?? trainer.Name;
@@ -655,7 +655,7 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
         WriteText(record.Slice(PartyOtName, PartyOtNameLength), name);
         _dirty = true;
         return new GenerationOutcome(true,
-            $"{ReadText(record.Slice(PartyNickname, PartyNicknameLength))} now belongs to {name}.");
+            $"{ReadText(record.Slice(PartyNickname, PartyNicknameLength))} ahora pertenece a {name}.");
     }
 
     // ── Box metadata ──
@@ -667,7 +667,7 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
         QuetzalFormat.ReadPc(_data, _sections,
             QuetzalFormat.BoxNameOffset + box * QuetzalFormat.BoxNameLength, name);
         var text = ReadText(name);
-        return string.IsNullOrWhiteSpace(text) ? $"BOX {box + 1}" : text;
+        return string.IsNullOrWhiteSpace(text) ? $"CAJA {box + 1}" : text;
     }
 
     // ── Species facts ──
@@ -773,7 +773,7 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
                     var ability = personal.GetAbilityAtIndex(i);
                     var label = (uint)ability < (uint)names.Length && names[ability].Length > 0
                         ? names[ability]
-                        : $"Ability {ability}";
+                        : $"Habilidad {ability}";
                     slots.Add(new NamedChoice(i, label));
                 }
             }
@@ -839,7 +839,7 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
         }
         var record = BoxRecordForEdit(box, slot);
         if (!record.HasStoredPp)
-            throw NotYet("current-PP editing for this PC record size (it stores no PP)");
+            throw NotYet("edición de PP actual para este tamaño de registro de PC (no almacena PP)");
         for (var i = 0; i < 4; i++) record.SetPp(i, pp[i]);
         WriteBoxRecord(box, slot, record);
         _dirty = true;
@@ -1025,5 +1025,5 @@ internal sealed class QuetzalEngineSession : ISaveEngineSession
     public void Dispose() => _disposed = true;
 
     private static NotSupportedException NotYet(string what) =>
-        HackRefusal.NotYet($"{what} is not available for Pokémon Quetzal yet.");
+        HackRefusal.NotYet($"{what} aún no está disponible para Pokémon Quetzal.");
 }

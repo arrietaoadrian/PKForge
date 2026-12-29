@@ -43,13 +43,13 @@ public static class LegalityChecks
         for (var i = 0; i < moves.Length; i++)
         {
             if (!moves[i].IsParsed || moves[i].Valid) continue;
-            findings.Add(("Moves", LegalityJudgement.Invalid, $"Move {i + 1}: {moves[i].Summary(context)}"));
+            findings.Add(("Moves", LegalityJudgement.Invalid, $"Mover {i + 1}: {moves[i].Summary(context)}"));
         }
         var relearn = analysis.Info.Relearn;
         for (var i = 0; i < relearn.Length; i++)
         {
             if (!relearn[i].IsParsed || relearn[i].Valid) continue;
-            findings.Add(("Moves", LegalityJudgement.Invalid, $"Relearn move {i + 1}: {relearn[i].Summary(context)}"));
+            findings.Add(("Moves", LegalityJudgement.Invalid, $"Volver a aprender el movimiento {i + 1}: {relearn[i].Summary(context)}"));
         }
 
         var checks = Topics.Select(topic => Summarize(topic.Name, findings)).ToList();

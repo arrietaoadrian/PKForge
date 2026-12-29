@@ -42,7 +42,7 @@ public static class ItemBankService
         var name = itemId > 0 && itemId < english.Length ? english[itemId] ?? "" : "";
         if (ItemBankKeys.IsHiddenMachineName(name) || IsHm(save.Context, itemId)) return "HMs stay with their game.";
         if (!save.Inventory.Info.GetItems(PouchType(save, pouchName)).Contains((ushort)itemId))
-            return "This game does not list it as an item its bag can hold, so it stays.";
+            return "Este juego no lo incluye como un elemento que pueda contener su bolsa, por lo que permanece.";
         return KeyOf(session, itemId) is null ? "The Item Bank does not know this item." : null;
     }
 
@@ -99,11 +99,11 @@ public static class ItemBankService
     }
 
     private static string GameName(ISaveEngineSession session) =>
-        session.GameNames.Count > 0 ? string.Join("/", session.GameNames) : $"Gen {session.Generation}";
+        session.GameNames.Count > 0 ? string.Join("/", session.GameNames) : $"Generación {session.Generation}";
 
     private static InventoryType PouchType(SaveFile save, string pouchName) =>
         save.Inventory.Pouches.FirstOrDefault(p => p.Type.ToString() == pouchName)?.Type
-        ?? throw new InvalidOperationException($"No pouch named {pouchName}.");
+        ?? throw new InvalidOperationException($"Ninguna bolsa llamada {pouchName}.");
 
     private static bool IsHm(EntityContext context, int itemId) => context switch
     {

@@ -195,7 +195,7 @@ public static class PksmBankFile
     public static byte[] Write(int boxes, IEnumerable<(int Box, int Slot, PksmGeneration Generation, ReadOnlyMemory<byte> Data)> entries)
     {
         if (boxes is < 1 or > MaxBoxes)
-            throw new ArgumentOutOfRangeException(nameof(boxes), $"A PKSM bank holds 1 to {MaxBoxes} boxes.");
+            throw new ArgumentOutOfRangeException(nameof(boxes), $"Un banco PKSM tiene de 1 a {MaxBoxes} cajas.");
         var output = new byte[HeaderSize + boxes * SlotsPerBox * EntrySize];
         Encoding.ASCII.GetBytes(Magic).CopyTo(output, 0);
         BinaryPrimitives.WriteUInt32LittleEndian(output.AsSpan(8), CurrentVersion);
@@ -205,11 +205,11 @@ public static class PksmBankFile
         foreach (var (box, slot, generation, data) in entries)
         {
             if (box < 0 || box >= boxes || slot is < 0 or >= SlotsPerBox)
-                throw new ArgumentOutOfRangeException(nameof(entries), $"Box {box + 1} slot {slot + 1} is outside a {boxes}-box bank.");
+                throw new ArgumentOutOfRangeException(nameof(entries), $"La casilla {box + 1} ranura {slot + 1} está fuera de un banco de casillas {boxes}.");
             if (!used.Add((box, slot)))
-                throw new InvalidOperationException($"Box {box + 1} slot {slot + 1} was written twice.");
+                throw new InvalidOperationException($"El cuadro {box + 1} espacio {slot + 1} se escribió dos veces.");
             if (data.Length > EntryDataSize)
-                throw new ArgumentException($"A {data.Length}-byte payload does not fit a PKSM bank entry.", nameof(entries));
+                throw new ArgumentException($"Una carga útil de {data.Length} bytes no se ajusta a una entrada bancaria PKSM.", nameof(entries));
             var entry = output.AsSpan(HeaderSize + (box * SlotsPerBox + slot) * EntrySize, EntrySize);
             if (generation == PksmGeneration.Unused) continue; // already the empty fill
             BinaryPrimitives.WriteUInt32LittleEndian(entry, (uint)generation);
@@ -278,8 +278,8 @@ public static class PksmBankFile
     {
         PksmGeneration.LetsGo => "LGPE",
         PksmGeneration.Unused => "empty",
-        _ when GenerationNumber(generation) > 0 => $"Gen {GenerationNumber(generation)}",
-        _ => $"tag 0x{(uint)generation:X}",
+        _ when GenerationNumber(generation) > 0 => $"Generación {GenerationNumber(generation)}",
+        _ => $"etiqueta 0x{(uint)generation:X}",
     };
 
     // ── The box-name sidecar ────────────────────────────────────────────────
@@ -324,5 +324,5 @@ public static class PksmBankFile
     }
 
     /// <summary>PKSM's default box name ("Storage N", from i18n STORAGE in English).</summary>
-    public static string DefaultBoxName(int box) => $"Storage {box + 1}";
+    public static string DefaultBoxName(int box) => $"Almacenamiento {box + 1}";
 }

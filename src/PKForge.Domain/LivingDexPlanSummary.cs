@@ -57,8 +57,8 @@ public static class LivingDexPlanSummary
             .OrderByDescending(s => s.Count).ThenBy(s => s.Label, StringComparer.Ordinal)];
 
         static string Breakdown(IReadOnlyList<LivingDexSourceShare> from) =>
-            string.Join(" · ", from.Take(4).Select(s => $"{(s.Id == LivingDexPlanner.BankId ? "Bank" : s.Label)} {s.Count}"))
-            + (from.Count > 4 ? $" · +{from.Count - 4} more" : "");
+            string.Join(" · ", from.Take(4).Select(s => $"{(s.Id == LivingDexPlanner.BankId ? "Banco" : s.Label)} {s.Count}"))
+            + (from.Count > 4 ? $" · +{from.Count - 4} más" : "");
 
         var groups = new List<LivingDexGroup>();
 
@@ -66,28 +66,28 @@ public static class LivingDexPlanSummary
         if (moves.Count > 0)
         {
             var from = Shares(moves);
-            groups.Add(new(LivingDexGroupKind.Move, $"Move {Count(moves.Count, "Pokémon", "Pokémon")}{FromWhere(from)}",
+            groups.Add(new(LivingDexGroupKind.Move, $"Mover {Count(moves.Count, "Pokémon", "Pokémon")}{FromWhere(from)}",
                 from.Count > 1 ? Breakdown(from) : "Spare ones only.", moves, from));
         }
 
         var evolves = plan.Steps.Where(s => s.Kind == LivingDexStepKind.EvolveAndMove && !Stuck(s)).ToList();
         if (evolves.Count > 0)
-            groups.Add(new(LivingDexGroupKind.Evolve, $"Evolve {evolves.Count} by trade on the way",
+            groups.Add(new(LivingDexGroupKind.Evolve, $"Evolucionar {evolves.Count} mediante el comercio en camino",
                 "", evolves, Shares(evolves)));
 
         var sorts = plan.Steps.Where(s => s.Kind == LivingDexStepKind.Arrange && !Stuck(s)).ToList();
         if (sorts.Count > 0)
-            groups.Add(new(LivingDexGroupKind.Sort, $"Sort {Count(sorts.Count, "Pokémon", "Pokémon")} already in the Bank",
+            groups.Add(new(LivingDexGroupKind.Sort, $"Ordenar {Count(sorts.Count, "Pokémon", "Pokémon")} que ya está en el banco",
                 "", sorts, []));
 
         var stuck = plan.Steps.Where(Stuck).ToList();
         if (stuck.Count > 0)
-            groups.Add(new(LivingDexGroupKind.CannotMove, $"{Count(stuck.Count, "Pokémon", "Pokémon")} can't move",
+            groups.Add(new(LivingDexGroupKind.CannotMove, $"{Count(stuck.Count, "Pokémon", "Pokémon")} no puede moverse",
                 "Pick one to see why.", stuck, Shares(stuck)));
 
         var catches = plan.Steps.Where(s => s.Kind == LivingDexStepKind.Guide).ToList();
         if (catches.Count > 0)
-            groups.Add(new(LivingDexGroupKind.Catch, $"Still to catch: {catches.Count}",
+            groups.Add(new(LivingDexGroupKind.Catch, $"Aún por capturar: {catches.Count}",
                 "Pick one to see where.", catches, []));
 
         return groups;
@@ -96,9 +96,9 @@ public static class LivingDexPlanSummary
     private static string FromWhere(IReadOnlyList<LivingDexSourceShare> from) => from switch
     {
         [] => "",
-        [var one] => $" from {Place(one.Id, one.Label)}",
-        _ when from.All(s => s.Id != LivingDexPlanner.BankId) => $" from {from.Count} games",
-        _ => $" from {Count(from.Count(s => s.Id != LivingDexPlanner.BankId), "game", "games")} and the Bank",
+        [var one] => $" de {Place(one.Id, one.Label)}",
+        _ when from.All(s => s.Id != LivingDexPlanner.BankId) => $" de {from.Count} juegos",
+        _ => $" de {Count(from.Count(s => s.Id != LivingDexPlanner.BankId), "juego", "juegos")} y el banco",
     };
 
     /// <summary>A group's name on its plate, which shows the count apart ("Move from the Bank").</summary>
@@ -114,12 +114,12 @@ public static class LivingDexPlanSummary
     /// <summary>The review's first sentence: what the destination becomes.</summary>
     public static string Headline(LivingDexPlan plan)
     {
-        var where = plan.DestinationKind == LivingDexSourceKind.Bank ? "Your Bank living dex" : $"{plan.DestinationLabel}'s living dex";
+        var where = plan.DestinationKind == LivingDexSourceKind.Bank ? "Your Bank living dex" : $"La destreza viviente de {plan.DestinationLabel}";
         var gain = plan.CoveredAfter - plan.CoveredBefore;
-        if (plan.CoveredBefore >= plan.TargetCount) return $"{where} is complete: {plan.TargetCount} of {plan.TargetCount}.";
+        if (plan.CoveredBefore >= plan.TargetCount) return $"{where} está completo: {plan.TargetCount} de {plan.TargetCount}.";
         return gain > 0
-            ? $"{where} goes from {plan.CoveredBefore} to {plan.CoveredAfter} of {plan.TargetCount} (+{gain})."
-            : $"{where} has {plan.CoveredBefore} of {plan.TargetCount}. Nothing you own can fill the rest yet.";
+            ? $"{where} pasa de {plan.CoveredBefore} a {plan.CoveredAfter} de {plan.TargetCount} (+{gain})."
+            : $"{where} tiene {plan.CoveredBefore} de {plan.TargetCount}. Nada de lo que posees puede llenar el resto todavía.";
     }
 
     /// <summary>A step's caveats in plain words, most serious first.</summary>
@@ -127,13 +127,13 @@ public static class LivingDexPlanSummary
     {
         var list = new List<LivingDexCaveat>();
         if (landsLegal == false)
-            list.Add(new("may be flagged", "It would be flagged as illegal there. The game will still load it.", true));
+            list.Add(new("may be flagged", "Allí se consideraría ilegal. El juego aún lo cargará.", true));
         if (warnings.HasFlag(LivingDexWarnings.IllegalSource))
             list.Add(new("already flagged", "It's already flagged as illegal where it is now.", true));
         if (warnings.HasFlag(LivingDexWarnings.LastCopy))
             list.Add(new("only copy", "Its game won't have another one. You allowed this.", true));
         if (warnings.HasFlag(LivingDexWarnings.Downgrade))
-            list.Add(new("older game", "It goes to an older game: its moves, Ability or Ball may change to fit.", false));
+            list.Add(new("older game", "Pasa a un juego más antiguo: sus movimientos, habilidad o pelota pueden cambiar para adaptarse.", false));
         if (warnings.HasFlag(LivingDexWarnings.FromParty))
             list.Add(new("from party", "It leaves your party. You allowed this.", false));
         return list;

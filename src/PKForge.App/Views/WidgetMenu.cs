@@ -22,7 +22,7 @@ public sealed class WidgetMenu : IPadHandler
 {
     private sealed record RowDef(string Id, WidgetMenuRow Row);
 
-    private static readonly string[] TabNames = ["Poképark", "Pokéwalker", "Partner", "Day Care egg"];
+    private static readonly string[] TabNames = ["Poképark", "Pokéwalker", "Partner", "Huevo de guardería"];
 
     private readonly TaskCompletionSource<bool> _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Grid _host;
@@ -93,7 +93,7 @@ public sealed class WidgetMenu : IPadHandler
         var size = new RowDef("size", new("Size", _desk.SizeValue,
             _desk.Choice is null
                 ? "Auto follows the widget's size on your home screen."
-                : $"The {HomeWidgetSizes.Label(_desk.Size)} layout, whatever the widget's size on your home screen."));
+                : $"El diseño {HomeWidgetSizes.Label(_desk.Size)}, cualquiera que sea el tamaño del widget en su pantalla de inicio."));
         var pin = new RowDef("pin", new("Add to home screen", _desk.Placed ? "On your home screen" : "", "", Action: true));
         switch (_desk.Tab)
         {
@@ -111,11 +111,11 @@ public sealed class WidgetMenu : IPadHandler
                     "A red ! when you have enough watts to search.")));
                 rows.Add(size);
                 rows.Add(pin);
-                rows.Add(new("open", new("Open the Pokéwalker", "", "", Action: true)));
+                rows.Add(new("open", new("Abre el Pokéwalker", "", "", Action: true)));
                 break;
             case HomeWidgetTab.Partner:
                 rows.Add(new("partner", new("Partner", _desk.Settings.Partner?.Name ?? "None",
-                    "You can also press X on any Pokémon and make it your widget partner.")));
+                    "También puedes presionar X en cualquier Pokémon y convertirlo en tu compañero de widget.")));
                 rows.Add(size);
                 rows.Add(pin);
                 break;

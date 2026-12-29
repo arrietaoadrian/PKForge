@@ -84,7 +84,7 @@ internal sealed partial class AchievementsScreen : IPadHandler
                 foreach (var progress in snapshot) Sprite(progress.Definition.Icon);
                 PerfTrace.Log("achievements.prewarm", watch);
             }
-            catch (Exception error) { AppLog.Warn("achievements", $"Prewarm failed: {error.Message}"); }
+            catch (Exception error) { AppLog.Warn("achievements", $"Error de precalentamiento: {error.Message}"); }
         });
     }
 
@@ -220,7 +220,7 @@ internal sealed partial class AchievementsScreen : IPadHandler
         }
         catch (Exception error) when (error is IOException or FileNotFoundException)
         {
-            AppLog.Warn("achievements", $"No medal sprite {name}: {error.Message}");
+            AppLog.Warn("achievements", $"Sin objeto de medalla {name}: {error.Message}");
             return null;
         }
     }

@@ -314,7 +314,7 @@ public static partial class TextPopup
             a.A.Text(ChipArt.Fit(_title, Right(y0) - L(y0, 16)), L(y0, 16), y0, TouchArt.Soft, shade: t.Shade);
             var y1 = top + 50;
             a.A.Text(word, L(y1, 16), y1, t.Rim, size, shade: t.Shade);
-            var ends = string.Create(CultureInfo.InvariantCulture, $"{least:N0} to {most:N0}");
+            var ends = string.Create(CultureInfo.InvariantCulture, $"{least:N0} a {most:N0}");
             // On the drum its two ends are plates.
             var range = Hint.Length > 0 && Hint != ends ? Hint : drum ? "" : ends;
             foreach (var (line, i) in TouchArt.Words(range, Right(y1) - L(y1, 30) - ChipArt.Measure(word, size), 2).Select((l, i) => (l, i)))

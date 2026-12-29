@@ -112,7 +112,7 @@ public static class TypeChart
         for (var a = 0; a < TypeFacts.Count; a++)
         {
             var row = rows[a];
-            if (row.Length != TypeFacts.Count) throw new InvalidOperationException($"type chart row {a} is {row.Length} long");
+            if (row.Length != TypeFacts.Count) throw new InvalidOperationException($"escriba la fila del gráfico {a} es {row.Length} larga");
             for (var d = 0; d < TypeFacts.Count; d++)
                 chart[a, d] = row[d] switch { '2' => 2, 'h' => 0.5, '0' => 0, _ => 1 };
         }

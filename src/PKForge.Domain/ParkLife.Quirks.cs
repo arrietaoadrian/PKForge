@@ -22,7 +22,7 @@ public sealed partial class ParkLife
                 foreach (var other in Near(actor, lull.Radius).Where(o => !o.IsAsleep && !o.Busy))
                 {
                     Interrupt(other);
-                    Add(other, new Label($"Lulled to sleep by {actor.Resident.Name}", "Sleepy"), new Act(ParkPose.Lie, 800 + other.Random.Next(1200)),
+                    Add(other, new Label($"Adormecido por {actor.Resident.Name}", "Sleepy"), new Act(ParkPose.Lie, 800 + other.Random.Next(1200)),
                         new Act(ParkPose.Sleep, other.Random.Next(12_000, 20_000), Emote: ParkEmote.Sleep), new Act(ParkPose.Wake, 1200));
                 }
                 return true;
@@ -88,14 +88,14 @@ public sealed partial class ParkLife
         // Away from the threat: the farthest of a few free points.
         var away = Enumerable.Range(0, 6).Select(_ => FreePoint(actor.Navigator, actor.Random, actor)).OfType<ParkPoint>()
             .OrderByDescending(p => Distance(p.X, p.Y, threat.X, threat.Y)).FirstOrDefault();
-        Add(actor, new Label($"Running away from {threat.Resident.Name}", "Scared"),
+        Add(actor, new Label($"Huyendo de {threat.Resident.Name}", "Scared"),
             new Act(ParkPose.Cringe, 500, ParkMotion.Facing(threat.X - actor.X, threat.Y - actor.Y), ParkEmote.Exclaim));
         if (away != default) Add(actor, new GoTo(away, 2.1f));
         RaiseBarrier(actor, threat);
         Add(actor, new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Sweat));
         if (threat.Resident.Species != actor.Resident.Species && Feeling(threat, actor) == ParkPairKind.Hunts)
             _moments.Add(new ParkMoment(ParkSocialEventKind.Conflict, threat.Resident.Id, actor.Resident.Id,
-                $"{threat.Resident.Name} stalked {actor.Resident.Name} across the park. {actor.Resident.Name} got away, just."));
+                $"{threat.Resident.Name} acechó a {actor.Resident.Name} por el parque. {actor.Resident.Name} se escapó, solo."));
     }
 
     // How much more (or less) the species' habits make each activity appeal.
@@ -156,19 +156,19 @@ public sealed partial class ParkLife
             Add(actor, new Label("Dancing under the moon", "Joyful"), new GoTo(new(stage.X, stage.Y)),
                 new Act(ParkPose.LookUp, 1500, 4), new Act(ParkPose.Dance, random.Next(6000, 10_000), Emote: ParkEmote.Sparkle),
                 new Spark(ParkEffectKind.Hearts), new Gain(ParkNeed.Fun, 15),
-                new Journal($"{name} danced by the statue under the moonlight, all by itself."));
+                new Journal($"{name} bailó junto a la estatua bajo la luz de la luna, solo."));
             return true;
         }
         if (resident.Has(ParkQuirk.Lullaby) && awake.Any(o => Distance(o.X, o.Y, actor.X, actor.Y) < 70))
         {
             var audience = awake.OrderBy(o => Distance(o.X, o.Y, actor.X, actor.Y)).First();
-            Add(actor, new Label("Singing a lullaby", "Joyful"), new GoTo(new(audience.X + 20, audience.Y)), new Spotlight($"{name} is singing its lullaby…", 2, 15_000),
+            Add(actor, new Label("Singing a lullaby", "Joyful"), new GoTo(new(audience.X + 20, audience.Y)), new Spotlight($"{name} está cantando su canción de cuna...", 2, 15_000, Scene: "lullaby"),
                 new Act(ParkPose.Sing, 4500, 0, ParkEmote.Note, ParkProp.Notes), new Lull(48), new Act(ParkPose.Idle, 1200, 0, ParkEmote.Ellipsis),
                 new Label("Furious that everyone fell asleep", "Grumpy"), new Act(ParkPose.Attack, 900, Emote: ParkEmote.Anger),
                 // Jigglypuff's revenge: a marker on every sleeping face.
                 new Act(ParkPose.Pull, 1600, Emote: ParkEmote.Anger), new Doodle(52),
                 new Act(ParkPose.Hop, 1400, Emote: ParkEmote.Anger),
-                new Journal($"{name} sang its lullaby. Everyone nearby fell asleep before the end, and {name} was furious about it.", audience.Resident.Id));
+                new Journal($"{name} cantó su canción de cuna. Todos los que estaban cerca se quedaron dormidos antes del final y {name} estaba furioso por eso.", audience.Resident.Id));
             return true;
         }
         if (resident.Has(ParkQuirk.Singer))
@@ -176,7 +176,7 @@ public sealed partial class ParkLife
             var stage2 = resident.Swims && Spot(actor, ParkSpotKind.Shore) is { } shore ? new ParkPoint(shore.X, shore.Y) : new ParkPoint(actor.X, actor.Y);
             Add(actor, new Label("Singing for the park", "Joyful"), new GoTo(stage2),
                 new Act(ParkPose.Sing, random.Next(5000, 8000), Emote: ParkEmote.Note, Prop: ParkProp.Notes), new Serenade(70),
-                new Journal($"{name} sang, and the whole park stopped to listen."));
+                new Journal($"{name} cantó y todo el parque se detuvo a escuchar."));
             return true;
         }
         if (resident.Has(ParkQuirk.Healer))
@@ -189,11 +189,11 @@ public sealed partial class ParkLife
                 Interrupt(patient);
                 actor.PartnerId = patient.Resident.Id; patient.PartnerId = resident.Id;
                 Add(patient, new Face(resident.Id), new Act(ParkPose.Idle, 20_000), new Release());
-                Add(actor, new Label($"Checking on {patient.Resident.Name}", "Caring"), new GoTo(bedside, 1.2f), new Face(patient.Resident.Id),
+                Add(actor, new Label($"Comprobando {patient.Resident.Name}", "Caring"), new GoTo(bedside, 1.2f), new Face(patient.Resident.Id),
                     new Engage(patient.Resident.Id, [new Face(resident.Id), new Act(ParkPose.Idle, 500), new Act(ParkPose.Nod, 1400, Emote: ParkEmote.Heart),
                         new Gain(ParkNeed.Social, 14), new Gain(ParkNeed.Fun, 10), new Act(ParkPose.Hop, 1200)]),
                     new Act(ParkPose.Nod, 1400, Emote: ParkEmote.Heart), new Spark(ParkEffectKind.Hearts),
-                    new Journal($"{name} checked on {patient.Resident.Name} and cheered it up.", patient.Resident.Id, ParkSocialEventKind.Help),
+                    new Journal($"{name} revisó {patient.Resident.Name} y lo animó.", patient.Resident.Id, ParkSocialEventKind.Help),
                     new Release());
                 return true;
             }
@@ -206,12 +206,12 @@ public sealed partial class ParkLife
             if (actor.Navigator.CanStand(behind.X, behind.Y))
             {
                 actor.PartnerId = victim.Resident.Id;
-                Add(actor, new Label($"Sneaking up on {victim.Resident.Name}", "Mischievous"), new GoTo(behind, .7f),
+                Add(actor, new Label($"Acercándose sigilosamente a {victim.Resident.Name}", "Mischievous"), new GoTo(behind, .7f),
                     new Face(victim.Resident.Id), new Spark(ParkEffectKind.Scare),
                     new Engage(victim.Resident.Id, [new Act(ParkPose.Hurt, 600, Emote: ParkEmote.Exclaim), new Act(ParkPose.Cringe, 900, Emote: ParkEmote.Sweat),
-                        new Face(resident.Id), new Label($"Pranked by {name}", "Grumpy"), new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Anger)]),
+                        new Face(resident.Id), new Label($"Broma de {name}", "Grumpy"), new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Anger)]),
                     new Act(ParkPose.Hop, 1800, Emote: ParkEmote.Note), new Gain(ParkNeed.Fun, 12),
-                    new Journal($"{name} crept up behind {victim.Resident.Name} and scared it half to death. {name} laughed for ages.", victim.Resident.Id, ParkSocialEventKind.Play),
+                    new Journal($"{name} se acercó sigilosamente detrás de {victim.Resident.Name} y lo asustó hasta la muerte. {name} se rió durante años.", victim.Resident.Id, ParkSocialEventKind.Play),
                     new Release());
                 victim.PartnerId = resident.Id;
                 return true;
@@ -228,14 +228,14 @@ public sealed partial class ParkLife
             Add(actor, new Label("Holding its aching head", "Confused"), new Act(ParkPose.Pain, 3000, 0, ParkEmote.Question));
             if (random.Next(3) == 0)
                 Add(actor, new Spark(ParkEffectKind.Psychic), new Startle(60), new Act(ParkPose.Idle, 1500, 0, ParkEmote.Exclaim),
-                    new Journal($"{name}'s headache got so bad that a psychic wave rippled across the park. Nobody knows how it did that."));
+                    new Journal($"El dolor de cabeza de {name} empeoró tanto que una onda psíquica recorrió el parque. Nadie sabe cómo hizo eso."));
             return true;
         }
         if (resident.Has(ParkQuirk.CoinFinder) && FreePoint(actor.Navigator, random, actor) is { } dig)
         {
             Add(actor, new Label("Looking for something shiny", "Curious"), new GoTo(dig), new Act(ParkPose.Pull, 1800),
                 new Spark(ParkEffectKind.Coin), new Act(ParkPose.Hop, 1200, Emote: ParkEmote.Sparkle), new Gain(ParkNeed.Fun, 10));
-            if (random.Next(4) == 0) Add(actor, new Journal($"{name} found a shiny coin in the grass and will not stop admiring it."));
+            if (random.Next(4) == 0) Add(actor, new Journal($"{name} encontró una moneda variocolor en el césped y no deja de admirarla."));
             return true;
         }
         if (resident.Has(ParkQuirk.PretendTree) && Spot(actor, ParkSpotKind.Nap) is { } grove)
@@ -281,13 +281,13 @@ public sealed partial class ParkLife
         string them = partner.Resident.Name, me = actor.Resident.Name, myId = actor.Resident.Id, theirId = partner.Resident.Id;
         if (kind == ParkPairKind.Love)
         {
-            Add(actor, new Label($"Going to see {them}", "In love"), new GoTo(meet, 1.3f), new Face(theirId),
-                new Label($"Spending time with {them}", "In love"),
-                new Engage(theirId, [new Face(myId), new Label($"Spending time with {me}", "In love"), new Act(ParkPose.Nod, 1200, Emote: ParkEmote.Heart),
+            Add(actor, new Label($"Voy a ver {them}", "In love"), new GoTo(meet, 1.3f), new Face(theirId),
+                new Label($"Pasar tiempo con {them}", "In love"),
+                new Engage(theirId, [new Face(myId), new Label($"Pasar tiempo con {me}", "In love"), new Act(ParkPose.Nod, 1200, Emote: ParkEmote.Heart),
                     new Act(ParkPose.Sit, 7000, Emote: ParkEmote.Heart), new Gain(ParkNeed.Social, 20)]),
                 new Act(ParkPose.Nod, 1200, Emote: ParkEmote.Heart), new Spark(ParkEffectKind.Hearts), new Act(ParkPose.Sit, 7000),
                 new Gain(ParkNeed.Social, 20),
-                new Journal($"{me} and {them} sat side by side for a long while. Neither wanted to be the first to leave.", theirId, ParkSocialEventKind.Bond), new Release());
+                new Journal($"{me} y {them} se sentaron uno al lado del otro durante un largo rato. Ninguno quería ser el primero en marcharse.", theirId, ParkSocialEventKind.Bond), new Release());
             CroagunkWatches(actor, partner);
             return;
         }
@@ -299,9 +299,9 @@ public sealed partial class ParkLife
         }
         // Sworn rivals: a real fight, with blows exchanged and a winner who gloats.
         var iWin = actor.Random.Next(2) == 0;
-        Add(actor, new Label($"Squaring up to {them}", "Furious"), new GoTo(meet, 1.4f), new Face(theirId),
-            new Label($"Fighting {them}", "Furious"),
-            new Engage(theirId, [new Face(myId), new Label($"Fighting {me}", "Furious"), new Act(ParkPose.Idle, 700, Emote: ParkEmote.Anger),
+        Add(actor, new Label($"Cuadrando hasta {them}", "Furious"), new GoTo(meet, 1.4f), new Face(theirId),
+            new Label($"Luchando {them}", "Furious"),
+            new Engage(theirId, [new Face(myId), new Label($"Luchando {me}", "Furious"), new Act(ParkPose.Idle, 700, Emote: ParkEmote.Anger),
                 new Act(ParkPose.Hurt, 800), new Act(ParkPose.Attack, 900), new Act(ParkPose.Idle, 400), new Act(ParkPose.Hurt, 700),
                 iWin ? new Act(ParkPose.Tumble, 1400, Emote: ParkEmote.Sweat) : new Act(ParkPose.Pose, 1600, Emote: ParkEmote.Sparkle),
                 new Gain(ParkNeed.Social, -6), new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Anger),
@@ -310,8 +310,8 @@ public sealed partial class ParkLife
             new Act(ParkPose.Hurt, 900), new Act(ParkPose.Attack, 900),
             iWin ? new Act(ParkPose.Pose, 1600, Emote: ParkEmote.Sparkle) : new Act(ParkPose.Tumble, 1400, Emote: ParkEmote.Sweat),
             new Gain(ParkNeed.Social, -6),
-            new Journal(iWin ? $"{me} and {them} fought again, as they always do. {me} won this round and will not let anyone forget it."
-                : $"{me} picked a fight with {them} and lost. {me} is pretending it never happened.", theirId, ParkSocialEventKind.Conflict),
+            new Journal(iWin ? $"{me} y {them} volvieron a pelear, como siempre. {me} ganó esta ronda y no permitirá que nadie lo olvide."
+                : $"{me} se peleó con {them} y perdió. {me} finge que nunca sucedió.", theirId, ParkSocialEventKind.Conflict),
             new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Anger), new Release());
         // The loser's own may come to take its side.
         if (!iWin) Add(actor, new Defend(myId, theirId));
@@ -327,19 +327,19 @@ public sealed partial class ParkLife
         // The other waits long enough for the walk and the standoff.
         ClearPlan(partner);
         Add(partner, new Face(myId), new Act(ParkPose.Idle, 40_000, Emote: ParkEmote.Anger), new Release());
-        Add(actor, new Label($"Squaring up to {them}", "Furious"), new GoTo(meet, 1.4f), new Face(theirId),
-            Fanfare(legend, $"{me} and {them} are fighting, power against equal power!"), new Act(ParkPose.Idle, Math.Max(1, Standoff(legend)), Emote: ParkEmote.Anger),
+        Add(actor, new Label($"Cuadrando hasta {them}", "Furious"), new GoTo(meet, 1.4f), new Face(theirId),
+            Fanfare(legend, $"{me} y {them} están luchando, ¡poder contra igual poder!"), new Act(ParkPose.Idle, Math.Max(1, Standoff(legend)), Emote: ParkEmote.Anger),
             new Legendary(legend),
-            new Label($"Fighting {them}", "Furious"),
-            new Engage(theirId, [new Face(myId), new Label($"Fighting {me}", "Furious"), new Act(ParkPose.Charge, 1200, Emote: ParkEmote.Anger),
+            new Label($"Luchando {them}", "Furious"),
+            new Engage(theirId, [new Face(myId), new Label($"Luchando {me}", "Furious"), new Act(ParkPose.Charge, 1200, Emote: ParkEmote.Anger),
                 new Act(ParkPose.Hurt, 900), new Act(ParkPose.Attack, 900), new Act(ParkPose.Hurt, 900), new Act(ParkPose.Attack, 900),
                 new Act(ParkPose.Tumble, 1800, Emote: ParkEmote.Sweat), new Act(ParkPose.Idle, 2400, Emote: ParkEmote.Ellipsis), new Gain(ParkNeed.Energy, -10)]),
             new Spark(ParkEffectKind.Psychic), new Act(ParkPose.Charge, 1200, Emote: ParkEmote.Anger),
             new Act(ParkPose.Attack, 900), new Spark(ParkEffectKind.Psychic), new Act(ParkPose.Hurt, 900),
             new Act(ParkPose.Attack, 900), new Spark(ParkEffectKind.Mind), new Act(ParkPose.Hurt, 900),
             new Act(ParkPose.Tumble, 1800, Emote: ParkEmote.Sweat), new Act(ParkPose.Idle, 2400, Emote: ParkEmote.Ellipsis), new Gain(ParkNeed.Energy, -10),
-            new Journal($"{me} and {them} fought blow for blow, power against equal power, until neither could stand. Neither won. " +
-                $"Afterwards {mewtwo} looked at {mew} for a long time, as if it had understood something.", theirId, ParkSocialEventKind.Conflict),
+            new Journal($"{me} y {them} lucharon golpe por golpe, poder contra poder igual, hasta que ninguno pudo resistir. Ninguno ganó. " +
+                $"Después {mewtwo} miró a {mew} durante mucho tiempo, como si hubiera entendido algo.", theirId, ParkSocialEventKind.Conflict),
             new Release());
     }
 }

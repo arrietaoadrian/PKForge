@@ -680,10 +680,10 @@ internal static partial class EditorLab
                 c.DrawCirclePx(x, y, 19, halo);
                 c.DrawCirclePx(x, y, 12, dot);
             }
-        var met = $"Met at Lv. {page.MetLevel}";
+        var met = $"Nos reunimos en Lv. {page.MetLevel}";
         var metX = Math.Clamp(At(page.MetLevel), left + SummaryInk.Width(met, 24) / 2, right - 330);
         Text(c, met, metX, y - 30, 24, cursor == "metlevel" ? Yel : Ink, SKTextAlign.Center);
-        Text(c, $"Now Lv. {page.Level}", right + 14, y - 30, 24, Soft, SKTextAlign.Right);
+        Text(c, $"Ahora Lv. {page.Level}", right + 14, y - 30, 24, Soft, SKTextAlign.Right);
     }
 
     // ---------- Potential ----------
@@ -796,7 +796,7 @@ internal static partial class EditorLab
         if (page.FirstRow > 0) Text(c, "▲", gridRight, 312, 24, Lit, SKTextAlign.Center);
         if (page.FirstRow + RibbonRows < rows) Text(c, "▼", gridRight, 300 + RibbonRows * step - 24, 24, Lit, SKTextAlign.Center);
         if (page.Ribbons.Count > 0)
-            Text(c, $"{page.Ribbons.Count(r => !r.ReadOnly && r.Value != 0)} of {page.Ribbons.Count(r => !r.ReadOnly)}", 96, 566, 24, Soft);
+            Text(c, $"{page.Ribbons.Count(r => !r.ReadOnly && r.Value != 0)} de {page.Ribbons.Count(r => !r.ReadOnly)}", 96, 566, 24, Soft);
 
         Rows(c, page.Rows, 790, 1024, 290, 64, cursor, stops);
         if (page.Medals is { } medals)

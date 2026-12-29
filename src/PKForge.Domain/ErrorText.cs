@@ -10,10 +10,10 @@ namespace PKForge.Domain;
 /// </summary>
 public static partial class ErrorText
 {
-    public const string Unexpected = "Something went wrong. Try again. If it keeps happening, share the logs from Settings, under Help.";
-    public const string NoAccess = "Android no longer lets PKForge open this file. Link its folder again from Home.";
-    public const string Missing = "The file is gone: it was moved, renamed or deleted. Rescan your games in Settings.";
-    public const string Storage = "The file couldn't be read or written. Check the storage, then try again.";
+    public const string Unexpected = "Algo salió mal. Intentar otra vez. Si sigue sucediendo, comparta los registros desde Configuración, en Ayuda.";
+    public const string NoAccess = "Android ya no permite que PKForge abra este archivo. Vincula su carpeta nuevamente desde Inicio.";
+    public const string Missing = "El archivo desapareció: fue movido, renombrado o eliminado. Vuelve a escanear tus juegos en Configuración.";
+    public const string Storage = "El archivo no se pudo leer ni escribir. Verifique el almacenamiento y vuelva a intentarlo.";
 
     public static string Plain(Exception? error)
     {
@@ -43,7 +43,7 @@ public static partial class ErrorText
     public static string After(string said, Exception? error)
     {
         var why = Plain(error);
-        return why == Storage ? $"{said} Check the storage, then try again." : $"{said} {why}";
+        return why == Storage ? $"{said} Comprueba el almacenamiento y vuelve a intentarlo." : $"{said} {why}";
     }
 
     /// <summary>A message kept as it is unless it carries what a player cannot use (a path, a type name).</summary>
@@ -57,7 +57,7 @@ public static partial class ErrorText
     }
 
     // "System.IO.IOException", "act=android.intent.action.VIEW", "Object reference not set to an instance of an object", "Parameter 'x'".
-    [GeneratedRegex(@"\b(System|Microsoft|[Jj]ava|[Aa]ndroid)\.[A-Za-z.]+|Exception\b|instance of an object|Parameter '|0x[0-9A-Fa-f]{4,}")]
+    [GeneratedRegex(@"\b(Sistema|Microsoft|[Jj]ava|[Aa]ndroid)\.[A-Za-z.]+|Excepción\b|instancia de un objeto|Parámetro '|0x[0-9A-Fa-f]{4,}")]
     private static partial Regex TypeName();
 
     // content://…, /storage/…, /data/…, C:\… — a location the player never needs to read.

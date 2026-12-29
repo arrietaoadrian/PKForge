@@ -44,7 +44,7 @@ public static class ZygardeCellService
         var names = save is SAV7USUM ? LocationsUSUM : LocationsSM;
         var spots = new ZygardeCellSpot[ew.TotalZygardeCellCount];
         for (var i = 0; i < spots.Length; i++)
-            spots[i] = new ZygardeCellSpot(i, i < names.Length ? names[i] : $"Spot {i + 1}", ew.GetZygardeCell(i));
+            spots[i] = new ZygardeCellSpot(i, i < names.Length ? names[i] : $"Lugar {i + 1}", ew.GetZygardeCell(i));
         return new ZygardeCellSummary(ew.ZygardeCellCount, ew.ZygardeCellTotal, spots);
     }
 
@@ -126,7 +126,7 @@ public static class ZygardeCellService
         session is SaveEngineSession engine ? engine.SaveFile as SAV7 : null;
 
     private static SAV7 RequireSave(ISaveEngineSession session) =>
-        TryGetSave(session) ?? throw new NotSupportedException("Zygarde Cells exist only in Sun, Moon, Ultra Sun and Ultra Moon saves.");
+        TryGetSave(session) ?? throw new NotSupportedException("Las células Zygarde sólo existen en las partidas guardadas Sol, Luna, Ultrasol y Ultraluna.");
 
     // Spot names verbatim from PKHeX's SAV_ZygardeCell, index = save order.
     private static readonly string[] LocationsSM =
@@ -315,7 +315,7 @@ public static class ZygardeCellService
         "Po Town - Shady House West Rocks (Outside) 1",
         "Po Town - Shady House West Rocks (Outside) 2",
         "Po Town - Shady House West Rocks (Outside) 3",
-        "Seafolk Village - Southeast Whiscash (Mina's Ship) (Outside)",
+        "Seafolk Village - Southeast Whiscash (barco de Mina) (afuera)",
         "Seafolk Village - Southwest Huntail",
         "Seafolk Village - Southwest Huntail (Outside)",
         "Seafolk Village - Southeast Whiscash (Mina's Ship)",

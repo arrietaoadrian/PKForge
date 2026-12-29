@@ -80,7 +80,7 @@ public static class TrainerCardService
 
     private static SaveFile Save(ISaveEngineSession session) => session is SaveEngineSession engine
         ? engine.SaveFile
-        : throw new NotSupportedException("This ROM hack's trainer card keeps only the name, IDs, money and play time.");
+        : throw new NotSupportedException("La tarjeta de entrenador de este truco de ROM conserva solo el nombre, las identificaciones, el dinero y el tiempo de juego.");
 
     private static TrainerCardDetails Read(SaveFile save)
     {
@@ -104,13 +104,13 @@ public static class TrainerCardService
         {
             Require(d.SupportsBadges, "badges");
             if (b.Count != d.Badges.Count)
-                throw new ArgumentException($"This game has {d.Badges.Count} badges.", nameof(e));
+                throw new ArgumentException($"Este juego tiene {d.Badges.Count} insignias.", nameof(e));
         }
         if (e.RivalName is { } r)
         {
             Require(d.SupportsRivalName, "a rival name");
             if (r.Length > d.RivalNameMaxLength)
-                throw new ArgumentException($"Rival name is limited to {d.RivalNameMaxLength} characters.", nameof(e));
+                throw new ArgumentException($"El nombre del rival está limitado a {d.RivalNameMaxLength} caracteres.", nameof(e));
         }
         if (e.Country is not null || e.Region is not null)
         {
@@ -131,20 +131,20 @@ public static class TrainerCardService
         {
             Require(d.SupportsFlyDestinations, "fly destinations");
             if (f.Count != d.FlyDestinations.Count)
-                throw new ArgumentException($"This game has {d.FlyDestinations.Count} fly destinations.", nameof(e));
+                throw new ArgumentException($"Este juego tiene {d.FlyDestinations.Count} destinos de vuelo.", nameof(e));
         }
     }
 
     private static void Require(bool supported, string what)
     {
         if (!supported)
-            throw new NotSupportedException($"This game does not store {what}.");
+            throw new NotSupportedException($"Este juego no almacena {what}.");
     }
 
     private static void CheckByte(int? value, int max, string what)
     {
         if (value is { } v && (v < 0 || v > max))
-            throw new ArgumentOutOfRangeException(nameof(value), $"{what} must be between 0 and {max}.");
+            throw new ArgumentOutOfRangeException(nameof(value), $"{what} debe estar entre 0 y {max}.");
     }
 
     private static void CheckDate(TrainerDateField field, DateTime? value, string what)
@@ -153,7 +153,7 @@ public static class TrainerCardService
             return;
         Require(field.Supported, what);
         if (!field.Accepts(v))
-            throw new ArgumentOutOfRangeException(nameof(value), $"Dates run from {field.Min:yyyy-MM-dd} to {field.Max:yyyy-MM-dd}.");
+            throw new ArgumentOutOfRangeException(nameof(value), $"Las fechas van del {field.Min:yyyy-MM-dd} al {field.Max:yyyy-MM-dd}.");
     }
 
     // ── Badges ──

@@ -149,7 +149,7 @@ internal sealed partial class SaveCompareScreen
         var (t, d, p) = (DialTone.Current, a.A, a.P);
         const float y = CountTop + 9;
         var both = _pair.Met?.InBoth.Count ?? 0;
-        string Many(int side) => _pair.Shape == Shape.Linked ? $"{_pair[side].Rim.Count} only here" : $"{_pair[side].Rim.Count} Pokémon";
+        string Many(int side) => _pair.Shape == Shape.Linked ? $"{_pair[side].Rim.Count} sólo aquí" : $"{_pair[side].Rim.Count} Pokémon";
         for (var side = 0; side < 2; side++)
         {
             if (_pair.Shape == Shape.One || _pair[side].Words.Length == 0) continue;
@@ -160,8 +160,8 @@ internal sealed partial class SaveCompareScreen
         var said = _pair.Shape switch
         {
             Shape.Reading => _here ? "Reading the save…" : "",
-            Shape.Linked => both == 0 ? "The same adventure" : $"The same adventure, {both} in both",
-            Shape.Apart when _pair.Met is not null => both == 0 ? "Two adventures" : $"Two adventures, {both} in both",
+            Shape.Linked => both == 0 ? "The same adventure" : $"La misma aventura, {both} en ambos",
+            Shape.Apart when _pair.Met is not null => both == 0 ? "Two adventures" : $"Dos aventuras, {both} en ambas",
             Shape.One => _pair.Same ? "The same save" : "The same Pokémon",
             _ => "",
         };

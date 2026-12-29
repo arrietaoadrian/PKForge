@@ -35,7 +35,7 @@ public static class RaidEditor
         while (true)
         {
             var areas = RaidService.GetAreas(session);
-            var options = areas.Select(a => new PadOption($"{a.Name} · {RaidService.GetDens(session, a.Index).Count(d => d.Active)}/{a.Count} active")).ToList();
+            var options = areas.Select(a => new PadOption($"{a.Name} · {RaidService.GetDens(session, a.Index).Count(d => d.Active)}/{a.Count} activo")).ToList();
             if (RaidService.HasSevenStar(session))
                 options.Add(new PadOption(SevenStar, Accent: UiTokens.Green));
             var choice = await EditorMenu.ShowAsync(host, "Raids", null, options.ToArray());
@@ -64,18 +64,18 @@ public static class RaidEditor
                 new(DeactivateAll),
             };
             options.AddRange(dens.Select(d => new PadOption(DenLabel(d), Accent: d.Active ? UiTokens.Green : null)));
-            var choice = await EditorMenu.ShowAsync(host, area.Name, $"{dens.Count(d => d.Active)} of {dens.Count} active.", options.ToArray());
+            var choice = await EditorMenu.ShowAsync(host, area.Name, $"{dens.Count(d => d.Active)} de {dens.Count} activos.", options.ToArray());
             switch (choice)
             {
                 case null:
                     return true;
                 case ActivateAll:
                     if (await BlockedAsync(host, area.Name)) continue;
-                    if (!await WriteAsync(viewModel, slot, s => $"{area.Name}: {RaidService.ActivateAll(s, area.Index)} dens active.")) return false;
+                    if (!await WriteAsync(viewModel, slot, s => $"{area.Name}: {RaidService.ActivateAll(s, area.Index)} guaridas activas.")) return false;
                     continue;
                 case DeactivateAll:
                     if (await BlockedAsync(host, area.Name)) continue;
-                    if (!await WriteAsync(viewModel, slot, s => $"{area.Name}: {RaidService.DeactivateAll(s, area.Index)} dens cleared.")) return false;
+                    if (!await WriteAsync(viewModel, slot, s => $"{area.Name}: {RaidService.DeactivateAll(s, area.Index)} guaridas despejadas.")) return false;
                     continue;
             }
             var den = dens.FirstOrDefault(d => DenLabel(d) == choice);
@@ -87,10 +87,10 @@ public static class RaidEditor
     private static async Task<bool> ShowDenAsync(Grid host, BoxBrowserViewModel viewModel, RaidArea area, RaidDen den, int slot)
     {
         var title = $"{area.Name} · {DenName(den)}";
-        var detail = $"{den.Detail}{Environment.NewLine}Seed {den.Seed:X}";
+        var detail = $"{den.Detail}{Environment.NewLine}Semilla {den.Seed:X}";
         if (den.Special)
         {
-            await EditorMenu.ShowAsync(host, title, detail + Environment.NewLine + "The game sets this one itself.", "OK");
+            await EditorMenu.ShowAsync(host, title, detail + Environment.NewLine + "El juego lo establece él mismo.", "OK");
             return true;
         }
         if (HardcoreMode.Blocks(Action, out var status))
@@ -108,7 +108,7 @@ public static class RaidEditor
             Deactivate => await WriteAsync(viewModel, slot, s =>
             {
                 RaidService.Deactivate(s, area.Index, den.Index);
-                return $"{title}: cleared.";
+                return $"{title}: borrado.";
             }),
             _ => true,
         };
@@ -122,12 +122,12 @@ public static class RaidEditor
             var options = new List<PadOption> { new(ResetAll, Accent: UiTokens.Green) };
             options.AddRange(raids.Select(r => new PadOption(SevenStarLabel(r))));
             var choice = await EditorMenu.ShowAsync(host, SevenStar,
-                "Resetting clears captured and defeated, so the raid can be done again.", options.ToArray());
+                "Al restablecer se borran los capturados y derrotados, para que la incursión se pueda realizar nuevamente.", options.ToArray());
             if (choice is null) return true;
             if (await BlockedAsync(host, SevenStar)) continue;
             if (choice == ResetAll)
             {
-                if (!await WriteAsync(viewModel, slot, s => $"{Words.Count(RaidService.ResetAllSevenStar(s), "7-star raid")} reset.")) return false;
+                if (!await WriteAsync(viewModel, slot, s => $"{Words.Count(RaidService.ResetAllSevenStar(s), "incursión de 7 estrellas")} restablecer.")) return false;
                 continue;
             }
             var raid = raids.FirstOrDefault(r => SevenStarLabel(r) == choice);
@@ -135,7 +135,7 @@ public static class RaidEditor
             if (!await WriteAsync(viewModel, slot, s =>
             {
                 RaidService.ResetSevenStar(s, raid.Index);
-                return $"7-star raid {raid.Identifier} can be done again.";
+                return $"La incursión de 7 estrellas {raid.Identifier} se puede volver a realizar.";
             })) return false;
         }
     }
@@ -156,5 +156,5 @@ public static class RaidEditor
 
     // The identifier is the first distribution date (yyyymmdd), so it reads as one.
     private static string SevenStarLabel(SevenStarRaid raid) =>
-        $"{raid.Identifier} · {(raid.Captured ? "caught" : raid.Defeated ? "defeated" : "not done")}";
+        $"{raid.Identifier} · {(raid.Captured ? "capturado" : raid.Defeated ? "derrotado" : "sin completar")}";
 }

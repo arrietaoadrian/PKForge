@@ -442,7 +442,7 @@ internal sealed partial class SendScreen
         var name = alone ? NameOf(0) : $"{Count} Pokémon";
         a.Banner(name, -9, 8, 36, DialPlate.Gloss, room: 170, star: alone && Before is { IsShiny: true, IsEgg: false });
         var where = _r.Where;
-        if (Count > MostSlices) where = $"{where}, {_who + 1} of {Count}";
+        if (Count > MostSlices) where = $"{where}, {_who + 1} de {Count}";
         where = ChipArt.Fit(where, 150);
         var x = _home is null ? 8 : 26;
         a.Plate(Bar(-9, ChipArt.Measure(where) + x + 11, 39, 57), DialPlate.Cold);
@@ -490,8 +490,8 @@ internal sealed partial class SendScreen
     private string StayText()
     {
         if (_copy) return "Don't copy";
-        if (!One) return Count == 2 ? "Keep both" : $"Keep all {Count}";
-        var whole = $"Keep it in {_r.From}";
+        if (!One) return Count == 2 ? "Keep both" : $"Mantener todo {Count}";
+        var whole = $"Guárdalo en {_r.From}";
         return ChipArt.Measure(whole, 20) > 192 ? "Keep it" : whole;
     }
 
@@ -502,11 +502,11 @@ internal sealed partial class SendScreen
         if (!One)
         {
             var (word, going) = (_copy ? "Copy" : "Send", read?.Going.Count ?? Count);
-            return going == Count ? Count == 2 ? $"{word} both" : $"{word} all {Count}" : $"{word} {going} of {Count}";
+            return going == Count ? Count == 2 ? $"{word} ambos" : $"{word} todos {Count}" : $"{word} {going} de {Count}";
         }
         if (_copy) return "Send a copy";
         if (Anyway) return "Send anyway";
-        var whole = Here.Place.Backup ? "Send to the backup" : $"Send to {Here.Place.Name}";
+        var whole = Here.Place.Backup ? "Send to the backup" : $"Enviar a {Here.Place.Name}";
         return ChipArt.Measure(whole, 16) > 136 ? "Send it" : whole;
     }
 
@@ -515,8 +515,8 @@ internal sealed partial class SendScreen
     {
         if (Here is not { Barred: false, Read: { Going: [{ Lands: { } lands }, ..] } read }) return null;
         if (Here is { Stale: true, Start: { } start }) lands = start;
-        var box = ChipArt.Fit(lands.Box < read.BoxNames.Count ? read.BoxNames[lands.Box] : $"Box {lands.Box + 1}", 62);
-        return (box, One ? $"Slot {lands.Slot + 1}" : $"From {lands.Slot + 1}");
+        var box = ChipArt.Fit(lands.Box < read.BoxNames.Count ? read.BoxNames[lands.Box] : $"Caja {lands.Box + 1}", 62);
+        return (box, One ? $"Ranura {lands.Slot + 1}" : $"Desde {lands.Slot + 1}");
     }
 
     private void Choice(ChipArt a, float open)

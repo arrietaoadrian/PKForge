@@ -86,9 +86,9 @@ public sealed partial class ParkLife
         if (host.IsAsleep) { Interrupt(host); Wake(host); }
         else Interrupt(host);
         if (host.Resident.WaterBound && kind is ParkGameKind.Race or ParkGameKind.Brush)
-            return new(false, $"{host.Resident.Name} cannot leave the water for that.", "Sigh");
+            return new(false, $"{host.Resident.Name} no puede salir del agua por eso.", "Sigh");
         if (kind == ParkGameKind.Spar && !host.Resident.Types.Contains(ParkType.Fighting))
-            return new(false, $"{host.Resident.Name} does not know any martial arts. It looks at your fists, puzzled.", "Normal");
+            return new(false, $"{host.Resident.Name} no sabe ninguna arte marcial. Mira tus puños, desconcertado.", "Normal");
         if (!Willing(host, appeal)) return Refuse(host, ParkCommand.Play, kind);
 
         var now = Now;
@@ -100,7 +100,7 @@ public sealed partial class ParkLife
                 var place = _map.RegionAt(host.X, host.Y);
                 var spots = _map.Spots.Where(s => s.Kind == ParkSpotKind.Hide && place.Contains(s.X, s.Y) && host.Navigator.CanStand(s.X, s.Y) &&
                     host.Navigator.Connected(new(host.X, host.Y), new(s.X, s.Y)) && !Crowded(host, s.X, s.Y, 12)).ToArray();
-                if (spots.Length == 0) return new(false, $"{host.Resident.Name} looks around for a hiding place and cannot find one.", "Sigh");
+                if (spots.Length == 0) return new(false, $"{host.Resident.Name} busca un escondite a su alrededor y no lo encuentra.", "Sigh");
                 // Timid ones pick the hiding place farthest away.
                 var spot = host.Resident.Temperament == ParkTemperament.Timid
                     ? spots.OrderByDescending(s => Distance(s.X, s.Y, host.X, host.Y)).First()
@@ -109,18 +109,18 @@ public sealed partial class ParkLife
                 host.InGame = true;
                 Add(host, new Label("Running off to hide", "Playful"), new Act(ParkPose.Hop, 600, 0, ParkEmote.Note),
                     new GoTo(new(spot.X, spot.Y), 1.7f), new Hide(), new Label("Hiding", "Playful"), new Act(ParkPose.Idle, SeekMilliseconds + 30_000, spot.Facing));
-                return new(true, $"{host.Resident.Name} giggles and runs off to hide. Cover your eyes and count to ten!", "Joyous");
+                return new(true, $"{host.Resident.Name} se ríe y sale corriendo para esconderse. ¡Cúbrete los ojos y cuenta hasta diez!", "Joyous");
             }
             case ParkGameKind.Race:
             {
                 if (!host.Navigator.CanStand(RaceStart.X, RaceStart.Y) || !host.Navigator.CanStand(RaceFinish.X, RaceFinish.Y) ||
                     !host.Navigator.Connected(new(host.X, host.Y), RaceStart) || !host.Navigator.Connected(RaceStart, RaceFinish))
-                    return new(false, $"{host.Resident.Name} looks around. There's no room for a race here.", "Sigh");
+                    return new(false, $"{host.Resident.Name} mira a su alrededor. Aquí no hay lugar para una carrera.", "Sigh");
                 // Up to three awake neighbors join in, if they feel like it.
                 var rivals = _actors.Values.Where(o => o != host && !IsVisitor(o.Resident.Id) && !o.Busy && !o.IsAsleep && !o.Indoors && !o.Resident.WaterBound &&
                         o.Navigator.Connected(new(o.X, o.Y), RaceStart) && Willing(o, o.Resident.Temperament == ParkTemperament.Lazy ? -.4f : 0))
                     .OrderBy(o => Distance(o.X, o.Y, host.X, host.Y)).Take(3).ToList();
-                if (rivals.Count == 0) return new(false, $"{host.Resident.Name} looks around for someone to race. Nobody is up for it right now.", "Sigh");
+                if (rivals.Count == 0) return new(false, $"{host.Resident.Name} busca a alguien con quien competir. Nadie está dispuesto a hacerlo ahora.", "Sigh");
                 var racers = rivals.Prepend(host).ToArray();
                 Game = new ParkGame { Kind = kind, HostId = hostId, Players = racers.Select(r => r.Resident.Id).ToArray(), Stage = ParkGameStage.Starting,
                     StageSince = now, Deadline = now + RaceMilliseconds + 30_000 };
@@ -140,7 +140,7 @@ public sealed partial class ParkLife
                         Add(racer, new GoTo(_map.AtHome(130, 128), speed), new Act(ParkPose.Trip, 1100, Emote: ParkEmote.Sweat));
                     Add(racer, new GoTo(new(RaceFinish.X, RaceFinish.Y - lane * 6), speed), new Finish(), new Act(ParkPose.Idle, 60_000, 6));
                 }
-                return new(true, $"{string.Join(", ", racers.Select(r => r.Resident.Name))} line up at the west end of the home path. First to the flag wins! Tap your Pokémon to cheer it on.", "Determined");
+                return new(true, $"{string.Join(", ", racers.Select(r => r.Resident.Name))} se alinean en el extremo oeste del camino de inicio. ¡El primero en llegar a la bandera gana! Toca a tu Pokémon para animarlo.", "Determined");
             }
             case ParkGameKind.Spar:
             {
@@ -149,14 +149,14 @@ public sealed partial class ParkLife
                 Add(host, new Label("Training you", "Determined"), new Act(ParkPose.Idle, 120_000, 0));
                 var care = host.Care;
                 var intro = ParkVoices.Line(ParkVoices.For(host.Resident.Species).Intro, care.SparCount, host.Resident.Name);
-                if (care.SparBest > 0) intro += $" Last time you blocked {care.SparBest} of {SparRounds}.";
-                return new(true, intro + " Block each strike the moment it lands.", "Determined");
+                if (care.SparBest > 0) intro += $" La última vez bloqueaste a {care.SparBest} de {SparRounds}.";
+                return new(true, intro + " Bloquea cada golpe en el momento en que aterriza.", "Determined");
             }
             case ParkGameKind.Brush:
                 Game = new ParkGame { Kind = kind, HostId = hostId, Players = [hostId], Stage = ParkGameStage.Playing, StageSince = now, Deadline = now + BrushMilliseconds };
                 host.InGame = true;
                 Add(host, new Label("Getting brushed", "Peaceful"), new Act(ParkPose.Idle, BrushMilliseconds + 5000, 0));
-                return new(true, $"{host.Resident.Name} sits still and waits for the brush. Rub it gently with your finger.", "Happy");
+                return new(true, $"{host.Resident.Name} se queda quieto y espera el cepillo. Frótelo suavemente con el dedo.", "Happy");
         }
         return ParkReply.None;
     }
@@ -175,7 +175,7 @@ public sealed partial class ParkLife
         if (cell < 0) return ParkReply.None;
         var spot = host.Navigator.CanStand(at.X, at.Y) && host.Navigator.Connected(new(host.X, host.Y), at) ? at : host.Navigator.Center(cell);
         if (_map.TerrainAt(spot.X, spot.Y) == ParkTerrain.Water)
-            return new(false, $"{host.Resident.Name} looks at the water, then at you. Nobody digs in a lake.", "Sigh");
+            return new(false, $"{host.Resident.Name} mira el agua y luego a ti. Nadie cava en un lago.", "Sigh");
         Game = new ParkGame { Kind = ParkGameKind.Dig, HostId = hostId, Players = [hostId], Stage = ParkGameStage.Playing, StageSince = Now, Spot = spot };
         host.InGame = true;
         Add(host, new Label("Off to dig", "Curious"), new GoTo(spot, 1.4f), new Label("Digging", "Determined"),
@@ -199,8 +199,8 @@ public sealed partial class ParkLife
             if (game.Tries % 2 == 0) _effects.Add(new(ParkEffectKind.Rustle, game.Spot.X, game.Spot.Y - 6, Now));
             return false;
         }
-        Found(game, host, $"Found it! {host.Resident.Name} jumps out with a squeal" +
-            (game.Tries == 1 ? " and stares at you. How did you know?" : $". It took you {game.Tries} tries."), seeker: true);
+        Found(game, host, $"¡Lo encontré! {host.Resident.Name} salta con un chillido" +
+            (game.Tries == 1 ? " y te mira fijamente. ¿Cómo lo sabías?" : $". Te tomó {game.Tries} intentos."), seeker: true);
         return true;
     }
 
@@ -236,15 +236,15 @@ public sealed partial class ParkLife
         if (resident.Temperament == ParkTemperament.Fierce && game.Progress > .4f && host.Care.Bond < 50)
         {
             _effects.Add(new(ParkEffectKind.Bite, host.X, host.Y - 10, Now));
-            Over(game, host, $"{resident.Name} has had enough. It snaps at the brush and walks off.", ParkPose.Attack, ParkEmote.Anger);
+            Over(game, host, $"{resident.Name} ya ha tenido suficiente. Muerde la maleza y se aleja.", ParkPose.Attack, ParkEmote.Anger);
             return;
         }
         if (game.Progress >= 1)
         {
             host.Care = host.Care.Add(ParkNeed.Fun, 10).AddBond(5, Today);
             Over(game, host, game.Zapped
-                ? $"{resident.Name}'s coat is soft and shiny now, and so full of static that your hair stands on end."
-                : $"{resident.Name}'s coat is soft and shiny. It leans into your hand, eyes half closed.", ParkPose.Dance, ParkEmote.Heart);
+                ? $"El pelaje de {resident.Name} ahora es suave y variocolor, y está tan lleno de estática que se te erizan los pelos."
+                : $"El pelaje de {resident.Name} es suave y variocolor. Se apoya en tu mano, con los ojos medio cerrados.", ParkPose.Dance, ParkEmote.Heart);
         }
     }
 
@@ -319,13 +319,13 @@ public sealed partial class ParkLife
         var voice = ParkVoices.For(host.Resident.Species);
         var care = host.Care;
         var lines = game.Blocked == SparRounds ? voice.Perfect : game.Blocked >= 5 ? voice.Good : voice.Poor;
-        var line = ParkVoices.Line(lines, care.SparCount, host.Resident.Name) + $" ({game.Blocked} of {SparRounds} blocked.)";
+        var line = ParkVoices.Line(lines, care.SparCount, host.Resident.Name) + $" ({game.Blocked} de {SparRounds} bloqueado).";
         if (game.Blocked > care.SparBest && care.SparCount > 0) line += " A new personal best!";
         host.Care = care with { SparBest = Math.Max(care.SparBest, game.Blocked), SparCount = care.SparCount + 1 };
         host.Care = host.Care.Add(ParkNeed.Fun, 15).AddBond(game.Blocked >= 6 ? 8 : 4, Today);
         Over(game, host, line, game.Blocked >= 5 ? ParkPose.Pose : ParkPose.Nod, game.Blocked >= 5 ? ParkEmote.Sparkle : ParkEmote.Ellipsis);
         if (game.Blocked == SparRounds)
-            _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, host.Resident.Id, "", $"You blocked every one of {host.Resident.Name}'s strikes. It has been bowing to you all day."));
+            _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, host.Resident.Id, "", $"Bloqueaste todos los ataques de {host.Resident.Name}. Ha estado inclinándose ante ti todo el día."));
     }
 
     /// <summary>Stops the game (after the page showed its result, or when the player leaves).</summary>
@@ -386,9 +386,9 @@ public sealed partial class ParkLife
                     game.Stage = ParkGameStage.Playing; game.StageSince = now; game.Deadline = now + SeekMilliseconds;
                 }
                 else if (game.Stage == ParkGameStage.Starting && now - game.StageSince > 30_000)
-                    Over(game, host, $"{host.Resident.Name} could not find anywhere to hide and gives up, a little embarrassed.", ParkPose.Idle, ParkEmote.Sweat);
+                    Over(game, host, $"{host.Resident.Name} no encontró dónde esconderse y se da por vencido, un poco avergonzado.", ParkPose.Idle, ParkEmote.Sweat);
                 else if (game.Stage == ParkGameStage.Playing && now > game.Deadline)
-                    Found(game, host, $"{host.Resident.Name} gets tired of waiting and pops out on its own, very proud. It wins this round!", seeker: false);
+                    Found(game, host, $"{host.Resident.Name} se cansa de esperar y sale solo, muy orgulloso. ¡Gana esta ronda!", seeker: false);
                 break;
             case ParkGameKind.Race:
                 var racers = game.Players.Select(id => _actors.GetValueOrDefault(id)).OfType<ParkActor>().ToArray();
@@ -411,7 +411,7 @@ public sealed partial class ParkLife
                 UpdateSpar(game, host, now);
                 break;
             case ParkGameKind.Brush:
-                if (now > game.Deadline) Over(game, host, $"{host.Resident.Name} got bored of sitting still and wanders off, half brushed.", ParkPose.Idle, ParkEmote.Ellipsis);
+                if (now > game.Deadline) Over(game, host, $"{host.Resident.Name} se aburre de quedarse quieto y se aleja medio cepillado.", ParkPose.Idle, ParkEmote.Ellipsis);
                 break;
         }
     }
@@ -429,9 +429,9 @@ public sealed partial class ParkLife
             racer.Care = racer.Care.Add(ParkNeed.Fun, 20).Add(ParkNeed.Energy, -8).Add(ParkNeed.Social, 8);
         }
         if (_actors.TryGetValue(game.HostId, out var host)) host.Care = host.Care.AddBond(4, Today);
-        var line = winner is null ? "Nobody reached the flag. The race turned into a picnic halfway."
-            : names.Count == 1 ? $"{names[0]} wins the race! The others are still on their way."
-            : $"{names[0]} wins the race, ahead of {string.Join(", then ", names.Skip(1))}!";
+        var line = winner is null ? "Nadie alcanzó la bandera. La carrera se convirtió a mitad de camino en un picnic."
+            : names.Count == 1 ? $"¡{names[0]} gana la carrera! Los demás todavía están en camino."
+            : $"¡{names[0]} gana la carrera, por delante de {string.Join(", luego ", names.Skip(1))}!";
         if (winner is not null && winner.Resident.Id == game.HostId && names.Count > 1) line += " Your cheering paid off.";
         game.Result = line;
         game.Stage = ParkGameStage.Over;
@@ -481,11 +481,11 @@ public static class ParkLoot
         var who = digger.Name;
         var line = (name, rarity) switch
         {
-            ("a worm", _) => $"{who} digs up a worm, looks at it, and lets it go. Maybe next time.",
-            ("a smooth pebble", _) => $"{who} proudly hands you a smooth pebble. It is a very good pebble.",
-            (_, 3) => $"{who} digs and digs, then freezes. It found {name}! It will not stop showing it off.",
-            (_, 2) => $"{who} unearths {name} and brings it to you with great ceremony.",
-            _ => $"{who} digs up {name} and drops it at your feet."
+            ("a worm", _) => $"{who} desentierra un gusano, lo mira y lo suelta. Tal vez la próxima vez.",
+            ("a smooth pebble", _) => $"{who} te entrega con orgullo un guijarro liso. Es una muy buena piedra.",
+            (_, 3) => $"{who} investiga y investiga, luego se congela. ¡Encontró {name}! No dejará de lucirlo.",
+            (_, 2) => $"{who} desentierra {name} y te lo trae con gran ceremonia.",
+            _ => $"{who} desentierra a {name} y lo deja caer a tus pies."
         };
         return (new ParkTreasure(name, rarity), line);
     }

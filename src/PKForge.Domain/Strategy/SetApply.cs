@@ -74,9 +74,9 @@ public static class SetApply
         var wanted = set.Moves.Select(m => m.Move).Where(m => m > 0).Distinct().ToList();
         var learnable = wanted.Where(target.CanLearn).ToList();
         foreach (var move in wanted.Except(learnable))
-            needsNew.Add($"{target.MoveName(move)}: it cannot learn this move in this game (an egg move it did not hatch with, or a move from another game).");
+            needsNew.Add($"{target.MoveName(move)}: no puede aprender este movimiento en este juego (un movimiento de huevo con el que no eclosionó o un movimiento de otro juego).");
         if (set.Moves.FirstOrDefault(m => m.Move == SetMove.HiddenPower) is { Type: { } hpType } && learnable.Contains(SetMove.HiddenPower))
-            notes.Add($"Hidden Power takes its type from the IVs: the set wants {TypeFacts.Name(hpType)}.");
+            notes.Add($"Hidden Power toma su tipo de los IV: el conjunto quiere {TypeFacts.Name(hpType)}.");
         if (learnable.Count > 0)
         {
             var moves = learnable.Take(4).ToList();
@@ -108,8 +108,8 @@ public static class SetApply
         // Item.
         if (set.Item is { Length: > 0 } item && game.Generation >= 2 && !string.Equals(item, target.Item, StringComparison.OrdinalIgnoreCase))
         {
-            if (target.ItemInGame(item)) steps.Add(new ApplyStep(ApplyKind.Item, $"Item: {item}", Item: item));
-            else notes.Add($"{item} is not in this game: the item stays.");
+            if (target.ItemInGame(item)) steps.Add(new ApplyStep(ApplyKind.Item, $"Objeto: {item}", Item: item));
+            else notes.Add($"{item} no está en este juego: el objeto permanece.");
         }
 
         // Nature: a mint where the game has them.
@@ -117,9 +117,9 @@ public static class SetApply
         if (set.Nature is { } nature && NatureFacts.IsValid(nature) && nature != statNature)
         {
             if (key is "8" or "9")
-                steps.Add(new ApplyStep(ApplyKind.Mint, $"{target.NatureName(nature)} Mint: stats follow {target.NatureName(nature)}", Nature: nature));
+                steps.Add(new ApplyStep(ApplyKind.Mint, $"{target.NatureName(nature)} Mint: las estadísticas siguen a {target.NatureName(nature)}", Nature: nature));
             else
-                needsNew.Add($"Nature {target.NatureName(nature)}: its nature is fixed in this game (mints arrive in Sword and Shield).");
+                needsNew.Add($"Naturaleza {target.NatureName(nature)}: su naturaleza es fija en este juego (las mentas llegan en Espada y Escudo).");
         }
 
         // Ability: capsule between the regular slots, patch to (or, in Scarlet/Violet, from) the hidden one.
@@ -135,11 +135,11 @@ public static class SetApply
                 _ => key is "6" or "7" or "8" or "8b" or "9",
             };
             if (allowed)
-                steps.Add(new ApplyStep(ApplyKind.Ability, $"Ability: {target.AbilityName(ability)} ({(to == 2 || from == 2 ? "Ability Patch" : "Ability Capsule")})", Ability: ability));
+                steps.Add(new ApplyStep(ApplyKind.Ability, $"Habilidad: {target.AbilityName(ability)} ({(to == 2 || from == 2 ? "Parche Habilidad" : "Cápsula Habilidad")})", Ability: ability));
             else if (to < 0)
-                needsNew.Add($"Ability {target.AbilityName(ability)}: this Pokémon cannot have it.");
+                needsNew.Add($"Habilidad {target.AbilityName(ability)}: este Pokémon no puede tenerla.");
             else
-                needsNew.Add($"Ability {target.AbilityName(ability)}: this game cannot switch its ability {(to == 2 || from == 2 ? "to or from the hidden one" : "")}".TrimEnd() + ".");
+                needsNew.Add($"Habilidad {target.AbilityName(ability)}: este juego no puede cambiar su habilidad {(to == 2 || from == 2 ? "a o desde la oculta" : "")}".TrimEnd() + ".");
         }
 
         // IVs: hyper training can only raise them to 31, and only from Sun and Moon on.
@@ -159,20 +159,20 @@ public static class SetApply
                 var stats = string.Join(", ", Enumerable.Range(0, 6).Where(i => raise[i]).Select(i => NatureFacts.StatNames[i]));
                 var minLevel = key == "9" ? 50 : 100;
                 if (key is not ("7" or "8" or "9"))
-                    needsNew.Add($"IVs of 31 in {stats}: they are fixed in this game (Bottle Caps arrive in Sun and Moon).");
+                    needsNew.Add($"IVs de 31 en {stats}: son fijos en este juego (Las Tapas de Botella llegan en Sol y Luna).");
                 else if (target.Level < minLevel)
-                    notes.Add($"Hyper training ({stats}) needs level {minLevel}: it is level {target.Level}.");
+                    notes.Add($"El hiperentrenamiento ({stats}) necesita el nivel {minLevel}: es el nivel {target.Level}.");
                 else
-                    steps.Add(new ApplyStep(ApplyKind.HyperTraining, $"Hyper training: {stats}",
+                    steps.Add(new ApplyStep(ApplyKind.HyperTraining, $"Hiperentrenamiento: {stats}",
                         HyperTrain: [.. Enumerable.Range(0, 6).Select(i => raise[i] || (i < target.HyperTrained.Count && target.HyperTrained[i]))]));
             }
             if (lower.Count > 0)
-                needsNew.Add($"IVs {string.Join(", ", lower)}: IVs can only be raised, never lowered.");
+                needsNew.Add($"IVs {string.Join(", ", lower)}: los IVs solo se pueden subir, nunca bajar.");
         }
 
         // Tera Type: Tera Shards in Scarlet/Violet.
         if (set.TeraType is { } tera && key == "9" && tera != target.TeraType)
-            steps.Add(new ApplyStep(ApplyKind.TeraType, $"Tera Type: {TypeFacts.Name(tera)} (50 Tera Shards)", TeraType: tera));
+            steps.Add(new ApplyStep(ApplyKind.TeraType, $"Tipo de Tera: {TypeFacts.Name(tera)} (50 fragmentos de Tera)", TeraType: tera));
 
         return new ApplyPlan(steps, needsNew, notes);
     }
@@ -189,7 +189,7 @@ public static class SetApply
     public static string EvText(IReadOnlyList<int> evs)
     {
         ArgumentNullException.ThrowIfNull(evs);
-        if (evs.Count == 6 && evs[0] > 0 && evs.All(e => e == evs[0])) return $"{evs[0]} in every stat";
+        if (evs.Count == 6 && evs[0] > 0 && evs.All(e => e == evs[0])) return $"{evs[0]} en cada estadística";
         var parts = Enumerable.Range(0, Math.Min(6, evs.Count)).Where(i => evs[i] > 0).Select(i => $"{evs[i]} {NatureFacts.StatNames[i]}").ToList();
         return parts.Count == 0 ? "none" : string.Join(" / ", parts);
     }

@@ -36,7 +36,7 @@ public static class DexModeSources
         foreach (var entry in bank.GetAll())
         {
             if (entry.Info.Species <= 0) continue;
-            var where = new DexHolder(LivingDexPlanner.BankId, "Bank", entry.Box, entry.Slot, entry.Id);
+            var where = new DexHolder(LivingDexPlanner.BankId, "Banco", entry.Box, entry.Slot, entry.Id);
             PKM? pk;
             try { pk = EntityBytes.Parse(entry, bank.GetData(entry.Id)); }
             catch (Exception) { pk = null; }

@@ -120,7 +120,7 @@ public sealed class GamepadRouter
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             _still = true;
-            Views.TouchGuard.Failed("pad", $"{screen.GetType().Name} on {what}", error);
+            Views.TouchGuard.Failed("pad", $"{screen.GetType().Name} en {what}", error);
             return true;
         }
     }
@@ -137,6 +137,6 @@ public sealed class GamepadRouter
     public void DispatchRelease(PadButton button)
     {
         if (_stack.Count > 0 && _stack[^1] is IPadReleaseHandler handler)
-            Guarded(handler, $"{button} let go", () => handler.OnPadReleased(button));
+            Guarded(handler, $"{button} déjalo ir", () => handler.OnPadReleased(button));
     }
 }

@@ -85,7 +85,7 @@ public sealed partial class BoxBrowserPage
         /// <summary>Those that go when the box is emptied: Let's Go's party and partner stand in its boxes, and stay.</summary>
         private int Leaving(int box) => _boxes[box].Count(slot => slot is { Also: null, IsPartner: false });
 
-        private string NameOf(int box) => _session.GetBoxName(box) is { Length: > 0 } name ? name : $"Box {box + 1:00}";
+        private string NameOf(int box) => _session.GetBoxName(box) is { Length: > 0 } name ? name : $"Caja {box + 1:00}";
 
         private int Box => Math.Clamp(At("b") ?? 0, 0, _boxes.Length - 1);
 
@@ -128,7 +128,7 @@ public sealed partial class BoxBrowserPage
                     Label = NameOf(i), Wall = _page0.WallOf(_session, i), Mons = _boxes[i], Dark = count == 0, On = _marked.Contains(i),
                     Icon = _page0.IsLocked(i) ? "art_lock" : null, Share = count / (float)Math.Max(1, _boxes[i].Length), Mood = held ? 1 : 0,
                 }, _held is { } from
-                    ? new Stop(() => DropAsync(from, i), NameOf(from), held ? "is here." : _swap ? $"and {NameOf(i)} trade places." : $"goes to place {i + 1}.", Verb: held ? "Put back" : "Place")
+                    ? new Stop(() => DropAsync(from, i), NameOf(from), held ? "is here." : _swap ? $"y {NameOf(i)} lugares comerciales." : $"va al lugar {i + 1}.", Verb: held ? "Put back" : "Place")
                     : new Stop(() => { Leave(i); return Task.CompletedTask; }, NameOf(i), _page0.IsLocked(i) ? "is locked: sorts and edits skip it." : "", Verb: "Open"));
             }, gap: 3.4f);
             if (_boxes.Length == 0) return;
@@ -155,9 +155,9 @@ public sealed partial class BoxBrowserPage
             var several = _marked.Count > 0 && _held is null;
             return scene with
             {
-                Title = "Boxes", Aside = $"{Total} of {_boxes.Sum(b => b.Length)}",
+                Title = "Boxes", Aside = $"{Total} de {_boxes.Sum(b => b.Length)}",
                 Name = several ? Count(_marked.Count, "box", "boxes") : NameOf(Box),
-                Preview = new(_page0.WallOf(_session, Box), _boxes[Box], several ? $"{_marked.Sum(Occupied)} Pokémon" : $"{Occupied(Box)} of {_boxes[Box].Length}"),
+                Preview = new(_page0.WallOf(_session, Box), _boxes[Box], several ? $"{_marked.Sum(Occupied)} Pokémon" : $"{Occupied(Box)} de {_boxes[Box].Length}"),
             };
         }
 
@@ -210,7 +210,7 @@ public sealed partial class BoxBrowserPage
             if (held == target) { PutBack(); return; }
             var swap = _swap;
             var remap = swap ? BankBoxRemap.Swap(_boxes.Length, held, target) : BankBoxRemap.Move(_boxes.Length, held, target);
-            var done = swap ? $"{NameOf(held)} and {NameOf(target)} swapped." : $"{NameOf(held)} moved to place {target + 1}.";
+            var done = swap ? $"{NameOf(held)} y {NameOf(target)} intercambiados." : $"{NameOf(held)} se movió al lugar {target + 1}.";
             var written = await WriteAsync(session =>
             {
                 if (swap) session.SwapBoxes(held, target);
@@ -274,7 +274,7 @@ public sealed partial class BoxBrowserPage
             var several = _marked.Count > 0;
             int[] boxes = several ? [.. _marked.Order()] : [Box];
             var one = boxes.Length == 1;
-            var what = one ? NameOf(boxes[0]) : $"{boxes.Length} boxes";
+            var what = one ? NameOf(boxes[0]) : $"{boxes.Length} cajas";
             var mons = boxes.Sum(Occupied);
             var rename = one && BoxLayoutService.SupportsNames(_session);
             var wallpaper = one && BoxLayoutService.SupportsWallpapers(_session);
@@ -289,7 +289,7 @@ public sealed partial class BoxBrowserPage
             var unmark = new PadOption("Clear box marks", IconPath: "deselect");
 
             string? choice;
-            choice = await PadMenu.ShowAsync(_host, what, Note(mons == 0 ? one ? "Empty box." : "All empty." : $"{mons} Pokémon."), Menu(
+            choice = await PadMenu.ShowAsync(_host, what, Note(mons == 0 ? one ? "Empty box." : "All empty." : $"{mons}Pokémon."), Menu(
                 
                 
                 rename ? Allowed(SaveAction.EditTrainer, new PadOption(BoxLayoutEditor.RenameLabel, IconPath: "rename")) : null,
@@ -369,10 +369,10 @@ public sealed partial class BoxBrowserPage
                 }
                 if (boxes.Length == 1 && start == boxes[0]) continue;
                 var last = start + boxes.Length - 1;
-                var label = boxes.Length == 1 ? $"{start + 1:00} · {NameOf(start)}" : $"{start + 1:00} to {last + 1:00} · {NameOf(start)} to {NameOf(last)}";
+                var label = boxes.Length == 1 ? $"{start + 1:00} · {NameOf(start)}" : $"{start + 1:00} a {last + 1:00} · {NameOf(start)} a {NameOf(last)}";
                 var there = Enumerable.Range(start, boxes.Length).Sum(Leaving);
                 starts[label] = start;
-                options.Add(new PadOption(label, IconPath: "box", Detail: there == 0 ? "Empty." : $"Replaces its {there} Pokémon."));
+                options.Add(new PadOption(label, IconPath: "box", Detail: there == 0 ? "Empty." : $"Reemplaza a sus {there} Pokémon."));
             }
             if (options.Count == 0)
             {
@@ -380,13 +380,13 @@ public sealed partial class BoxBrowserPage
                 return;
             }
             int target;
-            var choice = await PadMenu.ShowAsync(_host, $"Copy {what} to…", null, [.. options]);
+            var choice = await PadMenu.ShowAsync(_host, $"Copiar {what} a…", null, [.. options]);
             if (choice is null || !starts.TryGetValue(choice, out target)) return;
             int[] targets = [.. Enumerable.Range(target, boxes.Length)];
             if (RefuseLocked(targets)) return;
             var lost = targets.Sum(Leaving);
-            if (lost > 0 && !await PadMenu.ConfirmAsync(_host, $"Copy {what}?",
-                $"The copy replaces {lost} Pokémon. Restore points can undo it.", "Copy")) return;
+            if (lost > 0 && !await PadMenu.ConfirmAsync(_host, $"¿Copiar {what}?",
+                $"La copia reemplaza a {lost} Pokémon. Los puntos de restauración pueden deshacerlo.", "Copy")) return;
 
             var capacity = Model.BoxCapacity;
             var first = new SlotRef(target, 0);
@@ -406,9 +406,9 @@ public sealed partial class BoxBrowserPage
                     foreach (var free in SlotPlanning.FreeSlotsFrom(session.Snapshot.Slots, null).Take(waiting.Count).ToList())
                         if (waiting.Dequeue() is var copy) session.ImportSlot(free.Box, free.Slot, copy.Data, copy.Format);
                 first = new SlotRef(target, copies.Length > 0 && copies[0].Length > 0 ? copies[0][0].Slot : 0);
-                return new GenerationOutcome(true, (choice == AtTheEnd ? $"{what} copied after your last Pokémon."
-                    : boxes.Length == 1 ? $"{what} copied to {NameOf(target)}." : $"{what} copied from {NameOf(target)} on.")
-                    + (waiting.Count > 0 ? $" No room for {waiting.Count} of them." : ""));
+                return new GenerationOutcome(true, (choice == AtTheEnd ? $"{what} copiado después de tu último Pokémon."
+                    : boxes.Length == 1 ? $"{what} copiado a {NameOf(target)}." : $"{what} copiado desde {NameOf(target)} en adelante.")
+                    + (waiting.Count > 0 ? $" No hay espacio para {waiting.Count} de ellos." : ""));
             }, SaveAction.Duplicate);
             if (copied) Point(Model.Now(first).Box);
         }
@@ -421,18 +421,18 @@ public sealed partial class BoxBrowserPage
             var room = (_boxes.Length - 1) * Model.BoxCapacity - Total;
             if (room < 0)
             {
-                Model.Status = $"The other boxes are {-room} slot{(room == -1 ? "" : "s")} short of holding these Pokémon.";
+                Model.Status = $"A las otras cajas les faltan {-room} espacios{(room == -1 ? "" : "s")} para contener estos Pokémon.";
                 return;
             }
             var mons = boxes.Sum(Occupied);
-            var message = (mons == 0 ? "" : mons == 1 ? "The Pokémon inside moves to a free slot in another box. " : $"The {mons} Pokémon inside move to free slots in other boxes. ")
-                + (boxes.Length == 1 ? "The boxes after it move up, and an empty one is added at the end."
-                    : "The boxes after them move up, and empty ones are added at the end.");
-            if (!await PadMenu.ConfirmAsync(_host, $"Delete {what}?", message, "Delete")) return;
+            var message = (mons == 0 ? "" : mons == 1 ? "The Pokémon inside moves to a free slot in another box. " : $"Los {mons} Pokémon que están dentro se mueven a espacios libres en otras cajas. ")
+                + (boxes.Length == 1 ? "Los cuadros posteriores suben y se agrega uno vacío al final."
+                    : "Los cuadros posteriores a ellos suben y los vacíos se agregan al final.");
+            if (!await PadMenu.ConfirmAsync(_host, $"¿Eliminar {what}?", message, "Delete")) return;
             if (await WriteAsync(session =>
             {
                 foreach (var box in boxes.OrderByDescending(box => box)) session.DeleteBox(box);
-                return new GenerationOutcome(true, $"{what} deleted.");
+                return new GenerationOutcome(true, $"{what} eliminado.");
             }, SaveAction.Move, BankBoxRemap.ToEnd(_boxes.Length, boxes), boxes)) Mark([]);
         }
 
@@ -446,12 +446,12 @@ public sealed partial class BoxBrowserPage
                 Model.Status = "Your party and your partner stay here.";
                 return;
             }
-            if (!await PadMenu.ConfirmAsync(_host, $"Empty {what}?",
-                $"Releases {mons} Pokémon.{(stay > 0 ? " Your party and your partner stay." : "")} Restore points can undo it.", "Empty")) return;
+            if (!await PadMenu.ConfirmAsync(_host, $"¿Vacío {what}?",
+                $"Libera {mons} Pokémon.{(stay > 0 ? " Tu equipo y tu compañero se quedan." : "")} Los puntos de restauración pueden deshacerlo.", "Empty")) return;
             if (await WriteAsync(session =>
             {
                 foreach (var box in boxes) session.ClearBox(box);
-                return new GenerationOutcome(true, $"{mons} Pokémon released from {what}.");
+                return new GenerationOutcome(true, $"{mons} Pokémon liberados de {what}.");
             }, SaveAction.Release)) Mark([]);
         }
 
@@ -462,8 +462,8 @@ public sealed partial class BoxBrowserPage
             if (locked.Count > 0)
             {
                 Model.Status = locked.Count == 1
-                    ? $"{NameOf(locked[0])} is locked. Unlock it first."
-                    : $"{locked.Count} of these boxes are locked. Unlock them first.";
+                    ? $"{NameOf(locked[0])} está bloqueado. Desbloquéalo primero."
+                    : $"{locked.Count} de estas casillas están bloqueadas. Desbloquéalos primero.";
                 return true;
             }
             if (_page0.DocumentId is not { } document) return false;
@@ -475,8 +475,8 @@ public sealed partial class BoxBrowserPage
                     && _session.GetRngInfo(m.Box, m.Slot).Pid == m.Pid).ToList();
             if (mons.Count == 0) return false;
             Model.Status = mons.Count == 1
-                ? $"{_boxes[mons[0].Box][mons[0].Slot]!.Nickname} in {NameOf(mons[0].Box)} is locked. Unlock it first."
-                : $"{mons.Count} Pokémon in these boxes are locked. Unlock them first.";
+                ? $"{_boxes[mons[0].Box][mons[0].Slot]!.Nickname} en {NameOf(mons[0].Box)} está bloqueado. Desbloquéalo primero."
+                : $"{mons.Count} Pokémon en estas cajas están bloqueados. Desbloquéalos primero.";
             return true;
         }
     }

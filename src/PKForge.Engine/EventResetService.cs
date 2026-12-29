@@ -79,7 +79,7 @@ public static class EventResetService
                 pair.Reset();
                 spawner.Save(); // SAV_EventReset1 writes the flag arrays back on close.
                 var e = Describe(pair);
-                return new GenerationOutcome(true, $"{e.Title} is back at {e.Where}.");
+                return new GenerationOutcome(true, $"{e.Title} ha vuelto a {e.Where}.");
             }
             case SAV2 { Version: GameVersion.C } sav2 when id == GsBallId:
             {
@@ -92,7 +92,7 @@ public static class EventResetService
                 if (gsBall > 0)
                     session.SetItemCount(nameof(InventoryType.KeyItems), (ushort)gsBall, 0);
                 sav2.EnableGSBallMobileEvent();
-                return new GenerationOutcome(true, "GS Ball event reset: collect it again at the Goldenrod Pokémon Center 2F.");
+                return new GenerationOutcome(true, "Restablecimiento del evento GS Ball: recógelo nuevamente en el Centro Pokémon Goldenrod 2F.");
             }
             default:
                 return new GenerationOutcome(false, "That event cannot be reset in this game.");

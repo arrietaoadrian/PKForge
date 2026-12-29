@@ -21,10 +21,10 @@ public static class AppShortcuts
     {
         var last = HomeWidgetStore.Last;
         var list = new List<Entry>();
-        if (last is not null) list.Add(new("last-save", "lastsave", "Last save", $"Open {last.Name}"));
-        list.Add(new("bank", "bank", "Bank", "Open the Bank"));
-        list.Add(new("walker", "walker", "Pokéwalker", "Open the Pokéwalker"));
-        list.Add(new("pokepark", "pokepark", "Poképark", "Visit the Poképark"));
+        if (last is not null) list.Add(new("last-save", "lastsave", "Última partida", $"Abrir {last.Name}"));
+        list.Add(new("bank", "bank", "Banco", "Abrir el banco"));
+        list.Add(new("walker", "walker", "Pokéwalker", "Abre el Pokéwalker"));
+        list.Add(new("pokepark", "pokepark", "Poképark", "Visita el Poképark"));
         return list;
     }
 
@@ -70,7 +70,7 @@ public static class AppShortcuts
         }
         catch (Exception ex)
         {
-            Android.Util.Log.Warn("Shortcuts", $"Shortcuts not published: {ex.Message}");
+            Android.Util.Log.Warn("Atajos", $"Accesos directos no publicados: {ex.Message}");
         }
     }
 
@@ -108,7 +108,7 @@ public sealed class ShortcutPickerActivity : Activity
         var entries = AppShortcuts.Entries();
         var theme = OperatingSystem.IsAndroidVersionAtLeast(22) ? Android.Resource.Style.ThemeDeviceDefaultDialogAlert : Android.Resource.Style.ThemeDeviceDefaultDialog;
         var dialog = new AlertDialog.Builder(this, theme)
-            .SetTitle("Add a PKForge shortcut")!
+            .SetTitle("Agregar un acceso directo a PKForge")!
             .SetItems(entries.Select(e => e.Long).ToArray(), (_, args) =>
             {
                 if (AppShortcuts.ResultFor(this, entries[args.Which]) is { } result) SetResult(Result.Ok, result);

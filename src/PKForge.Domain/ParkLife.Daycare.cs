@@ -122,7 +122,7 @@ public sealed partial class ParkLife
                 var guest = guests[keeper.Random.Next(guests.Length)];
                 if (Beside(keeper, guest) is { } spot)
                 {
-                    Add(keeper, new Label($"Fussing over {guest.Resident.Name}", "Gentle"), new GoTo(spot), new Face(guest.Resident.Id),
+                    Add(keeper, new Label($"Preocuparse por {guest.Resident.Name}", "Gentle"), new GoTo(spot), new Face(guest.Resident.Id),
                         new Act(ParkPose.Nod, 1500, Emote: ParkEmote.Heart), new GoTo(KeeperPost));
                     return true;
                 }
@@ -135,7 +135,7 @@ public sealed partial class ParkLife
         if (guests.Length > 0 && Beside(keeper, guests[keeper.Random.Next(guests.Length)]) is { } beside)
         {
             var guest = guests.OrderBy(g => Distance(g.X, g.Y, beside.X, beside.Y)).First();
-            Add(keeper, new Label($"Checking on {guest.Resident.Name}", "Helpful"), new GoTo(beside), new Face(guest.Resident.Id),
+            Add(keeper, new Label($"Comprobando {guest.Resident.Name}", "Helpful"), new GoTo(beside), new Face(guest.Resident.Id),
                 new Act(ParkPose.Nod, 1800, Emote: ParkEmote.Note), new Act(ParkPose.Idle, keeper.Random.Next(3000, 6000)));
             return true;
         }
@@ -154,7 +154,7 @@ public sealed partial class ParkLife
             .Select(id => _actors[id]).FirstOrDefault();
         var near = new ParkPoint(KeeperPost.X - 50 + actor.Random.Next(70), KeeperPost.Y + 10 + actor.Random.Next(30));
         if (!actor.Navigator.CanStand(near.X, near.Y) || !actor.Navigator.Connected(new(actor.X, actor.Y), near)) return false;
-        Add(actor, new Label(friend is null ? "Playing at the daycare" : $"Playing with {friend.Resident.Name} at the daycare", "Playful"), new GoTo(near));
+        Add(actor, new Label(friend is null ? "Playing at the daycare" : $"Jugando con {friend.Resident.Name} en la guardería", "Playful"), new GoTo(near));
         if (friend is not null) Add(actor, new Face(friend.Resident.Id));
         Add(actor, new Act(ParkPose.Hop, 1500, Emote: ParkEmote.Note), new Act(ParkPose.Idle, actor.Random.Next(4000, 9000)),
             new Gain(ParkNeed.Fun, 8), new Gain(ParkNeed.Social, 10));
@@ -171,7 +171,7 @@ public sealed partial class ParkLife
             actor.Prop = ParkProp.Egg;
             Burst(ParkEffectKind.Egg, actor);
             _moments.Add(new ParkMoment(ParkSocialEventKind.Bond, parents.First, parents.Second,
-                $"Blissey found an egg behind the cabin, right where {first.Resident.Name} and {second.Resident.Name} like to play."));
+                $"Blissey encontró un huevo detrás de la cabaña, justo donde a {first.Resident.Name} y {second.Resident.Name} les gusta jugar."));
         }
         actor.EggParents = null;
         return true;

@@ -58,7 +58,7 @@ public sealed partial class CollectionDexPage : DexScreen
         }
         catch (Exception error)
         {
-            viewModel.Status = $"Living dex closed. {ErrorText.Plain(error)}";
+            viewModel.Status = $"Dex viviente cerrado. {ErrorText.Plain(error)}";
             return null;
         }
     }
@@ -115,7 +115,7 @@ public sealed partial class CollectionDexPage : DexScreen
             var game = save is null ? "This game" : LivingDexAutopilot.CartridgeName(save.GameLabel);
             var boxes = new Dictionary<int, Place>();
             return slot => boxes.TryGetValue(slot.Box, out var place) ? place
-                : boxes[slot.Box] = new Place($"{game} {(slot.Box < 0 ? "party" : $"box {slot.Box + 1}")}", save);
+                : boxes[slot.Box] = new Place($"{game} {(slot.Box < 0 ? "equipo" : $"box {slot.Box + 1}")}", save);
         }
         if (open is not null)
         {
@@ -269,9 +269,9 @@ public sealed partial class CollectionDexPage : DexScreen
         var (species, form) = key is { } at ? (SpeciesOf(at), FormOf(at)) : (0, 0);
         var called = form > 0 ? LivingDexCatalogBuilder.FormName(species, form) : "";
         var tally = Tally(_scope);
-        var notes = new List<string> { $"Normal  {tally.Owned} of {tally.Total}", $"Shiny  {tally.Shiny} of {tally.Total}" };
+        var notes = new List<string> { $"Normal {tally.Owned} de {tally.Total}", $"Variocolor {tally.Shiny} de {tally.Total}" };
         var (normal, shiny) = key is { } k ? (Has(k, false), Has(k, true)) : (false, false);
-        if (!normal && !shiny && _atHome is { } home && home.Key == key) notes = [$"{home.Game} has it:", home.Ways == 1 ? "1 way." : $"{home.Ways} ways."];
+        if (!normal && !shiny && _atHome is { } home && home.Key == key) notes = [$"{home.Game} lo tiene:", home.Ways == 1 ? "1 way." : $"{home.Ways} formas."];
         return new DexPageScene
         {
             At = At,
@@ -298,7 +298,7 @@ public sealed partial class CollectionDexPage : DexScreen
     {
         var tally = Tally(scope);
         var have = _shinyDex ? tally.Shiny : tally.Owned;
-        var word = scope != _scope ? "" : _query.Length > 0 ? $"{_found} found" : _missingOnly ? $"{_found} missing" : $"{have} / {tally.Total}";
+        var word = scope != _scope ? "" : _query.Length > 0 ? $"{_found} encontrado" : _missingOnly ? $"{_found} falta" : $"{have} / {tally.Total}";
         return new DexTab(Romans[scope ?? 0], Regions[scope ?? 0], word, tally.Total == 0 ? 0 : (float)have / tally.Total, tally.Total > 0 && have == tally.Total);
     }
 
@@ -422,14 +422,14 @@ public sealed partial class CollectionDexPage : DexScreen
         if (int.TryParse(typed.TrimStart('#').Replace("No.", "", StringComparison.OrdinalIgnoreCase), out var number))
         {
             if (_cells.Any(key => key > 0 && SpeciesOf(key) == number)) GoToSpecies(number);
-            else ViewModel.Status = $"No Pokémon is number {number} here.";
+            else ViewModel.Status = $"Ningún Pokémon es el número {number} aquí.";
             return;
         }
         if (typed.Length == 0) { Count(); Repaint(); return; }
         _query = typed;
         var found = Enumerable.Range(0, _cells.Count).Where(i => KeyAt(i) is { } key && Matches(key)).ToList();
         if (found.Count <= 1) _query = "";
-        if (found.Count == 0) { ViewModel.Status = $"No Pokémon matches \"{typed}\"."; return; }
+        if (found.Count == 0) { ViewModel.Status = $"Ningún Pokémon coincide con \"{typed}\"."; return; }
         // One region has them all, or the whole dex shows.
         var regions = found.Select(i => OriginDex.IntroGeneration(SpeciesOf(_cells[i]))).Distinct().ToList();
         _scope = regions.Count == 1 ? regions[0] : null;

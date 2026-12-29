@@ -73,7 +73,7 @@ public sealed partial class SpritePackScreen : IPadHandler
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            _note = $"Couldn't read the packs. {Domain.ErrorText.Plain(error)}";
+            _note = $"No pude leer los paquetes. {Domain.ErrorText.Plain(error)}";
         }
         _cursor = Math.Clamp(_cursor, 0, Math.Max(0, _packs.Count - 1));
         _canvas.InvalidateSurface();
@@ -207,7 +207,7 @@ public sealed partial class SpritePackScreen : IPadHandler
         if (_running == pack.Name) { _cancel?.Cancel(); return; }
         if (_running is not null)
         {
-            _note = $"{_running} is downloading; one pack at a time.";
+            _note = $"{_running} se está descargando; un paquete a la vez.";
             _canvas.InvalidateSurface();
             return;
         }
@@ -233,17 +233,17 @@ public sealed partial class SpritePackScreen : IPadHandler
                 _progress = Math.Clamp(fraction, 0, 1);
                 if (!_isClosed) _canvas.InvalidateSurface();
             }), _cancel.Token));
-            _status($"{name} downloaded.");
+            _status($"{name} descargado.");
         }
         catch (OperationCanceledException)
         {
-            _status($"{name} paused.");
+            _status($"{name} en pausa.");
         }
         catch (Exception error)
         {
             stopped = Domain.ErrorText.Plain(error);
             _status(stopped);
-            AppLog.Warn("sprites", $"{name} stopped: {error.Message}");
+            AppLog.Warn("sprites", $"{name} detenido: {error.Message}");
         }
         finally
         {
@@ -264,8 +264,8 @@ public sealed partial class SpritePackScreen : IPadHandler
         bool sure;
         try
         {
-            sure = await PadMenu.ConfirmAsync(_host, $"Delete {pack.Name}?",
-                $"Frees about {Math.Max(1, pack.Bytes >> 20)} MB." + pack.Name switch
+            sure = await PadMenu.ConfirmAsync(_host, $"¿Eliminar {pack.Name}?",
+                $"Libera alrededor de {Math.Max(1, pack.Bytes >> 20)} MB." + pack.Name switch
                 {
                     SpritePackDownloader.ItemIcons => " Item icons will need a connection.",
                     SpritePackDownloader.OldSprites => " Nothing in PKForge changes.",
@@ -277,7 +277,7 @@ public sealed partial class SpritePackScreen : IPadHandler
         if (!sure) return;
         await Task.Run(() => _downloader.DeletePack(pack.Name));
         ClearIcons();
-        _status($"{pack.Name} deleted.");
+        _status($"{pack.Name} eliminado.");
         await RefreshAsync();
     }
 

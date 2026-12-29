@@ -55,7 +55,7 @@ internal sealed partial class TeamWindow : BattleWindow
         (_session, _boxes, _box) = (session, boxes, Math.Clamp(box, -1, boxes - 1));
         var game = StrategyService.GameOf(session);
         var format = game is null ? null : StrategyData.Default.Format(game.DefaultFormat);
-        _stamp = format is null ? "" : $"{format.Label}, Smogon, {StrategyData.Default.MonthLabel}";
+        _stamp = format is null ? "" : $"{format.Label}, humo, {StrategyData.Default.MonthLabel}";
         _report = StrategyService.CheckTeam(session, _box);
         Open();
     }
@@ -70,7 +70,7 @@ internal sealed partial class TeamWindow : BattleWindow
         if (_cursor.StartsWith('m')) _cursor = _spot = "m0";
     }
 
-    private string Where(int box) => box < 0 ? "The party" : $"Box {box + 1}";
+    private string Where(int box) => box < 0 ? "The party" : $"Caja {box + 1}";
 
     protected override void Lay()
     {
@@ -89,18 +89,18 @@ internal sealed partial class TeamWindow : BattleWindow
                 {
                     var m = _report.SpeedOrder[i];
                     return (Cell("", EditKind.Line) with { Look = m.Look, Value = m.Name, Note = $"Lv. {m.Level}", End = $"{m.Speed}", Share = m.Speed / (float)fastest },
-                        new Stop(null, m.Name, i == 0 ? "moves first." : $"moves after {_report.SpeedOrder[i - 1].Name}."));
+                        new Stop(null, m.Name, i == 0 ? "moves first." : $"se mueve después de {_report.SpeedOrder[i - 1].Name}."));
                 });
                 break;
             case 2:
                 Many("m", _report.Threats.Count, 1, 44, Foot, 40, i =>
                 {
                     var x = _report.Threats[i];
-                    return (Cell("", EditKind.Line) with { Look = new SpriteLook(x.Mon.Species, x.Mon.Form, false), Value = StrategyService.SpeciesName(x.Mon), Note = $"Hits {x.HitsSuperEffective.Count} of yours hard", End = string.Create(CultureInfo.InvariantCulture, $"{x.Usage * 100:0}%") },
-                        new Stop(null, StrategyService.SpeciesName(x.Mon), string.Create(CultureInfo.InvariantCulture, $"on {x.Usage * 100:0}% of teams.")));
+                    return (Cell("", EditKind.Line) with { Look = new SpriteLook(x.Mon.Species, x.Mon.Form, false), Value = StrategyService.SpeciesName(x.Mon), Note = $"Golpea fuerte a {x.HitsSuperEffective.Count} tuyo", End = string.Create(CultureInfo.InvariantCulture, $"{x.Usage * 100:0}%") },
+                        new Stop(null, StrategyService.SpeciesName(x.Mon), string.Create(CultureInfo.InvariantCulture, $"en el {x.Usage * 100:0}% de los equipos.")));
                 });
                 if (_report.Threats.Count == 0)
-                    _empty = _report.FormatLabel is null ? "No usage numbers for this game." : $"None of the Pokémon {_report.FormatLabel} plays most hits half the team hard.";
+                    _empty = _report.FormatLabel is null ? "No usage numbers for this game." : $"Ninguno de los Pokémon {_report.FormatLabel} que juega más golpea con fuerza a la mitad del equipo.";
                 break;
             default:
                 Many("m", _report.Tips.Count, 1, 44, Foot, 54, i => (Cell("", EditKind.Words) with { Value = _report.Tips[i].Text }, new Stop(null)));
@@ -170,8 +170,8 @@ internal sealed partial class TeamWindow : BattleWindow
                 return scene with
                 {
                     Look = new SpriteLook(x.Mon.Species, x.Mon.Form, false), Name = StrategyService.SpeciesName(x.Mon),
-                    Note = $"Hits {string.Join(", ", x.HitsSuperEffective)}.", Groups = [("With", [.. x.MoveTypes.Take(6)])],
-                    Facts = x.Speed <= 0 ? [] : [("Speed", $"{x.Speed}"), ("Faster than", x.Faster.Count == 0 ? "None" : $"{x.Faster.Count} of yours")],
+                    Note = $"Llega a {string.Join(", ", x.HitsSuperEffective)}.", Groups = [("With", [.. x.MoveTypes.Take(6)])],
+                    Facts = x.Speed <= 0 ? [] : [("Speed", $"{x.Speed}"), ("Faster than", x.Faster.Count == 0 ? "None" : $"{x.Faster.Count} tuyo")],
                 };
             case 3 when At("m") is { } k && k < _report.Tips.Count:
                 return scene with { Note = _report.Tips[k].Why };
@@ -245,7 +245,7 @@ internal sealed class SpeedWindow : BattleWindow
         {
             if (_rungs[i] is not { } b)
                 return (Cell("", EditKind.Line) with { Look = _mon.Look, Value = NameOf(_mon), End = $"{_report.Speed}", On = true, Share = _report.Speed / (float)fastest },
-                    new Stop(null, NameOf(_mon), $"faster than {_report.Placement.BeatenCount} of these {_report.Placement.Total}."));
+                    new Stop(null, NameOf(_mon), $"más rápido que {_report.Placement.BeatenCount} de estos {_report.Placement.Total}."));
             return (Cell("", EditKind.Line) with { Look = new SpriteLook(b.Mon.Species, b.Mon.Form, false), Value = NameOf(b), End = $"{b.Speed}", Share = b.Speed / (float)fastest },
                 new Stop(_canEdit && b.Speed >= _report.Speed ? ApplyAsync : null, NameOf(b), b.Basis + ".", Verb: "Outspeed it"));
         });
@@ -265,7 +265,7 @@ internal sealed class SpeedWindow : BattleWindow
         var note = _report is null ? "" : _plan is { Reachable: false } or { NeedsMint: true } ? _plan.Summary
             : _plan is not null && !Gives ? "Already faster."
             : Target is null ? "Pick a faster one to see the EVs it takes."
-            : _report.CanPlan ? "At 31 IVs, no boosts, weather or Trick Room." : "Game Boy stat experience isn't planned here: vitamins and battles max it.";
+            : _report.CanPlan ? "At 31 IVs, no boosts, weather or Trick Room." : "La experiencia de las estadísticas de Game Boy no está planeada aquí: las vitaminas y las batallas la maximizan.";
         var rows = new List<EditChange>();
         if (_plan is { Reachable: true } plan && Gives)
         {
@@ -278,7 +278,7 @@ internal sealed class SpeedWindow : BattleWindow
         {
             Title = "Speed", Aside = _formats.Count == 1 ? _report?.Format.Label ?? "" : "",
             Look = _mon.Look, Types = _mon.Types ?? [], Name = NameOf(_mon), Note = note, Changes = rows,
-            Facts = _report is null || rows.Count > 0 ? [] : [($"Speed at Lv. {_report.Level}", $"{_report.Speed}"), ("Base", $"{_report.BaseSpeed}")],
+            Facts = _report is null || rows.Count > 0 ? [] : [($"Velocidad en Lv. {_report.Level}", $"{_report.Speed}"), ("Base", $"{_report.BaseSpeed}")],
         });
     }
 
@@ -286,11 +286,11 @@ internal sealed class SpeedWindow : BattleWindow
     {
         if (Target is not { } target || _plan is not { } plan || !Gives) return;
         var name = NameOf(target);
-        if (!await PadMenu.ConfirmAsync(_host, $"Outspeed {name}?", plan.Summary, "Give them")) return;
-        var done = await _apply(plan, $"Speed EVs to outspeed {name}");
+        if (!await PadMenu.ConfirmAsync(_host, $"¿Superar en velocidad a {name}?", plan.Summary, "Give them")) return;
+        var done = await _apply(plan, $"Aumenta los EVs para superar a {name}");
         if (done) Changed = true;
         Load(false);
-        _status = done ? $"{NameOf(_mon)} now outspeeds {name}." : "Nothing was changed.";
+        _status = done ? $"{NameOf(_mon)} ahora supera a {name}." : "Nothing was changed.";
     }
 }
 
@@ -350,7 +350,7 @@ internal sealed partial class SetsWindow : BattleWindow
 
     protected override void Lay()
     {
-        if (_sets.Count == 0) { _empty = $"No common set for {_mon.SpeciesName} in this game."; return; }
+        if (_sets.Count == 0) { _empty = $"No hay un conjunto común para {_mon.SpeciesName} en este juego."; return; }
         const float split = 268;
         Many("s", _sets.Count, 1, 44, Foot, 44, i =>
             (Cell("", EditKind.Words) with { Value = $"{Short(_sets[i])}" }, new Stop(ByTouch ? null : () => { Aim("act0"); return Task.CompletedTask; }, _sets[i].Title, _sets[i].Detail, Verb: "Choose")), until: split);
@@ -436,10 +436,10 @@ internal sealed partial class SetsWindow : BattleWindow
     private async Task GiveAsync()
     {
         if (Chosen is not { } on || _previews.GetValueOrDefault(on) is not { Accepted.Count: > 0 } preview) return;
-        if (!await PadMenu.ConfirmAsync(_host, $"Give {NameOf(_mon)} this set?", string.Join('\n', preview.Accepted.Select(x => x.Text)), "Give it")) return;
+        if (!await PadMenu.ConfirmAsync(_host, $"¿Darle a {NameOf(_mon)} este conjunto?", string.Join('\n', preview.Accepted.Select(x => x.Text)), "Give it")) return;
         var done = await _apply(preview);
         if (done) Changed = true;
         Load();
-        _status = done ? $"{NameOf(_mon)} has it." : "Nothing was changed.";
+        _status = done ? $"{NameOf(_mon)} lo tiene." : "Nothing was changed.";
     }
 }

@@ -70,7 +70,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
     /// <summary>Why this save opens read-only, or null when it is the pinned build.</summary>
     internal string? ReadOnlyReason => SaveVersion == EliteReduxFormat.PinnedVersion
         ? null
-        : "it's from a version of Elite Redux PKForge doesn't know yet.";
+        : "Es de una versión de Elite Redux que PKForge aún no conoce.";
 
     public SaveSnapshot Snapshot => BuildSnapshot();
     public int Generation => 3;
@@ -266,7 +266,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
         {
             species = _tables.SpeciesFromNational(national);
             if (species <= 0)
-                throw new NotSupportedException($"Elite Redux has no {SpeciesName(national)}.");
+                throw new NotSupportedException($"Elite Redux no tiene {SpeciesName(national)}.");
         }
         var nickname = edit.Nickname is { Length: > 0 } name && name != NicknameOf(mon) ? name : null;
         if (nickname is { Length: > 12 })
@@ -281,14 +281,14 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
         if (edit.Ability is { } ability && ability != currentAbility)
         {
             var found = Enumerable.Range(0, 3).Where(s => _tables.AbilityToNational(_tables.Ability(species, s)) == ability).Cast<int?>().FirstOrDefault();
-            abilitySlot = found ?? throw new NotSupportedException("That ability is not one of this Pokémon's three ability slots.");
+            abilitySlot = found ?? throw new NotSupportedException("Esa habilidad no es una de las tres ranuras de habilidad de este Pokémon.");
         }
         else if (species != mon.Species && abilitySlot > 2)
             abilitySlot = 0;
 
         var item = edit.HeldItem is { } wantedItem && wantedItem != mon.HeldItem ? wantedItem : (int?)null;
         if (item is { } newItem && (newItem is < 0 or > 1023 || !_tables.IsKnownItem(newItem)))
-            throw HackRefusal.Because("This item isn't in this game.", $"Item {newItem} is not an Elite Redux item.");
+            throw HackRefusal.Because("This item isn't in this game.", $"El objeto {newItem} no es un objeto Elite Redux.");
 
         int?[] wantedMoves = [edit.Move1, edit.Move2, edit.Move3, edit.Move4];
         var moves = mon.Moves;
@@ -299,7 +299,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
                 continue;
             var rom = _tables.MoveFromNational(move);
             if (move != 0 && rom is <= 0 or >= 2048)
-                throw new NotSupportedException($"Elite Redux has no move {move}.");
+                throw new NotSupportedException($"Elite Redux no tiene movimiento {move}.");
             moves[i] = rom;
             movesChanged[i] = true;
         }
@@ -308,7 +308,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
         if (edit.IVs is { Count: 6 } ivs && !ivs.SequenceEqual(mon.Ivs))
         {
             if (ivs.Take(5).Any(iv => iv != 31) || ivs[5] is not (0 or 31))
-                throw new NotSupportedException("Elite Redux keeps no IVs: every IV is 31, and only Speed can be lowered to 0.");
+                throw new NotSupportedException("Elite Redux no mantiene IV: cada IV es 31 y solo la velocidad se puede reducir a 0.");
             speedDown = ivs[5] == 0;
         }
         var evs = edit.EVs is { Count: 6 } wantedEvs && !wantedEvs.SequenceEqual(mon.Evs) ? wantedEvs : null;
@@ -322,14 +322,14 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
         if (trainerName is { Length: > 7 })
             throw new ArgumentException("An original trainer name holds at most 7 characters.");
         if (edit.Gender is { } gender && gender != _tables.GenderOf(mon.Pid, mon.Species) && _tables.GenderRatio(species) is not (0 or 254 or 255))
-            throw new NotSupportedException("A Pokémon's gender comes from its personality value in Elite Redux; PKForge does not reroll it.");
+            throw new NotSupportedException("El género de un Pokémon proviene de su valor de personalidad en Elite Redux; PKForge no lo vuelve a lanzar.");
         var friendship = edit.Friendship is { } wantedFriendship && wantedFriendship != mon.Friendship ? Math.Clamp(wantedFriendship, 0, 255) : (int?)null;
 
         var statsChange = species != mon.Species || level is not null || nature is not null || evs is not null || speedDown is not null;
         if (mon.IsParty && statsChange && !StatsProven(mon))
             throw new InvalidOperationException(
-                "This party Pokémon's stored stats do not match Elite Redux's stat formula with PKForge's tables (another build's base stats, " +
-                "or a difficulty without IVs), so its species, level, nature and EVs are not changed here. Deposit it in a box first.");
+                "Las estadísticas almacenadas de este Pokémon del grupo no coinciden con la fórmula de estadísticas de Elite Redux con las tablas de PKForge (las estadísticas base de otra compilación, " +
+                "o una dificultad sin IV), por lo que su especie, nivel, naturaleza y EV no se cambian aquí. Depositarlo primero en una caja.");
 
         // Apply.
         var before = mon.Raw();
@@ -360,7 +360,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
     private static string SpeciesName(int national)
     {
         var names = GameInfo.GetStrings("en").specieslist;
-        return (uint)national < (uint)names.Length ? names[national] : $"species {national}";
+        return (uint)national < (uint)names.Length ? names[national] : $"especie {national}";
     }
 
     public bool RerollNatureKeepShiny(int box, int slot, int nature)
@@ -387,7 +387,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
         if (name != mon.OriginalTrainerName) mon.OriginalTrainerName = name;
         if (!mon.Raw().AsSpan().SequenceEqual(before))
             Commit(box, slot);
-        return new GenerationOutcome(true, $"{NicknameOf(mon)} now belongs to {name}.");
+        return new GenerationOutcome(true, $"{NicknameOf(mon)} ahora pertenece a {name}.");
     }
 
     // ── Moving, copying, releasing ──
@@ -403,7 +403,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
         if (toBox == -1)
         {
             if (fromBox != -1)
-                throw new NotSupportedException("Elite Redux builds a party Pokémon's stats itself when it is withdrawn: take it out of the box in the game.");
+                throw new NotSupportedException("Elite Redux construye las estadísticas de un Pokémon del grupo cuando se retira: sácalo de la caja en el juego.");
             MoveWithinParty(fromSlot, toSlot);
             return;
         }
@@ -598,7 +598,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
         if ((uint)box >= EliteReduxFormat.BoxCount)
             return string.Empty;
         var name = StringConverter3.GetString(_storage.AsSpan(EliteReduxFormat.BoxNamesOffset + box * EliteReduxFormat.BoxNameLength, EliteReduxFormat.BoxNameLength), jp: false).Trim();
-        return name.Length > 0 ? name : $"Box {box + 1}";
+        return name.Length > 0 ? name : $"Caja {box + 1}";
     }
 
     // ── Snapshot ──
@@ -812,7 +812,7 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
             throw NotYet("Relearn moves");
         if (edit.PPUps is { Count: 4 } ups && TryMon(box, slot) is { IsEmpty: false } current
             && Enumerable.Range(0, 4).Any(i => ups[i] != (current.Move(i) == 0 ? 0 : 3)))
-            throw new NotSupportedException("Elite Redux gives every move three PP Ups; they are not stored.");
+            throw new NotSupportedException("Elite Redux le da a cada movimiento tres PP Ups; no se almacenan.");
         if (edit.PP is not { Count: 4 } pp)
             return;
         RequireWritable();
@@ -891,5 +891,5 @@ internal sealed class EliteReduxEngineSession : ISaveEngineSession
 
     public void Dispose() => _disposed = true;
 
-    private static NotSupportedException NotYet(string what) => HackRefusal.NotYet($"{what} is not available for Elite Redux saves.");
+    private static NotSupportedException NotYet(string what) => HackRefusal.NotYet($"{what} no está disponible para guardar Elite Redux.");
 }

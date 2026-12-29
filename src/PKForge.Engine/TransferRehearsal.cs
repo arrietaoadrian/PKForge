@@ -60,13 +60,13 @@ public sealed record TransferRehearsal(
             if (!rooms.TryPeek(out var room))
             {
                 // One the game can't have at all is told so, not that there is no room for it.
-                landed.Add((i, null, null, Judge(item) ?? new TransferBar(TransferBarKind.NoRoom, $"{game} has no free slot for {item.Nickname}.")));
+                landed.Add((i, null, null, Judge(item) ?? new TransferBar(TransferBarKind.NoRoom, $"{game} no tiene espacio libre para {item.Nickname}.")));
                 continue;
             }
             if (rehearsal.Preview(scratch, room.Box, room.Slot, item.Data, item.Format) is not { } preview)
             {
                 landed.Add((i, null, null, Judge(item) ?? new TransferBar(TransferBarKind.Lacks,
-                    $"{item.Nickname} can't go to {game}: PKForge can't convert it for that game.", "PKForge can't convert it for that game.")));
+                    $"{item.Nickname} no puede ir a {game}: PKForge no puede convertirlo para ese juego.", "PKForge can't convert it for that game.")));
                 continue;
             }
             rooms.Dequeue();
@@ -105,8 +105,8 @@ public sealed record TransferRehearsal(
 
     private static string NameOf(ISaveEngineSession session, int box)
     {
-        try { return session.GetBoxName(box) is { Length: > 0 } name ? name : $"Box {box + 1}"; }
-        catch (ArgumentException) { return $"Box {box + 1}"; }
+        try { return session.GetBoxName(box) is { Length: > 0 } name ? name : $"Caja {box + 1}"; }
+        catch (ArgumentException) { return $"Caja {box + 1}"; }
     }
 
     private static string? WallOf(ISaveEngineSession session, int box)

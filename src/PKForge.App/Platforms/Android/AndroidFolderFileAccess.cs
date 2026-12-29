@@ -13,7 +13,7 @@ namespace PKForge.App;
 public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAccess
 {
     private static ContentResolver Resolver => Platform.AppContext.ContentResolver
-        ?? throw new InvalidOperationException("Android ContentResolver is unavailable.");
+        ?? throw new InvalidOperationException("Android ContentResolver no está disponible.");
 
     public ValueTask<IReadOnlyList<PickedDocument>> ListFilesAsync(string treeId, CancellationToken cancellationToken = default)
     {
@@ -27,7 +27,7 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
         try
         {
             await using var input = Resolver.OpenInputStream(uri)
-                ?? throw new IOException($"The document provider could not open {uri} for reading.");
+                ?? throw new IOException($"El proveedor del documento no pudo abrir {uri} para leer.");
             using var buffer = new MemoryStream();
             await input.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
             return buffer.ToArray();
@@ -43,7 +43,7 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
             var treeUri = Resolve(treeId);
             var target = FindDocument(treeUri, fileName) ?? CreateDocument(treeUri, fileName);
             using var output = Resolver.OpenOutputStream(target, "wt")
-                ?? throw new IOException($"The document provider could not open {target} for writing.");
+                ?? throw new IOException($"El proveedor del documento no pudo abrir {target} para escribir.");
             await output.WriteAsync(bytes.ToArray(), cancellationToken).ConfigureAwait(false);
             await output.FlushAsync(cancellationToken).ConfigureAwait(false);
             return true;
@@ -58,25 +58,25 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
             var uri = Parse(documentId);
             // Only a document reached through a folder grant has a folder PKForge may write in;
             // a path-shaped id ("primary:ROMs/nds/game.sav") names its parent.
-            if (!DocumentsContract.IsDocumentUri(Platform.AppContext, uri)) throw new NotSupportedException("This file isn't in a linked folder.");
+            if (!DocumentsContract.IsDocumentUri(Platform.AppContext, uri)) throw new NotSupportedException("Este archivo no está en una carpeta vinculada.");
             string treeDocId, docId;
             try
             {
-                treeDocId = DocumentsContract.GetTreeDocumentId(uri) ?? throw new NotSupportedException("This file isn't in a linked folder.");
-                docId = DocumentsContract.GetDocumentId(uri) ?? throw new NotSupportedException("This file isn't in a linked folder.");
+                treeDocId = DocumentsContract.GetTreeDocumentId(uri) ?? throw new NotSupportedException("Este archivo no está en una carpeta vinculada.");
+                docId = DocumentsContract.GetDocumentId(uri) ?? throw new NotSupportedException("Este archivo no está en una carpeta vinculada.");
             }
             catch (Java.Lang.IllegalArgumentException)
             {
-                throw new NotSupportedException("This file isn't in a linked folder.");
+                throw new NotSupportedException("Este archivo no está en una carpeta vinculada.");
             }
             var slash = docId.LastIndexOf('/');
             var parentDocId = slash > 0 ? docId[..slash] : null;
             if (parentDocId is null || !(parentDocId == treeDocId || parentDocId.StartsWith(treeDocId.TrimEnd('/') + "/", StringComparison.Ordinal)
                 || (treeDocId.EndsWith(':') && parentDocId.StartsWith(treeDocId, StringComparison.Ordinal))))
-                throw new NotSupportedException("This file isn't in a linked folder.");
+                throw new NotSupportedException("Este archivo no está en una carpeta vinculada.");
 
             var childrenUri = DocumentsContract.BuildChildDocumentsUriUsingTree(uri, parentDocId)
-                ?? throw new IOException("The file's folder could not be listed.");
+                ?? throw new IOException("La carpeta del archivo no pudo aparecer en la lista.");
             var taken = new List<string>();
             var cursor = Resolver.Query(childrenUri, [DocumentsContract.Document.ColumnDisplayName], null, null, null);
             try
@@ -91,11 +91,11 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
             var free = SaveInsights.FreeFileName(fileName, taken);
 
             var parent = DocumentsContract.BuildDocumentUriUsingTree(uri, parentDocId)
-                ?? throw new IOException("The file's folder could not be resolved.");
+                ?? throw new IOException("No se pudo resolver la carpeta del archivo.");
             var target = DocumentsContract.CreateDocument(Resolver, parent, "application/octet-stream", free)
-                ?? throw new IOException($"The folder rejected a new file named {free}.");
+                ?? throw new IOException($"La carpeta rechazó un nuevo archivo llamado {free}.");
             using var output = Resolver.OpenOutputStream(target, "wt")
-                ?? throw new IOException($"The document provider could not open {target} for writing.");
+                ?? throw new IOException($"El proveedor del documento no pudo abrir {target} para escribir.");
             await output.WriteAsync(bytes.ToArray(), cancellationToken).ConfigureAwait(false);
             await output.FlushAsync(cancellationToken).ConfigureAwait(false);
             return free;
@@ -108,7 +108,7 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
         return QueryChildren(treeUri)
             .Select(child => new PickedDocument(
                 DocumentsContract.BuildDocumentUriUsingTree(treeUri, child.DocId)?.ToString()
-                    ?? throw new IOException($"The document {child.Name} could not be resolved."),
+                    ?? throw new IOException($"El documento {child.Name} no se pudo resolver."),
                 child.Name))
             .ToList();
     }
@@ -122,14 +122,14 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
     private static AndroidUri CreateDocument(AndroidUri treeUri, string fileName)
     {
         var rootDocId = DocumentsContract.GetTreeDocumentId(treeUri)
-            ?? throw new InvalidOperationException("Android didn't give PKForge this folder. Choose it again.");
+            ?? throw new InvalidOperationException("Android no le dio a PKForge esta carpeta. Elígelo de nuevo.");
         var parent = DocumentsContract.BuildDocumentUriUsingTree(treeUri, rootDocId)
-            ?? throw new IOException("The folder grant could not be resolved to a document.");
+            ?? throw new IOException("La concesión de carpeta no se pudo resolver en un documento.");
         var mime = fileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
             ? "application/json"
             : "application/octet-stream";
         return DocumentsContract.CreateDocument(Resolver, parent, mime, fileName)
-            ?? throw new IOException($"The folder rejected a new file named {fileName}.");
+            ?? throw new IOException($"La carpeta rechazó un nuevo archivo llamado {fileName}.");
     }
 
     private sealed record Child(string DocId, string Name);
@@ -137,7 +137,7 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
     private static List<Child> QueryChildren(AndroidUri treeUri)
     {
         var rootDocId = DocumentsContract.GetTreeDocumentId(treeUri)
-            ?? throw new InvalidOperationException("Android didn't give PKForge this folder. Choose it again.");
+            ?? throw new InvalidOperationException("Android no le dio a PKForge esta carpeta. Elígelo de nuevo.");
         var childrenUri = DocumentsContract.BuildChildDocumentsUriUsingTree(treeUri, rootDocId);
         if (childrenUri is null) return [];
 
@@ -195,9 +195,9 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
         new(Retrying(() => Task.Run(() => ToldAsync(async () =>
         {
             var treeUri = Resolve(treeId);
-            var docId = Walk(treeUri, path, create: false) ?? throw new FileNotFoundException($"{path} is not in the folder any more.");
+            var docId = Walk(treeUri, path, create: false) ?? throw new FileNotFoundException($"{path} ya no está en la carpeta.");
             var uri = DocumentsContract.BuildDocumentUriUsingTree(treeUri, docId)!;
-            await using var input = Resolver.OpenInputStream(uri) ?? throw new IOException($"The document provider could not open {path}.");
+            await using var input = Resolver.OpenInputStream(uri) ?? throw new IOException($"El proveedor del documento no pudo abrir {path}.");
             using var buffer = new MemoryStream();
             await input.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
             return buffer.ToArray();
@@ -209,7 +209,7 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
             var treeUri = Resolve(treeId);
             var docId = Walk(treeUri, path, create: true)!;
             var uri = DocumentsContract.BuildDocumentUriUsingTree(treeUri, docId)!;
-            using var output = Resolver.OpenOutputStream(uri, "wt") ?? throw new IOException($"The document provider could not open {path} for writing.");
+            using var output = Resolver.OpenOutputStream(uri, "wt") ?? throw new IOException($"El proveedor del documento no pudo abrir {path} para escribir.");
             await output.WriteAsync(bytes.ToArray(), cancellationToken).ConfigureAwait(false);
             await output.FlushAsync(cancellationToken).ConfigureAwait(false);
             return true;
@@ -253,7 +253,7 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
     private sealed record Entry(string DocId, string Name, bool IsFolder, long Size, long Modified);
 
     private static string RootDocId(AndroidUri treeUri) => DocumentsContract.GetTreeDocumentId(treeUri)
-        ?? throw new InvalidOperationException("Android didn't give PKForge this folder. Choose it again.");
+        ?? throw new InvalidOperationException("Android no le dio a PKForge esta carpeta. Elígelo de nuevo.");
 
     /// <summary>The document id at <paramref name="path"/>; with <paramref name="create"/>, missing
     /// folders and the file itself are made (names matched exactly, so nothing becomes "name (1)").</summary>
@@ -275,11 +275,11 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
             }
             if (!create) return null;
             var parent = DocumentsContract.BuildDocumentUriUsingTree(treeUri, current)
-                ?? throw new IOException("The folder could not be resolved.");
+                ?? throw new IOException("No se pudo resolver la carpeta.");
             var made = DocumentsContract.CreateDocument(Resolver, parent,
                 last ? "application/octet-stream" : DocumentsContract.Document.MimeTypeDir, parts[i])
-                ?? throw new IOException($"The folder rejected {string.Join('/', parts[..(i + 1)])}.");
-            current = DocumentsContract.GetDocumentId(made) ?? throw new IOException("The new document has no id.");
+                ?? throw new IOException($"La carpeta rechazó {string.Join('/', parts[..(i + 1)])}.");
+            current = DocumentsContract.GetDocumentId(made) ?? throw new IOException("El nuevo documento no tiene identificación.");
             if (!last) FolderIds[key] = current;
         }
         return current;
@@ -296,7 +296,7 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
             cancellationToken.WaitHandle.WaitOne(500);
             cancellationToken.ThrowIfCancellationRequested();
         }
-        throw new MirrorNotReadyException("The folder is still loading. Try again in a moment.");
+        throw new MirrorNotReadyException("La carpeta aún se está cargando. Inténtalo de nuevo en un momento.");
     }
 
     private static List<Entry> QueryEntries(AndroidUri treeUri, string parentDocId) => QueryEntries(treeUri, parentDocId, out _);
@@ -315,7 +315,7 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
             DocumentsContract.Document.ColumnLastModified,
         ];
         var cursor = Resolver.Query(childrenUri, projection, null, null, null)
-            ?? throw new IOException("The folder cannot be read (was its permission removed?).");
+            ?? throw new IOException("La carpeta no se puede leer (¿se le quitó el permiso?).");
         var entries = new List<Entry>();
         try
         {
@@ -337,8 +337,8 @@ public sealed class AndroidFolderFileAccess : IFolderFileAccess, IFolderTreeAcce
     }
 
     private static AndroidUri Resolve(string treeId) => AndroidUri.Parse(treeId)
-        ?? throw new ArgumentException("The folder grant is not a valid tree URI.", nameof(treeId));
+        ?? throw new ArgumentException("La concesión de carpeta no es un URI de árbol válido.", nameof(treeId));
 
     private static AndroidUri Parse(string documentId) => AndroidUri.Parse(documentId)
-        ?? throw new ArgumentException("The document identifier is not a valid content URI.", nameof(documentId));
+        ?? throw new ArgumentException("El identificador del documento no es un URI de contenido válido.", nameof(documentId));
 }

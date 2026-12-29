@@ -110,12 +110,12 @@ internal sealed partial class CompareFan : DialScreen<CompareAnswer>
     }
 
     protected override (string Who, string More, bool Bad) Told => _asking is { Done: false } ? (MonComparison.NameOf(Mon), "", false)
-        : _kept.Count > 0 ? ($"{_kept.Count} to keep", _asking?.Stays ?? "", false) : (_model.Named, More(), false);
+        : _kept.Count > 0 ? ($"{_kept.Count} para conservar", _asking?.Stays ?? "", false) : (_model.Named, More(), false);
 
     private string More() => _page switch
     {
         ComparePage.IVs or ComparePage.EVs when !_model[_page].OneScale => "Not the same scale",
-        ComparePage.Stats => _model.StatsLevel is { } level ? $"All at Lv. {level}" : "Each at its own level",
+        ComparePage.Stats => _model.StatsLevel is { } level ? $"Todo en Lv. {level}" : "Each at its own level",
         ComparePage.IVs or ComparePage.EVs or ComparePage.Base => "",
         _ => _model.Shared(_page, Row, _chosen),
     };

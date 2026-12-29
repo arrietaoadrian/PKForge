@@ -64,7 +64,7 @@ internal sealed partial class MysteryGiftPage
                     foreach (var o in new[] { 4, wide - 5 }) path.AddRect(SKRect.Create(X(v) + o, v, 1, 3));
             });
             g.Rect(x0 - 3, top - 34, x0 + wide + 3, top, lit ? GiftInk.Ink : Mix(cloth, Dark, 0.55f));
-            g.Text(x0 + 6, top - 17, $"Gen {generation}", White);
+            g.Text(x0 + 6, top - 17, $"Generación {generation}", White);
             g.Text(x0 + wide - 4, top - 17, $"{count}", Soft, align: SKTextAlign.Right);
             g.Text(X(foot) + wide / 2, foot + 12, GamesByGeneration[n], lit ? White : Soft, align: SKTextAlign.Center);
             if (_byPad && generation == _generation) Corners(g, X((top + foot) / 2) + wide / 2, (top + foot) / 2 - 12, wide + 20, foot - top + 58, Pink);
@@ -80,7 +80,7 @@ internal sealed partial class MysteryGiftPage
         var x = g.W - 234;
         if (mine is { } own)
         {
-            g.Text(x, Low(g, 380), $"Gen {own} lands in your save.", White);
+            g.Text(x, Low(g, 380), $"La generación {own} llega a tu partida guardada.", White);
             g.Text(x + 2, Low(g, 398), "The others go to the Bank.", Soft);
         }
         else g.Text(x, Low(g, 380), FromHome ? "To a game, or to the Bank." : "They go to the Bank.", White);
@@ -105,7 +105,7 @@ internal sealed partial class MysteryGiftPage
             var wide = GiftCloth.Wide(word) + 42;
             Tool(g, 48, wide, nav, "px_clear", word, If(() => Ask(_shelf.Query with { Search = "" })));
             g.Text(48 + wide + 10, nav - 7, Count(page.Items.Count, "gift"), White);
-            g.Text(48 + wide + 11, nav + 8, $"of {Number(page.Total)}", Soft);
+            g.Text(48 + wide + 11, nav + 8, $"de {Number(page.Total)}", Soft);
         }
         else if (page.Groups.Count > 1)
         {
@@ -220,7 +220,7 @@ internal sealed partial class MysteryGiftPage
             var step = Math.Min(55, (end - 48 - open - 3) / (order.Length - 1));
             // Past that, those around the chosen one.
             var many = step < 45 ? (int)((end - 48 - open - 3) / 45) : order.Length - 1;
-            if (many < order.Length - 1) which = $"{chosen + 1} of {order.Length}";
+            if (many < order.Length - 1) which = $"{chosen + 1} de {order.Length}";
             step = Math.Max(45, step);
             var from = Math.Clamp(chosen - many / 2, 0, order.Length - 1 - many);
             var x = 48f;
@@ -241,8 +241,8 @@ internal sealed partial class MysteryGiftPage
         {
             var under = !main.On || main.Does is "To a game" ? main.Does == "To Bank" ? "Hardcore mode is on" : Landing(gift)
                 : main.Does == "Add to save" ? "With the delivery person"
-                : gift.Gift.Details?.Opens is { Length: > 0 } opens && main.Does == "Receive" ? $"Opens {opens}"
-                : main.Does != "Receive" ? "" : _place is { Box: >= 0 } place ? $"in {Box}, slot {place.Slot + 1}" : "in your party";
+                : gift.Gift.Details?.Opens is { Length: > 0 } opens && main.Does == "Receive" ? $"Abre {opens}"
+                : main.Does != "Receive" ? "" : _place is { Box: >= 0 } place ? $"en {Box}, ranura {place.Slot + 1}" : "in your party";
             Main(g, main.Does switch { "To Bank" => "pkf_bank", "To a game" => "px_game", _ => "px_import" }, main.Does, under, Touching(main));
             if (_byPad && _act == 0) Corners(g, Cross(g, Low(g, MainV)) + 104, Low(g, MainV), 192, 56, Pink);
         }
@@ -433,7 +433,7 @@ internal sealed partial class MysteryGiftPage
             g.Text(x + 172, v, GiftCloth.Cut(q.Search.Length > 0 ? q.Search : "Any word", x + 172 - said - 12), q.Search.Length > 0 ? White : Soft, align: SKTextAlign.Right);
             if (aimed == "Search") Corners(g, x + 92, v, 190, 48, White);
             var after = g.Text(X(163) + 14, 163, Number(page.Items.Count), White, 12) + 10;
-            g.Text(Math.Max(X(155) + 72, after), 155, $"of {Number(page.Total)}", Soft);
+            g.Text(Math.Max(X(155) + 72, after), 155, $"de {Number(page.Total)}", Soft);
             g.Text(Math.Max(X(171) + 72, after), 171, page.Total == 1 ? "gift" : "gifts", Soft);
             v = Low(g, 378);
             x = X(v) + 12;
@@ -517,7 +517,7 @@ internal sealed partial class MysteryGiftPage
         {
             g.On(GiftPlane.Lean);
             g.Text(Cross(g, Sel) + 12, Sel + 1, _cards.Count == 0 ? "No card" : "Empty", GiftInk.Ink, 6);
-            if (card is not null) g.Text(Cross(g, Sel + 42) + 12, Sel + 42, $"Takes a {card.Format} card.", White);
+            if (card is not null) g.Text(Cross(g, Sel + 42) + 12, Sel + 42, $"Toma una tarjeta {card.Format}.", White);
         }
         if (turns > 2) Rail(g, turns, Round(near), i => i % 2 == 0 ? dye : Mix(dye, new SKColor(60, 90, 170), 0.3f));
         else _threads = default;
@@ -543,7 +543,7 @@ internal sealed partial class MysteryGiftPage
         TouchTitle(g);
         var kept = _cards.Count(c => !c.Empty);
         var (told, _) = (_told, _told = null);
-        About(g, "In this save", _flags > 0 ? "" : _writes ? $"{kept} of {_cards.Count}" : Count(kept, "card"), room: 210);
+        About(g, "In this save", _flags > 0 ? "" : _writes ? $"{kept} de {_cards.Count}" : Count(kept, "card"), room: 210);
         _told = told;
     }
 
@@ -553,7 +553,7 @@ internal sealed partial class MysteryGiftPage
         if (_flags <= 0) return;
         g.On(GiftPlane.Lean);
         var nav = Nav(g);
-        foreach (var (x, name, under, on) in new[] { (48f, "Cards", $"{_cards.Count(c => !c.Empty)} of {_cards.Count}", cards), (171f, "Numbers", $"{_flagged.Count} received", !cards) })
+        foreach (var (x, name, under, on) in new[] { (48f, "Cards", $"{_cards.Count(c => !c.Empty)} de {_cards.Count}", cards), (171f, "Numbers", $"{_flagged.Count} recibido", !cards) })
         {
             Plate(g, x, 120, nav, 42, on ? GiftPlate.Lit : GiftPlate.Cold, on || _asking is not null ? null : () => Do(PadButton.R));
             g.Text(x + 60, nav - 7, name, on ? GiftInk.Ink : White, align: SKTextAlign.Center);

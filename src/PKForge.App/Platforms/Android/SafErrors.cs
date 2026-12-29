@@ -19,7 +19,7 @@ internal static class SafErrors
                 => new IOException(said, error),
             Java.IO.FileNotFoundException => new FileNotFoundException(said, error),
             // How a provider says that a document or a folder is gone.
-            Java.Lang.IllegalArgumentException when said.Contains("FileNotFoundException", StringComparison.Ordinal) || said.Contains("Missing file", StringComparison.Ordinal)
+            Java.Lang.IllegalArgumentException when said.Contains("FileNotFoundException", StringComparison.Ordinal) || said.Contains("Archivo faltante", StringComparison.Ordinal)
                 => new FileNotFoundException(said, error),
             Java.Lang.SecurityException => new UnauthorizedAccessException(said, error),
             Java.IO.IOException or Java.Lang.IllegalArgumentException or Java.Lang.IllegalStateException => new IOException(said, error),

@@ -61,7 +61,7 @@ public static class PokewalkerService
     /// <summary>The six Pokémon a course can hand out, "Species Lv.N", from PKHeX's walker table.</summary>
     public static IReadOnlyList<string> GetEncounters(int course) => Table.Value
         .Where(slot => (int)slot.Course == course)
-        .Select(slot => $"{SpeciesName.GetSpeciesName(slot.Species, (int)LanguageID.English)} Lv.{slot.Level}")
+        .Select(slot => $"{SpeciesName.GetSpeciesName(slot.Species, (int)LanguageID.English)} Nivel{slot.Level}")
         .ToArray();
 
     public static PokewalkerState SetCounters(ISaveEngineSession session, uint steps, uint watts)

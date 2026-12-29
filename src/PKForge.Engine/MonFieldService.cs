@@ -32,7 +32,7 @@ public static class MonFieldService
         if (names.Length <= 1) return null;
         var table = engine.SaveFile.Personal;
         var lumi = Luminescent.LumiData.IsLumi(pk);
-        var choices = names.Select((name, form) => new FormChoice(form, !lumi ? PokemonForms.Label(pk.Species, form, pk.Context) : name.Length > 0 ? name : $"Form {form}",
+        var choices = names.Select((name, form) => new FormChoice(form, !lumi ? PokemonForms.Label(pk.Species, form, pk.Context) : name.Length > 0 ? name : $"Formulario {form}",
             table.IsPresentInGame(pk.Species, (byte)form),
             FormInfo.IsBattleOnlyForm(pk.Species, (byte)form, pk.Format))).ToList();
         return new FormFieldInfo(pk.Species, pk.Form, choices);
@@ -62,7 +62,7 @@ public static class MonFieldService
         // SetAbilityList keeps the chosen slot; the ability id follows the new form's table.
         var oldAbility = pk.Ability;
         if (pk.Format >= 3) pk.RefreshAbility(abilitySlot);
-        if (pk.Ability != oldAbility) notes.Add($"Ability now {Name(GameInfo.Strings.abilitylist, pk.Ability)}.");
+        if (pk.Ability != oldAbility) notes.Add($"Habilidad ahora {Name(GameInfo.Strings.abilitylist, pk.Ability)}.");
 
         if (pk.Species == (int)Species.Unown && pk is G3PKM)
             notes.Add(RerollUnown3(pk, (byte)form, oldNature, wasShiny));
@@ -84,7 +84,7 @@ public static class MonFieldService
         {
             var max = FormArgumentUtil.GetFormArgumentMax(pk.Species, (byte)form, pk.Context);
             arg.ChangeFormArgument(pk.Species, (byte)form, pk.Context, max);
-            notes.Add($"Form timer set to {Words.Count((int)max, "day")}.");
+            notes.Add($"Temporizador de formulario configurado en {Words.Count((int)max, "día")}.");
         }
 
         engine.FollowStatInputs(pk, box);
@@ -99,7 +99,7 @@ public static class MonFieldService
             warning = "This form only exists during a battle.";
         var fresh = after.Lines.Except(before.Lines).FirstOrDefault();
         if (!after.Valid && fresh is not null)
-            warning = warning is null ? $"Legality: {fresh}" : $"{warning} Legality: {fresh}";
+            warning = warning is null ? $"Legalidad: {fresh}" : $"{warning} Legalidad: {fresh}";
         return new FormChangeResult(true, notes, warning);
     }
 
@@ -127,8 +127,8 @@ public static class MonFieldService
             pk.PID = pid;
             if (!wasShiny && pk.IsShiny) continue;
             return wasShiny && !pk.IsShiny
-                ? "Gen 3 Unown letters come from the PID: it was re-rolled (nature kept, no longer shiny)."
-                : "Gen 3 Unown letters come from the PID: it was re-rolled (nature kept).";
+                ? "Las letras Gen 3 Unown provienen del PID: se volvió a enrollar (la naturaleza se mantuvo, ya no es variocolor)."
+                : "Las letras Gen 3 Unown provienen del PID: se volvió a enrollar (se mantuvo la naturaleza).";
         }
         pk.SetPIDUnown3(form);
         return "Gen 3 Unown letters come from the PID: it was re-rolled.";
@@ -156,17 +156,17 @@ public static class MonFieldService
             if (at < 0) return null;
             var forgot = moves[at];
             moves[at] = 0;
-            note = $"Forgot {names[forgot]}.";
+            note = $"Olvidé {names[forgot]}.";
             if (moves.All(m => m == 0))
             {
                 moves[0] = (ushort)Move.ThunderShock;
-                note += $" Learned {names[(int)Move.ThunderShock]}.";
+                note += $" Aprendido {names[(int)Move.ThunderShock]}.";
             }
         }
         else if (at >= 0)
         {
             if (moves[at] == newMove) return null;
-            note = $"{names[moves[at]]} became {names[newMove]}.";
+            note = $"{names[moves[at]]} se convirtió en {names[newMove]}.";
             moves[at] = newMove;
         }
         else if (moves.Contains(newMove))
@@ -179,9 +179,9 @@ public static class MonFieldService
             if (free < 0)
             {
                 free = 3;
-                note = $"Learned {names[newMove]} in place of {names[moves[3]]}.";
+                note = $"Aprendido {names[newMove]} en lugar de {names[moves[3]]}.";
             }
-            else note = $"Learned {names[newMove]}.";
+            else note = $"Aprendido {names[newMove]}.";
             moves[free] = newMove;
         }
 
@@ -229,7 +229,7 @@ public static class MonFieldService
     }
 
     /// <summary>Gen 6 keeps the Furfrou/Hoopa timer in the party block only; a boxed copy has none.</summary>
-    public const string PartyOnlyTimer = "Gen 6 keeps this timer only while the Pokémon is in the party.";
+    public const string PartyOnlyTimer = "Gen 6 mantiene este temporizador solo mientras el Pokémon está en el grupo.";
 
     private static string FormArgumentLabel(ushort species) => (Species)species switch
     {
@@ -283,7 +283,7 @@ public static class MonFieldService
             byNature[n] = Stats(clone);
         }
         return new NatureStatPreview((int)pk.StatAlignment, null,
-            $"Lv.{pk.CurrentLevel} · nature stays {Name(GameInfo.Strings.natures, (int)pk.Nature)}", Stats(pk.Clone()), byNature)
+            $"Lv.{pk.CurrentLevel} · estancias de naturaleza {Name(GameInfo.Strings.natures, (int)pk.Nature)}", Stats(pk.Clone()), byNature)
         {
             Look = SpriteLook.Of(pk.Species, pk.Form, pk.IsShiny, pk.Gender, pk is IFormArgument arg ? arg.FormArgument : 0, pk.Format),
             Name = pk.Species < GameInfo.Strings.specieslist.Length ? GameInfo.Strings.specieslist[pk.Species] : null,
@@ -411,9 +411,9 @@ public static class MonFieldService
         var wurmple = WurmpleUtil.GetWurmpleEvoVal(pk.EncryptionConstant);
         pk.EncryptionConstant = ec;
         if (pk.Species is >= (int)Species.Wurmple and <= (int)Species.Dustox && WurmpleUtil.GetWurmpleEvoVal(ec) != wurmple)
-            changes.Add($"Wurmple's evolution branch is now {WurmpleUtil.GetWurmpleEvoVal(ec)}.");
+            changes.Add($"La rama de evolución de Wurmple ahora es {WurmpleUtil.GetWurmpleEvoVal(ec)}.");
         if (pk.Generation is >= 3 and <= 5 && ec != pk.PID)
-            changes.Add("A Gen 3-5 origin is expected to keep the encryption constant equal to its PID.");
+            changes.Add("Se espera que un origen Gen 3-5 mantenga el cifrado constante igual a su PID.");
         Write(engine, box, slot, pk);
         return new PersonalityEditResult(true, changes);
     }
@@ -427,9 +427,9 @@ public static class MonFieldService
         var s = GameInfo.Strings;
         var changes = new List<string>();
         if (a.Shiny != b.Shiny) changes.Add(b.Shiny ? "Now shiny." : "No longer shiny.");
-        if (a.Nature != b.Nature) changes.Add($"Nature now {Name(s.natures, b.Nature)}.");
-        if (a.Gender != b.Gender) changes.Add($"Gender now {GenderName(b.Gender)}.");
-        if (a.Ability != b.Ability) changes.Add($"Ability now {Name(s.abilitylist, b.Ability)}.");
+        if (a.Nature != b.Nature) changes.Add($"Naturaleza ahora {Name(s.natures, b.Nature)}.");
+        if (a.Gender != b.Gender) changes.Add($"Género ahora {GenderName(b.Gender)}.");
+        if (a.Ability != b.Ability) changes.Add($"Habilidad ahora {Name(s.abilitylist, b.Ability)}.");
         if (a.Form != b.Form) changes.Add("Form changed with the PID.");
         return changes;
     }
@@ -485,7 +485,7 @@ public static class MonFieldService
         {
             name = name.Trim();
             if (name.Length > pk.MaxStringLengthTrainer)
-                throw new ArgumentException($"Trainer names are at most {pk.MaxStringLengthTrainer} characters in this format.", nameof(edit));
+                throw new ArgumentException($"Los nombres de los entrenadores tienen como máximo {pk.MaxStringLengthTrainer} caracteres en este formato.", nameof(edit));
             pk.HandlingTrainerName = name;
             if (name.Length == 0)
             {
@@ -528,7 +528,7 @@ public static class MonFieldService
         if (handler ? pk is not IMemoryHT : pk is not IMemoryOT) return null;
         var (memory, intensity, feeling, variable) = Values(pk, handler);
         string? reason = pk.IsEgg ? "Eggs have no memories."
-            : !handler && pk.Generation is > 0 and < 6 ? "Pokémon from before Gen 6 keep no memory of their original trainer."
+            : !handler && pk.Generation is > 0 and < 6 ? "Los Pokémon anteriores a la Generación 6 no guardan ningún recuerdo de su entrenador original."
             : handler && pk.HandlingTrainerName.Length == 0 ? "It has never left its original trainer."
             : null;
         var trainer = handler ? pk.HandlingTrainerName : pk.OriginalTrainerName;
@@ -610,7 +610,7 @@ public static class MonFieldService
             .FirstOrDefault(c => c.Value == variable)?.Text ?? "";
         var feelings = strings.GetMemoryFeelings(gen);
         var qualities = strings.GetMemoryQualities();
-        var message = (uint)memory < (uint)messages.Length ? messages[memory] : $"Memory {memory}";
+        var message = (uint)memory < (uint)messages.Length ? messages[memory] : $"Memoria {memory}";
         try
         {
             return string.Format(message, pk.Nickname, trainer, argument,
@@ -725,7 +725,7 @@ public static class MonFieldService
         string? argText = arg is null ? null : arg.Kind switch
         {
             FormArgumentKind.Named => $"{arg.Label}: {(arg.Value < arg.Names.Count ? arg.Names[(int)arg.Value] : arg.Value.ToString())}",
-            FormArgumentKind.Triple or FormArgumentKind.TripleParty => $"{arg.Label}: {arg.Remain} of {arg.Max}",
+            FormArgumentKind.Triple or FormArgumentKind.TripleParty => $"{arg.Label}: {arg.Remain} de {arg.Max}",
             _ => $"{arg.Label}: {arg.Value}",
         };
         if (arg is { Kind: FormArgumentKind.Raw, Value: 0 }) argText = null;

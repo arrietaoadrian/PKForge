@@ -10,7 +10,7 @@ namespace PKForge.App.Views;
 /// </summary>
 internal sealed class WidgetSheet
 {
-    public static readonly (string Icon, string Name)[] Tabs = [("art_park", "Poképark"), ("art_origin", "Pokéwalker"), ("art_friendship", "Partner"), ("art_egg", "Day Care egg")];
+    public static readonly (string Icon, string Name)[] Tabs = [("art_park", "Poképark"), ("art_origin", "Pokéwalker"), ("art_friendship", "Partner"), ("art_egg", "Huevo de guardería")];
     private static readonly HomeWidgetSizeHint?[] Sizes = [null, .. Enum.GetValues<HomeWidgetSizeHint>().Cast<HomeWidgetSizeHint?>()];
 
     private readonly WidgetDesk _desk;
@@ -129,7 +129,7 @@ internal sealed class WidgetSheet
         if (_desk.Tab == HomeWidgetTab.Walker)
         {
             var open = s.V(105) > Picture(s.Art).Bottom ? x : MathF.Max(x, Picture(s.Art).Right + 12 - (360 - 110) / 3f);
-            s.Act(open, s.Out, 110, 158, "art_origin", "Open the Pokéwalker", Run(async () =>
+            s.Act(open, s.Out, 110, 158, "art_origin", "Abre el Pokéwalker", Run(async () =>
             {
                 // It lives in the park.
                 _leaves();

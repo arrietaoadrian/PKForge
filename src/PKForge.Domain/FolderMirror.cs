@@ -118,9 +118,9 @@ public static class MirrorPlan
         var dot = name.LastIndexOf('.');
         var (stem, extension) = dot > 0 ? (name[..dot], name[dot..]) : (name, "");
         var stamp = today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        var candidate = $"{folder}{stem} (conflict {stamp}){extension}";
+        var candidate = $"{folder}{stem} (conflicto {stamp}){extension}";
         for (var n = 2; taken.Contains(candidate); n++)
-            candidate = $"{folder}{stem} (conflict {stamp} {n}){extension}";
+            candidate = $"{folder}{stem} (conflicto {stamp} {n}){extension}";
         taken.Add(candidate);
         return candidate;
     }
@@ -148,9 +148,9 @@ public sealed record MirrorReport(
     public bool Failed => Error is not null;
 
     public string Summary => Failed
-        ? $"Sync failed: {Error}"
-        : $"{Pushed} sent, {Pulled} brought in, {DeletedRemote + MovedToRecentlyRemoved} removed"
-          + (Conflicts.Count > 0 ? $", {Conflicts.Count} conflict{(Conflicts.Count == 1 ? "" : "s")}" : "")
+        ? $"Error de sincronización: {Error}"
+        : $"{Pushed} enviado, {Pulled} incorporado, {DeletedRemote + MovedToRecentlyRemoved} eliminado"
+          + (Conflicts.Count > 0 ? $", {Conflicts.Count} conflicto{(Conflicts.Count == 1 ? "" : "s")}" : "")
           + (FolderHadLostItsFiles ? ", the folder had lost its files so they were put back" : "")
-          + (LeftAlone.Count > 0 ? $", {LeftAlone.Count} left alone" : "");
+          + (LeftAlone.Count > 0 ? $", {LeftAlone.Count} se quedó solo" : "");
 }

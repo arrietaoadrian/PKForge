@@ -10,7 +10,7 @@ namespace PKForge.App.Views;
 /// </summary>
 internal static class PartnerOverlay
 {
-    private static string Line(PartnerChoice partner) => $"{partner.Name} is your partner.";
+    private static string Line(PartnerChoice partner) => $"{partner.Name} es tu socio.";
 
     /// <summary>
     /// Makes <paramref name="partner"/> the partner from a storage screen, plays the scene, and says
@@ -23,8 +23,8 @@ internal static class PartnerOverlay
         say(Line(partner));
         var played = await PlayAsync(host, partner, sprites);
         if (HomeWidgets.HasAny(HomeWidgetKind.Partner)) return;
-        if (await WidgetMenu.OfferOnceAsync(host, HomeWidgetKind.Partner, $"The Partner widget shows {partner.Name} on your home screen.")) return;
-        var how = $"Add the Partner widget from Settings, under {(TouchMode.On ? "Widgets" : "Home-screen widgets")}.";
+        if (await WidgetMenu.OfferOnceAsync(host, HomeWidgetKind.Partner, $"El widget de socio muestra {partner.Name} en su pantalla de inicio.")) return;
+        var how = $"Agregue el widget de socio desde Configuración, en {(TouchMode.On ? "Widgets" : "Widgets de pantalla de inicio")}.";
         say(played ? how : $"{Line(partner)} {how}");
     }
 

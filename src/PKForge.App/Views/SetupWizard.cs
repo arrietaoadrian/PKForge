@@ -233,7 +233,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
             var returning = SavePickerViewModel.Returning;
             _steps = SetupPlan.Steps(Shelf.HasLinks && (Shelf.IsBusy || Shelf.Saves.Count > 0));
             _step = SetupPlan.Resume(_steps, Preferences.Default.Get(StepKey, ""));
-            AppLog.Info("setup", $"The setup starts at {_step}, {(returning ? "a returning player" : "a new player")}");
+            AppLog.Info("setup", $"La configuración comienza en {_step}, {(returning ? "un jugador que vuelve" : "un jugador nuevo")}");
             await Task.Delay(120);
             await WipeAsync();
             MenuSounds.Play(MenuSound.Open);
@@ -268,7 +268,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             // Never a player shut out of Home by its welcome.
-            AppLog.Error("setup", $"The setup stopped at {_step}", error);
+            AppLog.Error("setup", $"La configuración se detuvo en {_step}", error);
             ColorThemeSetting.ApplyStored();
             PixelLookSetting.Apply();
         }
@@ -278,7 +278,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
     private async Task ReadEmulatorsAsync()
     {
         try { _emulators = await Task.Run(InstalledEmulators.Read); }
-        catch (Java.Lang.Exception error) { AppLog.Warn("setup", $"The installed emulators could not be read: {error.Message}"); }
+        catch (Java.Lang.Exception error) { AppLog.Warn("setup", $"No se pudieron leer los emuladores instalados: {error.Message}"); }
     }
 
     /// <summary>The shelf's scan, when one runs.</summary>
@@ -330,7 +330,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         var style = index == 1 ? PlayStyle.Touch : PlayStyle.Handheld;
         MenuSounds.Play(MenuSound.Open);
         await MoveAsync(220, v => _shots = 1 - v);
-        AppLog.Info("setup", $"Player set how they play to {style}");
+        AppLog.Info("setup", $"El jugador establece cómo juega en {style}");
         var (looked, stood) = (ForFingers, Fingers);
         var changes = looked != (style == PlayStyle.Touch);
         if (changes) await MoveAsync(140, v => _box = 1 - v);
@@ -396,7 +396,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or Java.Lang.Exception)
         {
-            AppLog.Error("setup", $"{entry.Name} could not be linked", error);
+            AppLog.Error("setup", $"{entry.Name} no se pudo vincular", error);
             MenuSounds.Play(MenuSound.Error);
             Say(error is NoPickerException ? NoFiles : "That one couldn't be opened. Try again?");
         }
@@ -408,7 +408,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         }
     }
 
-    private const string NoFiles = "I can't open your files. Turn the Files app on in Android's settings.";
+    private const string NoFiles = "No puedo abrir tus archivos. Active la aplicación Archivos en la configuración de Android.";
 
     private void Linked(EmulatorEntry entry, int games)
     {
@@ -432,7 +432,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         if (reply == Reply.Pick)
         {
             PixelLookSetting.On = index == 0;
-            AppLog.Info("setup", $"Player picked the {(index == 0 ? "Pixel" : "Smooth")} look");
+            AppLog.Info("setup", $"El jugador eligió el aspecto {(index == 0 ? "Píxel" : "Suave")}");
         }
         else PixelLookSetting.Apply();
         await PlatesOutAsync();
@@ -453,7 +453,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         Say("Pick your colors!");
         await StageAsync(shelf: true);
         var schemes = Schemes();
-        await PlatesInAsync([.. schemes.Select(s => s.Name), $"All {ColorThemes.All.Count}"], schemes.IndexOf(ColorTheme.Current), [.. schemes.Select(DialTone.Of), null]);
+        await PlatesInAsync([.. schemes.Select(s => s.Name), $"Todo {ColorThemes.All.Count}"], schemes.IndexOf(ColorTheme.Current), [.. schemes.Select(DialTone.Of), null]);
         while (true)
         {
             var (reply, index) = await AskAsync(new(schemes.Count + 1, 1, _plateLit)
@@ -474,7 +474,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
                 if (theme is null || !RewardGate.IsUnlocked(theme)) { ColorTheme.Apply(ColorThemeSetting.Stored); continue; }
             }
             ColorThemeSetting.Set(theme);
-            AppLog.Info("setup", $"Player picked the {theme.Id} color scheme");
+            AppLog.Info("setup", $"El jugador eligió el esquema de color {theme.Id}");
             await PlatesOutAsync();
             await RebuildHomeAsync();
             return true;
@@ -492,7 +492,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         _built = wanted;
     }
 
-    private static readonly string[] Sounds = ["PKForge music", "My music", "Only sounds", "Silent"];
+    private static readonly string[] Sounds = ["Música PKForge", "My music", "Only sounds", "Silent"];
 
     private async Task<bool> SoundAsync()
     {
@@ -554,7 +554,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         Hear(choice < 2);
         var sounds = choice < 3;
         if (MenuSounds.IsOn != sounds) MenuSounds.IsOn = sounds;
-        AppLog.Info("setup", $"Player picked {Sounds[choice]}");
+        AppLog.Info("setup", $"Jugador elegido {Sounds[choice]}");
         return true;
     }
 

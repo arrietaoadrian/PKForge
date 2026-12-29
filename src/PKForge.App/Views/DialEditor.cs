@@ -139,8 +139,8 @@ internal sealed partial class DialEditor : DialWindow
         if (error is PKForge.Engine.NameNotStorableException) return PadMenu.ShowAsync(_host, "Name not changed", error.Message, "OK");
         if (error is InvalidOperationException or ArgumentException or NotSupportedException)
         {
-            AppLog.Warn("editor", $"Editor refused a change: {error.Message}");
-            return EditorMenu.ShowAsync(_host, "Not changed", $"This change can't be made. {ErrorText.Plain(error)}", "OK");
+            AppLog.Warn("editor", $"El editor rechazó un cambio: {error.Message}");
+            return EditorMenu.ShowAsync(_host, "Not changed", $"Este cambio no se puede realizar. {ErrorText.Plain(error)}", "OK");
         }
         AppLog.Error("editor", "An edit failed", error);
         return EditorMenu.ShowAsync(_host, "Not changed", ErrorText.Plain(error), "OK");
@@ -173,7 +173,7 @@ internal sealed partial class DialEditor : DialWindow
         catch (Exception error)
         {
             _pending = false;
-            AppLog.Warn("editor", $"Legality not checked: {error.Message}");
+            AppLog.Warn("editor", $"Legalidad no comprobada: {error.Message}");
         }
     }
 
@@ -183,7 +183,7 @@ internal sealed partial class DialEditor : DialWindow
     {
         if (!KeepLevel()) return;
         if (!_dirty) { Close(false); return; }
-        var written = await _viewModel.RunMutationAsync(_ => new GenerationOutcome(true, "Saved."), _slot, changeDescription: $"Edit {NameOf(_detail)} ({BoxBrowserViewModel.SlotLabel(_box, _slot)})",
+        var written = await _viewModel.RunMutationAsync(_ => new GenerationOutcome(true, "Saved."), _slot, changeDescription: $"Editar {NameOf(_detail)} ({BoxBrowserViewModel.SlotLabel(_box, _slot)})",
             scope: _wide ? null : WriteScope.Only(new SlotRef(_box, _slot)));
         if (written) { _dirty = false; Close(true); return; }
         // Not written: the save is back as it was read, and so is this page.

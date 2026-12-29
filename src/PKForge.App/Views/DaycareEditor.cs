@@ -206,14 +206,14 @@ public sealed partial class DaycareEditor : IPadHandler
         try
         {
             var confirmed = await PadMenu.ConfirmAsync(_host, "Take it out?",
-                $"{FullName(slot)} moves to the first empty box slot.", "Withdraw");
+                $"{FullName(slot)} pasa al primer espacio de cuadro vacío.", "Withdraw");
             if (!confirmed) return;
             var facilityIndex = _facility;
             var message = "";
             var saved = await _viewModel.RunMutationAsync(s =>
             {
                 var result = s.WithdrawDaycareToFirstEmptyBox(facilityIndex, slot.Index);
-                message = $"{result.SpeciesName} moved to Box {result.Box + 1}, Slot {result.Slot + 1}.";
+                message = $"{result.SpeciesName} se movió a la casilla {result.Box + 1}, ranura {result.Slot + 1}.";
                 return new GenerationOutcome(true, message);
             }, Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, action: SaveAction.Move);
             if (!saved)

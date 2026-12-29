@@ -186,7 +186,7 @@ public sealed partial class BoxBrowserPage
             var boxes = Math.Max(1, all.Count == 0 ? 1 : all.Max(s => s.Box) + 1);
             string title;
             try { title = session.GetBoxName(box); }
-            catch (ArgumentException) { title = $"Box {box + 1}"; }
+            catch (ArgumentException) { title = $"Caja {box + 1}"; }
             var scene = Empty with
             {
                 Box = box, Boxes = boxes, Title = title, Slots = [.. all.Where(s => s.Box == box).OrderBy(s => s.Slot)], Team = TeamOf(session, all),

@@ -103,7 +103,7 @@ public sealed class ThemePicker : IPadPagingHandler
             Close(theme);
             return;
         }
-        _notice = "Locked · " + (RewardGate.Requirement(theme.RewardKey) ?? "an achievement opens it.");
+        _notice = "Bloqueado · " + (RewardGate.Requirement(theme.RewardKey) ?? "an achievement opens it.");
         _noticeUntil = Environment.TickCount64 + NoticeMs;
         _pacer.Kick();
     }
@@ -193,7 +193,7 @@ public sealed class ThemePicker : IPadPagingHandler
                 IsAntialias = true,
             };
             canvas.DrawRoundRectPx(tile, tileH * 0.04f, tileH * 0.04f, border);
-            var name = locked ? Hint(theme) : theme.Id == _currentId ? $"{theme.Name} (in use)" : theme.Name;
+            var name = locked ? Hint(theme) : theme.Id == _currentId ? $"{theme.Name} (en uso)" : theme.Name;
             PksmPaint.CenterText(canvas, name, tile.MidX, tile.Bottom + caption * 0.6f, small,
                 i == _cursor ? Pksm.ShinyGold : locked ? ColorTheme.Current.InkSoft : ColorTheme.Current.Bright, SKColors.Black, SKTextAlign.Center);
             _hits.Add((SKRect.Create(tile.Left, tile.Top, tile.Width, tile.Height + caption), i));

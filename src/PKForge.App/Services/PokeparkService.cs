@@ -37,15 +37,15 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
     {
         var result = bank.GetAll().Where(e => e.Info.Species > 0).Select(e =>
             new ParkPokemon($"bank:{e.Id:N}", e.Info.Species, e.Info.Form, e.Info.Shiny,
-                Name(e.Info.Nickname, e.Info.Species), $"Bank · Box {e.Box + 1} · Slot {e.Slot + 1}",
-                GameName: $"Gen {e.Info.Generation}", TrainerName: "", Origin: e.Info.SourceName,
+                Name(e.Info.Nickname, e.Info.Species), $"Banco · Caja {e.Box + 1} · Ranura {e.Slot + 1}",
+                GameName: $"Generación {e.Info.Generation}", TrainerName: "", Origin: e.Info.SourceName,
                 Soul: BankSoul(e))).ToList();
         var session = saves.CurrentSession;
         var document = saves.Current?.Document;
         if (session is null || document is null) return result;
         var documentId = ParkIds.DocumentKey(document.DocumentId);
         var trainer = session.GetTrainer().Name;
-        var gameName = $"Gen {session.Generation}";
+        var gameName = $"Generación {session.Generation}";
         // Include the party as well as PC boxes. Party entries use Box == -1
         // and are valid save-backed Poképark candidates.
         foreach (var slot in session.Snapshot.Slots.Once().Where(s => s.Species is > 0 && !s.IsEgg))
@@ -54,7 +54,7 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
             result.Add(new ParkPokemon($"save:{documentId}:{slot.Box}:{slot.Slot}",
                 species, slot.Form, slot.IsShiny,
                 string.IsNullOrWhiteSpace(slot.Nickname) ? SpeciesName(species) : slot.Nickname,
-                $"{document.DisplayName} · {(slot.Box < 0 || slot.Also is not null ? "Party" : $"Box {slot.Box + 1}")} · Slot {(slot.Also?.Slot ?? slot.Slot) + 1}",
+                $"{document.DisplayName} · {(slot.Box < 0 || slot.Also is not null ? "Equipo" : $"Box {slot.Box + 1}")} · Ranura {(slot.Also?.Slot ?? slot.Slot) + 1}",
                 GameName: gameName, TrainerName: trainer, Origin: document.DisplayName,
                 Soul: SoulOf(() => PKForge.Engine.ParkSourceReader.Soul(session, slot.Box, slot.Slot))));
         }
@@ -212,7 +212,7 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
     /// spelling), never a real nickname the user could have typed.</summary>
     private static bool IsLegacyFallbackName(string name, int species) =>
         name.Equals($"Pokémon #{species}", StringComparison.OrdinalIgnoreCase) ||
-        name.Equals($"Pokemon #{species}", StringComparison.OrdinalIgnoreCase);
+        name.Equals($"Pokémon #{species}", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>What a send to the park did: who moved in, and the one sentence that says it.</summary>
     /// <param name="Arrival">Who moved in; null when nobody did.</param>
@@ -229,8 +229,8 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
         return AddVisitors(ids, _ => false, id => entries.TryGetValue(id, out var entry) && entry.Info.Species > 0
             ? new ParkPokemon($"bank:{entry.Id:N}", entry.Info.Species, entry.Info.Form,
                 entry.Info.Shiny, Name(entry.Info.Nickname, entry.Info.Species),
-                $"Bank · Box {entry.Box + 1} · Slot {entry.Slot + 1}",
-                GameName: $"Gen {entry.Info.Generation}", TrainerName: "", Origin: entry.Info.SourceName, Soul: BankSoul(entry))
+                $"Banco · Caja {entry.Box + 1} · Ranura {entry.Slot + 1}",
+                GameName: $"Generación {entry.Info.Generation}", TrainerName: "", Origin: entry.Info.SourceName, Soul: BankSoul(entry))
             : null, "This Pokémon is no longer in the Bank.");
     }
 
@@ -253,8 +253,8 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
                 ?? Encoding.UTF8.GetBytes(soul.Length > 0 ? soul : $"{detail.OriginalTrainer}:{detail.Nickname}:{string.Join('.', detail.IVs)}")));
             return new ParkPokemon($"save:{documentId}:{box}:{slot}:{fingerprint}", detail.Species,
                 detail.Form, detail.IsShiny, string.IsNullOrWhiteSpace(detail.Nickname) ? detail.SpeciesName : detail.Nickname,
-                $"{document.DisplayName} · {(box < 0 ? "Party" : $"Box {box + 1}")} · Slot {slot + 1}",
-                GameName: $"Gen {session.Generation}", TrainerName: trainer, Origin: document.DisplayName,
+                $"{document.DisplayName} · {(box < 0 ? "Equipo" : $"Box {box + 1}")} · Ranura {slot + 1}",
+                GameName: $"Generación {session.Generation}", TrainerName: trainer, Origin: document.DisplayName,
                 Soul: soul);
         }, "This Pokémon could not be read.");
     }
@@ -419,7 +419,7 @@ public sealed class PokeparkService(IBankService bank, ISaveSessionService saves
         // One sent alone is answered by name.
         var left = sent.Count != 1 || outcome.Joined.Count == 1 ? ParkInvitations.Left(outcome)
             : outcome.Eggs == 1 ? "Eggs can visit the Poképark after they hatch."
-            : outcome.AlreadyThere == 1 ? $"{last!.Name} already lives in the Poképark."
+            : outcome.AlreadyThere == 1 ? $"{last!.Name} ya vive en el Poképark."
             : outcome.NoRoom == 1 ? "The Poképark is full. Remove a resident first."
             : gone;
         return new ParkSend(outcome.Joined, ParkInvitations.Arrival(outcome, p => p.Name), left);

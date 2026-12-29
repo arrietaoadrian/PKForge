@@ -202,7 +202,7 @@ public static class FestivalPlazaService
         var kind = known ? TypeTable[type].Kind : -1;
         var palette = PaletteOf(save, kind);
         var colorName = facility.Color < palette.Length ? ((FestivalPlazaFacilityColor)palette[facility.Color]).ToString() : $"Color {facility.Color}";
-        return new FestivalFacility(index, type, known ? TypeTable[type].Label : $"Unknown ({type})",
+        return new FestivalFacility(index, type, known ? TypeTable[type].Label : $"Desconocido ({type})",
             kind, kind >= 0 ? KindNames[kind] : "Unknown", known ? TypeTable[type].Level : 0,
             facility.Color, colorName, palette.Length, facility.IsIntroduced);
     }
@@ -235,7 +235,7 @@ public static class FestivalPlazaService
                 var name = $"{KindNames[kind]} · {Flavours[kind][flavour]}";
                 int[] levels = LevelTypes[kind][flavour] == 4 ? [1, 3, 5] : [.. Enumerable.Range(1, LevelTypes[kind][flavour])];
                 foreach (var level in levels)
-                    list.Add((kind, $"{name} · Lv. {level}", level));
+                    list.Add((kind, $"{name} · Nv. {level}", level));
             }
         }
         return list;
@@ -245,5 +245,5 @@ public static class FestivalPlazaService
         session is SaveEngineSession engine ? engine.SaveFile as SAV7 : null;
 
     private static SAV7 RequireSave(ISaveEngineSession session) =>
-        TryGetSave(session) ?? throw new NotSupportedException("Festival Plaza exists only in Sun, Moon, Ultra Sun and Ultra Moon saves.");
+        TryGetSave(session) ?? throw new NotSupportedException("Festival Plaza existe solo en las partidas guardadas Sol, Luna, Ultra Sol y Ultra Luna.");
 }

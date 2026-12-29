@@ -1,4 +1,5 @@
 using PKForge.App.Services;
+using PKForge.Chrome;
 using PKForge.Domain;
 using PKForge.Engine;
 using SkiaSharp;
@@ -28,7 +29,7 @@ public static partial class BankEntryEditor
         if (PKForge.Engine.EntityBytes.RomHackGame(entry.Info.Format) is { } hack)
         {
             await EditorMenu.ShowAsync(host, "Can't edit",
-                $"Pokémon from {hack} can only be edited in their own game.", "OK");
+                $"Los Pokémon de {hack} solo se pueden editar en su propio juego.", "OK");
             return false;
         }
 
@@ -221,7 +222,7 @@ public static partial class BankEntryEditor
                         content = StatsPage();
                         var limits = _session.GetTuneLimits(0, 0);
                         Tool("maxivs", "fill", limits.GameBoy ? "Max DVs" : "Max IVs", MaxIvsAsync);
-                        Tool("clearevs", "clear", $"Clear {TrainingName(limits)}{(limits.Kind is TrainingKind.EVs or TrainingKind.Awakening ? "s" : "")}", ClearEvsAsync);
+                        Tool("clearevs", "clear", $"Borrar {TrainingName(limits)}{(limits.Kind is TrainingKind.EVs or TrainingKind.Awakening ? "s" : "")}", ClearEvsAsync);
                         Tool("lv100", "level", "Lv. 100", Level100Async);
                         Legalize();
                         break;
@@ -287,7 +288,7 @@ public static partial class BankEntryEditor
             catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException)
             {
                 // A block this format can't describe is said on the page, never a crash.
-                AppLog.Warn("editor", $"Bank editor page {_page} can't be read: {error.Message}");
+                AppLog.Warn("editor", $"La página del editor del banco {_page} no se puede leer: {error.Message}");
                 content = new LabInfo([]);
                 empty = ErrorText.Plain(error);
             }
@@ -326,6 +327,7 @@ public static partial class BankEntryEditor
 
         private static List<string> Wrap(string text, float size, float width, int lines)
         {
+            text = Loc.T(text);
             var result = new List<string>();
             var line = "";
             foreach (var word in text.Replace('\n', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -388,7 +390,7 @@ public static partial class BankEntryEditor
             async Task LoadAsync()
             {
                 try { _itemNotes[name] = await ItemText.GetAsync(name); }
-                catch (Exception error) { AppLog.Warn("editor", $"No description for {name}: {error.Message}"); return; }
+                catch (Exception error) { AppLog.Warn("editor", $"Sin descripción para {name}: {error.Message}"); return; }
                 if (!_closed && _scene is { } scene) MainThread.BeginInvokeOnMainThread(() => Aim(_cursor));
             }
         }
@@ -404,11 +406,11 @@ public static partial class BankEntryEditor
             int[] bases = [b.Hp, b.Atk, b.Def, b.SpA, b.SpD, b.Spe];
             var (ivHead, evHead) = (limits.GameBoy ? "DV" : "IV", TrainingName(limits));
             var hidden = InfoPickers.Info?.GetHiddenPowerType(_session, d.IVs) is { } type && TypeFacts.IsValid(type) ? TypeFacts.Name(type) : null;
-            var tail = $"Base total {bases.Sum()}" + (hidden is null ? "" : $"  ·  Hidden Power {hidden}");
+            var tail = $"Total base {bases.Sum()}" + (hidden is null ? "" : $"  · Poder oculto {hidden}");
             for (var i = 0; i < 6; i++)
             {
                 var stat = i;
-                string Line() => $"Base {bases[stat]}  ·  {ivHead} {d.IVs[stat]} of {limits.IvMax}  ·  {evHead} {training[stat]}";
+                string Line() => $"Base {bases[stat]} · {ivHead} {d.IVs[stat]} de {limits.IvMax} · {evHead} {training[stat]}";
                 _stops.Add(new Stop($"iv{i}", () => TuneAsync(TunePage.IVs, stat), StatNames[i], () => Line() + "\n" + tail));
                 _stops.Add(new Stop($"ev{i}", () => TuneAsync(TunePage.Training, stat), StatNames[i], () => Line() + "\n" + tail));
             }
@@ -525,7 +527,7 @@ public static partial class BankEntryEditor
                         var next = p.HyperTrained.ToArray();
                         next[stat] = !next[stat];
                         return HyperAsync(next);
-                    }, p.HyperTrained[stat] ? StatNames[i] : null, () => "Hyper trained: it counts as a perfect IV in battle. Its real IV stays the same."));
+                    }, p.HyperTrained[stat] ? StatNames[i] : null, () => "Hiperentrenado: cuenta como un IV perfecto en batalla. Su IV real sigue siendo el mismo."));
                 }
             if (p.SupportsTera)
             {
@@ -534,7 +536,7 @@ public static partial class BankEntryEditor
                 {
                     if (p.TeraLocked)
                     {
-                        await EditorMenu.ShowAsync(_host, "Tera Type", "This Pokémon's Tera Type is fixed by its form and can't be changed.", "OK");
+                        await EditorMenu.ShowAsync(_host, "Tera Type", "El tipo Tera de este Pokémon está fijado por su forma y no se puede cambiar.", "OK");
                         return;
                     }
                     var own = InfoPickers.Info?.GetSpeciesCard(_session, _detail.Species, _detail.Form)?.Types ?? _session.GetSpeciesTypes(_detail.Species);
@@ -547,12 +549,12 @@ public static partial class BankEntryEditor
             }
             if (p.SupportsAwakening)
             {
-                rows.Add(new("awakening", "Awakening Values", $"{p.Awakening.Sum()} of 1200"));
+                rows.Add(new("awakening", "Awakening Values", $"{p.Awakening.Sum()} de 1200"));
                 _stops.Add(new Stop("awakening", async () => { if (await PotentialEditor.EditTrainingAsync(_host, _session, 0, 0, awakening: true)) _dirty = true; }));
             }
             if (p.SupportsGanbaru)
             {
-                rows.Add(new("ganbaru", "Grit Effort Levels", $"{p.Ganbaru.Sum()} of {p.GanbaruMaximums.Sum()}"));
+                rows.Add(new("ganbaru", "Grit Effort Levels", $"{p.Ganbaru.Sum()} de {p.GanbaruMaximums.Sum()}"));
                 _stops.Add(new Stop("ganbaru", async () => { if (await PotentialEditor.EditTrainingAsync(_host, _session, 0, 0, awakening: false)) _dirty = true; }));
             }
             if (p.SupportsAbilitySlot)
@@ -567,7 +569,7 @@ public static partial class BankEntryEditor
                     }
                 }));
             }
-            empty = hyper || rows.Count > 0 ? null : "This Pokémon has no Tera Type, Hyper Training or ability slot.";
+            empty = hyper || rows.Count > 0 ? null : "Este Pokémon no tiene tipo Tera, hiperentrenamiento ni ranura de habilidad.";
             return new LabPotential(hyper ? p.HyperTrained : null, rows);
         }
 
@@ -590,7 +592,7 @@ public static partial class BankEntryEditor
                 var (index, ribbon) = (i, ribbons[i]);
                 _stops.Add(new Stop($"ribbon{i}", () => RibbonAsync(ribbon), ribbon.Name + (ribbon.IsMark ? " (mark)" : ""),
                     () => ribbon.IsReadOnly ? "The game counts this from the other ribbons."
-                        : ribbon.MaxValue > 1 ? $"{ribbon.Value} of {ribbon.MaxValue}" : null));
+                        : ribbon.MaxValue > 1 ? $"{ribbon.Value} de {ribbon.MaxValue}" : null));
             }
             var rows = new List<LabField>();
             if (affixed.Supported)
@@ -602,7 +604,7 @@ public static partial class BankEntryEditor
             {
                 rows.Add(new("pokerus", "Pokérus", pokerus.Status switch
                 {
-                    PokerusStatus.Infectious => $"{pokerus.Days} day{(pokerus.Days == 1 ? "" : "s")}",
+                    PokerusStatus.Infectious => $"{pokerus.Days} día{(pokerus.Days == 1 ? "" : "s")}",
                     PokerusStatus.Cured => "Cured",
                     _ => "None",
                 }));
@@ -611,7 +613,7 @@ public static partial class BankEntryEditor
             }
             if (training is not null)
             {
-                rows.Add(new("medals", "Medals", $"{training.Medals} of {MonSuperTraining.RegularCount + MonSuperTraining.SecretCount}"));
+                rows.Add(new("medals", "Medals", $"{training.Medals} de {MonSuperTraining.RegularCount + MonSuperTraining.SecretCount}"));
                 _stops.Add(new Stop("medals", async () => { if (await AwardsEditor.EditSuperTrainingAsync(_host, _session, 0, 0)) _dirty = true; },
                     "Super Training"));
             }
@@ -627,7 +629,7 @@ public static partial class BankEntryEditor
         {
             if (ribbon.IsReadOnly)
             {
-                await EditorMenu.ShowAsync(_host, ribbon.Name, "The game counts this from the other ribbons. Change those instead.", "OK");
+                await EditorMenu.ShowAsync(_host, ribbon.Name, "El juego cuenta esto de las otras cintas. Cámbielos en su lugar.", "OK");
                 return;
             }
             int value;
@@ -654,8 +656,8 @@ public static partial class BankEntryEditor
             var kept = _session.GetRibbons(0, 0).Count(r => !r.IsReadOnly && r.Value != 0);
             if (removed == 0 || kept > 0)
                 await EditorMenu.ShowAsync(_host, "Ribbons",
-                    (removed == 0 ? "Nothing could be removed." : $"{removed} ribbon{(removed == 1 ? "" : "s")} removed.")
-                    + (kept > 0 ? $" {kept} stay{(kept == 1 ? "s" : "")}: its legality needs {(kept == 1 ? "it" : "them")}." : ""), "OK");
+                    (removed == 0 ? "No se pudo quitar nada." : $"{removed} cinta{(removed == 1 ? "" : "s")} quitada{(removed == 1 ? "" : "s")}.")
+                    + (kept > 0 ? (kept == 1 ? " 1 se queda: su legalidad la necesita." : $" {kept} se quedan: su legalidad las necesita.") : ""), "OK");
         }
 
         private LabPage FormPage()
@@ -759,7 +761,7 @@ public static partial class BankEntryEditor
                 {
                     var name = await TextPopup.ShowLineAsync(_host, "Handling trainer", "Empty if it was never traded.", t.HandlerName, maxLength: t.MaxNameLength);
                     if (name is not null && name.Length > t.MaxNameLength)
-                        await EditorMenu.ShowAsync(_host, "Handling trainer", $"Names can have {t.MaxNameLength} characters at most.", "OK");
+                        await EditorMenu.ShowAsync(_host, "Handling trainer", $"Los nombres pueden tener {t.MaxNameLength} caracteres como máximo.", "OK");
                     else if (name is not null && name != t.HandlerName) Trainer(new TrainerFieldsEdit(HandlerName: name));
                 }, "Handling trainer", () => "The last trainer it was traded to."));
                 if (named)
@@ -969,7 +971,7 @@ public static partial class BankEntryEditor
             {
                 // async void: a cry that can't play is logged, never a crash.
                 _cryPlaying = false;
-                AppLog.Warn("editor", $"Cry not played: {error.Message}");
+                AppLog.Warn("editor", $"Lloro no reproducido: {error.Message}");
             }
         }
 
@@ -992,7 +994,7 @@ public static partial class BankEntryEditor
             }
             catch (Exception error)
             {
-                AppLog.Warn("editor", $"Legality not checked: {error.Message}");
+                AppLog.Warn("editor", $"Legalidad no comprobada: {error.Message}");
             }
         }
 
@@ -1022,8 +1024,8 @@ public static partial class BankEntryEditor
             catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException)
             {
                 // A change the format refuses is said, never a crash.
-                AppLog.Warn("editor", $"Bank editor refused a change: {error.Message}");
-                await EditorMenu.ShowAsync(_host, "Not changed", $"This change can't be made. {ErrorText.Plain(error)}", "OK");
+                AppLog.Warn("editor", $"El editor del banco rechazó un cambio: {error.Message}");
+                await EditorMenu.ShowAsync(_host, "Not changed", $"Este cambio no se puede realizar. {ErrorText.Plain(error)}", "OK");
             }
             catch (Exception error)
             {
@@ -1110,8 +1112,8 @@ public static partial class BankEntryEditor
                 _dirty = true;
                 if (applied != pick.Id)
                     await EditorMenu.ShowAsync(_host, "Ability not changed",
-                        $"This game can't store {NameOf(_data.AbilityNames, pick.Id)} on this Pokémon: " +
-                        $"it keeps {NameOf(_data.AbilityNames, applied)}.", "OK");
+                        $"Este juego no puede almacenar {NameOf(_data.AbilityNames, pick.Id)} en este Pokémon: " +
+                        $"mantiene {NameOf(_data.AbilityNames, applied)}.", "OK");
             }
         }
 
@@ -1174,7 +1176,7 @@ public static partial class BankEntryEditor
 
             var labels = new List<string>();
             if (current is not null)
-                labels.Add($"Current trainer · {current.Name} · {current.Ids}");
+                labels.Add($"Entrenador actual · {current.Name} · {current.Ids}");
             labels.AddRange(profiles.Select(p => $"{p.DisplayName} · {p.OriginalTrainer} · {p.Ids}"));
             if (labels.Count == 0)
             {
@@ -1225,7 +1227,7 @@ public static partial class BankEntryEditor
             int[] current = [_detail.Move1, _detail.Move2, _detail.Move3, _detail.Move4];
             // The save editor's move list: only moves this Pokémon's game can hold (a FireRed
             // mon stops at Psycho Boost, Unbound has its own table), with their learn marks.
-            var pick = await InfoPickers.ShowMovesAsync(_host, $"Move {which + 1}", _data, _session, 0, 0, current[which]);
+            var pick = await InfoPickers.ShowMovesAsync(_host, $"Mover {which + 1}", _data, _session, 0, 0, current[which]);
             if (pick is null) return;
             _session.ApplyEdit(0, 0, which switch
             {
@@ -1246,8 +1248,8 @@ public static partial class BankEntryEditor
             catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException)
             {
                 // A change the format refuses is said, never a crash.
-                AppLog.Warn("editor", $"Bank sub-editor refused a change: {error.Message}");
-                await EditorMenu.ShowAsync(_host, "Not changed", $"This change can't be made. {ErrorText.Plain(error)}", "OK");
+                AppLog.Warn("editor", $"El subeditor del banco rechazó un cambio: {error.Message}");
+                await EditorMenu.ShowAsync(_host, "Not changed", $"Este cambio no se puede realizar. {ErrorText.Plain(error)}", "OK");
             }
         }
 
@@ -1294,7 +1296,7 @@ public static partial class BankEntryEditor
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                AppLog.Warn("editor", $"Not stored in the Bank: {error.Message}");
+                AppLog.Warn("editor", $"No almacenado en el Banco: {error.Message}");
                 await EditorMenu.ShowAsync(_host, "Not changed", ErrorText.Plain(error), "OK");
                 return;
             }

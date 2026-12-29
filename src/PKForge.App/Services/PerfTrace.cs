@@ -24,11 +24,11 @@ public static class PerfTrace
     /// <summary>A menu sound that played: "PKF-SOUND …" in logcat.</summary>
     [Conditional("DEBUG"), Conditional("DIAGNOSTIC")]
     public static void Sound(MenuSound sound, float rate, int stream) =>
-        Console.WriteLine($"PKF-SOUND {sound}{(rate == 1 ? "" : $" x{rate:0.00}")} stream={stream}");
+        Console.WriteLine($"PKF-SONIDO {sound}{(rate == 1 ? "" : $" x{rate:0.00}")} transmisión={stream}");
 
     /// <summary>One of PKForge's tracks came in, at this sample of what was given: "PKF-MUSIC …" in logcat.</summary>
     [Conditional("DEBUG"), Conditional("DIAGNOSTIC")]
-    public static void Music(string track, long frame) => Console.WriteLine($"PKF-MUSIC {track} comes in at {frame}");
+    public static void Music(string track, long frame) => Console.WriteLine($"PKF-MUSIC {track} llega a {frame}");
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> Marks = new(StringComparer.Ordinal);
 
@@ -58,7 +58,7 @@ public static class PerfTrace
         }
         string live;
         lock (LivePages) live = string.Join(',', LivePages.GroupBy(p => p.Name).Select(g => $"{g.Key}:{g.Count(p => p.Page.IsAlive)}"));
-        Console.WriteLine($"PKF-GC {name} heap={GC.GetTotalMemory(false) / 1024 / 1024}MB gen0={GC.CollectionCount(0)} gen1={GC.CollectionCount(1)} gen2={GC.CollectionCount(2)} " +
+        Console.WriteLine($"PKF-GC {name} montón={GC.GetTotalMemory(false) / 1024 / 1024}MB gen0={GC.CollectionCount(0)} gen1={GC.CollectionCount(1)} gen2={GC.CollectionCount(2)} " +
             $"livePages={live}");
     }
 

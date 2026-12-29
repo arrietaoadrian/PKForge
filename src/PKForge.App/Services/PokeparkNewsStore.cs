@@ -36,7 +36,7 @@ public sealed class PokeparkNewsStore
         }
         catch (Exception error)
         {
-            AppLog.Warn("pokepark", $"Park news unreadable, starting over: {error.Message}");
+            AppLog.Warn("pokepark", $"Noticias del parque ilegibles, empezando de nuevo: {error.Message}");
             return [];
         }
     }
@@ -52,7 +52,7 @@ public sealed class PokeparkNewsStore
         }
         catch (Exception error)
         {
-            AppLog.Warn("pokepark", $"Park news not saved: {error.Message}");
+            AppLog.Warn("pokepark", $"Noticias del parque no guardadas: {error.Message}");
         }
     }
 }

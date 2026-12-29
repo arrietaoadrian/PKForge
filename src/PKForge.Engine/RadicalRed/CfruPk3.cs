@@ -62,16 +62,16 @@ internal static class CfruPk3
         var strings = GameInfo.GetStrings("en");
         var name = mon.SpeciesName;
         if (mon.National is <= 0 or > MaxSpecies)
-            return $"{name} does not exist in Generation 3.";
+            return $"{name} no existe en la Generación 3.";
         if (!mon.BaseSpecies)
-            return $"{name} is a form Generation 3 does not have.";
+            return $"{name} es un formulario que la Generación 3 no tiene.";
 
         for (var i = 0; i < mon.Moves.Count && i < 4; i++)
         {
             var (stored, national, moveName) = mon.Moves[i];
             if (stored == 0) continue;
             if (national is <= 0 or > MaxMove)
-                return $"{name} knows {moveName}, a move Generation 3 does not have.";
+                return $"{name} conoce a {moveName}, un movimiento que la Generación 3 no tiene.";
             moves[i] = (ushort)national;
         }
 
@@ -79,7 +79,7 @@ internal static class CfruPk3
         {
             item = mon.NationalItem > 0 ? ItemConverter.GetItemOld3((ushort)mon.NationalItem) : (ushort)0;
             if (item == 0)
-                return $"{name} holds {mon.ItemName}, an item Generation 3 does not have.";
+                return $"{name} tiene {mon.ItemName}, un elemento que la Generación 3 no tiene.";
         }
 
         var abilityName = (uint)mon.NationalAbility < strings.abilitylist.Length ? strings.abilitylist[mon.NationalAbility] : $"#{mon.NationalAbility}";
@@ -98,14 +98,14 @@ internal static class CfruPk3
             abilityBit = personal.Ability2 != 0 && personal.Ability2 != personal.Ability1 && (mon.Pid & 1) == 1;
             var landed = strings.abilitylist[abilityBit ? personal.Ability2 : personal.Ability1];
             adjustments?.Add(mon.HiddenAbility
-                ? $"Its hidden ability {abilityName} becomes {landed}: Generation 3 has no hidden abilities."
-                : $"Its ability {abilityName} becomes {landed}: {strings.specieslist[mon.National]} cannot have it in Generation 3.");
+                ? $"Su habilidad oculta {abilityName} se convierte en {landed}: la Generación 3 no tiene habilidades ocultas."
+                : $"Su habilidad {abilityName} pasa a ser {landed}: {strings.specieslist[mon.National]} no puede tenerla en la Generación 3.");
         }
 
         if (mon.Ball is <= 0 or > MaxBall)
         {
             ball = (int)Ball.Poke;
-            adjustments?.Add($"Its {(mon.Ball > 0 && mon.Ball < strings.balllist.Length ? strings.balllist[mon.Ball] : "ball")} becomes a Poké Ball: Generation 3 does not have it.");
+            adjustments?.Add($"Su {(mon.Ball > 0 && mon.Ball < strings.balllist.Length ? strings.balllist[mon.Ball] : "Pokébola")} se convierte en Poké Ball: la Generación 3 no la tiene.");
         }
         return null;
     }
@@ -143,13 +143,13 @@ internal static class CfruPk3
         var species = speciesFor(pkm.Species, 0);
         if (species <= 0)
         {
-            refusal = $"{name} does not exist in {game}.";
+            refusal = $"{name} no existe en {game}.";
             return null;
         }
         // Generation 6's cosplay Pikachu carry the form numbers later games gave its caps.
         if (form != 0 && (pkm.Context == EntityContext.Gen6 && pkm.Species == (ushort)Species.Pikachu || (species = speciesFor(pkm.Species, form)) <= 0))
         {
-            refusal = $"{name} is in a form {game} cannot store.";
+            refusal = $"{name} tiene un formulario que {game} no puede almacenar.";
             return null;
         }
 
@@ -161,7 +161,7 @@ internal static class CfruPk3
             moves[i] = moveFromNational(stored[i]);
             if (moves[i] <= 0)
             {
-                refusal = $"{name} knows {strings.movelist[stored[i]]}, a move {game} does not have.";
+                refusal = $"{name} sabe {strings.movelist[stored[i]]}, un movimiento {game} no tiene.";
                 return null;
             }
         }
@@ -176,7 +176,7 @@ internal static class CfruPk3
             item = known ? itemFromNational(national) : 0;
             if (item <= 0)
             {
-                refusal = $"{name} holds {(known ? strings.itemlist[national] : "an item")}, which {game} does not have.";
+                refusal = $"{name} tiene {(known ? strings.itemlist[national] : "un objeto")}, que {game} no tiene.";
                 return null;
             }
         }
@@ -195,10 +195,10 @@ internal static class CfruPk3
             var landed = index == 2 && hidden != 0 ? hidden : index == 1 && a2 != 0 ? a2 : a1;
             if (landed == 0)
             {
-                refusal = $"{name} has no ability in {game}'s data.";
+                refusal = $"{name} no tiene habilidad en los datos de {game}.";
                 return null;
             }
-            adjustments?.Add($"Its ability {AbilityName(strings, ability)} becomes {AbilityName(strings, landed)}: {name} cannot have it in {game}.");
+            adjustments?.Add($"Su habilidad {AbilityName(strings, ability)} pasa a ser {AbilityName(strings, landed)}: {name} no puede tenerla en {game}.");
             ability = landed;
         }
         var picked = (pkm.PID & 1) == 1 && a2 != 0 ? a2 : a1;
@@ -214,7 +214,7 @@ internal static class CfruPk3
         var ball = storeBall(pkm.Ball);
         if (ball < 0)
         {
-            refusal = $"{name}'s {(pkm.Ball < strings.balllist.Length ? strings.balllist[pkm.Ball] : "ball")} does not exist in {game}.";
+            refusal = $"El {(pkm.Ball < strings.balllist.Length ? strings.balllist[pkm.Ball] : "Pokébola")} ​​de {name} no existe en {game}.";
             return null;
         }
         return new Inbound(species, moves, item, ball, hiddenAbility, abilitySlot);

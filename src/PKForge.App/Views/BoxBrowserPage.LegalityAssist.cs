@@ -50,7 +50,7 @@ public sealed partial class BoxBrowserPage
             {
                 var legalizer = IPlatformApplication.Current?.Services.GetService<ILegalizerService>();
                 if (legalizer is null) return true;
-                await RunBulkAsync(BulkLegalize, "Illegal ones become their closest legal version. PID, nature or IVs may change.",
+                await RunBulkAsync(BulkLegalize, "Los ilegales se convierten en su versión legal más cercana. La PID, la naturaleza o las IV pueden cambiar.",
                     "Legalizing…", (s, slots, report) => legalizer.LegalizeSlots(s, slots, report));
                 return true;
             }
@@ -70,7 +70,7 @@ public sealed partial class BoxBrowserPage
                 return true;
             }
             case BulkHandler:
-                await RunBulkAsync(BulkHandler, "You become the current trainer of the marked Gen 6+ Pokémon. Those it would make illegal are skipped.",
+                await RunBulkAsync(BulkHandler, "Te conviertes en el entrenador actual de los Pokémon Gen 6+ marcados. Se omiten aquellos que haría ilegales.",
                     null, (s, slots, _) => BulkBoxActions.SetCurrentTrainerAsHandler(s, slots).ToOutcome("Handed over"));
                 return true;
             case BulkHeal:
@@ -103,7 +103,7 @@ public sealed partial class BoxBrowserPage
         var markings = MarkingsOf(_sessionsFor());
         var marked = _viewModel.MarkedSlots.ToList();
         if (markings.Count == 0) return;
-        var choice = await PadMenu.ShowAsync(_hostGrid, BulkMarks, $"On {marked.Count} Pokémon.", [.. markings.Select(m => new PadOption(m.Name))]);
+        var choice = await PadMenu.ShowAsync(_hostGrid, BulkMarks, $"En {marked.Count} Pokémon.", [.. markings.Select(m => new PadOption(m.Name))]);
         var index = markings.ToList().FindIndex(m => m.Name == choice);
         if (index < 0 || await CosmeticsEditor.PickMarkingValueAsync(_hostGrid, markings[index]) is not { } value) return;
         await _viewModel.RunMutationAsync(session =>
@@ -117,9 +117,9 @@ public sealed partial class BoxBrowserPage
                     session.ApplyCosmeticEdit(box, slot, new CosmeticEdit(Markings: values));
                     changed++;
                 }
-                return new GenerationOutcome(changed > 0, changed > 0 ? $"{choice} set on {changed} Pokémon." : "They already have it that way.");
+                return new GenerationOutcome(changed > 0, changed > 0 ? $"{choice} fijado en {changed} Pokémon." : "They already have it that way.");
             },
-            Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, changeDescription: $"{BulkMarks} ({marked.Count} marked)", action: SaveAction.BatchEdit);
+            Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false, changeDescription: $"{BulkMarks} ({marked.Count} marcado)", action: SaveAction.BatchEdit);
         _viewModel.RefreshAllSlots();
         _canvas.InvalidateSurface();
     }
@@ -131,7 +131,7 @@ public sealed partial class BoxBrowserPage
         var marked = _viewModel.MarkedSlots.ToList();
         if (marked.Count == 0) return;
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, $"{verb}?",
-            $"{marked.Count} marked. {explanation}", verb);
+            $"{marked.Count} marcado. {explanation}", verb);
         if (!confirmed) return;
 
         var overlay = overlayTitle is null ? null : LoadingOverlay.Show(_hostGrid, overlayTitle, $"{marked.Count} Pokémon");
@@ -139,7 +139,7 @@ public sealed partial class BoxBrowserPage
         {
             var ok = await _viewModel.RunMutationAsync(s => operation(s, marked, (done, total) => overlay?.Report(done, total)),
                 Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false,
-                changeDescription: $"{verb.Replace(" the marked", "", StringComparison.Ordinal)} ({marked.Count} marked)", action: SaveAction.BatchEdit);
+                changeDescription: $"{verb.Replace(" los marcados", "", StringComparison.Ordinal)} ({marked.Count} marcado)", action: SaveAction.BatchEdit);
             _viewModel.RefreshAllSlots();
             _canvas.InvalidateSurface();
             if (!ok) await PadMenu.ShowAsync(_hostGrid, verb, _viewModel.Status, "OK");
@@ -167,9 +167,9 @@ public sealed partial class BoxBrowserPage
             _viewModel.Status = extras.Count == 0 ? "No clones among the marked Pokémon." : "Every extra clone is locked against release.";
             return;
         }
-        var lockedNote = locked.Count switch { 0 => "", 1 => " 1 locked clone stays.", _ => $" {locked.Count} locked clones stay." };
+        var lockedNote = locked.Count switch { 0 => "", 1 => " 1 locked clone stays.", _ => $" {locked.Count} clones bloqueados permanecen." };
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Delete clones?",
-            $"{Words.Count(targets.Count, "duplicate")} released, one of each kept.{lockedNote} Restore points can undo it.",
+            $"{Words.Count(targets.Count, "duplicado")} liberado, uno de cada uno conservado.{lockedNote} Los puntos de restauración pueden deshacerlo.",
             "Delete clones");
         if (!confirmed) return;
         await _viewModel.BulkReleaseAsync(targets);
@@ -215,12 +215,12 @@ public sealed partial class BoxBrowserPage
         while (true)
         {
             var count = chosen.Count(c => c);
-            var importLabel = $"Import {Words.Count(count, "set")}…";
+            var importLabel = $"Importar {Words.Count(count, "conjunto")}…";
             var options = new List<PadOption>();
             if (count > 0) options.Add(new PadOption(importLabel, Glyph: "●", Accent: UiTokens.Green));
             for (var i = 0; i < previews.Count; i++)
                 options.Add(SetRow(previews[i], chosen[i]));
-            var choice = await PadMenu.ShowAsync(_hostGrid, $"{title} · {Words.Count(previews.Count, "set")}",
+            var choice = await PadMenu.ShowAsync(_hostGrid, $"{title} · {Words.Count(previews.Count, "conjunto")}",
                 Note("A leaves a set out."), options.ToArray());
             if (choice is null) return;
             if (choice == importLabel) break;
@@ -228,7 +228,7 @@ public sealed partial class BoxBrowserPage
             if ((uint)index >= (uint)previews.Count) continue;
             if (stock && !previews[index].Generated)
             {
-                await PadMenu.ShowAsync(_hostGrid, previews[index].Title, $"{previews[index].Verdict}. This set can't be imported.", "OK");
+                await PadMenu.ShowAsync(_hostGrid, previews[index].Title, $"{previews[index].Verdict}. Este conjunto no se puede importar.", "OK");
                 continue;
             }
             chosen[index] = !chosen[index];
@@ -244,7 +244,7 @@ public sealed partial class BoxBrowserPage
         }
         var fits = Math.Min(picked.Count, targets.Count);
         var confirmed = await PadMenu.ConfirmAsync(_hostGrid, "Import sets?",
-            $"{fits} Pokémon go into empty slots" + (picked.Count > targets.Count ? $"; {picked.Count - targets.Count} don't fit and are skipped" : "") +
+            $"{fits} Pokémon entran en espacios vacíos" + (picked.Count > targets.Count ? $"; {picked.Count - targets.Count} no encajan y se omiten" : "") +
             ".", "Import");
         if (!confirmed) return;
         await PlaceSetsAsync(legalizer, picked, targets, hax);
@@ -280,7 +280,7 @@ public sealed partial class BoxBrowserPage
         {
             await _viewModel.RunMutationAsync(s => ShowdownTeamService.Place(s, legalizer, picked, targets, hax),
                 Math.Max(0, _viewModel.SelectedSlot), refreshSlot: false,
-                changeDescription: $"Import {Words.Count(fits, "Showdown set")}", action: SaveAction.CreateMon);
+                changeDescription: $"Importar {Words.Count(fits, "set de Showdown")}", action: SaveAction.CreateMon);
             _viewModel.RefreshAllSlots(includeEmptyPartySlots: targets.Any(t => t.Box == -1));
             _canvas.InvalidateSurface();
         }
@@ -291,7 +291,7 @@ public sealed partial class BoxBrowserPage
     {
         var accent = !set.Generated ? set.Candidate.IsEmpty && set.Verdict.StartsWith("Checked", StringComparison.Ordinal) ? UiTokens.Blueprint : UiTokens.Bad
             : set.Legal ? UiTokens.Green : UiTokens.Warn;
-        var problems = set.ParseProblems.Count > 0 ? $" · {Words.Count(set.ParseProblems.Count, "unread line")}: {set.ParseProblems[0]}" : "";
+        var problems = set.ParseProblems.Count > 0 ? $" · {Words.Count(set.ParseProblems.Count, "línea sin leer")}: {set.ParseProblems[0]}" : "";
         return new PadOption($"{set.Index + 1}. {set.Title}", Glyph: included ? "●" : "○", Accent: accent,
             Detail: (included ? "" : "Left out · ") + set.Verdict + problems);
     }
@@ -303,7 +303,7 @@ public sealed partial class BoxBrowserPage
         {
             var party = ShowdownTeamService.EmptySlots(session, -1, onlyThisBox: true);
             var partyChoice = await PadMenu.ShowAsync(_hostGrid, "Import where?", null,
-                new PadOption($"{ImportParty} · {party.Count} free", IconPath: "party"),
+                new PadOption($"{ImportParty} · {party.Count} gratis", IconPath: "party"),
                 new PadOption($"{ImportPickBox}", IconPath: "box"));
             if (partyChoice is null) return null;
             if (partyChoice.StartsWith(ImportParty, StringComparison.Ordinal)) return party;
@@ -312,9 +312,9 @@ public sealed partial class BoxBrowserPage
 
         var here = ShowdownTeamService.EmptySlots(session, box, onlyThisBox: true);
         var onward = ShowdownTeamService.EmptySlots(session, box, onlyThisBox: false);
-        var choice = await PadMenu.ShowAsync(_hostGrid, "Import where?", $"{Words.Count(needed, "set")} to place into empty slots.",
-            new PadOption($"{ImportThisBox} · {here.Count} empty", IconPath: "box", Detail: $"Box {box + 1:00} only"),
-            new PadOption($"{ImportOnward} · {onward.Count} empty", IconPath: "all", Detail: $"From box {box + 1:00} onward"),
+        var choice = await PadMenu.ShowAsync(_hostGrid, "Import where?", $"{Words.Count(needed, "conjunto")} para colocar en espacios vacíos.",
+            new PadOption($"{ImportThisBox} · {here.Count} vacío", IconPath: "box", Detail: $"Solo casilla {box + 1:00}"),
+            new PadOption($"{ImportOnward} · {onward.Count} vacío", IconPath: "all", Detail: $"Desde la casilla {box + 1:00} en adelante"),
             new PadOption(ImportPickBox, IconPath: "move"));
         if (choice is null) return null;
         if (choice.StartsWith(ImportOnward, StringComparison.Ordinal)) return onward;
@@ -325,7 +325,7 @@ public sealed partial class BoxBrowserPage
     private async Task<IReadOnlyList<SlotRef>?> PickBoxAsync(ISaveEngineSession session)
     {
         var boxes = Enumerable.Range(0, _viewModel.BoxCount)
-            .Select(b => new PadOption($"Box {b + 1:00}", Detail: $"{ShowdownTeamService.EmptySlots(session, b, onlyThisBox: true).Count} empty"))
+            .Select(b => new PadOption($"Caja {b + 1:00}", Detail: $"{ShowdownTeamService.EmptySlots(session, b, onlyThisBox: true).Count} vacío"))
             .ToArray();
         var target = await PadMenu.ShowAsync(_hostGrid, "Import into which box?", null, boxes);
         if (target is null) return null;

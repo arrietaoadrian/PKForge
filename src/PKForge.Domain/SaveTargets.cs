@@ -22,7 +22,7 @@ public static class SaveTargets
     {
         var labels = saves.Select(save =>
         {
-            var label = save.IsCopy ? $"{save.GameLabel} (backup)" : save.GameLabel;
+            var label = save.IsCopy ? $"{save.GameLabel} (copia de seguridad)" : save.GameLabel;
             if (saves.Count(other => other.GameLabel == save.GameLabel && other.IsCopy == save.IsCopy) > 1)
             {
                 if (!string.IsNullOrEmpty(save.TrainerName)) label += $" · {save.TrainerName}";
@@ -42,7 +42,7 @@ public static class SaveTargets
 
     /// <summary>The quiet line under a destination: where the file lives, and for a copy that it is one.</summary>
     public static string Detail(DetectedSave save) =>
-        save.IsCopy ? $"Backup copy · {Where(save)}" : Where(save);
+        save.IsCopy ? $"Copia de seguridad · {Where(save)}" : Where(save);
 
     /// <summary>"backup/POKEMON_PL.sav · 2026-11-12": the file's folder, name and date.</summary>
     public static string Where(DetectedSave save)

@@ -104,7 +104,7 @@ internal sealed class CompareTable(ICompareHost page, IReadOnlyList<CompareEntry
         order ??= [.. Enumerable.Range(0, _entries.Length)];
         var at = Math.Max(0, order.ToList().IndexOf(side));
         var deck = new SummaryDeck(order.Count, i => i < order.Count, at, (i, judge) => ReadAsync(order[i], judge),
-            _entries.Length == 2 ? "Comparing two" : $"Comparing {_entries.Length}",
+            _entries.Length == 2 ? "Comparing two" : $"Comparando {_entries.Length}",
             Icon: i => _entries[order[i]].Summary is { IsEgg: false } mon ? new SlotIcon(mon.Species, mon.Form, mon.IsShiny, mon.HeldItem > 0, mon.Traits) : null);
         var closed = await MonSummaryScreen.ShowAsync(page.CompareGrid, page.CompareSprites, deck);
         return order[Math.Clamp(closed.Slot, 0, order.Count - 1)];
@@ -164,11 +164,11 @@ internal static class CompareFlow
     {
         if (place is not null && Tray.Holds(place)) return ("Stop comparing", "");
         var with = place is null ? Tray.Words : Tray.WordsFor(place);
-        return ("Compare", with is null ? "" : $"with {with}");
+        return ("Compare", with is null ? "" : $"con {with}");
     }
 
     /// <summary>Who waits, for the key bar: "Comparing Pepper", "Comparing 3"; null when nobody does.</summary>
-    public static string? Waiting => Tray.Waiting.Count switch { 0 => null, 1 => $"Comparing {Tray.Waiting[0].Name}", var n => $"Comparing {n}" };
+    public static string? Waiting => Tray.Waiting.Count switch { 0 => null, 1 => $"Comparando {Tray.Waiting[0].Name}", var n => $"Comparando {n}" };
 
     /// <summary>Those who wait for another one, in the order they were chosen.</summary>
     public static IReadOnlyList<CompareEntry> Picked => Tray.Waiting;
@@ -207,7 +207,7 @@ internal static class CompareFlow
         var answer = Tray.Add(entry);
         if (gone is not null) return Changed(gone);
         if (answer == CompareTrayAnswer.Full) return "Six at most.";
-        if (Tray.Waiting.Count < 2) return $"{entry.Name} picked. {ChooseAnother}";
+        if (Tray.Waiting.Count < 2) return $"{entry.Name} elegido. {ChooseAnother}";
         var (entries, kept) = Tray.Take();
         return await ShowAsync(page, entries, new(Side: entries.Count > 2 ? entries.Count - 1 : 0, Kept: kept));
     });
@@ -233,7 +233,7 @@ internal static class CompareFlow
         finally { _busy = false; }
     }
 
-    private static string Changed(string name) => $"{name} has changed since. Compare it again.";
+    private static string Changed(string name) => $"{name} ha cambiado desde entonces. Compáralo de nuevo.";
 
     /// <summary>Says "Reading…" when it takes long enough to be noticed.</summary>
     private static async Task<T> Reading<T>(ICompareHost page, Task<T> read)

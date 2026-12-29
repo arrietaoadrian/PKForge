@@ -90,7 +90,7 @@ public sealed class AchievementService(AchievementStore store, IServiceProvider 
             }
             catch (Exception error) when (error is InvalidOperationException or IOException)
             {
-                AppLog.Warn("achievements", $"The achievements could not start: {error.Message}");
+                AppLog.Warn("achievements", $"Los logros no pudieron comenzar: {error.Message}");
             }
         });
     }
@@ -126,7 +126,7 @@ public sealed class AchievementService(AchievementStore store, IServiceProvider 
         PerfTrace.Log("achievements.facts", built);
         PerfTrace.Log("achievements.evaluate", watch);
         if (result.IsEmpty) return false;
-        AppLog.Info("achievements", $"Earned {result.Unlocked.Count}: {string.Join(", ", result.Unlocked.Select(u => u.Definition.Id))}");
+        AppLog.Info("achievements", $"Obtuvo {result.Unlocked.Count}: {string.Join(", ", result.Unlocked.Select(u => u.Definition.Id))}");
         Unlocked?.Invoke(result);
         return true;
     }
@@ -415,7 +415,7 @@ public sealed class AchievementService(AchievementStore store, IServiceProvider 
                 try { work(); }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
                 {
-                    AppLog.Warn("achievements", $"Achievements ({what}) failed: {error.Message}");
+                    AppLog.Warn("achievements", $"Logros ({what}) fallidos: {error.Message}");
                 }
             }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
         }

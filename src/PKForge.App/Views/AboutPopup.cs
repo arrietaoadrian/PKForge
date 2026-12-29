@@ -18,7 +18,7 @@ public static class AboutPopup
 
         SKImage? logo = null;
         if (ThemeLogo.Png() is { } png) logo = SKImage.FromEncodedData(png);
-        var scene = new AboutScene(logo, diagnostic ? $"v{version} · diagnostic" : $"v{version}");
+        var scene = new AboutScene(logo, diagnostic ? $"v{version} · diagnóstico" : $"v{version}");
 
         var canvas = new SKCanvasView { EnableTouchEvents = true };
         var finger = new FingerTracker();

@@ -24,10 +24,10 @@ public static class ClockRepairEditor
         {
             var state = ClockRepairService.GetState(session);
             var detail =
-                $"Clock start: {state.Initial}{Environment.NewLine}" +
-                $"Last berry/event update: {state.Elapsed}{Environment.NewLine}" +
+                $"Inicio del reloj: {state.Initial}{Environment.NewLine}" +
+                $"Última actualización de baya/evento: {state.Elapsed}{Environment.NewLine}" +
                 (state.ResetArmed ? "The game's clock reset is on." : "The game's clock reset is off.") +
-                Environment.NewLine + "Your emulator's own clock (mGBA's RTC data) is not changed.";
+                Environment.NewLine + "El propio reloj de su emulador (datos RTC de mGBA) no cambia.";
             if (await WorldEventsMenu.BlockedAsync(host, "Clock repair", detail, Action)) return;
 
             var choice = await EditorMenu.ShowAsync(host, "Clock repair", detail,
@@ -48,25 +48,25 @@ public static class ClockRepairEditor
                     break;
                 case BerryFix:
                     if (!await WorldEventsMenu.WriteAsync(viewModel, s =>
-                        $"Berry fix applied: {ClockRepairService.ApplyBerryFix(s).Elapsed}.", Action)) return;
+                        $"Corrección de bayas aplicada: {ClockRepairService.ApplyBerryFix(s).Elapsed}.", Action)) return;
                     break;
                 case ArmReset:
                     if (!await WorldEventsMenu.WriteAsync(viewModel, s =>
                         {
                             ClockRepairService.ArmInGameReset(s);
-                            return "Clock reset on: the game asks for the time when it next starts.";
+                            return "Reinicio del reloj activado: el juego pregunta la hora del próximo inicio.";
                         }, Action)) return;
                     break;
                 case Explain:
                     await EditorMenu.ShowAsync(host, "About the clock",
-                        "The game keeps two times: when its clock started, and when berries and daily events last moved on. " +
-                        "If the clock is behind, nothing grows." +
+                        "El juego mantiene dos tiempos: cuándo comenzó su reloj y cuándo avanzaron por última vez las bayas y los eventos diarios. " +
+                        "Si el reloj se atrasa, nada crece." +
                         Environment.NewLine + Environment.NewLine +
-                        "Reset both clocks: for a dead battery, or a save moved to another device or emulator." +
+                        "Reinicie ambos relojes: por una batería agotada o por un guardado movido a otro dispositivo o emulador." +
                         Environment.NewLine + Environment.NewLine +
-                        "Berry fix: in Ruby and Sapphire, berries stop growing after a year. This gets them going again." +
+                        "Solución de bayas: en Ruby y Sapphire, las bayas dejan de crecer después de un año. Esto los pone en marcha nuevamente." +
                         Environment.NewLine + Environment.NewLine +
-                        "Let the game ask for the time again: opens the game's own clock screen.",
+                        "Dejar que el juego vuelva a pedir la hora: abre la pantalla del reloj propio del juego.",
                         "OK");
                     break;
                 default:

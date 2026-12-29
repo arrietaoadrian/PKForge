@@ -59,7 +59,7 @@ public sealed partial class HexEditorPage : IPadHandler
         }
         catch (Exception error)
         {
-            viewModel.Status = $"Hex editor closed. {Domain.ErrorText.Plain(error)}";
+            viewModel.Status = $"Editor hexadecimal cerrado. {Domain.ErrorText.Plain(error)}";
         }
     }
 
@@ -195,10 +195,10 @@ public sealed partial class HexEditorPage : IPadHandler
     private async Task EditByteAsync()
     {
         var value = ByteAt(_offset);
-        var context = $"Current {value:X2} · u8 {value} · s8 {(sbyte)value}";
-        var high = await PadMenu.ShowAsync(_host, $"Edit byte 0x{_offset:X}: first digit", context, Keypad());
+        var context = $"Actual {value:X2} · u8 {value} · s8 {(sbyte)value}";
+        var high = await PadMenu.ShowAsync(_host, $"Editar byte 0x{_offset:X}: primer dígito", context, Keypad());
         if (high is null) return;
-        var low = await PadMenu.ShowAsync(_host, $"Edit byte 0x{_offset:X}: second digit", $"{high}_", Keypad());
+        var low = await PadMenu.ShowAsync(_host, $"Editar byte 0x{_offset:X}: segundo dígito", $"{high}_", Keypad());
         if (low is null) return;
         _past.Push((_offset, _edits.TryGetValue(_offset, out var staged) ? staged : null));
         Stage(_offset, (byte)((HexValue(high[0]) << 4) | HexValue(low[0])));
@@ -221,13 +221,13 @@ public sealed partial class HexEditorPage : IPadHandler
 
     private async Task ShowActionsAsync()
     {
-        var undoLabel = $"Undo all changes ({_edits.Count})";
+        var undoLabel = $"Deshacer todos los cambios ({_edits.Count})";
         var options = new List<PadOption> { new("Jump to offset", IconPath: "search", Detail: "Hex (0x) or decimal.") };
         if (_edits.Count > 0)
             options.Add(new PadOption(undoLabel, IconPath: "undo"));
         options.Add(new PadOption("Close", IconPath: "close"));
 
-        var choice = await PadMenu.ShowAsync(_host, "Byte editor", $"{Words.Count(_edits.Count, "byte")} changed.", options.ToArray());
+        var choice = await PadMenu.ShowAsync(_host, "Byte editor", $"{Words.Count(_edits.Count, "byte")} cambió.", options.ToArray());
         if (choice == "Jump to offset")
         {
             await JumpAsync();
@@ -245,7 +245,7 @@ public sealed partial class HexEditorPage : IPadHandler
     /// <summary>Jump to an offset, typed in hex (0x…, or with hex letters) or decimal.</summary>
     private async Task JumpAsync()
     {
-        var text = await TextPopup.ShowLineAsync(_host, "Jump to offset", $"0 to 0x{_bytes.Length - 1:X}, in hex (0x…) or decimal",
+        var text = await TextPopup.ShowLineAsync(_host, "Jump to offset", $"0 a 0x{_bytes.Length - 1:X}, en hexadecimal (0x…) o decimal",
             $"0x{_offset:X}", "Jump", maxLength: 12);
         if (TryParseOffset(text, _bytes.Length, out var target))
         {
@@ -282,7 +282,7 @@ public sealed partial class HexEditorPage : IPadHandler
         if (_edits.Count > 0)
         {
             var choice = await PadMenu.ShowAsync(_host, "Save byte changes?",
-                $"{Words.Count(_edits.Count, "byte")} changed. The format is not checked. Restore points can undo it.",
+                $"{Words.Count(_edits.Count, "byte")} cambió. El formato no está marcado. Los puntos de restauración pueden deshacerlo.",
                 "Save changes", "Discard changes", "Keep editing");
             if (choice == "Save changes") { await CommitAsync(); return; }
             if (choice == "Keep editing" || choice is null) return;
@@ -327,7 +327,7 @@ public sealed partial class HexEditorPage : IPadHandler
         var baseline = _session.Serialize();
         if (!ReferenceEquals(sessions.CurrentSession, _session) || !baseline.Span.SequenceEqual(_bytes))
         {
-            _viewModel.Status = "Not written: the save changed since these bytes were read. Close and open them again.";
+            _viewModel.Status = "No escrito: el guardado cambió desde que se leyeron estos bytes. Ciérralos y ábrelos nuevamente.";
             return;
         }
         var candidate = _bytes.ToArray();
@@ -349,14 +349,14 @@ public sealed partial class HexEditorPage : IPadHandler
         }
 
         var confirmed = await PadMenu.ConfirmAsync(_host, "Write byte changes?",
-            $"{Words.Count(_edits.Count, "byte")}. Restore points can undo it.",
+            $"{Words.Count(_edits.Count, "byte")}. Los puntos de restauración pueden deshacerlo.",
             "Write");
         if (!confirmed) return;
 
         var loader = LoadingOverlay.Show(_host, "Writing bytes…");
         try
         {
-            var described = $"Byte manipulation: {_edits.Count} bytes";
+            var described = $"Manipulación de bytes: {_edits.Count} bytes";
             var receipt = await Task.Run(async () =>
             {
                 var written = await writer.WriteAsync(current.Document.DocumentId, current.Snapshot, candidate, described);
@@ -386,7 +386,7 @@ public sealed partial class HexEditorPage : IPadHandler
         {
             // The write aborted (validation, storage, format refusal): keep the editor
             // open with the staged changes instead of closing as if it worked.
-            _viewModel.Status = $"Not written. {Domain.ErrorText.Plain(error)}";
+            _viewModel.Status = $"No escrito. {Domain.ErrorText.Plain(error)}";
         }
         finally
         {

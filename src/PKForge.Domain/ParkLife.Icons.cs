@@ -80,7 +80,7 @@ public sealed partial class ParkLife
                     Interrupt(rider);
                     var at = rider.Navigator.CanStand(unload.At.X, unload.At.Y) ? unload.At : SafeGround(rider);
                     rider.X = at.X; rider.Y = at.Y;
-                    Add(rider, new Label($"Thanking {actor.Resident.Name}", "Happy"), new Face(actor.Resident.Id),
+                    Add(rider, new Label($"Agradeciendo {actor.Resident.Name}", "Happy"), new Face(actor.Resident.Id),
                         new Act(ParkPose.Hop, 1200, Emote: ParkEmote.Heart), new Gain(ParkNeed.Fun, 10));
                     if (unload.Line is { } line) _moments.Add(new ParkMoment(ParkSocialEventKind.Help, actor.Resident.Id, rider.Resident.Id, line));
                 }
@@ -89,10 +89,10 @@ public sealed partial class ParkLife
                 if (_actors.TryGetValue(jab.VictimId, out var victim) && !victim.Indoors)
                 {
                     Burst(ParkEffectKind.Poison, victim);
-                    Highlight(actor, $"{actor.Resident.Name} Poison-jabbed {victim.Resident.Name}!", 2, 15_000);
+                    Highlight(actor, $"{actor.Resident.Name} ¡{victim.Resident.Name} envenenado!", 2, 15_000, scene: "jab");
                     Interrupt(victim);
-                    Add(victim, new Label($"Poison-jabbed by {actor.Resident.Name}", "Embarrassed"), new Act(ParkPose.Hurt, 700, Emote: ParkEmote.Exclaim),
-                        new Act(ParkPose.Tumble, 1400, Emote: ParkEmote.Sweat), new Label($"Being dragged off by {actor.Resident.Name}", "Embarrassed"),
+                    Add(victim, new Label($"Venenado por {actor.Resident.Name}", "Embarrassed"), new Act(ParkPose.Hurt, 700, Emote: ParkEmote.Exclaim),
+                        new Act(ParkPose.Tumble, 1400, Emote: ParkEmote.Sweat), new Label($"Ser arrastrado por {actor.Resident.Name}", "Embarrassed"),
                         new GoTo(jab.Away, .45f), new Act(ParkPose.Idle, 1500, Emote: ParkEmote.Ellipsis));
                 }
                 return true;
@@ -106,16 +106,16 @@ public sealed partial class ParkLife
                 Add(actor, new Label("Found the berry bush stripped bare", "Grumpy"), new Act(ParkPose.LookUp, 1300, check.Bush.Facing, ParkEmote.Question),
                     new Act(ParkPose.Idle, 1500, check.Bush.Facing, ParkEmote.Ellipsis));
                 if (_actors.Values.FirstOrDefault(g => g.Resident.Has(ParkQuirk.Glutton) && g != actor) is { } glutton && actor.Random.Next(3) == 0)
-                    Add(actor, new Journal($"{actor.Resident.Name} came for berries and found the bush bare. It knows exactly who did it, and it is looking at {glutton.Resident.Name}.",
+                    Add(actor, new Journal($"{actor.Resident.Name} vino a buscar bayas y encontró el arbusto desnudo. Sabe exactamente quién lo hizo y está mirando a {glutton.Resident.Name}.",
                         glutton.Resident.Id, ParkSocialEventKind.Conflict));
                 return true;
             case Doodle doodle:
                 var marked = Near(actor, doodle.Radius).Where(o => o.IsAsleep && !o.Indoors).ToArray();
                 foreach (var sleeper in marked) sleeper.DoodledUntil = now + 15 * 60_000;
-                if (marked.Length > 0) Highlight(actor, $"{actor.Resident.Name} is drawing on sleeping faces!", 2, 20_000);
+                if (marked.Length > 0) Highlight(actor, $"¡{actor.Resident.Name} está dibujando caras dormidas!", 2, 20_000, scene: "drawing");
                 if (marked.Length > 0)
                     _moments.Add(new ParkMoment(ParkSocialEventKind.Conflict, actor.Resident.Id, marked[0].Resident.Id,
-                        $"{actor.Resident.Name} drew all over {Names(marked)}'s {(marked.Length == 1 ? "face" : "faces")} while they slept through its song. They have no idea yet."));
+                        $"{actor.Resident.Name} dibujó todo el {(marked.Length == 1 ? "cara" : "caras")} de {Names(marked)} mientras dormían escuchando su canción. No tienen idea todavía."));
                 return true;
         }
         return false;
@@ -183,15 +183,15 @@ public sealed partial class ParkLife
             if (to.Water is not { } dropoff) continue;
             string them = passenger.Resident.Name, me = ferry.Resident.Name;
             var line = little
-                ? $"{them} rode across the water on {me}'s leaf, very carefully, and did not get its feet wet."
-                : $"{me} carried {them} across the water on its back, singing all the way.";
+                ? $"{them} cruzó el agua sobre la hoja de {me} con mucho cuidado y no se mojó los pies."
+                : $"{me} cargó a {them} sobre el agua sobre su espalda, cantando todo el camino.";
             ParkActor[] cast = [ferry, passenger];
             Cast(ferry, cast, 2, Now, (member, _, troupe) => member == ferry
                 ?
                 [
-                    new Label($"Swimming over to {them}", "Friendly"), new GoTo(pickup, .9f), new Muster(troupe), new Carry(passenger.Resident.Id),
-                    new Spotlight(little ? $"{them} is riding across the water on {me}'s leaf!" : $"{me} is ferrying {them} across the water!", 3, 45_000),
-                    new Act(ParkPose.Float, 1200, Emote: ParkEmote.Note), new Label($"Carrying {them} across the water", "Happy"),
+                    new Label($"Nadando hasta {them}", "Friendly"), new GoTo(pickup, .9f), new Muster(troupe), new Carry(passenger.Resident.Id),
+                    new Spotlight(little ? $"¡{them} cruza el agua sobre la hoja de {me}!" : $"¡{me} está transportando a {them} a través del agua!", 3, 45_000, Scene: "crossing"),
+                    new Act(ParkPose.Float, 1200, Emote: ParkEmote.Note), new Label($"Llevando a {them} a través del agua", "Happy"),
                     new GoTo(dropoff, little ? .5f : .7f), new Unload(passenger.Resident.Id, new(to.Shore.X, to.Shore.Y), line),
                     new Tally($"ferry:{ferry.Resident.Id}:{passenger.Resident.Id}", passenger.Resident.Id),
                     new Act(ParkPose.Float, 1500, Emote: ParkEmote.Heart)
@@ -200,7 +200,7 @@ public sealed partial class ParkLife
                 [
                     new Label("Heading down to the water", "Curious"), new GoTo(new(from.X, from.Y)), new Muster(troupe),
                     new Act(ParkPose.Idle, 900, Emote: ParkEmote.Exclaim),
-                    new Mount(ferry.Resident.Id, 0, 1, little ? 5 : 9), new Label($"Riding across the water on {me}", "Joyful"),
+                    new Mount(ferry.Resident.Id, 0, 1, little ? 5 : 9), new Label($"Cruzando el agua en {me}", "Joyful"),
                     new Act(ParkPose.Sit, 180_000, Emote: ParkEmote.Note)
                 ]);
             return true;
@@ -217,7 +217,7 @@ public sealed partial class ParkLife
         var land = new ParkPoint(shore.X, shore.Y);
         psyduck.RescueShore = land;
         Add(psyduck, new Label("Wading into the water", "Curious"), new GoTo(land), new GoTo(water, .6f),
-            new Act(ParkPose.Float, 1000), new Label("Forgot it cannot swim", "Scared"), new Spotlight($"{name} forgot it can't swim! Talk to it to pull it out", 3, 25_000, "Overboard!"),
+            new Act(ParkPose.Float, 1000), new Label("Forgot it cannot swim", "Scared"), new Spotlight($"¡{name} olvidó que no sabe nadar! Habla con él para sacarlo.", 3, 25_000, "Overboard!", Scene: "overboard"),
             new Act(ParkPose.Hurt, 800, Emote: ParkEmote.Exclaim), new Spark(ParkEffectKind.Splash), new Act(ParkPose.Cringe, 900, Emote: ParkEmote.Sweat),
             new Spark(ParkEffectKind.Splash));
         // A swimmer that swims to it (a flyer would just fly, which is no rescue).
@@ -227,7 +227,7 @@ public sealed partial class ParkLife
         if (rescuer is null)
         {
             Add(psyduck, new Act(ParkPose.Hurt, 900), new Spark(ParkEffectKind.Splash), new GoTo(land, 1.6f), new Act(ParkPose.Idle, 2000, Emote: ParkEmote.Sweat),
-                new Journal($"{name} waded into the water and forgot it cannot swim. It scrambled out on its own. Nobody saw, and it is telling no one."));
+                new Journal($"{name} se metió en el agua y olvidó que no sabe nadar. Salió solo. Nadie lo vio y no se lo dice a nadie."));
             return true;
         }
         // The rescuer sees it, swims over, and brings it back to the shore.
@@ -239,12 +239,12 @@ public sealed partial class ParkLife
         // It notices only once Psyduck is in the water and panicking: as long as that walk takes, and the first splashes.
         var walk = (Distance(psyduck.X, psyduck.Y, land.X, land.Y) + Distance(land.X, land.Y, water.X, water.Y) / .6f) / psyduck.Speed * 1000;
         Add(rescuer, new Act(ParkPose.Idle, (int)walk + 2500), new Act(ParkPose.Idle, 900, Emote: ParkEmote.Exclaim),
-            new Label($"Swimming to rescue {name}", "Determined"), new GoTo(beside, 1.5f),
+            new Label($"Nadando para rescatar a {name}", "Determined"), new GoTo(beside, 1.5f),
             new Face(psyduck.Resident.Id),
-            new Engage(psyduck.Resident.Id, [new Label($"Rescued by {rescuer.Resident.Name}", "Embarrassed"), new GoTo(land, .7f),
+            new Engage(psyduck.Resident.Id, [new Label($"Rescatado por {rescuer.Resident.Name}", "Embarrassed"), new GoTo(land, .7f),
                 new Act(ParkPose.Idle, 1800, Emote: ParkEmote.Sweat), new Act(ParkPose.Nod, 1200, Emote: ParkEmote.Heart)]),
-            new Label($"Bringing {name} back to the shore", "Caring"), new GoTo(land, .7f), new Act(ParkPose.Nod, 1200, Emote: ParkEmote.Heart),
-            new Journal($"{name} waded into the water, forgot it cannot swim, and panicked. {rescuer.Resident.Name} swam over and brought it back to the shore.",
+            new Label($"Trayendo a {name} de regreso a la orilla", "Caring"), new GoTo(land, .7f), new Act(ParkPose.Nod, 1200, Emote: ParkEmote.Heart),
+            new Journal($"{name} se metió en el agua, olvidó que no sabe nadar y entró en pánico. {rescuer.Resident.Name} nadó y lo trajo de regreso a la orilla.",
                 psyduck.Resident.Id, ParkSocialEventKind.Help),
             new Release());
         return true;
@@ -287,8 +287,8 @@ public sealed partial class ParkLife
                 new Act(ParkPose.Sit, random.Next(6000, 10_000), spot.Facing), new Act(ParkPose.Idle, 1500, spot.Facing, ParkEmote.Question),
                 new Act(ParkPose.Hop, 1200, spot.Facing, ParkEmote.Exclaim),
                 new Journal(shellder is not null
-                    ? $"{shellder.Resident.Name} clamped onto {name}'s tail while it was fishing. For a moment, it looked a lot like a Slowbro."
-                    : $"{name} sat fishing with its tail for a long time. Something bit. {name} noticed about ten seconds later."));
+                    ? $"{shellder.Resident.Name} se sujetó a la cola de {name} mientras pescaba. Por un momento, se parecía mucho a un Slowbro."
+                    : $"{name} permaneció sentado pescando con la cola durante mucho tiempo. Algo un poco. {name} se dio cuenta unos diez segundos después."));
         }
         return true;
     }
@@ -304,11 +304,11 @@ public sealed partial class ParkLife
         string name = diglett.Resident.Name, them = sleeper.Resident.Name;
         sleeper.PartnerId = diglett.Resident.Id; diglett.PartnerId = sleeper.Resident.Id;
         Add(diglett, new Label("Tunneling along underground", "Mischievous"), new GoTo(spot, .8f), new Face(sleeper.Resident.Id),
-            new Spark(ParkEffectKind.Dirt), new Spotlight($"{name} popped up under {them}'s nap!", 1, 12_000), new Act(ParkPose.Hop, 900, Emote: ParkEmote.Note),
-            new Engage(sleeper.Resident.Id, [new Act(ParkPose.Wake, 900, Emote: ParkEmote.Exclaim), new Label($"Woken by {name} popping up", "Grumpy"),
+            new Spark(ParkEffectKind.Dirt), new Spotlight($"¡{name} apareció mientras {them} dormía!", 1, 12_000, Scene: "wake-up-dig"), new Act(ParkPose.Hop, 900, Emote: ParkEmote.Note),
+            new Engage(sleeper.Resident.Id, [new Act(ParkPose.Wake, 900, Emote: ParkEmote.Exclaim), new Label($"Despertado por {name} apareciendo", "Grumpy"),
                 new Face(diglett.Resident.Id), new Act(ParkPose.Idle, 1800, Emote: ParkEmote.Anger)]),
             new Act(ParkPose.Idle, 1200, Emote: ParkEmote.Sweat),
-            new Journal($"{name} popped up right in the middle of {them}'s nap. {them} has not forgiven it.", sleeper.Resident.Id, ParkSocialEventKind.Conflict),
+            new Journal($"{name} apareció justo en medio de la siesta de {them}. {them} no lo ha perdonado.", sleeper.Resident.Id, ParkSocialEventKind.Conflict),
             new Release());
         return true;
     }
@@ -322,10 +322,10 @@ public sealed partial class ParkLife
             .OrderBy(_ => gengar.Random.Next()).FirstOrDefault();
         if (host is null || Beside(gengar, host) is not { } spot) return false;
         string name = gengar.Resident.Name, them = host.Resident.Name;
-        Add(gengar, new Label($"Slipping into {them}'s shadow", "Mischievous"), new GoTo(spot, .8f), new Spark(ParkEffectKind.Ghost),
-            new Mount(host.Resident.Id, 0, 1, 0, Hidden: true), new Spotlight($"{name} is hiding in {them}'s shadow", 1, 30_000), new Label($"Hiding in {them}'s shadow", "Mischievous"), new Act(ParkPose.Idle, gengar.Random.Next(20_000, 40_000)),
+        Add(gengar, new Label($"Deslizándose hacia la sombra de {them}", "Mischievous"), new GoTo(spot, .8f), new Spark(ParkEffectKind.Ghost),
+            new Mount(host.Resident.Id, 0, 1, 0, Hidden: true), new Spotlight($"{name} se esconde a la sombra de {them}", 1, 30_000, Scene: "shadow"), new Label($"Escondiéndose en la sombra de {them}", "Mischievous"), new Act(ParkPose.Idle, gengar.Random.Next(20_000, 40_000)),
             new GetOff(new(host.X + 14, host.Y)), new Spark(ParkEffectKind.Scare), new Act(ParkPose.Hop, 1500, Emote: ParkEmote.Note),
-            new Journal($"{name} spent a while hiding in {them}'s shadow. {them} kept shivering and could not work out why.", host.Resident.Id, ParkSocialEventKind.Play));
+            new Journal($"{name} pasó un tiempo escondido a la sombra de {them}. {them} seguía temblando y no podía entender por qué.", host.Resident.Id, ParkSocialEventKind.Play));
         return true;
     }
 
@@ -340,10 +340,10 @@ public sealed partial class ParkLife
         if (croagunk is null || croagunk.Random.Next(3) == 0) return;
         var away = FreePoint(croagunk.Navigator, croagunk.Random, lover, land: true) ?? new ParkPoint(lover.X, lover.Y);
         Interrupt(croagunk);
-        Add(croagunk, new Label($"Watching {lover.Resident.Name} make eyes at {beloved.Resident.Name}", "Grumpy"), new Act(ParkPose.Idle, 2500, Emote: ParkEmote.Ellipsis),
+        Add(croagunk, new Label($"Ver a {lover.Resident.Name} mirar a {beloved.Resident.Name}", "Grumpy"), new Act(ParkPose.Idle, 2500, Emote: ParkEmote.Ellipsis),
             new GoTo(new(lover.X - 14, lover.Y), 1.3f), new Face(lover.Resident.Id), new Act(ParkPose.Attack, 700, Emote: ParkEmote.Exclaim),
-            new Jab(lover.Resident.Id, away), new Label($"Dragging {lover.Resident.Name} off by the leg", "Calm"), new GoTo(new(away.X - 12, away.Y), .45f),
-            new Journal($"{lover.Resident.Name} was making eyes at {beloved.Resident.Name}. {croagunk.Resident.Name} stepped in with a Poison Jab and dragged it off by the leg.",
+            new Jab(lover.Resident.Id, away), new Label($"Arrastrando a {lover.Resident.Name} por la pierna", "Calm"), new GoTo(new(away.X - 12, away.Y), .45f),
+            new Journal($"{lover.Resident.Name} estaba mirando a {beloved.Resident.Name}. {croagunk.Resident.Name} intervino con un Poison Jab y lo arrastró por la pierna.",
                 lover.Resident.Id, ParkSocialEventKind.Conflict));
     }
 
@@ -358,7 +358,7 @@ public sealed partial class ParkLife
         if (!wobbuffet.Navigator.CanStand(near.X, near.Y)) return;
         Interrupt(wobbuffet);
         Add(wobbuffet, new Act(ParkPose.Idle, 5000), new Label("Getting in on the act", "Proud"), new GoTo(near, 1.1f), new Act(ParkPose.Pose, 1600, 0, ParkEmote.Exclaim),
-            new Act(ParkPose.Nod, 1200, 0), new Journal($"{wobbuffet.Resident.Name} walked into the middle of it all, saluted, and walked out again."));
+            new Act(ParkPose.Nod, 1200, 0), new Journal($"{wobbuffet.Resident.Name} entró en medio de todo, saludó y salió de nuevo."));
         if (FreePoint(wobbuffet.Navigator, wobbuffet.Random, wobbuffet, land: true) is { } away) Add(wobbuffet, new GoTo(away));
     }
 
@@ -372,13 +372,13 @@ public sealed partial class ParkLife
         if (dog is null || Beside(dog, visitor) is not { } spot) return;
         Interrupt(dog);
         var friendly = dog.Random.Next(3) > 0;
-        Add(dog, new Label($"Barking at the newcomer", "Determined"), new GoTo(spot, 1.6f), new Face(visitor.Resident.Id),
+        Add(dog, new Label($"Ladrandole al recién llegado", "Determined"), new GoTo(spot, 1.6f), new Face(visitor.Resident.Id),
             new Act(ParkPose.Hop, 800, Emote: ParkEmote.Exclaim), new Act(ParkPose.Hop, 800, Emote: ParkEmote.Exclaim), new Act(ParkPose.Idle, 1200),
             friendly ? new Act(ParkPose.Nod, 1400, Emote: ParkEmote.Heart) : new Act(ParkPose.Idle, 1800, Emote: ParkEmote.Anger));
         if (dog.Random.Next(2) == 0)
             Add(dog, new Journal(friendly
-                ? $"{dog.Resident.Name} barked at the wild {visitor.Resident.Name} until it was sure it was friendly. Then it sniffed it all over."
-                : $"{dog.Resident.Name} barked at the wild {visitor.Resident.Name} and would not stop. It is keeping an eye on it.", visitor.Resident.Id, ParkSocialEventKind.Rest));
+                ? $"{dog.Resident.Name} le ladró al {visitor.Resident.Name} ​​salvaje hasta que estuvo seguro de que era amigable. Luego lo olfateó por todas partes."
+                : $"{dog.Resident.Name} le ladró al salvaje {visitor.Resident.Name} y no paraba. Está vigilándolo.", visitor.Resident.Id, ParkSocialEventKind.Rest));
     }
 
     // Mimikyu watches Pikachu get patted, and droops.
@@ -387,9 +387,9 @@ public sealed partial class ParkLife
         var mimikyu = _actors.Values.FirstOrDefault(m => m.Resident.Species == 778 && Free(m) && Distance(m.X, m.Y, pikachu.X, pikachu.Y) < 300);
         if (mimikyu is null) return;
         Interrupt(mimikyu);
-        Add(mimikyu, new Face(pikachu.Resident.Id), new Label($"Watching {pikachu.Resident.Name} get all the attention", "Lonely"),
+        Add(mimikyu, new Face(pikachu.Resident.Id), new Label($"Ver cómo {pikachu.Resident.Name} recibe toda la atención", "Lonely"),
             new Act(ParkPose.Idle, 1800, Emote: ParkEmote.Anger), new Act(ParkPose.Cringe, 2200, Emote: ParkEmote.Ellipsis));
         if (mimikyu.Random.Next(2) == 0)
-            Add(mimikyu, new Journal($"{mimikyu.Resident.Name} watched you pat {pikachu.Resident.Name} and drooped. It would like a pat too, please.", pikachu.Resident.Id));
+            Add(mimikyu, new Journal($"{mimikyu.Resident.Name} te vio acariciar a {pikachu.Resident.Name} y caer. A él también le gustaría una palmadita, por favor.", pikachu.Resident.Id));
     }
 }

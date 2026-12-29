@@ -210,5 +210,5 @@ public static class SinnohUndergroundService
         session is SaveEngineSession engine ? engine.SaveFile as SAV4Sinnoh : null;
 
     private static SAV4Sinnoh RequireSave(ISaveEngineSession session) =>
-        TryGetSave(session) ?? throw new NotSupportedException("The Underground pouches exist only in Diamond, Pearl and Platinum saves.");
+        TryGetSave(session) ?? throw new NotSupportedException("Las bolsas subterráneas sólo existen en las partidas guardadas Diamante, Perla y Platino.");
 }

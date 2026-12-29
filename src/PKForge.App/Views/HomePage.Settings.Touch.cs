@@ -25,7 +25,7 @@ public sealed partial class HomePage
             case SettingsDeed.RestorePoints: PushRestorePointsAsync().Observe("home", ReportError); break;
             case SettingsDeed.Theme when then.About is ColorTheme theme: await WearAsync(theme); break;
             case SettingsDeed.Handheld:
-                AppLog.Info("touch", $"Player set how they play to {PlayStyle.Handheld}");
+                AppLog.Info("touch", $"El jugador establece cómo juega en {PlayStyle.Handheld}");
                 TouchMode.Choose(PlayStyle.Handheld);
                 return true;
         }
@@ -36,7 +36,7 @@ public sealed partial class HomePage
     private static async Task WearAsync(ColorTheme theme)
     {
         ColorThemeSetting.Set(theme);
-        AppLog.Info("theme", $"Player picked the {theme.Id} color scheme");
+        AppLog.Info("theme", $"El jugador eligió el esquema de color {theme.Id}");
         if (Microsoft.Maui.Controls.Application.Current is not App app) return;
         await app.ReloadForThemeAsync();
         if (app.Windows.FirstOrDefault()?.Page is not NavigationPage { RootPage: HomePage home }) return;
@@ -70,6 +70,7 @@ public sealed partial class HomePage
             "Azahar / Lime3DS" => _viewModel.AddAzaharCommand,
             "Citra MMJ" => _viewModel.AddCitraMmjCommand,
             "Eden" => _viewModel.AddEdenCommand,
+            "Peanuts Native" => _viewModel.AddPeanutsNativeCommand,
             "Dolphin" => _viewModel.AddDolphinCommand,
             "DraStic" => _viewModel.AddDraSticCommand,
             "Pizza Boy A (GBA)" => _viewModel.AddPizzaBoyGbaCommand,
@@ -117,7 +118,7 @@ public sealed partial class HomePage
                 case SettingsDeed.Relink:
                     var waiting = AppDataTransfer.ToRelink;
                     var choice = await PadMenu.ShowAsync(page._hostGrid, "Folders to link again",
-                        $"An Android folder permission stays on the device that gave it. Link these again here:\n{string.Join("\n", waiting.Select(r => $"• {SaveDescriptions.EmulatorName(r.Kind)} · {r.DisplayName}"))}",
+                        $"Un permiso de carpeta de Android permanece en el dispositivo que lo otorgó. Enlace estos nuevamente aquí:\n{string.Join("\n", waiting.Select(r => $"• {SaveDescriptions.EmulatorName(r.Kind)} · {r.DisplayName}"))}",
                         "Link an emulator", "Forget the list", "Close");
                     if (choice == "Link an emulator") return !await page.ShowLinkTouchAsync();
                     if (choice == "Forget the list") AppDataTransfer.SetToRelink([]);
@@ -153,10 +154,10 @@ public sealed partial class HomePage
         var file = one?.Kind == EmulatorKind.LinkedFile;
         var name = one is null ? "" : file ? one.DisplayName : $"{SaveDescriptions.EmulatorName(one.Kind)} · {one.DisplayName}";
         if (!await PadMenu.ConfirmAsync(_hostGrid, one is null ? "Unlink all folders?" : file ? "Forget this file?" : "Unlink this folder?",
-            one is null ? "Your files stay on the device." : $"{name}. Your files stay on the device.", one is null ? "Unlink all" : file ? "Forget" : "Unlink")) return;
+            one is null ? "Your files stay on the device." : $"{name}. Sus archivos permanecen en el dispositivo.", one is null ? "Unlink all" : file ? "Forget" : "Unlink")) return;
         var store = IPlatformApplication.Current!.Services.GetRequiredService<IWatchedRootStore>();
         foreach (var root in roots) store.RemoveRoot(root);
-        _toast.Show(one is null ? "All folders unlinked." : $"{SaveDescriptions.EmulatorName(one.Kind)} unlinked.");
+        _toast.Show(one is null ? "All folders unlinked." : $"{SaveDescriptions.EmulatorName(one.Kind)} desvinculado.");
         // The shelf is read again behind the settings: they wait for nothing.
         _ = _viewModel.RescanCommand.ExecuteAsync(null);
     }

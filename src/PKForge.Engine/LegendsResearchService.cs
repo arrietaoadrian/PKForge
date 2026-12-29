@@ -73,7 +73,7 @@ public static class LegendsResearchService
         if ((uint)taskIndex >= defs.Length) throw new ArgumentOutOfRangeException(nameof(taskIndex));
         var task = defs[taskIndex];
         if (!task.Task.CanSetCurrentValue())
-            throw new InvalidOperationException("This task follows the save's own progress and can't be set directly.");
+            throw new InvalidOperationException("Esta tarea sigue el progreso del guardado y no se puede configurar directamente.");
         dex.SetResearchTaskProgressByForce((ushort)species, task, Math.Clamp(value, 0, PokedexConstants8a.MaxPokedexResearchPoints));
         return Get(session, species);
     }
@@ -190,8 +190,8 @@ public static class LegendsResearchService
     private static string Label(PokedexResearchTask8a t) => t.Task switch
     {
         Catch => "Number caught",
-        UseMove => $"Times you've seen it use {Name(GameInfo.Strings.movelist, t.Move)}",
-        DefeatWithMoveType => $"Number defeated with {Name(GameInfo.Strings.types, (int)t.Type)}-type moves",
+        UseMove => $"Veces que lo has visto usar {Name(GameInfo.Strings.movelist, t.Move)}",
+        DefeatWithMoveType => $"Número derrotado con movimientos de tipo {Name(GameInfo.Strings.types, (int)t.Type)}",
         Defeat => "Number defeated",
         Evolve => "Times you've seen it evolve",
         CatchAlpha => "Number of alpha specimens caught",
@@ -199,13 +199,13 @@ public static class LegendsResearchService
         CatchSmall => "Number of small specimens caught",
         CatchHeavy => "Number of heavy specimens caught",
         CatchLight => "Number of light specimens caught",
-        CatchAtTime => $"Number caught {t.TimeOfDay switch
+        CatchAtTime => $"Número capturado {t.TimeOfDay switch
         {
-            PokedexTimeOfDay8a.Morning => "in the morning",
-            PokedexTimeOfDay8a.Midday => "at midday",
-            PokedexTimeOfDay8a.Evening => "in the evening",
-            PokedexTimeOfDay8a.Night => "at night",
-            _ => "during daylight hours",
+            PokedexTimeOfDay8a.Morning => "por la mañana",
+            PokedexTimeOfDay8a.Midday => "al mediodía",
+            PokedexTimeOfDay8a.Evening => "por la tarde",
+            PokedexTimeOfDay8a.Night => "por la noche",
+            _ => "durante las horas de luz",
         }}",
         CatchSleeping => "Number caught while asleep",
         CatchInAir => "Number caught while in the air",

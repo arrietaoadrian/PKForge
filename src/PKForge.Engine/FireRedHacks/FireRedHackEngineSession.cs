@@ -37,7 +37,7 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
         // Emulator padding and mGBA's RTC footer sit past the flash chip; Serialize re-appends them.
         _data = SramPadding.Trim(RetroArchSaveContainer.Decode(bytes.Span));
         if (_data.Length != FireRedHackFormat.FileSize || FireRedHackFormat.Identify(_data) is not { } game)
-            throw new InvalidDataException("These bytes are not a Fire Red Extended or Crystal Advance Redux save.");
+            throw new InvalidDataException("Estos bytes no son un guardado de Fire Red Extended o Crystal Advance Redux.");
         Game = game;
         Tables = FireRedHackTables.For(game);
         _windows = FireRedHackFormat.Windows(game);
@@ -203,7 +203,7 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
             mon.Party ? mon.CurrentHp : 0,
             Traits: new SpriteTraits(Female: gender == 1),
             // An ability only the ROM knows: the save just says which slot.
-            AbilityName: ability == 0 ? $"Ability slot {mon.AbilityBit + 1}" : null,
+            AbilityName: ability == 0 ? $"Espacio de habilidad {mon.AbilityBit + 1}" : null,
             MoveNames: HackNames.UnmappedMoves([mon.Move(0), mon.Move(1), mon.Move(2), mon.Move(3)],
                 Tables.MoveToNational, Tables.MoveName));
     }
@@ -223,13 +223,13 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
 
         // Validate everything first: a refused edit changes nothing.
         if (edit.Species is { } species && species != shown.Species)
-            throw new InvalidOperationException($"PKForge can't change a Pokémon's species in {GameName} yet.");
+            throw new InvalidOperationException($"PKForge aún no puede cambiar la especie de un Pokémon en {GameName}.");
         if (edit.Ability is { } ability && ability != shown.Ability)
-            throw new InvalidOperationException($"PKForge can't change abilities in {GameName} yet.");
+            throw new InvalidOperationException($"PKForge aún no puede cambiar las habilidades en {GameName}.");
         if (edit.HeldItem is { } item && item != mon.HeldItem && !Tables.IsKnownItem(item))
-            throw new InvalidOperationException($"PKForge doesn't know if {GameName} has this item, so it can't be held.");
+            throw new InvalidOperationException($"PKForge no sabe si {GameName} tiene este objeto, por lo que no puede retenerlo.");
         if (edit.Ball is { } ball && ball != mon.Ball && ball is < 1 or > 12)
-            throw new InvalidOperationException($"Ball {ball} is not one of FireRed's balls.");
+            throw new InvalidOperationException($"La bola {ball} no es una de las bolas de FireRed.");
         if (edit.Nickname is { Length: > 10 })
             throw new InvalidOperationException("A nickname holds at most 10 characters.");
         if (edit.OriginalTrainer is { Length: > 7 })
@@ -238,13 +238,13 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
         int[] shownMoves = [shown.Move1, shown.Move2, shown.Move3, shown.Move4];
         for (var i = 0; i < 4; i++)
             if (wantedMoves[i] is { } move && move != shownMoves[i] && !StoresMove(move))
-                throw new InvalidOperationException($"PKForge doesn't know if {GameName} has this move, so it can't be taught.");
+                throw new InvalidOperationException($"PKForge no sabe si {GameName} tiene este movimiento, por lo que no se le puede enseñar.");
         // The editor echoes every field it was shown: only a different level is a change.
         var levelChange = edit.Level is { } level && level != shown.Level;
         if (levelChange && edit.Level is < 1 or > 100)
             throw new InvalidOperationException("A level is 1-100.");
         if (levelChange && FireRedHackTables.Growth(mon.Species) is null)
-            throw new InvalidOperationException($"PKForge can't change {shown.SpeciesName}'s level in {GameName} yet.");
+            throw new InvalidOperationException($"PKForge aún no puede cambiar el nivel de {shown.SpeciesName} en {GameName}.");
         var ivChange = edit.IVs is { Count: 6 } ivs && !ivs.SequenceEqual(shown.IVs);
         var evChange = edit.EVs is { Count: 6 } evs && !evs.SequenceEqual(shown.EVs);
         var natureChange = edit.Nature is { } nature && nature != mon.Nature;
@@ -252,11 +252,11 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
             throw new InvalidOperationException("A nature is 0-24.");
         if (mon.Party && (levelChange || ivChange || evChange || natureChange) && !StatsProven(mon))
             throw new InvalidOperationException(
-                $"PKForge can't work out this Pokémon's stats in {GameName}. " +
-                "Put it in a box to change its level, IVs, EVs or nature: the game recomputes its stats when you withdraw it.");
+                $"PKForge no puede calcular las estadísticas de este Pokémon en {GameName}. " +
+                "Mételo en una caja para cambiar su nivel, IV, EV o naturaleza: el juego vuelve a calcular sus estadísticas cuando lo retiras.");
         var genderChange = edit.Gender is 0 or 1 && edit.Gender != shown.Gender;
         if (genderChange && shown.Gender == 2)
-            throw new InvalidOperationException($"PKForge can't change {shown.SpeciesName}'s gender in {GameName} yet.");
+            throw new InvalidOperationException($"PKForge aún no puede cambiar el género de {shown.SpeciesName} en {GameName}.");
 
         if (edit.Nickname is { Length: > 0 } nickname && nickname != mon.Nickname)
             mon.Nickname = nickname;
@@ -323,7 +323,7 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
     {
         var personal = FireRedHackTables.RetailPersonal(mon.Species);
         if (IsRetailUnown(mon))
-            throw new InvalidOperationException("Unown's letter comes from its PID, so PKForge does not reroll it.");
+            throw new InvalidOperationException("La letra de Unown proviene de su PID, por lo que PKForge no la vuelve a lanzar.");
         var random = new Random(unchecked((int)mon.Pid));
         var lowByte = mon.Pid & 0xFF;
         for (var attempt = 0; attempt < 5_000_000; attempt++)
@@ -390,7 +390,7 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
 
         var occupant = Read(toBox, toSlot);
         if (occupant is not null && !occupant.LooksValid)
-            throw new InvalidOperationException("PKForge can't read the Pokémon in that slot, so it stays as it is.");
+            throw new InvalidOperationException("PKForge no puede leer los Pokémon en esa ranura, por lo que permanece como está.");
         if (fromBox == -1)
         {
             // Party into a box: the box keeps the first 80 bytes, as the game deposits it.
@@ -421,7 +421,7 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
         if (boxed.Party) return boxed.Record.ToArray();
         if (!Tables.CanJoinParty(boxed) || FireRedHackTables.LevelOf(boxed.Species, boxed.Experience) is not { } level)
             throw new InvalidOperationException(
-                $"{GameName} computes a withdrawn Pokémon's stats from base stats only its ROM holds. Withdraw it in-game; PKForge can move it between boxes.");
+                $"{GameName} calcula las estadísticas de un Pokémon retirado a partir de las estadísticas base que solo contiene su ROM. Retíralo en el juego; PKForge puede moverlo entre cajas.");
         var record = new byte[FireRedHackFormat.PartyRecordSize];
         boxed.Record.AsSpan(0, FireRedHackFormat.BoxRecordSize).CopyTo(record);
         var party = new FireRedHackMon(record, Encrypted) { Level = level };
@@ -569,13 +569,13 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
     public void SetTrainerStats(TrainerStatsEdit edit) => throw NotYet("Trainer statistics");
 
     public GenerationOutcome MakeMine(int box, int slot, TrainerProfile? profile = null) =>
-        new(false, $"PKForge can't do this in {GameName} yet. You can change the trainer's name instead.");
+        new(false, $"PKForge aún no puede hacer esto en {GameName}. En su lugar, puedes cambiar el nombre del entrenador.");
 
     public string GetBoxName(int box)
     {
         if ((uint)box >= FireRedHackFormat.Boxes) return string.Empty;
         var name = FireRedHackFormat.ReadText(_storage.AsSpan(FireRedHackFormat.BoxNamesOffset + box * FireRedHackFormat.BoxNameLength, FireRedHackFormat.BoxNameLength));
-        return string.IsNullOrWhiteSpace(name) ? $"BOX{box + 1}" : name;
+        return string.IsNullOrWhiteSpace(name) ? $"CAJA {box + 1}" : name;
     }
 
     // ── Species facts ──
@@ -742,9 +742,9 @@ internal sealed class FireRedHackEngineSession : ISaveEngineSession
     public bool SetCompassSetting(string id, int choiceIndex) => false;
     public IReadOnlyList<EncounterCard> GetEncounterCards(int species, int form) => [];
     public GenerationOutcome PlaceEncounter(int species, int form, int cardIndex, int targetBox, int targetSlot) =>
-        new(false, $"PKForge has no encounter list for {GameName}.");
+        new(false, $"PKForge no tiene una lista de encuentros para {GameName}.");
 
     public void Dispose() => _disposed = true;
 
-    private NotSupportedException NotYet(string what) => HackRefusal.NotYet($"{what} is not available for Pokémon {GameName} yet.");
+    private NotSupportedException NotYet(string what) => HackRefusal.NotYet($"{what} aún no está disponible para Pokémon {GameName}.");
 }

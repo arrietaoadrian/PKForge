@@ -10,7 +10,7 @@ namespace PKForge.Domain;
 public static class BankBoxLocks
 {
     /// <summary>What the user is told when a write would touch a locked box.</summary>
-    public static string Refusal(int box) => $"Box {box + 1:00} is locked. Unlock it from the bank's box actions first.";
+    public static string Refusal(int box) => $"La casilla {box + 1:00} está bloqueada. Desbloquéalo primero desde la caja de acciones del banco.";
 
     /// <summary>Splits a selection into the entries an organizer action may touch and how many
     /// it has to leave alone because their box is locked.</summary>

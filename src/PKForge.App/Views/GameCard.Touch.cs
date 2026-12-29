@@ -29,7 +29,7 @@ internal sealed partial class GameCard
         a.Back(Did(Back));
         if (Face != GameCardFace.Ask) return true;
         a.Question("Allow changes?",
-            [("PKForge doesn't know this ROM hack. Names may be wrong, and saving could break the game.", -1), ("A restore point is kept before each change.", 1)],
+            [("PKForge no conoce este truco de ROM. Los nombres pueden estar equivocados y guardarlos podría arruinar el juego.", -1), ("A restore point is kept before each change.", 1)],
             "Stay read-only", Did(() => { _answer = 1; Answer(); }), "Allow them", Did(() => { _answer = 0; Answer(); }), "art_edit");
         return true;
     }
@@ -206,7 +206,7 @@ internal sealed partial class GameCard
         var (t0, t1) = (top + 5 * pitch, p.Height - 10);
         var cut = MathF.Round((DiscOf(p) + 14 + p.E((t0 + t1) / 2) + p.Before((t0 + t1) / 2, 10)) / 2);
         float Slant(float y) => cut + (y - (t0 + t1) / 2) * .2f;
-        Half(HomeRow, TouchPage.Band(y => DiscOf(p) + 14 + p.E(y), y => Slant(y) - 1.5f, t0, t1), "On Home", "px_show", _save.Identity?.IsHidden != true);
+        Half(HomeRow, TouchPage.Band(y => DiscOf(p) + 14 + p.E(y), y => Slant(y) - 1.5f, t0, t1), "En inicio", "px_show", _save.Identity?.IsHidden != true);
         Half(LockRow, TouchPage.Band(y => Slant(y) + 1.5f, y => p.Before(y, 10), t0, t1), "Read-only", "art_lock", Access.Kind != SaveAccessKind.Open);
 
         void Half(int row, DialPoint[] shape, string word, string icon, bool on)
@@ -375,7 +375,7 @@ internal sealed partial class GameCard
             if (_journal?.Since is { } since)
             {
                 var from = x + ChipArt.Measure("What changed", 24) + 12;
-                b.A.Text(ChipArt.Fit($"since {SinceWhen(since)}", p.Before(64, 24) - from), from, 67, TouchArt.Soft, shade: T.Shade);
+                b.A.Text(ChipArt.Fit($"desde {SinceWhen(since)}", p.Before(64, 24) - from), from, 67, TouchArt.Soft, shade: T.Shade);
             }
             if (word.Length > 0) b.A.Text(word, disc + 28 + p.E(108), 108, _journal is { Read: false } ? TouchArt.DangerInk : T.Rim, shade: T.Shade);
         });

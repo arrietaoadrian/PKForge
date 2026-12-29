@@ -29,7 +29,7 @@ public static class MonFieldsEditor
     internal static string ArgumentValue(FormArgumentField a) => a.Kind switch
     {
         FormArgumentKind.Named => a.Value < a.Names.Count ? a.Names[(int)a.Value] : a.Value.ToString(),
-        FormArgumentKind.Triple or FormArgumentKind.TripleParty => $"{a.Remain} of {a.Max}",
+        FormArgumentKind.Triple or FormArgumentKind.TripleParty => $"{a.Remain} de {a.Max}",
         _ => a.Value.ToString(),
     };
 
@@ -89,7 +89,7 @@ public static class MonFieldsEditor
         PadOption[] options = shiny.SupportsKind
             ? [new("Star", IconPath: "shiny"), new("Square", IconPath: "shiny"), new("Not shiny", IconPath: "clear")]
             : [new("Shiny", IconPath: "shiny"), new("Not shiny", IconPath: "clear")];
-        var message = shiny.PidLinked ? "In Gen 3 to 5, its nature, gender or ability can change too." : null;
+        var message = shiny.PidLinked ? "En Gen 3 a 5, su naturaleza, género o habilidad también pueden cambiar." : null;
         var choice = await EditorMenu.ShowAsync(host, "Shiny", message, options);
         var kind = choice switch
         {
@@ -104,7 +104,7 @@ public static class MonFieldsEditor
     internal static async Task<bool> EditPidAsync(Grid host, ISaveEngineSession session, int box, int slot, ShinyField shiny)
     {
         if (shiny.PidLinked && !await EditorMenu.ConfirmAsync(host, "PID",
-                "In Gen 3 to 5, its shininess, nature, gender or ability can change too.",
+                "En Gen 3 a 5, su brillo, naturaleza, género o habilidad también pueden cambiar.",
                 "Edit PID"))
             return false;
         var value = await AskHexAsync(host, "PID", shiny.Pid);
@@ -205,7 +205,7 @@ public static class MonFieldsEditor
             var records = MonFieldService.GetTechRecords(session, box, slot);
             if (records is null)
             {
-                await EditorMenu.ShowAsync(host, title, "Technical Records are stored by Sword/Shield, Scarlet/Violet and Legends: Z-A Pokémon.", "OK");
+                await EditorMenu.ShowAsync(host, title, "Los registros técnicos son almacenados por Pokémon Espada/Escudo, Escarlata/Violeta y Leyendas: Z-A.", "OK");
                 return dirty;
             }
             var learned = records.Count(r => r.Learned);
@@ -222,7 +222,7 @@ public static class MonFieldsEditor
                 Muted = !r.Permitted,
                 Keywords = r.Label,
             }));
-            var pick = await PickerMenu.ShowAsync(host, $"{title} · {learned} learned", items, highlight,
+            var pick = await PickerMenu.ShowAsync(host, $"{title} · {learned} aprendido", items, highlight,
                 filter: new PickerFilter("Learnable", "Show all", item => item.Id < 0 || !item.Muted, StartOn: !Services.HaXMode.IsOn));
             if (pick is null) return dirty;
             highlight = pick.Id;

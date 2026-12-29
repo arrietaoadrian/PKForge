@@ -59,12 +59,12 @@ public sealed record EvolutionStep(EvolutionStepKind Kind, int Value = 0, string
 {
     public override string ToString() => Kind switch
     {
-        EvolutionStepKind.Level => $"Raises it to Lv. {Value}",
-        EvolutionStepKind.Friendship => $"Raises friendship to {Value}",
-        EvolutionStepKind.GiveItem => $"Gives it {Name} to hold" + (InPlaceOf is null ? "" : $" instead of {InPlaceOf}"),
-        EvolutionStepKind.TakeItem => $"Takes off its {Name}",
-        EvolutionStepKind.Teach => $"Teaches it {Name}" + (InPlaceOf is null ? "" : $" in place of {InPlaceOf}"),
-        _ => $"Uses {Name} without taking one from your bag",
+        EvolutionStepKind.Level => $"Lo eleva a Lv. {Value}",
+        EvolutionStepKind.Friendship => $"Plantea amistad a {Value}",
+        EvolutionStepKind.GiveItem => $"Le da {Name} para mantener" + (InPlaceOf is null ? "" : $" en lugar de {InPlaceOf}"),
+        EvolutionStepKind.TakeItem => $"Se quita el {Name}",
+        EvolutionStepKind.Teach => $"Lo enseña {Name}" + (InPlaceOf is null ? "" : $" en lugar de {InPlaceOf}"),
+        _ => $"Usa {Name} sin sacar uno de tu bolso",
     };
 }
 

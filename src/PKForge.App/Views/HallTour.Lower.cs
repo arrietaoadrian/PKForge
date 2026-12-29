@@ -45,8 +45,8 @@ internal sealed partial class HallTour
         if (!hall.Reading.Unknown) facts.Add(("Champion", Crowned(hall)));
         if (hall.IsChampion) facts.Add(("First clear", FirstClear(hall.Reading) is { Length: > 0 } first ? first : "Date not kept"));
         if (stop.Time.Length > 0) facts.Add(("Played", stop.Time));
-        if (hall.BadgeCount is { } won) facts.Add(("Badges", $"{won.Earned} of {won.Total}"));
-        if (hall.DexTotal > 0) facts.Add(("Pokédex", $"{Museum.Count(hall.DexCaught)} caught, {Museum.Count(hall.DexSeen)} seen of {Museum.Count(hall.DexTotal)}"));
+        if (hall.BadgeCount is { } won) facts.Add(("Badges", $"{won.Earned} de {won.Total}"));
+        if (hall.DexTotal > 0) facts.Add(("Pokédex", $"{Museum.Count(hall.DexCaught)} atrapado, {Museum.Count(hall.DexSeen)} visto de {Museum.Count(hall.DexTotal)}"));
         facts.Add(("Pokémon", Museum.Count(hall.Pokemon)));
 
         // Each layer as thick as what it holds, and what is left shared between them.
@@ -110,7 +110,7 @@ internal sealed partial class HallTour
         g.Text(58, 40, GiftCloth.Cut(hall.Region.Length > 0 ? $"{stop.Game} · {hall.Region}" : stop.Game, g.W - 84 - GiftCloth.Wide(id)), new SKColor(226, 238, 255));
         g.Text(g.W - 14, 40, id, new SKColor(226, 238, 255), align: SKTextAlign.Right);
 
-        g.Text(14, bedrock + 15, _stops.Count == 1 ? "Your only save" : $"All {_stops.Count} saves", Label);
+        g.Text(14, bedrock + 15, _stops.Count == 1 ? "Your only save" : $"Todos los {_stops.Count} guardados", Label);
         var totals = _totals;
         var widths = totals.Select(t => Math.Max(GiftCloth.Wide(t.What), GiftCloth.Wide(t.Value))).ToArray();
         var gap = (g.W - 28 - widths.Sum()) / (totals.Count - 1);

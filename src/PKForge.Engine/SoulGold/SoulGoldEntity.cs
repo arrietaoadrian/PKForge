@@ -63,7 +63,7 @@ internal sealed class SoulGoldEntity : IHackRecord
         return null;
     }
 
-    private const string NeedsUpdate = "It comes from version 1.2 or later. Save this game once in that version first.";
+    private const string NeedsUpdate = "Proviene de la versión 1.2 o posterior. Guarda este juego una vez en esa versión primero.";
 
     // A save takes every record of its own era and older ones: only the version can be in the way.
     public string? HomeRefusal(byte[] bytes) => EraOf(bytes) == StorageEra.Bx21 ? NeedsUpdate : null;

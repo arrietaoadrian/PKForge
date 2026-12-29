@@ -18,7 +18,7 @@ public static class SaveBlockEditor
     {
         if (!SaveBlockEditorService.IsSupported(session))
         {
-            await EditorMenu.ShowAsync(host, Title, "Block editing is for Sword/Shield, Legends: Arceus, Scarlet/Violet and Legends: Z-A.", "OK");
+            await EditorMenu.ShowAsync(host, Title, "La edición de bloques es para Sword/Shield, Legends: Arceus, Scarlet/Violet y Legends: Z-A.", "OK");
             return;
         }
 
@@ -35,8 +35,8 @@ public static class SaveBlockEditor
 
             if (!block.Editable)
             {
-                await EditorMenu.ShowAsync(host, $"Block {block.Key:X8}",
-                    $"{block.Name ?? "Unnamed block"}\n{block.Type} · {block.Size} bytes\n\nThis block can only be read: PKForge edits yes/no and single-number blocks.", "Back");
+                await EditorMenu.ShowAsync(host, $"Bloquear {block.Key:X8}",
+                    $"{block.Name ?? "Bloque sin nombre"}\n{block.Type} · {block.Size} bytes\n\nEste bloque solo se puede leer: PKForge edita bloques de sí/no y de un solo número.", "Back");
                 continue;
             }
 
@@ -50,16 +50,16 @@ public static class SaveBlockEditor
             if (block.Type == "Bool")
             {
                 var next = block.Value != "true";
-                var confirmed = await PadMenu.ConfirmAsync(host, $"Block {block.Key:X8}",
-                    $"{block.Name ?? "Unnamed block"}\nSet {block.Value} → {(next ? "true" : "false")}?",
+                var confirmed = await PadMenu.ConfirmAsync(host, $"Bloquear {block.Key:X8}",
+                    $"{block.Name ?? "Bloque sin nombre"}\n¿Establecer {block.Value} → {(next ? "verdadero" : "falso")}?",
                     next ? "Set true" : "Set false");
                 if (!confirmed) continue;
                 write = s => SaveBlockEditorService.SetBool(s, block.Key, next);
             }
             else
             {
-                var text = await TextPopup.ShowLineAsync(host, $"Block {block.Key:X8}",
-                    $"{block.Type} value (e.g. 12 or 1.5)", block.Value ?? "");
+                var text = await TextPopup.ShowLineAsync(host, $"Bloquear {block.Key:X8}",
+                    $"{block.Type} valor (por ejemplo, 12 o 1,5)", block.Value ?? "");
                 if (string.IsNullOrWhiteSpace(text) || text.Trim() == block.Value) continue;
                 write = s => SaveBlockEditorService.SetNumber(s, block.Key, text);
             }

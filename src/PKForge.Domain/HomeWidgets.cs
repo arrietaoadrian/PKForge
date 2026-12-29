@@ -306,11 +306,11 @@ public static class PartnerWidget
 
     public static string Line(PartnerChoice partner, PartnerMood mood, int? battery) => mood switch
     {
-        PartnerMood.Asleep => $"{partner.Name} is fast asleep.",
-        PartnerMood.Tired => battery is { } level ? $"{partner.Name} is tired. Battery {level}%." : $"{partner.Name} is tired.",
-        PartnerMood.Sleepy => $"{partner.Name} is a little drowsy.",
-        PartnerMood.Happy => $"{partner.Name} is full of energy!",
-        _ => $"{partner.Name} is by your side.",
+        PartnerMood.Asleep => $"{partner.Name} está profundamente dormido.",
+        PartnerMood.Tired => battery is { } level ? $"{partner.Name} está cansado. Batería {level}%." : $"{partner.Name} está cansado.",
+        PartnerMood.Sleepy => $"{partner.Name} está un poco somnoliento.",
+        PartnerMood.Happy => $"¡{partner.Name} está lleno de energía!",
+        _ => $"{partner.Name} está a tu lado.",
     };
 
     public const string EmptyLine = "No partner yet. Pick one in PKForge.";
@@ -376,7 +376,7 @@ public static class EggWidget
         if (Nearest(snapshot) is { } egg)
         {
             var stage = StageOf(egg);
-            var steps = egg.StepsLeft > 0 ? $"~{Num(egg.StepsLeft)} steps" : "any step now";
+            var steps = egg.StepsLeft > 0 ? $"~{Num(egg.StepsLeft)} pasos" : "any step now";
             var line = stage switch
             {
                 EggStage.Ready => "Ready to hatch!",
@@ -385,16 +385,16 @@ public static class EggWidget
                 EggStage.Slow => "It's not close yet.",
                 _ => "It will take a long time.",
             };
-            var cycles = $"{egg.Cycles} {(egg.Cycles == 1 ? "cycle" : "cycles")}";
+            var cycles = $"{egg.Cycles} {(egg.Cycles == 1 ? "ciclo" : "ciclos")}";
             var detail = stage == EggStage.Ready ? "Walk a little in your game." : $"{cycles} · {steps}";
-            var more = snapshot.Eggs.Length > 1 ? $" ({snapshot.Eggs.Length} eggs)" : "";
-            return new(stage, $"{egg.Species} egg{more}", line, detail, Progress(egg), snapshot.SaveName);
+            var more = snapshot.Eggs.Length > 1 ? $" ({snapshot.Eggs.Length} huevos)" : "";
+            return new(stage, $"{egg.Species} huevo{more}", line, detail, Progress(egg), snapshot.SaveName);
         }
         if (snapshot.EggWaiting)
             return new(EggStage.Waiting, "Day Care", "An egg is waiting!",
-                snapshot.Parents.Length == 2 ? $"From {snapshot.Parents[0]} and {snapshot.Parents[1]}." : "Pick it up in your game.", 0f, snapshot.SaveName);
+                snapshot.Parents.Length == 2 ? $"De {snapshot.Parents[0]} y {snapshot.Parents[1]}." : "Pick it up in your game.", 0f, snapshot.SaveName);
         if (snapshot.Parents.Length > 0)
-            return new(EggStage.None, "Day Care", snapshot.Parents.Length == 2 ? $"{snapshot.Parents[0]} and {snapshot.Parents[1]}" : $"{snapshot.Parents[0]} is staying",
+            return new(EggStage.None, "Day Care", snapshot.Parents.Length == 2 ? $"{snapshot.Parents[0]} y {snapshot.Parents[1]}" : $"{snapshot.Parents[0]} se queda",
                 "No egg yet. Keep walking!", 0f, snapshot.SaveName);
         return new(EggStage.None, "Egg", "No egg right now", snapshot.HasDaycare ? "Leave two Pokémon at the Day Care." : "No egg in this save's party.", 0f, snapshot.SaveName);
     }

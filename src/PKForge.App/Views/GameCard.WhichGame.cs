@@ -100,7 +100,7 @@ internal sealed partial class GameCard
             if (ChipArt.IconImage("patch") is { } patch) a.Trace(patch, Middle(60) - 4, 56 + top, 32, T.Value);
             var closed = IsClosed(choice);
             Words(a, "A ROM hack", Middle(100), 99 + top, room - 16, on ? 24 : 20, T.Value);
-            Words(a, closed ? "another one" : label is null ? "" : $"built on {Plain(label)}", Middle(118), 119 + top + (on ? 2 : 0), room - 16, 16, T.ColdInk);
+            Words(a, closed ? "another one" : label is null ? "" : $"construido sobre {Plain(label)}", Middle(118), 119 + top + (on ? 2 : 0), room - 16, 16, T.ColdInk);
         }
         else if (CardPictures.Logo(CardGame.Of(choice.ArtLabel), on ? 176 : Choices().Count > 4 ? 78 : 104, on ? 100 : 64, Arrived, out var plain) is { } logo) logo.Middle(a, Middle(on ? 70 : 62) + (on ? 4 : -2), (on ? 76 : 62) + top);
         else if (plain) Words(a, Plain(choice.Label), Middle(66), 66 + top, room - 16, on ? 32 : 20, SKColors.White);

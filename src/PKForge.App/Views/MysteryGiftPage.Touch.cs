@@ -522,7 +522,7 @@ internal sealed partial class MysteryGiftPage
                 g.Text(x + CrossWide - 14, v, many, White, align: SKTextAlign.Right);
                 v += 15;
             }
-            if (_shelf.Kind == ShelfKind.Received && Seen != View.InSave && _history.ReceivedAnywhereOn(e.Gift) is { } got) g.Text(Cross(g, v + 3) + 12, v + 3, "Received " + Day(got), White, shade: Shade(0));
+            if (_shelf.Kind == ShelfKind.Received && Seen != View.InSave && _history.ReceivedAnywhereOn(e.Gift) is { } got) g.Text(Cross(g, v + 3) + 12, v + 3, "Recibido " + Day(got), White, shade: Shade(0));
             return;
         }
         if (!open)
@@ -537,12 +537,12 @@ internal sealed partial class MysteryGiftPage
             v += 2;
         }
         // Among the received ones, the day it came is the news.
-        var came = _shelf.Kind == ShelfKind.Received && Seen == View.Database && _history.ReceivedAnywhereOn(e.Gift) is { } on ? "Received " + Day(on) : "";
+        var came = _shelf.Kind == ShelfKind.Received && Seen == View.Database && _history.ReceivedAnywhereOn(e.Gift) is { } on ? "Recibido " + Day(on) : "";
         var date = open && Rise(g) > 0 ? "" : Given(e);
         var facts = new (string Icon, string Text)[]
         {
             ("px_ball", d.BallName), ("px_ability", d.FixedAbility), ("px_nature", d.FixedNature), ("px_calendar", came.Length > 0 ? "" : date),
-            ("px_item", d.HeldItemName), ("art_stats", d.PerfectIvs == 0 ? "" : d.PerfectIvs == 1 ? "1 max IV" : $"{d.PerfectIvs} max IVs"),
+            ("px_item", d.HeldItemName), ("art_stats", d.PerfectIvs == 0 ? "" : d.PerfectIvs == 1 ? "1 max IV" : $"{d.PerfectIvs} IV máx."),
         }.Where(f => f.Text.Length > 0).Take(open ? 6 : came.Length > 0 ? 2 : 4).ToArray();
         if (came.Length > 0) facts = [("art_gift", came), .. facts];
         var line = open ? facts.Length > 4 ? 16 : 20 : 17;
