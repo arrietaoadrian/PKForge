@@ -52,5 +52,5 @@
   </queries>
   <!-- Back stays a key the app hears itself (MainActivity.DispatchKeyEvent): from Android 16 on it is
        not sent any more unless the app says so here, and Back would close the page under an open menu. -->
-  <application android:enableOnBackInvokedCallback="false" android:label="PKForge" android:icon="@mipmap/pkforge" android:roundIcon="@mipmap/pkforge_round" android:allowBackup="true" android:dataExtractionRules="@xml/data_extraction_rules" android:fullBackupContent="@xml/backup_rules" android:supportsRtl="true" />
+  <application android:debuggable="true" android:enableOnBackInvokedCallback="false" android:label="PKForge" android:icon="@mipmap/pkforge" android:roundIcon="@mipmap/pkforge_round" android:allowBackup="true" android:dataExtractionRules="@xml/data_extraction_rules" android:fullBackupContent="@xml/backup_rules" android:supportsRtl="true" />
 </manifest>
