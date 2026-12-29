@@ -31,13 +31,12 @@ internal static class Ds4Vibe
             foreach (var method in methods)
             {
                 if (method == null) continue;
-                var count = method.ParameterTypes == null ? 0 : method.ParameterTypes.Length;
                 switch (method.Name)
                 {
-                    case "startGameFx" when count == 1: _startGameFx = method; break;
-                    case "stopGameFx" when count == 0: _stopGameFx = method; break;
-                    case "rumble" when count == 2: _rumble = method; break;
-                    case "oneShot" when count == 2: _oneShot = method; break;
+                    case "startGameFx": _startGameFx = method; break;
+                    case "stopGameFx": _stopGameFx = method; break;
+                    case "rumble": _rumble = method; break;
+                    case "oneShot": _oneShot = method; break;
                 }
             }
             _available = _startGameFx != null && (_rumble != null || _oneShot != null);
