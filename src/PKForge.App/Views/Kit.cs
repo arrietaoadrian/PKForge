@@ -219,6 +219,13 @@ public static class Kit
         c.DrawImage(image, dest, new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None), tint);
     }
 
+    /// <summary>A plain disc for the stick press (the plus icon is now the PS5 Options button).</summary>
+    internal static void PaintDisc(SKCanvas c, SKRect dest, SKColor color)
+    {
+        using var paint = new SKPaint { Color = color, IsAntialias = !PixelArt.On };
+        c.DrawCircle(dest.MidX, dest.MidY, Math.Min(dest.Width, dest.Height) / 2f, paint);
+    }
+
     /// <summary>Loads the art of these keys ahead of the drawing that shows them. Any thread.</summary>
     internal static void WarmKeys(params ReadOnlySpan<string> glyphs)
     {

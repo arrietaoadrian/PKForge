@@ -381,6 +381,7 @@ public sealed partial class PokeparkPage
             _pen.A = 1;
             _pen.Cloth.Detailed(print, x + wide / 2, y + high / 2, wide, g, true);
         }
+        else if (BestShot() is { } shot) DrawJudged(shot);
         else _pen.Air(frame.Left + 12, frame.Bottom - 16, _scene.Region.Name);
         for (var i = 0; i < 2; i++)
         {
@@ -523,15 +524,15 @@ public sealed partial class PokeparkPage
     // What each lesson says to someone with no pad; the others read the same in both.
     private static string ThumbTelling(ParkLesson lesson) => lesson.Name switch
     {
-        "Meet a Pokémon" => "Toque uno: sus cuatro deben abrirse a su alrededor. Dale palmaditas desde la esquina o tócala nuevamente.",
-        "Give it what it needs" => "Una espada, un gesto. La comida, la energía, la diversión y los amigos disminuyen con el tiempo. Si se le deja demasiado tiempo hambriento y cansado, se enferma: una baya lo cura.",
-        "Feed it" => "Arrastra una baya sobre ella. Su naturaleza decide cuál le gusta y Picnic alimenta a todos a la vez.",
+        "Meet a Pokémon" => "Toque uno: sus cuatro necesidades se abren a su alrededor. Acarícialo desde la esquina o tócalo de nuevo.",
+        "Give it what it needs" => "Un vistazo, un gesto. La comida, la energía, la diversión y los amigos disminuyen con el tiempo. Si se le deja demasiado tiempo hambriento y cansado, se enferma: una baya lo cura.",
+        "Feed it" => "Arrastra una baya sobre él. Su naturaleza decide cuál le gusta y Picnic alimenta a todos a la vez.",
         "Look around" => "Un dedo mueve el parque, dos dedos hacen zoom. El mapa te lleva a cualquier parte.",
         "Go where it happens" => "Cuando sucede algo, espera en el borde: tócalo para ir allí. No haces nada durante un rato y la cámara se va sola.",
-        "Take a photo" => "La foto lo alinea y luego la toma. Las fotos están en Parque, Hoy, Álbum de fotos.",
+        "Take a photo" => "La foto lo alinea y luego la toma. Las fotos están en Parque, Hoy, Álbum de fotos; las escenas especiales también llenan el Cuaderno.",
         "Know it" => "About dice todo sobre él y sus amigos. Habla, Merienda y Relájate aumenta tu vínculo un poco cada día, hasta cinco corazones.",
         "They need you" => "Un Snorlax dormido en el camino: tócalo y toca la Poké Flauta. Un Psyduck en problemas en el agua: sácalo.",
-        "Every day" => "Park, Hoy te da tres cosas que hacer. Haz las tres cosas para encontrar algo raro.",
+        "Every day" => "Parque, Hoy te da tres cosas que hacer. Haz las tres cosas para encontrar algo raro.",
         _ => lesson.Text,
     };
 

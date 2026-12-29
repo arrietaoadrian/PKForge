@@ -52,10 +52,9 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.PKFORGE_ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.PKFORGE_ANDROID_KEY_PASSWORD }}
         run: |
-          configuration="Debug"
+          configuration="Release"
           signing_args=(-p:AndroidKeyStore=false)
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            configuration="Release"
             signing_args=(
               -p:AndroidKeyStore=true
               -p:AndroidSigningKeyStore="$ANDROID_KEYSTORE_PATH"
@@ -73,6 +72,7 @@ jobs:
         id: apk
         run: |
           apk=$(find src/PKForge.App/bin -name '*-Signed.apk' | head -1)
+          [ -z "$apk" ] && apk=$(find src/PKForge.App/bin -name '*.apk' | head -1)
           echo "path=$apk" >> "$GITHUB_OUTPUT"
           echo "name=PKForge-${GITHUB_REF_NAME}.apk" >> "$GITHUB_OUTPUT"
       - name: Verify permanent release signature

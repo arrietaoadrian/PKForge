@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- Vibración HID directa del DualShock 4 (com.bpdpkg.Ds4Hid). -->
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
   <!-- The Pokéwalker reads the phone's step counter, only when the player allows it. -->
   <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
   <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
@@ -33,6 +37,7 @@
     <package android:name="com.retroarch.aarch64" />
     <package android:name="com.retroarch.ra32" />
     <package android:name="dev.eden.eden_emulator" />
+    <package android:name="dev.nxnative.android.peanuts" />
     <package android:name="io.afterplay.app" />
     <package android:name="io.github.lime3ds.android" />
     <package android:name="it.dbtecno.pizzaboy" />

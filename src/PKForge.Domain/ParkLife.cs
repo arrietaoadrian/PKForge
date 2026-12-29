@@ -604,7 +604,7 @@ public sealed partial class ParkLife
                 {
                     _moments.Add(new ParkMoment(ParkSocialEventKind.Rest, actor.Resident.Id, "",
                         $"{actor.Resident.Name}, el Gyarados rojo, surgió del mar. Todos en la orilla se quedaron en silencio."));
-                    Highlight(actor, $"¡Los Gyarados rojos surgieron del mar!", 3, 20_000, "The Red Gyarados", secret: true);
+                    Highlight(actor, $"¡Los Gyarados rojos surgieron del mar!", 3, 20_000, "The Red Gyarados", secret: true, scene: "red-gyarados");
                 }
                 actor.Submerged = submerge.Under;
                 return true;

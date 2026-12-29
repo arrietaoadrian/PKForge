@@ -13,7 +13,8 @@ internal sealed class AddGamesPage : TouchOverlay
     /// <param name="Icon">A catalog name, or an asset's.</param>
     /// <param name="Folder">Which folder to choose.</param>
     /// <param name="Note">What else is worth knowing about this one.</param>
-    internal sealed record Emulator(string Name, string Icon, string Folder, string Note = "", string Short = "");
+    /// <param name="Ports">Its games run without an emulator: they have no save states.</param>
+    internal sealed record Emulator(string Name, string Icon, string Folder, string Note = "", string Short = "", bool Ports = false);
 
     private const string Saves = "The one with your saves, not save states";
 
@@ -53,13 +54,17 @@ internal sealed class AddGamesPage : TouchOverlay
             new("Azahar / Lime3DS", "azahar", "The user folder you chose in its setup", "sdmc está en él. sdmc, Nintendo 3DS o una carpeta de arriba también funcionan.", "Azahar"),
             new("Citra MMJ", "azahar", "citra-emu", "Abra la entrada Citra MMJ en el selector de archivos o Android/data/org.citra.emu/files. En un Android antiguo es /citra-emu."),
         ]),
-        ("eden", "Nintendo Switch", [new("Eden", "eden", "Its files root, with its storage in it")]),
+        ("eden", "Nintendo Switch",
+        [
+            new("Eden", "eden", "Its files root, with its storage in it"),
+            new("Peanuts Native", "storage", "The saves folder you set in Peanuts", "No saves folder yet? In Peanuts, open Settings, Library, Add folder, Saves, and pick an empty folder. It copies every game's save there.", "Peanuts", Ports: true),
+        ]),
     ];
 
     /// <summary>Which folder of an emulator to choose, to follow a colon, and what else is worth knowing about it.</summary>
     internal static string FolderOf(string name)
     {
-        var (_, _, folder, note, _) = Consoles.SelectMany(c => c.Emulators).FirstOrDefault(e => e.Name == name) ?? RetroArch;
+        var (_, _, folder, note, _, _) = Consoles.SelectMany(c => c.Emulators).FirstOrDefault(e => e.Name == name) ?? RetroArch;
         if (folder.StartsWith("The ", StringComparison.Ordinal) || folder.StartsWith("Its ", StringComparison.Ordinal))
             folder = char.ToLowerInvariant(folder[0]) + folder[1..];
         return note.Length > 0 ? $"{folder}. {note}" : $"{folder}.";
@@ -171,18 +176,4 @@ internal sealed class AddGamesPage : TouchOverlay
                 var (word, tall) = TouchArt.Sized(steps[i].Word, s.Width - 10 - At(y) - 34);
                 a.Text(word, At(y) + 34, s.V(y) + 1, t.Rim, tall, shade: t.Shade);
             }
-            var tell = (chosen.Note + (file ? "" : " Si Android oculta la carpeta, exporte el archivo de partida y use el archivo de guardado único.") + " Después de editar, inicia el juego normalmente: un estado guardado lo desharía.").Trim();
-            var top = s.V(201);
-            var lines = TouchArt.Words(tell, s.Width - 12 - At(201) - 34, 5);
-            for (var i = 0; i < lines.Count; i++) a.Text(lines[i], At(201) + 24, top + i * 14, TouchArt.Soft, shade: t.Shade);
-
-            s.Plate(x - 6, s.Out, 268, 351, TouchLook.Lit, Choose);
-            const float m = 309.5f;
-            a.Text("3", At(m) + 16, s.V(m), t.Ink, 36, SKTextAlign.Center, SaveDial.Under);
-            s.Emblem(file ? "px_file" : "art_folder", At(m) + 60, m, t.Ink);
-            a.Text(file ? "Choose file" : "Choose folder", At(m) + 88, s.V(m) - 9, t.Ink, 24, shade: SaveDial.Under);
-            a.Text(ChipArt.Fit(chosen.Folder, s.Width - 8 - At(m) - 88), At(m) + 88, s.V(m) + 17, t.Light ? t.Ink : t.ColdInk, shade: SaveDial.Under);
-        });
-        art.Back(Leave);
-    }
-}
+            var tell = chosen.Ports ? chosen.Note : (chosen.Note + (file ? "" : " Si Android oculta la carpeta, exporte el archivo de partida y use el archivo de guardado único.") + " Después de editar, inicia el juego normalmente: un estado guardado lo desharía.").Trim();

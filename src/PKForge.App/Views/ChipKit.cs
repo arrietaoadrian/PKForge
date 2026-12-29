@@ -290,8 +290,7 @@ internal sealed class ChipArt(SKCanvas canvas, ChipPage page)
     public void StickKey(float x, float y, SKColor disc, SKColor ink, string letters = "R3")
     {
         (x, y) = (Round(x), Round(y));
-        Kit.PaintKey(Canvas, "+", SKRect.Create(x - 10, y - 10, 20, 20), disc);
-        Rect(x - 6, y - 6, x + 6, y + 6, disc);
+        Kit.PaintDisc(Canvas, SKRect.Create(x - 10, y - 10, 20, 20), disc);
         Text(letters, x, y, ink, align: SKTextAlign.Center);
     }
 

@@ -41,6 +41,9 @@ public sealed class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        if (OperatingSystem.IsAndroidVersionAtLeast(31)
+            && CheckSelfPermission(Android.Manifest.Permission.BluetoothConnect) != Android.Content.PM.Permission.Granted)
+            RequestPermissions([Android.Manifest.Permission.BluetoothConnect], 41);
         KeepContentInSafeArea();
         _ = Task.Run(AppShortcuts.Publish);
         // Rebuilt after Android reclaimed the process: the intent that started it was a link
@@ -96,6 +99,7 @@ public sealed class MainActivity : MauiAppCompatActivity
 
     protected override void OnPause()
     {
+        Services.Ds4Vibe.StopGame();
         // A Presentation owns a separate window, so Android does not reliably hide it
         // when the launcher backgrounds the main activity (notably on the AYN Thor).
         StopHatRepeat();
@@ -117,6 +121,7 @@ public sealed class MainActivity : MauiAppCompatActivity
     protected override void OnResume()
     {
         base.OnResume();
+        Services.Ds4Vibe.Start(this);
         _front = this;
         ClaimFocusIfFree();
         // In front: the one moment Android always lets the Pokéwalker's step service start. It
@@ -540,6 +545,7 @@ public sealed class MainActivity : MauiAppCompatActivity
     {
         try { HapticFeedback.Default.Perform(HapticFeedbackType.Click); }
         catch { }
+        Services.Ds4Vibe.Rumble(0.45f, 42);
     }
 }
 
